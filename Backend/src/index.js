@@ -3,6 +3,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import morgan from "morgan";
 
+import clientesRoute from "../routes/clientes.routes.js";
+
 dotenv.config();
 
 const app = express();
@@ -11,12 +13,17 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
-const PORT = process.env.PORT || 4000;
+//Rutas
+app.use("/clientes", clientesRoute);
 
+
+// Ruta base
 app.get("/", (req, res) => {
     res.send("Backend de barfest funcionando");
 });
 
+const PORT = process.env.PORT || 4000;
+
 app.listen(PORT, () => {
-    console.log(`Servidor corriendo en http://localhost:${PORT}`)
+    console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });
