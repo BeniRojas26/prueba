@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 
 import clientesRoute from "../routes/clientes.routes.js";
+import authRoute from "../routes/auth.routes.js";
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ app.use(morgan("dev"));
 
 //Rutas
 app.use("/clientes", clientesRoute);
+app.use("/auth", authRoute);
 
 
 // Ruta base

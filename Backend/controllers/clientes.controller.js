@@ -1,42 +1,137 @@
 import conexion from "../config/database.js";
+import bcrypt from "bcrypt";
+
 
 //GET
-export const getClientes = (req, res) => {
+export const getClientes = async (req, res) => {
+    try{
+        const sql = "SELECT * FROM clientes";
 
-    conexion.query("SELECT * FROM clientes", (error, resultado) => {
-        
-        if(error){
-            return res.status(500).json(error);
+        const [resultado] = await conexion.query(sql);
+
+        return res.status(200).json(resultado);
+
+    }catch(error){
+        console.error(error);
+        res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    }
+};
+
+//Get id
+export const getClienteById = async(req, res) => {
+
+    try{
+        const  {id} = req.params;
+        const sql = "SELECT * FROM clientes WHERE id_cliente = ?";
+
+        const [resultado] = await conexion.query(sql, [id]);
+
+        if (resultado.length === 0){
+            return res.status(404).json({
+                mensaje: "Cliente no encontrado"
+            });
         }
 
-        res.json(resultado);
-    });
-    
+        return res.status(200).json(resultado[0]);
+    }catch (error){
+        console.error(error);
+        res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    };
 };
 
 //POST
-export const createCliente = (req, res) => {
+export const createCliente = async (req, res) => {
+    try{
+        const {nombre, apellidos, correo, telefono, usuario, contraseña} = req.body;
+        const passwordHash = await bcrypt.hash(contraseña, 10);
+        const sql = `
+            INSERT INTO clientes
+            (nombre, apellidos, correo, telefono, usuario, contraseña)
+            VALUES (?, ?, ?, ?, ?, ?)`;
 
-    const {nombre, apellidos, correo, telefono, usuario, contraseña} = req.body;
+        const [resultado] = await conexion.query(sql,
+        [nombre, apellidos, correo, telefono, usuario, passwordHash])
 
-    const sql = `
-        INSERT INTO clientes
-        (nombre, apellidos, correo, telefono, usuario, contraseña)
-        VALUES (?, ?, ?, ?, ?, ?)
-    `;
+        return res.status(201).json({
+            mensaje: "cliente creado correctamente",
+            id: resultado.insertId
+        })
 
-    conexion.query(sql,
-        [nombre, apellidos, correo, telefono, usuario, contraseña],
-        (error, resultado) => {
+    }catch (error){
+        console.error(error);
+        res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        })
+    }
+}
 
-            if(error){
-                return res.status(500).json(error);
+
+//PUT
+export const updateCliente = async (req, res) => {
+    try{
+        const { id } = req.params;
+        const {nombre, apellidos, correo, telefono, usuario} = req.body;
+        const sql = `
+            UPDATE clientes
+            SET
+                nombre = ?,
+                apellidos = ?,
+                correo = ?,
+                telefono = ?,
+                usuario = ?
+            WHERE id_cliente = ?
+        `;
+        const [resultado] = await conexion.query( sql,
+            [nombre, apellidos, correo, telefono, usuario, id])
+
+            if (resultado.affectedRows === 0){
+                return res.status(404).json({
+                    mensaje: "Cliente no encontrado"
+                })
             }
 
-            res.json({
-                mensaje: "Cliente creado correctamente",
-                id: resultado.insertId
+            return res.status(200).json({
+                mensaje: "Cliente aactualizado correctamente"
+            })
+    }catch (error){
+        console.error(error);
+        res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        })
+        
+    };
+};
+
+
+//DELETE
+export const deleteCliente = async(req, res) => {
+    try{
+        const { id } = req.params;
+        const sql = `
+            DELETE FROM clientes
+            WHERE id_cliente = ?
+        `;
+        const [resultado] = await conexion.query(sql,[id]);
+
+        if (resultado.affectedRows === 0){
+            return res.status(404).json({
+                mensaje: "Cliente no encontrado"
             });
         }
-    );
+
+        return res.status(200).json({
+            mensaje: "Cliente eliminado correctamente"
+        })
+
+    }catch(error){
+        console.error(error);
+        res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        })
+    
+    }
 };

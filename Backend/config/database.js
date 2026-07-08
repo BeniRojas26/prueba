@@ -1,20 +1,13 @@
-import mysql from "mysql2";
+import mysql from "mysql2/promise";
 
-const conexion = mysql.createConnection({
+const conexion = await mysql.createConnection({
     host: "localhost",
     user: "root",
     password: "",
     database: "barfest"
 });
 
-conexion.connect((error) => {
-    if (error){
-        console.log("error al conectar");
-        console.log(error);
-        return;
-    }
-    console.log( "conectado a mysql");
-    
-});
+console.log("Conectado a la base de datos MySQL");
 
 export default conexion;
+
