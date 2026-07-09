@@ -5,13 +5,15 @@ import {getClientes,
     updateCliente,
     deleteCliente
 } from "../controllers/clientes.controller.js";
+import { verificarToken } from "../middlewares/auth.middleware.js";
+import { verificarRol } from "../middlewares/role.middlewres.js";
 
 const router = express.Router();
 
-router.get("/", getClientes);
-router.get("/:id", getClienteById);
-router.post("/", createCliente);
-router.put("/:id", updateCliente);
-router.delete("/:id", deleteCliente);
+router.get("/", verificarToken, verificarRol("admin"), getClientes);
+router.get("/:id", verificarToken, verificarRol("admin"), getClienteById);
+router.post("/", verificarToken, verificarRol("admin"), createCliente);
+router.put("/:id", verificarToken, verificarRol("admin"), updateCliente);
+router.delete("/:id", verificarToken, verificarRol("admin"), deleteCliente);
 
 export default router;

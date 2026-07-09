@@ -46,15 +46,15 @@ export const getClienteById = async(req, res) => {
 //POST
 export const createCliente = async (req, res) => {
     try{
-        const {nombre, apellidos, correo, telefono, usuario, contraseña} = req.body;
+        const {nombre, apellidos, correo, telefono, usuario, contraseña, rol} = req.body;
         const passwordHash = await bcrypt.hash(contraseña, 10);
         const sql = `
             INSERT INTO clientes
-            (nombre, apellidos, correo, telefono, usuario, contraseña)
-            VALUES (?, ?, ?, ?, ?, ?)`;
+            (nombre, apellidos, correo, telefono, usuario, contraseña, rol)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`;
 
         const [resultado] = await conexion.query(sql,
-        [nombre, apellidos, correo, telefono, usuario, passwordHash])
+        [nombre, apellidos, correo, telefono, usuario, passwordHash, rol])
 
         return res.status(201).json({
             mensaje: "cliente creado correctamente",
@@ -74,7 +74,7 @@ export const createCliente = async (req, res) => {
 export const updateCliente = async (req, res) => {
     try{
         const { id } = req.params;
-        const {nombre, apellidos, correo, telefono, usuario} = req.body;
+        const {nombre, apellidos, correo, telefono, usuario, rol} = req.body;
         const sql = `
             UPDATE clientes
             SET
@@ -82,11 +82,12 @@ export const updateCliente = async (req, res) => {
                 apellidos = ?,
                 correo = ?,
                 telefono = ?,
-                usuario = ?
+                usuario = ?,
+                rol = ?
             WHERE id_cliente = ?
         `;
         const [resultado] = await conexion.query( sql,
-            [nombre, apellidos, correo, telefono, usuario, id])
+            [nombre, apellidos, correo, telefono, usuario, rol, id])
 
             if (resultado.affectedRows === 0){
                 return res.status(404).json({

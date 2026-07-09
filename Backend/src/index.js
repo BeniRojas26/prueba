@@ -1,12 +1,13 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import morgan from "morgan";
 
 import clientesRoute from "../routes/clientes.routes.js";
 import authRoute from "../routes/auth.routes.js";
 
-dotenv.config();
 
 const app = express();
 
