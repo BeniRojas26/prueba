@@ -96,7 +96,7 @@ export const updateCliente = async (req, res) => {
             }
 
             return res.status(200).json({
-                mensaje: "Cliente aactualizado correctamente"
+                mensaje: "Cliente actualizado correctamente"
             })
     }catch (error){
         console.error(error);
