@@ -1,50 +1,8 @@
-import axios from 'axios';
-import { useState } from "react";
-
 import './Login.css';
 import logo from '../../assets/images/logo.png';
 import loginImage from '../../assets/images/login-image.jpg';
 
 function Login() {
-
-    const [formulario, setFormulario] = useState({
-        usuario: "",
-        contraseña: ""
-    });
-
-    const handleChange = (e) => {
-        setFormulario({
-            ...formulario,
-            [e.target.name]: e.target.value
-        })
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        try{
-            const respuesta = await axios.post(
-                "http://localhost:4000/auth/login",
-                formulario
-            );
-            console.log(respuesta.data);
-
-            localStorage.setItem(
-                "token",
-                respuesta.data.token
-            )
-            
-            localStorage.setItem(
-                "usuario",
-                JSON.stringify(respuesta.data.usuario)
-            )    
-
-        }catch (error){
-
-            console.log(error)
-        }
-    }
-
     return (
     <div className="login-page">
     <div className="login-container">
@@ -76,16 +34,14 @@ function Login() {
             <h1>Iniciar Sesion</h1>
             <p className="subtitle">Ingresa para acceder a tu cuenta.</p>
 
-            <form className="login-form" onSubmit={handleSubmit}>
+            <form className="login-form">
             <div className="input-group">
                 <label htmlFor="email">USUARIO O CORREO ELECTRONICO</label>
                 <input
-                type="text"
-                id="usuario"
-                name="usuario"
-                placeholder="usuario"
-                value={formulario.usuario}
-                onChange={handleChange}
+                type="email"
+                id="email"
+                name="email"
+                placeholder="nombre@ejemplo.com"
                 />
             </div>
 
@@ -93,11 +49,9 @@ function Login() {
                 <label htmlFor="password">CONTRASENA</label>
                 <input
                 type="password"
-                id="contraseña"
-                name="contraseña"
+                id="password"
+                name="password"
                 placeholder="Ingresa tu contrasena"
-                value={formulario.contraseña}
-                onChange={handleChange}
                 />
             </div>
 
@@ -132,10 +86,7 @@ function Login() {
         </div>
     </div>
     </div>
-    
 );
-
 }
-
 
 export default Login;
