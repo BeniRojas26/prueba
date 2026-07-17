@@ -105,21 +105,21 @@
 
 
 
-.login-logo{ 
+.login-logo{ /* estilo para el logo que se muestra en la tarjeta de login */
     width: 130px;
     height: auto;
     display: block;
     margin: 0 auto 15px;
 }
 
-.login-card h1{
+.login-card h1{ /* estilo para el título de la tarjeta de login */
   font-family: 'Playfair Display', serif;
   font-size: 22px;
   font-weight: 500;
   color: #2c2c2c;
 }
 
-.welcome-text{
+.welcome-text{ /* estilo para el texto de bienvenida que se muestra en la tarjeta de login */
   font-family: 'Playfair Display', serif;
 }
 
