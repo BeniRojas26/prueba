@@ -7,7 +7,9 @@ import morgan from "morgan";
 
 import clientesRoute from "../routes/clientes.routes.js";
 import authRoute from "../routes/auth.routes.js";
-import solicitudesRoute from "../routes/solicitudes.routes.js"
+import solicitudesRoute from "../routes/solicitudes.routes.js";
+import paquetesRoutes from "../routes/paquetes.routes.js";
+import eventosRoutes from "../routes/eventos.routes.js";
 
 
 const app = express();
@@ -19,7 +21,9 @@ app.use(morgan("dev"));
 //Rutas
 app.use("/clientes", clientesRoute);
 app.use("/auth", authRoute);
-app.use("/solicitud", solicitudesRoute);
+app.use("/solicitudes", solicitudesRoute);
+app.use("/paquetes", paquetesRoutes);
+app.use("/eventos", eventosRoutes);
 
 
 // Ruta base
