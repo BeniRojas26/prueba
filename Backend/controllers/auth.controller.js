@@ -58,7 +58,8 @@ export const login = async (req, res) => {
             usuario: {
                 id: cliente.id_cliente,
                 nombre: cliente.nombre,
-                usuario: cliente.usuario
+                usuario: cliente.usuario,
+                rol: cliente.rol
             }
         });
     }catch (error){

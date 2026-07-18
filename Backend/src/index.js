@@ -10,6 +10,8 @@ import authRoute from "../routes/auth.routes.js";
 import solicitudesRoute from "../routes/solicitudes.routes.js";
 import paquetesRoutes from "../routes/paquetes.routes.js";
 import eventosRoutes from "../routes/eventos.routes.js";
+import solicitudesRoute from "../routes/solicitudes.routes.js"
+import coctelesRouter from "../routes/cocteles.routes.js"
 
 
 const app = express();
@@ -24,6 +26,8 @@ app.use("/auth", authRoute);
 app.use("/solicitudes", solicitudesRoute);
 app.use("/paquetes", paquetesRoutes);
 app.use("/eventos", eventosRoutes);
+app.use("/solicitud", solicitudesRoute);
+app.use("/cocteles", coctelesRouter);
 
 
 // Ruta base
