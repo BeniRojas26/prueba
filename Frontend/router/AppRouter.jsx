@@ -3,6 +3,7 @@ import Login from "../src/pages/Login/Login.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import Cliente from "../src/pages/Admin/Clientes/Clientes.jsx"
 import Dashboard from "../src/pages/Admin/Dashboard/Dashboard.jsx"
+import Eventos from "../src/pages/Admin/Eventos/Eventos.jsx"
 
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -28,8 +29,9 @@ export default function AppRouter(){
                         </ProtectedRoute>
                     }
                 />
-                <Route path="/cliente" element={<Cliente />}/>
+                <Route path="/cliente" element={<Cliente />}/>por
                 <Route path="/dashboard" element={<Dashboard />}/>
+                <Route path="/admin/eventos" element={<Eventos />} />
 
             </Routes>
 
