@@ -1,8 +1,64 @@
-import './Login.css';
-import logo from '../../assets/images/logo.png';
-import loginImage from '../../assets/images/login-image.jpg';
+import "./Login.css";
+import logo from "../../../assets/images/logo.png";
+import loginImage from "../../../assets/images/login-image.jpg";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
+    const [usuario, setUsuario] = useState("");
+    const [contraseña, setContraseña] = useState("");
+
+    const navigate = useNavigate();
+    useEffect(() => {
+        const usuarioGuardado = localStorage.getItem("usuario");
+
+        if(usuarioGuardado){
+            const usuario = JSON.parse(usuarioGuardado);
+
+            if(usuario.rol === "admin"){
+                navigate("/admin", {replace:true});
+            }
+        }
+    })
+
+    const iniciarSesion = async (e) => {
+        e.preventDefault();
+        try{
+            const respuesta = await fetch("http://localhost:4000/auth/login",{
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json" 
+                },
+                body: JSON.stringify({
+                    usuario: usuario,
+                    contraseña: contraseña
+                })
+            }); 
+
+            const data = await respuesta.json();
+            console.log(data);
+
+            if(respuesta.ok){
+                localStorage.setItem(
+                    "token",
+                    data.token
+                );
+                localStorage.setItem(
+                    "usuario",
+                    JSON.stringify(data.usuario)
+                );
+
+                if(data.usuario.rol === "admin"){
+                    navigate("/admin");
+                }
+            }
+        } catch(error){
+            console.error(error);
+        }
+    }
+
+
+
     return (
     <div className="login-page">
     <div className="login-container">
@@ -29,19 +85,24 @@ function Login() {
 
         <div className="login-right">
         <div className="login-card">
-            <img src={logo} alt="Barfest Mixology Logo" className="login-logo" />
+            <img
+            src={logo}
+            alt="Barfest Mixology Logo"
+            className="login-logo"
+            />
 
             <h1>Iniciar Sesion</h1>
             <p className="subtitle">Ingresa para acceder a tu cuenta.</p>
 
-            <form className="login-form">
+            <form className="login-form" onSubmit={iniciarSesion}>
             <div className="input-group">
                 <label htmlFor="email">USUARIO O CORREO ELECTRONICO</label>
                 <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="nombre@ejemplo.com"
+                type="text"
+                id="usuario"
+                value={usuario}
+                onChange={(e) => setUsuario(e.target.value)}
+                placeholder="Ingrese su usuario"
                 />
             </div>
 
@@ -50,7 +111,8 @@ function Login() {
                 <input
                 type="password"
                 id="password"
-                name="password"
+                value={contraseña}
+                onChange={(e) => setContraseña(e.target.value)}
                 placeholder="Ingresa tu contrasena"
                 />
             </div>
@@ -80,9 +142,9 @@ function Login() {
                 Aun no tienes acceso? Tu cuenta sera creada una vez confirmado
                 el anticipo de tu evento.
             </p>
-                <a href="#">Solicitar informacion</a>
+            <a href="#">Solicitar informacion</a>
             </div>
-            </div>
+        </div>
         </div>
     </div>
     </div>

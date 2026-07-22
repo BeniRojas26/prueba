@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import './Clientes.css';
 
+
 const CLIENTES_DATA = [
-  {
+{
     id: 1,
     nombre: 'Juan Pérez',
     email: 'juan@email.com',
@@ -78,6 +79,8 @@ const CLIENTES_DATA = [
 ];
 
 export default function Clientes() {
+
+
   const [searchTerm, setSearchTerm] = useState('');
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [selectedCliente, setSelectedCliente] = useState(null);

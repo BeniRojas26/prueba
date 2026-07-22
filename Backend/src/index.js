@@ -10,7 +10,6 @@ import authRoute from "../routes/auth.routes.js";
 import solicitudesRoute from "../routes/solicitudes.routes.js";
 import paquetesRoutes from "../routes/paquetes.routes.js";
 import eventosRoutes from "../routes/eventos.routes.js";
-import solicitudesRoute from "../routes/solicitudes.routes.js"
 import coctelesRouter from "../routes/cocteles.routes.js"
 
 
