@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 
 export const login = async (req, res) => {
     try{
+        console.log(req.body)
         const {usuario, contraseña} = req.body;
 
         //valida los campos requeridos
