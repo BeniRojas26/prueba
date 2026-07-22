@@ -1,8 +1,8 @@
 import './App.css';
-import Login from './pages/Login/Login';
+import AppRouter from "../router/AppRouter.jsx"
 
-function App() {
-    return <Login />;
+function App(){
+    return <AppRouter />;
 }
 
 export default App;
