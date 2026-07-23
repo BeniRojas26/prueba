@@ -1,6 +1,7 @@
 import React from "react";
 import "./Sidebar.css";
-import logo from "../../assets/images/Logo3.png";
+// Nota: 3 niveles de ../ para salir de src, y extensión .PNG en mayúsculas (o cámbiala a .png)
+import logo from "../../../assets/images/Logo3.PNG";
 
 export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
   const menuItems = [
@@ -18,7 +19,6 @@ export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
 
   return (
     <aside className="sidebar">
-
       {/* Logo */}
       <div className="sidebar-brand">
         <img
@@ -26,7 +26,6 @@ export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
           alt="BarFest Mixology"
           className="sidebar-logo"
         />
-
         <p className="admin-tag">ADMIN PANEL</p>
       </div>
 
@@ -47,24 +46,18 @@ export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
 
       {/* Usuario */}
       <div className="sidebar-footer">
-
         <div className="user-profile">
-
           <div className="avatar-placeholder"></div>
-
           <div className="user-info">
             <span className="user-name">Administrador</span>
             <span className="user-role">Super Admin</span>
           </div>
-
         </div>
 
         <button className="logout-btn">
           🚪 Cerrar sesión
         </button>
-
       </div>
-
     </aside>
   );
 }

@@ -1,3 +1,4 @@
+import Sidebar from "../src/components/Sidebar/Sidebar.jsx";
 import Landing from "../src/pages/Admin/LandingPage/LandingPage.jsx";
 import Login from "../src/pages/Login/Login.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -32,12 +33,13 @@ export default function AppRouter(){
                         </ProtectedRoute>
                     }
                 />
-                <Route path="/admin/cliente" element={<Cliente />}/>por
+                <Route path="/admin/cliente" element={<Cliente />}/>
                 <Route path="/admin/dashboard" element={<Dashboard />}/>
                 <Route path="/admin/eventos" element={<Eventos />} />
                 <Route path="/admin/cotizaciones" element={<Cotizaciones />} /> 
                 <Route path="/admin/cocteles" element={<Cocteles />} />
                 <Route path="/admin/paquetes" element={<Paquetes />} />
+
 
             </Routes>
 
