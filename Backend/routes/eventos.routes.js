@@ -9,7 +9,7 @@ import {
 } from "../controllers/eventos.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
-import { verificarRol } from "../middlewares/role.middlewres.js";
+import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 

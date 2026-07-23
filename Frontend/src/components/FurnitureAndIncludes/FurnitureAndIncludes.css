@@ -1,0 +1,379 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --bg-color: #FAF7F2;
+    --text-dark: #2A2A2A;
+    --text-muted: #777777;
+    --text-gold: #B89357;
+    --tag-orange: #C78345;
+    --border-light: #ECE5DA;
+    --card-bg: #FFFFFF;
+}
+
+.section-wrapper {
+    background-color: var(--bg-color);
+    font-family: var(--font-sans);
+    color: var(--text-dark);
+    overflow: hidden;
+}
+
+/* ==========================================
+   1. SECCIÓN INCLUYE
+   ========================================== */
+.includes-section {
+    padding: 4rem 2rem 2rem 2rem;
+    background-color: #FFFFFF;
+}
+
+.includes-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.includes-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.includes-header h2 {
+    font-family: var(--font-serif);
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin: 0 0 0.4rem 0;
+    color: var(--text-dark);
+}
+
+.includes-header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.includes-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+}
+
+.include-card {
+    background: #FFFFFF;
+    border: 1px solid #F0EAE1;
+    border-radius: 8px;
+    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    transition: transform 0.2s ease;
+}
+
+.include-card:hover {
+    transform: translateY(-3px);
+}
+
+.include-image-wrapper {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+}
+
+.include-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.include-info h3 {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    text-align: center;
+    margin: 0;
+    line-height: 1.3;
+}
+
+/* ==========================================
+   2. SECCIÓN MOBILIARIO (CARRUSEL)
+   ========================================== */
+.furniture-section {
+    padding: 5rem 2rem;
+    background-color: var(--bg-color);
+}
+
+.furniture-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.furniture-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.furniture-icon {
+    margin-bottom: 0.5rem;
+}
+
+.furniture-header h2 {
+    font-family: var(--font-serif);
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin: 0 0 0.2rem 0;
+}
+
+.cat-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+.cat-divider .line {
+    width: 40px;
+    height: 1px;
+    background-color: var(--text-gold);
+}
+
+.cat-text {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--text-gold);
+}
+
+/* CARRUSEL STRUCT */
+.carousel-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 380px;
+}
+
+.carousel-cards-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 1.5rem;
+    position: relative;
+}
+
+.furniture-card {
+    background-color: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    cursor: pointer;
+}
+
+/* Tarjeta activa (Centro) */
+.furniture-card.active-card {
+    width: 580px;
+    height: 340px;
+    z-index: 10;
+    transform: scale(1.05);
+}
+
+/* Tarjetas laterales */
+.furniture-card.side-card {
+    width: 420px;
+    height: 280px;
+    opacity: 0.6;
+    transform: scale(0.9);
+    z-index: 2;
+    filter: blur(0.5px);
+}
+
+.furniture-card.side-card:hover {
+    opacity: 0.8;
+}
+
+.card-image-col {
+    flex: 1.1;
+    overflow: hidden;
+}
+
+.card-image-col img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-content-col {
+    flex: 1;
+    padding: 1.8rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.card-content-col h3 {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    margin: 0 0 0.3rem 0;
+    color: var(--text-dark);
+}
+
+.availability-tag {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--tag-orange);
+    margin-bottom: 0.8rem;
+    display: block;
+}
+
+.description {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0 0 1.2rem 0;
+}
+
+.capacity-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.capacity-info svg {
+    color: var(--text-gold);
+}
+
+/* FLECHAS */
+.nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    color: #555;
+    transition: all 0.2s ease;
+}
+
+.nav-arrow:hover {
+    background: var(--text-dark);
+    color: #FFFFFF;
+    border-color: var(--text-dark);
+}
+
+.nav-arrow.left {
+    left: 0;
+}
+
+.nav-arrow.right {
+    right: 0;
+}
+
+/* DOTS */
+.carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: none;
+    background-color: #DDD4C7;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease;
+}
+
+.dot.active {
+    background-color: var(--text-gold);
+}
+
+/* BOTÓN INFERIOR */
+.furniture-action {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.btn-see-more {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    padding: 0.7rem 2rem;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-dark);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    background-color: #FFFFFF;
+}
+
+.btn-see-more:hover {
+    border-color: var(--text-dark);
+    background-color: var(--text-dark);
+    color: #FFFFFF;
+}
+
+/* ==========================================
+   MEDIA QUERIES (RESPONSIVE)
+   ========================================== */
+@media (max-width: 1024px) {
+    .includes-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .furniture-card.side-card {
+        display: none;
+        /* En pantallas medianas mostramos solo la tarjeta central */
+    }
+
+    .furniture-card.active-card {
+        width: 100%;
+        max-width: 500px;
+        height: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .includes-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .furniture-card.active-card {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .card-image-col {
+        height: 200px;
+    }
+
+    .nav-arrow {
+        display: none;
+        /* En móviles se sugiere usar scroll/swipe táctil o depender de los dots */
+    }
+}

@@ -8,7 +8,7 @@ import {
     aprobarSolicitud
 } from "../controllers/solicitudes.controller.js";
 import { verificarToken } from "../middlewares/auth.middleware.js";
-import { verificarRol } from "../middlewares/role.middlewres.js";
+import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
