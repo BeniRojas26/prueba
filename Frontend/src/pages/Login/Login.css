@@ -1,0 +1,293 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.login-page { /* estilo para a página de login */
+  width:100vw;
+  height:100vh;
+  overflow:hidden;
+  background:#f7f3ef;
+}
+
+.login-container{ /*esto es para el contenedor de la página de login*/
+  width:100vw;
+  height:100vh;
+  display:grid;
+  grid-template-columns: 58% 42%;
+  background:transparent;
+}
+
+.login-left{ /* esto es para la parte izquierda de la página de login */
+  position:relative;
+  width:100%;
+  height:100vh;
+  overflow:hidden;
+}
+
+.login-background-image{ /* esto es para la imagen de fondo de la parte izquierda de la página de login */
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:20% center;
+}
+
+.login-overlay-text { /* esto es para el texto que se muestra sobre la imagen de fondo de la parte izquierda de la página de login */
+  position: absolute;
+  left: 40px;
+  bottom: 40px;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 24px 28px;
+  max-width: 320px;
+}
+
+.welcome-text { /* estilo para el texto de bienvenida que se muestra sobre la imagen de fondo de la parte izquierda de la página de login */
+  font-size: 14px;
+  color: #5a4b3f;
+  margin-bottom: 10px;
+}
+
+.description-text { /* esto es para el texto de descripción que se muestra sobre la imagen de fondo de la parte izquierda de la página de login */
+  font-size: 13px;
+  line-height: 1.6;
+  color: #4f4f4f;
+  margin-bottom: 18px;
+  font-family: Arial, sans-serif;
+}
+
+.features-list { /* estilo para la lista de características que se muestra sobre la imagen de fondo de la parte izquierda de la página de login */
+  list-style: none;
+  padding: 0;
+}
+
+.features-list li { /* estilo para cada elemento de la lista de características que se muestra sobre la imagen de fondo de la parte izquierda de la página de login */
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #6f6257;
+  margin-bottom: 10px;
+  font-family: Arial, sans-serif;
+  position: relative;
+  padding-left: 18px;
+}
+
+.features-list li::before { /* estilo para el icono que se muestra antes de cada elemento de la lista de características */
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: #6f6257;
+  transform: translateY(-50%);
+}
+
+.login-right{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding:0;
+    height:100;
+}
+
+.login-card { /* estilo para la tarjeta de login que se muestra en la parte derecha de la página de login */
+  margin: 0;
+  width: 100%;
+  max-width: 360px;
+  background: #fff;
+  padding: 35px 40px 25px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+
+
+.login-logo{ /* estilo para el logo que se muestra en la tarjeta de login */
+    width: 130px;
+    height: auto;
+    display: block;
+    margin: 0 auto 15px;
+}
+
+.login-card h1{ /* estilo para el título de la tarjeta de login */
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: #2c2c2c;
+}
+
+.welcome-text{ /* estilo para el texto de bienvenida que se muestra en la tarjeta de login */
+  font-family: 'Playfair Display', serif;
+}
+
+.subtitle { /* estilo para el subtítulo de la tarjeta de login */
+  font-size: 13px;
+  color: #8b8178;
+  margin-bottom: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.login-form {
+  text-align: left;
+}
+
+.input-group {
+  margin-bottom: 14px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 10px;
+  color: #8b8178;
+  margin-bottom: 8px;
+  letter-spacing: 0.6px;
+  font-family: Arial, sans-serif;
+}
+
+.input-group input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #ddd4cd;
+  padding: 10px 0;
+  font-size: 14px;
+  background: transparent;
+  outline: none;
+  color: #333;
+  font-family: Arial, sans-serif;
+}
+
+.input-group input::placeholder {
+  color: #c1b7af;
+}
+
+.login-options {
+  margin-top: 6px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: Arial, sans-serif;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #7a726b;
+}
+
+.forgot-password {
+  font-size: 12px;
+  color: #c9a06a;
+  text-decoration: none;
+}
+
+.btn-primary,
+.btn-secondary {
+  width: 100%;
+  height: 42px;
+  border-radius: 4px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: #5e6062;
+  color: white;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: #4f5153;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #5e6062;
+  border: 1px solid #cfc7c0;
+}
+
+.btn-secondary:hover {
+  background: #f4f1ee;
+}
+
+.login-footer {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.login-footer p {
+  font-size: 11px;
+  color: #8b8178;
+  line-height: 1.5;
+  margin-bottom: 8px;
+  font-family: Arial, sans-serif;
+}
+
+.login-footer a {
+  font-size: 12px;
+  color: #d0a16f;
+  text-decoration: none;
+  font-family: Arial, sans-serif;
+}
+
+@media (max-width: 900px) {
+
+  .login-page {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .login-container {
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+  }
+
+  .login-left {
+    height: 300px;
+  }
+
+  .login-right {
+    height: auto;
+    padding: 30px 20px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 360px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .login-left {
+    height: 220px;
+  }
+
+  .login-overlay-text {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    padding: 15px;
+  }
+
+  .login-card {
+    padding: 25px 20px;
+  }
+
+  .login-logo {
+    width: 100px;
+  }
+
+}

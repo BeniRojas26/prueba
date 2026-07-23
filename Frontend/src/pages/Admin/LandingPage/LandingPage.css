@@ -1,0 +1,451 @@
+/* ==========================================
+   ESTILOS DE LA PANTALLA PRINCIPAL (TARJETAS)
+   ========================================== */
+.content-header-main h1 {
+  font-size: 28px;
+  font-family: 'Playfair Display', serif;
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.sections-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.section-card {
+  background-color: #ffffff;
+  border-radius: 24px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-icon {
+  font-size: 18px;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #666666;
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+.card-preview-thumb {
+  height: 140px;
+  border-radius: 12px;
+  background-color: #f0f0f0;
+  background-size: cover;
+  background-position: center;
+  margin-bottom: 20px;
+}
+
+/* Placeholders para simular las miniaturas de tus diseños */
+.banner-thumb {
+  background-image: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=400');
+}
+
+.grid-4-thumb {
+  background-image: url('https://images.unsplash.com/photo-1551024709-8f23befc6f87?q=80&w=400');
+}
+
+.furniture-thumb {
+  background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=400');
+}
+
+.grid-2-thumb {
+  background-image: url('https://images.unsplash.com/photo-1536935338788-846bb9981813?q=80&w=400');
+}
+
+.client-thumb {
+  background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=400');
+}
+
+.contact-list-preview {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+  font-size: 12px;
+  color: #555555;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-edit {
+  background-color: #555555;
+  color: #ffffff;
+  border: none;
+  padding: 10px 0;
+  width: 100%;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-edit:hover {
+  background-color: #333333;
+}
+
+/* Adaptabilidad Responsiva */
+@media (max-width: 1200px) {
+  .sections-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .sections-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  padding: 20px;
+}
+
+/* ==========================================
+    ESTILOS PARA EL EDITOR DE LA LANDING PAGE
+   ========================================== */
+
+.banner-editor {
+  padding: 2rem;
+  background-color: #f8fafc;
+  min-height: 100vh;
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.header-title-area {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.back-arrow {
+  background: #f1f5f9;
+  border: none;
+  font-size: 1.2rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.back-arrow:hover {
+  background: #e2e8f0;
+}
+
+.content-header h1 {
+  font-size: 1.5rem;
+  color: #1e293b;
+  margin: 0;
+}
+
+.content-header .subtitle {
+  color: #64748b;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-cancel {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-save {
+  background: #0f172a;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-save:hover {
+  background: #1e293b;
+}
+
+.status-message {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  border-radius: 8px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-weight: 500;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.editor-panel, .preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.editor-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+}
+
+.editor-card h3 {
+  font-size: 1.1rem;
+  color: #334155;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 0.5rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.3rem;
+}
+
+.form-group input, 
+.form-group textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus, 
+.form-group textarea:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.btn-secondary-sm {
+  background: #f8fafc;
+  border: 1px dashed #94a3b8;
+  color: #475569;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.btn-secondary-sm:hover {
+  background: #f1f5f9;
+  border-color: #64748b;
+}
+
+.btn-icon-delete {
+  background: #fee2e2;
+  color: #991b1b;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-icon-delete:hover {
+  background: #fecaca;
+}
+
+/* ==========================================
+   ESTILOS PARA LOS BOTONES DE DISPOSITIVO (VISTA PREVIA)
+   ========================================== */
+
+.device-toggles {
+  display: flex;
+  gap: 0.5rem;
+  background: #f1f5f9;
+  padding: 0.25rem;
+  border-radius: 8px;
+}
+
+.btn-device {
+  background: transparent;
+  border: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-device:hover {
+  background-color: #e2e8f0;
+}
+
+.btn-device.active {
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================
+   CORRECCIÓN DE CAMPOS DE TEXTO (MODO CLARO)
+   ========================================== */
+
+.editor-card input[type="text"],
+.editor-card input[type="email"],
+.editor-card textarea {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.editor-card input[type="text"]:focus,
+.editor-card input[type="email"]:focus,
+.editor-card textarea:focus {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1) !important;
+}
+
+/* Mockup de Vista Previa con soporte para imagen de fondo */
+.live-preview-container {
+  background-color: #1e293b;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 8px;
+  padding: 1.5rem;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.live-preview-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  z-index: 1;
+}
+
+.desktop-mockup {
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.mockup-hero-content {
+  text-align: center;
+  color: white;
+}
+
+.mockup-tag {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.mockup-title {
+  font-size: 1.5rem;
+  margin: 0.75rem 0;
+  font-weight: 700;
+}
+
+.mockup-desc {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  margin-bottom: 1rem;
+}
+
+.mockup-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.mockup-btn-primary {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.mockup-btn-secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}

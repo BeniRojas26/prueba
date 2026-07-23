@@ -1,0 +1,415 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap');
+
+/* ==========================================
+   1. CONTENEDOR PRINCIPAL Y SECCIÓN
+   ========================================== */
+.catalog {
+  background-color: #faf6f0;
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px 20px 60px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Montserrat', sans-serif;
+  color: #2b2b2b;
+  position: relative;
+  box-sizing: border-box;
+  /* Evita que elementos hijos con posicionamiento absoluto se salgan del flujo de la página */
+  contain: layout; 
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  letter-spacing: 2px;
+  font-weight: 500;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.header .subtitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-style: italic;
+  color: #4a4a4a;
+}
+
+/* ==========================================
+   2. FILTROS / CATEGORÍAS
+   ========================================== */
+.filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.filter-btn {
+  background: transparent;
+  border: 1px solid #dcd3c8;
+  border-radius: 20px;
+  padding: 6px 20px;
+  font-size: 0.85rem;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+  background-color: #616161;
+  color: #ffffff;
+  border-color: #616161;
+}
+
+/* ==========================================
+   3. SLIDER Y ESTRUCTURA DE TARJETAS 3D
+   ========================================== */
+.slider-container {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  height: 480px; /* Altura contenida para no invadir secciones inferiores */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.cards-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1000px;
+}
+
+/* Estilo base de cada tarjeta */
+.card {
+  position: absolute;
+  width: 260px;
+  height: 420px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  box-sizing: border-box;
+}
+
+/* Imagen del coctel */
+.img-container {
+  height: 180px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.img-container img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Contenido de la tarjeta */
+.card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  flex-grow: 1;
+}
+
+.ingredients {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  color: #333;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  margin: 0 0 8px 0;
+  letter-spacing: 1px;
+}
+
+.description {
+  font-size: 0.72rem;
+  color: #666;
+  line-height: 1.3;
+  margin: 0 0 12px 0;
+}
+
+/* Etiquetas (MEDIUM, PREMIUM) */
+.tags {
+  display: flex;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 0.65rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.tag.medium {
+  background-color: #f7f1e5;
+  color: #8c7b60;
+}
+
+.tag.premium {
+  background-color: #fce8e6;
+  color: #a86b62;
+}
+
+/* ==========================================
+   4. POSICIONAMIENTO EN CAPAS (COVERFLOW)
+   ========================================== */
+.card.center {
+  transform: translateX(0) scale(1.15);
+  z-index: 5;
+  opacity: 1;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+.card.left-1 {
+  transform: translateX(-160px) scale(0.92);
+  z-index: 4;
+  opacity: 0.9;
+}
+
+.card.right-1 {
+  transform: translateX(160px) scale(0.92);
+  z-index: 4;
+  opacity: 0.9;
+}
+
+.card.left-2 {
+  transform: translateX(-300px) scale(0.78);
+  z-index: 3;
+  opacity: 0.7;
+}
+
+.card.right-2 {
+  transform: translateX(300px) scale(0.78);
+  z-index: 3;
+  opacity: 0.7;
+}
+
+.card.hidden {
+  transform: translateX(0) scale(0.5);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ==========================================
+   5. FLECHAS Y DOTS
+   ========================================== */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #bfa175;
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.arrow:hover {
+  transform: translateY(-50%) scale(1.08);
+}
+
+.arrow.left {
+  left: 20px;
+}
+
+.arrow.right {
+  right: 20px;
+}
+
+.dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #dcd3c8;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.dot.active {
+  background-color: #bfa175;
+  transform: scale(1.2);
+}
+
+/* ==========================================
+   6. RESPONSIVE / MÓVILES
+   ========================================== */
+@media (max-width: 768px) {
+  .catalog {
+    padding: 25px 15px 40px 15px;
+  }
+
+  .header h2 {
+    font-size: 1.6rem;
+  }
+
+  .header .subtitle {
+    font-size: 1.1rem;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn {
+    white-space: nowrap;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+  }
+
+  .slider-container {
+    height: 440px;
+  }
+
+  .card {
+    width: 230px;
+    height: 390px;
+    padding: 16px;
+  }
+
+  .card.left-1 {
+    transform: translateX(-110px) scale(0.88);
+  }
+
+  .card.right-1 {
+    transform: translateX(110px) scale(0.88);
+  }
+
+  .card.left-2 {
+    transform: translateX(-190px) scale(0.72);
+  }
+
+  .card.right-2 {
+    transform: translateX(190px) scale(0.72);
+  }
+
+  .arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .arrow.left {
+    left: 5px;
+  }
+
+  .arrow.right {
+    right: 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header h2 {
+    font-size: 1.3rem;
+  }
+
+  .slider-container {
+    height: 410px;
+  }
+
+  .card {
+    width: 210px;
+    height: 370px;
+    padding: 14px;
+  }
+
+  .img-container {
+    height: 140px;
+  }
+
+  .ingredients {
+    font-size: 0.58rem;
+  }
+
+  .card h3 {
+    font-size: 0.95rem;
+  }
+
+  .description {
+    font-size: 0.68rem;
+  }
+
+  .card.left-2,
+  .card.right-2 {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card.left-1 {
+    transform: translateX(-75px) scale(0.82);
+    opacity: 0.4;
+  }
+
+  .card.right-1 {
+    transform: translateX(75px) scale(0.82);
+    opacity: 0.4;
+  }
+
+  .card.center {
+    transform: translateX(0) scale(1.05);
+  }
+
+  .arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 0.85rem;
+  }
+}

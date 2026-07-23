@@ -1,0 +1,118 @@
+import AdminLanding from "../src/pages/Admin/LandingPage/LandingPage.jsx";
+import Login from "../src/pages/Login/Login.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+
+import Clientes from "../src/pages/Admin/Clientes/Clientes.jsx";
+import Dashboard from "../src/pages/Admin/Dashboard/Dashboard.jsx";
+import Eventos from "../src/pages/Admin/Eventos/Eventos.jsx";
+import Cotizaciones from "../src/pages/Admin/Cotizaciones/Cotizaciones.jsx";
+import Cocteles from "../src/pages/Admin/Cocteles/Cocteles.jsx";
+import Paquetes from "../src/pages/Admin/Paquetes/Paquetes.jsx";
+
+import LandingPage from "../src/pages/landingPage/LandingPage.jsx";
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+
+export default function AppRouter() {
+
+    return (
+        <BrowserRouter>
+
+            <Routes>
+
+                {/* Página pública */}
+                <Route 
+                    path="/" 
+                    element={<LandingPage />} 
+                />
+
+
+                {/* Login */}
+                <Route 
+                    path="/login" 
+                    element={<Login />} 
+                />
+
+
+                {/* Panel administrador */}
+                <Route 
+                    path="/admin"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <AdminLanding />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* Dashboard */}
+                <Route 
+                    path="/admin/dashboard"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Dashboard />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* Clientes */}
+                <Route 
+                    path="/admin/clientes"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Clientes />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* Eventos */}
+                <Route 
+                    path="/admin/eventos"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Eventos />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* Cotizaciones */}
+                <Route 
+                    path="/admin/cotizaciones"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Cotizaciones />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* Cocteles */}
+                <Route 
+                    path="/admin/cocteles"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Cocteles />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* Paquetes */}
+                <Route 
+                    path="/admin/paquetes"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Paquetes />
+                        </ProtectedRoute>
+                    }
+                />
+
+            </Routes>
+
+        </BrowserRouter>
+    );
+}

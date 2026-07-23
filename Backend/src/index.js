@@ -7,7 +7,11 @@ import morgan from "morgan";
 
 import clientesRoute from "../routes/clientes.routes.js";
 import authRoute from "../routes/auth.routes.js";
-
+import solicitudesRoute from "../routes/solicitudes.routes.js";
+import paquetesRoutes from "../routes/paquetes.routes.js";
+import eventosRoutes from "../routes/eventos.routes.js";
+import coctelesRouter from "../routes/cocteles.routes.js";
+import heroRoutes from "../routes/landing/hero.routes.js";
 
 const app = express();
 
@@ -15,14 +19,18 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
-//Rutas
+app.use("/uploads", express.static("uploads"));
+
+app.use("/api/landing/hero", heroRoutes);
 app.use("/clientes", clientesRoute);
 app.use("/auth", authRoute);
+app.use("/solicitudes", solicitudesRoute);
+app.use("/paquetes", paquetesRoutes);
+app.use("/eventos", eventosRoutes);
+app.use("/cocteles", coctelesRouter);
 
-
-// Ruta base
 app.get("/", (req, res) => {
-    res.send("Backend de barfest funcionando");
+    res.send("Backend de Barfest funcionando");
 });
 
 const PORT = process.env.PORT || 4000;

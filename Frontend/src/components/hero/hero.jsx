@@ -1,0 +1,353 @@
+import React, { useState, useEffect } from "react";
+import "./hero.css";
+
+// SVG Icons
+const CocktailIcon = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M8 22h8" />
+    <path d="M12 11v11" />
+    <path d="m19 3-7 8-7-8Z" />
+    <path d="M12 3v3" />
+  </svg>
+);
+
+const GlassIcon = () => (
+  <svg
+    width="24"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M8 22h8" />
+    <path d="M12 15v7" />
+    <path d="M6 3h12l-1 8a5 5 0 0 1-5 4h0a5 5 0 0 1-5-4Z" />
+  </svg>
+);
+
+const CubasIcon = () => (
+  <svg
+    width="24"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M7 3h10l-1 18H8L7 3z" />
+    <path d="M6 7h12" />
+    <path d="M9 12h6" />
+  </svg>
+);
+
+const ShotsIcon = () => (
+  <svg
+    width="24"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M6 4h12l-1.5 16h-9L6 4z" />
+    <path d="M7 9h10" />
+  </svg>
+);
+
+const CarajilloIcon = () => (
+  <svg
+    width="28"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="5" y="4" width="11" height="16" rx="2" />
+    <path d="M16 8h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3" />
+    <path d="M8 2v2" />
+    <path d="M13 2v2" />
+  </svg>
+);
+
+const LocationPinIcon = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+const ChurchIcon = () => (
+  <svg
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#B89357"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 2v4M10 4h4" />
+    <path d="M4 22V10l8-4 8 4v12H4z" />
+    <path d="M10 22v-5a2 2 0 0 1 4 0v5" />
+  </svg>
+);
+
+const MenuIcon = () => (
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <line x1="3" y1="12" x2="21" y2="12" />
+    <line x1="3" y1="6" x2="21" y2="6" />
+    <line x1="3" y1="18" x2="21" y2="18" />
+  </svg>
+);
+
+export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
+  const [activeSection, setActiveSection] = useState("#inicio");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroData, setHeroData] = useState({
+    title: "",
+    subtitle: "",
+    button_text: "",
+    button_link: "",
+    bg_image_url: "",
+    highlights: [],
+    stats: [],
+  });
+  useEffect(() => {
+    fetch("http://localhost:4000/api/landing/hero")
+      .then((res) => res.json())
+      .then((data) => {
+        console.log(data);
+
+        setHeroData(data);
+      })
+      .catch((error) => {
+        console.log("Error cargando hero:", error);
+      });
+  }, []);
+
+  const handleNav = (target, e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setMobileMenuOpen(false);
+
+    if (target.startsWith("#")) {
+      setActiveSection(target);
+      const el = document.querySelector(target);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+
+    if (target === "/cotizador" && onCotizar) return onCotizar();
+    if (target === "/cocteles" && onCocteles) return onCocteles();
+    if (target === "/login" && onLogin) return onLogin();
+    if (onNavigate) return onNavigate(target);
+  };
+
+  return (
+    <div className="hero-wrapper">
+      {/* NAVBAR */}
+      <header className="hero-navbar">
+        <div className="navbar-logo" onClick={(e) => handleNav("#inicio", e)}>
+          <div className="logo-icon">
+            <CocktailIcon />
+          </div>
+          <div className="logo-text">
+            <span className="brand-title">BARFEST</span>
+            <span className="brand-subtitle">MIXOLOGY</span>
+          </div>
+        </div>
+
+        <nav className={`navbar-links ${mobileMenuOpen ? "open" : ""}`}>
+          {[
+            { id: "#inicio", label: "INICIO" },
+            { id: "#calidades", label: "CALIDADES" },
+            { id: "#modalidades", label: "MODALIDADES" },
+            { id: "#cocteles", label: "CÓCTELES" },
+            { id: "#mobiliario", label: "MOBILIARIO" },
+            { id: "#eventos", label: "EVENTOS" },
+            { id: "#contacto", label: "CONTACTO" },
+          ].map((link) => (
+            <a
+              key={link.id}
+              href={link.id}
+              className={activeSection === link.id ? "active" : ""}
+              onClick={(e) => handleNav(link.id, e)}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="navbar-actions">
+          <button className="btn-link" onClick={(e) => handleNav("/login", e)}>
+            INICIAR SESIÓN
+          </button>
+          <button
+            className="btn-navbar-cotizar"
+            onClick={(e) => handleNav("/cotizador", e)}
+          >
+            COTIZAR EVENTO <CocktailIcon />
+          </button>
+          <button
+            className="mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Abrir menú"
+          >
+            <MenuIcon />
+          </button>
+        </div>
+      </header>
+
+      {/* HERO SECTION */}
+      <section className="hero" id="inicio">
+        <div
+          className="hero-bg-image"
+          style={{
+            backgroundImage: `url(${heroData.bg_image_url})`,
+          }}
+        />{" "}
+        <div className="hero-overlay" />
+        <div className="hero-container">
+          <div className="hero-content">
+            <div className="hero-tag">
+              <span className="tag-icon">🍸</span>
+              <span className="tag-text">{heroData.subtitle}</span>
+            </div>
+
+            <h1 className="hero-title">{heroData.title}</h1>
+
+            <div className="hero-buttons">
+              <button
+                className="btn-primary"
+                onClick={(e) => handleNav("/cotizador", e)}
+              >
+                {heroData.button_text} <CocktailIcon />
+              </button>
+
+              <button
+                className="btn-secondary"
+                onClick={(e) => handleNav("/cocteles", e)}
+              >
+                VER CÓCTELES
+              </button>
+            </div>
+
+            <div className="hero-stats">
+              {heroData.stats?.map((stat, index) => (
+                <React.Fragment key={stat.id || index}>
+                  <div className="stat-item">
+                    <h2 className="stat-number">{stat.number}</h2>
+
+                    <span className="stat-label">{stat.label}</span>
+                  </div>
+
+                  {index !== heroData.stats.length - 1 && (
+                    <div className="stat-divider" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SERVICES BAR */}
+      {/* SERVICES BAR */}
+      <section className="services-icon-bar">
+        <div className="services-container">
+          {heroData.highlights?.map((item, index) => (
+            <div className="service-card" key={item.id || index}>
+              <div className="service-icon">{item.icon}</div>
+
+              <div className="service-info">
+                <h4>{item.title}</h4>
+                <p>{item.subtitle}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* COVERAGE BAR */}
+      <section className="coverage-bar">
+        <div className="coverage-container">
+          <div className="coverage-group active-coverage">
+            <div className="coverage-header">
+              <LocationPinIcon />
+              <span>COBERTURA</span>
+            </div>
+            <div className="cities-list">
+              {[
+                "Puebla",
+                "San Andrés Cholula",
+                "San Pedro Cholula",
+                "Atlixco",
+                "Tlaxcala",
+              ].map((city) => (
+                <div className="city-item" key={city}>
+                  <ChurchIcon />
+                  <span>{city}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="coverage-vertical-divider" />
+
+          <div className="coverage-group upcoming-coverage">
+            <div className="coverage-header upcoming">
+              <span>✦ PRÓXIMAMENTE</span>
+            </div>
+            <div className="cities-list">
+              {["Querétaro", "CDMX"].map((city) => (
+                <div className="city-item" key={city}>
+                  <ChurchIcon />
+                  <span>{city}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
