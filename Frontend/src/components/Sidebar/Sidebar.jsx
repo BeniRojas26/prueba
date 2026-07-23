@@ -1,32 +1,43 @@
 import React from "react";
 import "./Sidebar.css";
-import logo from "../../assets/images/Logo3.png";
+import logo from "../../../assets/images/Logo3.PNG";
+import { useNavigate, useLocation } from "react-router-dom";
 
-export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
+export default function Sidebar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Obtener datos del usuario guardados en el login (con fallback por si no existe)
+  const usuarioGuardado = JSON.parse(localStorage.getItem("usuario")) || {};
+
   const menuItems = [
-    { id: "landing", label: "Landing Page" },
-    { id: "dashboard", label: "Dashboard" },
-    { id: "clientes", label: "Clientes" },
-    { id: "eventos", label: "Eventos" },
-    { id: "cotizaciones", label: "Cotizaciones" },
-    { id: "cocteles", label: "Cocteles" },
-    { id: "paquetes", label: "Paquetes" },
-    { id: "encuestas", label: "Encuestas" },
-    { id: "reportes", label: "Reportes" },
-    { id: "configuracion", label: "Configuración" },
+    { label: "Landing Page", path: "/admin" },
+    { label: "Dashboard", path: "/dashboard" },
+    { label: "Clientes", path: "/cliente" },
+    { label: "Eventos", path: "/eventos" },
+    { label: "Cotizaciones", path: "/cotizaciones" },
+    { label: "Cocteles", path: "/cocteles" },
+    { label: "Paquetes", path: "/paquetes" },
+    { label: "Encuestas", path: "/encuestas" },
+    { label: "Reportes", path: "/reportes" },
+    { label: "Configuración", path: "/configuracion" },
   ];
+
+  // Función para cerrar sesión
+  const handleLogout = () => {
+    // 1. Limpiar token y datos de usuario
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+
+    // 2. Redirigir al login y reemplazar el historial
+    navigate("/login", { replace: true });
+  };
 
   return (
     <aside className="sidebar">
-
       {/* Logo */}
       <div className="sidebar-brand">
-        <img
-          src={logo}
-          alt="BarFest Mixology"
-          className="sidebar-logo"
-        />
-
+        <img src={logo} alt="BarFest Mixology" className="sidebar-logo" />
         <p className="admin-tag">ADMIN PANEL</p>
       </div>
 
@@ -34,11 +45,11 @@ export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
       <nav className="sidebar-menu">
         {menuItems.map((item) => (
           <button
-            key={item.id}
+            key={item.path}
             className={`menu-item ${
-              activeMenu === item.id ? "active" : ""
+              location.pathname === item.path ? "active" : ""
             }`}
-            onClick={() => setActiveMenu && setActiveMenu(item.id)}
+            onClick={() => navigate(item.path)}
           >
             {item.label}
           </button>
@@ -47,24 +58,23 @@ export default function Sidebar({ activeMenu = "landing", setActiveMenu }) {
 
       {/* Usuario */}
       <div className="sidebar-footer">
-
         <div className="user-profile">
-
-          <div className="avatar-placeholder"></div>
-
-          <div className="user-info">
-            <span className="user-name">Administrador</span>
-            <span className="user-role">Super Admin</span>
+          <div className="avatar-placeholder">
+            {/* Inicial del usuario */}
+            {usuarioGuardado.usuario ? usuarioGuardado.usuario.charAt(0).toUpperCase() : "A"}
           </div>
 
+          <div className="user-info">
+            <span className="user-name">{usuarioGuardado.usuario || "Administrador"}</span>
+            <span className="user-role">{usuarioGuardado.rol || "Super Admin"}</span>
+          </div>
         </div>
 
-        <button className="logout-btn">
+        {/* Evento onClick integrado */}
+        <button className="logout-btn" onClick={handleLogout}>
           🚪 Cerrar sesión
         </button>
-
       </div>
-
     </aside>
   );
 }

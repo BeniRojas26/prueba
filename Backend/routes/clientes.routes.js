@@ -1,12 +1,13 @@
 import express from "express";
-import {getClientes,
+import {
+    getClientes,
     getClienteById,
     createCliente,
     updateCliente,
     deleteCliente
 } from "../controllers/clientes.controller.js";
 import { verificarToken } from "../middlewares/auth.middleware.js";
-import { verificarRol } from "../middlewares/role.middlewres.js";
+import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
