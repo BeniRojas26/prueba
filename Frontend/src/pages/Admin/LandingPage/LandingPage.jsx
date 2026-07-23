@@ -259,7 +259,7 @@ export default function LandingPage() {
             className="loading-container"
             style={{ textAlign: "center", padding: "20px" }}
           >
-            <p>🔄 Cargando información...</p>
+            <p>Cargando información...</p>
           </div>
         )}
 
