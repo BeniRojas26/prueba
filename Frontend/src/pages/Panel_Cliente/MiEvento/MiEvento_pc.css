@@ -1,0 +1,263 @@
+/* RESET BÁSICO Y VARIABLES DE COLOR */
+:root {
+  --bg-main: #FAF6F0;
+  --bg-sidebar: #525252;
+  --bg-card: #FFFFFF;
+  --bg-card-highlight: #F5EFE6;
+  --border-color: #E2D7C7;
+  --accent-color: #C19A82;
+  --text-dark: #222222;
+  --text-muted: #888888;
+  --text-green: #2B7A4B;
+  --bg-green: #DDF2E3;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+}
+
+/* 1. LAYOUT PRINCIPAL */
+.layout-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* 2. SIDEBAR */
+.sidebar {
+  width: 250px;
+  background-color: var(--bg-sidebar);
+  color: #FFFFFF;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.logo-box {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 15px;
+  text-align: center;
+  border-radius: 4px;
+}
+
+.logo-title {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 3px;
+  font-size: 14px;
+}
+
+.logo-subtitle {
+  display: block;
+  font-size: 11px;
+  color: #CCC;
+  letter-spacing: 1px;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #DDDDDD;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-item.active {
+  background-color: var(--accent-color);
+  color: #FFFFFF;
+}
+
+/* 3. CONTENIDO PRINCIPAL */
+.main-content {
+  flex: 1;
+  padding: 40px;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ENCABEZADO */
+.page-header h1 {
+  font-family: 'Georgia', serif;
+  font-size: 32px;
+  margin: 0;
+  font-weight: bold;
+}
+
+.page-header p {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+/* ESTILOS DE TARJETAS (CARDS) */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+/* Tarjeta Estado */
+.status-card {
+  background-color: var(--bg-card-highlight);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-info h2 {
+  font-family: 'Georgia', serif;
+  font-size: 20px;
+  margin: 4px 0 0 0;
+}
+
+.badge-confirmed {
+  background-color: var(--bg-green);
+  color: var(--text-green);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+/* Tarjeta Detalles */
+.details-card h3, 
+.contact-card h3, 
+.advisor-card h3 {
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+/* GRILLAS (GRIDS) */
+.grid-2-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 30px;
+}
+
+.gap-md {
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.detail-item div {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-item strong {
+  font-size: 13px;
+  color: var(--text-dark);
+}
+
+.detail-item small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ICONOS CON CONTENEDOR REDONDO */
+.icon-wrapper {
+  background-color: var(--bg-card-highlight);
+  color: #666;
+  padding: 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.simple-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.simple-card .icon-wrapper {
+  border-radius: 8px; /* Cuadrado con bordes suaves para esta sección */
+}
+
+.simple-card strong {
+  display: block;
+  font-size: 16px;
+}
+
+.font-serif {
+  font-family: 'Georgia', serif;
+}
+
+/* INFORMACIÓN DE CONTACTO Y ASESOR */
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.person-row .icon-wrapper {
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.person-details h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.person-details p {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.advisor-icon {
+  color: var(--accent-color) !important;
+}
+
+.advisor-role {
+  color: #555 !important;
+  font-weight: 500;
+}
+
+.advisor-footer {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #F0F0F0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.label {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: block;
+}

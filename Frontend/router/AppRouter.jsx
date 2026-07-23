@@ -9,6 +9,10 @@ import Cotizaciones from "../src/pages/Admin/Cotizaciones/Cotizaciones.jsx";
 import Cocteles from "../src/pages/Admin/Cocteles/Cocteles.jsx";
 import Paquetes from "../src/pages/Admin/Paquetes/Paquetes.jsx";
 
+/**cliente */
+import Logistica from "../src/pages/Panel_Cliente/Logistica/Logistica_pc.jsx";
+
+
 import LandingPage from "../src/pages/landingPage/LandingPage.jsx";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -110,6 +114,15 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
+
+                {/**cliente */}
+                <Route
+                    path="/logistica"
+                    element={
+                        <Logistica />
+                    }
+                    />
+
 
             </Routes>
 
