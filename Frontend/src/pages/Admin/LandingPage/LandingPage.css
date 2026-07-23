@@ -130,7 +130,7 @@
 }
 
 /* ==========================================
-    ESTILOS PARA EL EDITOR DE LA LANDING PAGE
+   ESTILOS PARA EL EDITOR DE LA LANDING PAGE
    ========================================== */
 
 .banner-editor {
@@ -366,19 +366,21 @@
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1) !important;
 }
 
-/* Mockup de Vista Previa con soporte para imagen de fondo */
+/* Mockup de Vista Previa con soporte para imagen de fondo (Actualizado para permitir tamaño completo) */
 .live-preview-container {
   background-color: #1e293b;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   border-radius: 8px;
-  padding: 1.5rem;
-  min-height: 250px;
+  padding: 2.5rem;
+  min-height: 500px; /* <--- Altura generosa para escritorio */
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .live-preview-container::before {
@@ -448,4 +450,187 @@
   padding: 0.4rem 0.8rem;
   border-radius: 4px;
   font-size: 0.8rem;
+}
+
+/* ==========================================
+   ESTILOS PARA LA MODAL / SECCIÓN "AGREGAR DATO"
+   ========================================== */
+
+.modal-agregar-dato {
+  background-color: #ffffff;
+  border-radius: 28px;
+  padding: 2.5rem;
+  max-width: 550px;
+  width: 100%;
+  margin: 2rem auto;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  font-family: var(--font-sans, sans-serif);
+  position: relative;
+}
+
+.modal-header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #222222;
+  margin-bottom: 2rem;
+}
+
+.modal-header-title .back-icon {
+  font-size: 1.4rem;
+  cursor: pointer;
+  color: #222222;
+}
+
+.modal-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.modal-form-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #222222;
+  margin-bottom: 0.5rem;
+}
+
+.modal-textarea {
+  width: 100%;
+  background-color: #e5e5e5 !important;
+  color: #222222 !important;
+  border: none !important;
+  border-radius: 12px;
+  padding: 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  resize: none;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.modal-grid-upload {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.upload-box {
+  background-color: #e5e5e5;
+  border: 2px dashed #b0b0b0;
+  border-radius: 16px;
+  height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.upload-box:hover {
+  background-color: #dedede;
+}
+
+.upload-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.3rem;
+  color: #222222;
+}
+
+.upload-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #222222;
+  margin: 0;
+}
+
+.upload-subtext {
+  font-size: 0.6rem;
+  color: #777777;
+  margin: 2px 0 0 0;
+}
+
+.preview-box {
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  border-radius: 16px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.preview-box-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #222222;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.modal-btn-cancel {
+  flex: 1;
+  background-color: #b0b0b0;
+  color: #222222;
+  border: none;
+  padding: 0.9rem 0;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.modal-btn-cancel:hover {
+  background-color: #9e9e9e;
+}
+
+.modal-btn-submit {
+  flex: 1;
+  background-color: #555555;
+  color: #ffffff;
+  border: none;
+  padding: 0.9rem 0;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.modal-btn-submit:hover {
+  background-color: #333333;
+}
+
+@media (max-width: 576px) {
+  .modal-grid-upload {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-sections{
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.dashboard-sections{
+    width:100%;
 }

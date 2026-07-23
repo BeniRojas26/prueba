@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "./LandingPage.css";
+import "../LandingPage/LandingPage.css";
 import Siderbar from "../../../components/Sidebar/Sidebar.jsx";
 
 const API_BASE_URL = "http://localhost:4000/api";
@@ -630,7 +630,7 @@ export default function LandingPage() {
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                         width: deviceView === "mobile" ? "320px" : "100%",
-                        height: deviceView === "mobile" ? "568px" : "400px",
+                        height: deviceView === "mobile" ? "568px" : "650px",
                         transition: "width 0.3s ease, height 0.3s ease",
                         borderRadius: deviceView === "mobile" ? "24px" : "8px",
                         border:

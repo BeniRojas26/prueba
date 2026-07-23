@@ -179,3 +179,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+}
