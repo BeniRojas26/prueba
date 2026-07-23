@@ -20,7 +20,6 @@ import LandingPage from "../src/pages/landingPage/LandingPage.jsx";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-
 export default function AppRouter() {
 
     return (
@@ -131,12 +130,7 @@ export default function AppRouter() {
                         <Logistica />
                     }
                     />
-
-
-
-
             </Routes>
-
         </BrowserRouter>
     );
 }

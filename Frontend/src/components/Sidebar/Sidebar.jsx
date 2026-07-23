@@ -14,12 +14,12 @@ export default function Sidebar() {
 
   const menuItems = [
     { label: "Landing Page", path: "/admin" },
-    { label: "Dashboard", path: "/dashboard" },
-    { label: "Clientes", path: "/cliente" },
-    { label: "Eventos", path: "/eventos" },
-    { label: "Cotizaciones", path: "/cotizaciones" },
-    { label: "Cocteles", path: "/cocteles" },
-    { label: "Paquetes", path: "/paquetes" },
+    { label: "Dashboard", path: "/admin/dashboard" },
+    { label: "Clientes", path: "/admin/clientes" },
+    { label: "Eventos", path: "/admin/eventos" },
+    { label: "Cotizaciones", path: "/admin/cotizaciones" },
+    { label: "Cocteles", path: "/admin/cocteles" },
+    { label: "Paquetes", path: "/admin/paquetes" },
     { label: "Encuestas", path: "/encuestas" },
     { label: "Reportes", path: "/reportes" },
     { label: "Configuración", path: "/configuracion" },

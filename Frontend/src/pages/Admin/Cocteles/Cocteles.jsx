@@ -1,43 +1,52 @@
-import React, { useState } from 'react';
-import './Cocteles.css';
+import React, { useState, useEffect } from "react";
+import "./Cocteles.css";
+import Sidebar from "../../../components/Sidebar/Sidebar";
 
 const INITIAL_COCTELES = [
   {
     id: 1,
-    nombre: 'TANTITO',
-    ingredientes: 'TEQUILA, NARANJA, LICOR DE CHILES Y LIMÓN',
-    descripcion: 'Es un cóctel de autor con toques cítricos y picantes, caracterizado por su sabor a naranja con un toque de chile.',
-    imagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400',
-    categoria: 'Tequila',
-    estado: 'Activo',
-    paquetes: ['MEDIUM', 'PREMIUM']
+    nombre: "TANTITO",
+    ingredientes: "TEQUILA, NARANJA, LICOR DE CHILES Y LIMÓN",
+    descripcion:
+      "Es un cóctel de autor con toques cítricos y picantes, caracterizado por su sabor a naranja con un toque de chile.",
+    imagen:
+      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400",
+    categoria: "Tequila",
+    estado: "Activo",
+    paquetes: ["MEDIUM", "PREMIUM"],
   },
   {
     id: 2,
-    nombre: 'MARACUZCAL',
-    ingredientes: 'MEZCAL, MARACUYÁ, LIMÓN, TOQUE DE ROMERO Y JAMAICA',
-    descripcion: 'Es un cóctel de autor tropical que combina de forma equilibrada la acidez fresca del maracuyá con las notas ahumadas del mezcal.',
-    imagen: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400',
-    categoria: 'Mezcal',
-    estado: 'Activo',
-    paquetes: ['PREMIUM']
+    nombre: "MARACUZCAL",
+    ingredientes: "MEZCAL, MARACUYÁ, LIMÓN, TOQUE DE ROMERO Y JAMAICA",
+    descripcion:
+      "Es un cóctel de autor tropical que combina de forma equilibrada la acidez fresca del maracuyá con las notas ahumadas del mezcal.",
+    imagen:
+      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
+    categoria: "Mezcal",
+    estado: "Activo",
+    paquetes: ["PREMIUM"],
   },
   {
     id: 3,
-    nombre: 'BERRY FUSSION',
-    ingredientes: 'GINEBRA, FRUTOS ROJOS, TOQUE DE ALBAHACA, AGUA TÓNICA',
-    descripcion: 'Es un cóctel dulce y muy refrescante, donde la acidez de las bayas y el toque herbal de la albahaca realzan los botánicos naturales de la ginebra.',
-    imagen: 'https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&q=80&w=400',
-    categoria: 'Gin',
-    estado: 'Activo',
-    paquetes: ['MEDIUM', 'BASIC', 'PREMIUM', 'DIAMANTE']
-  }
+    nombre: "BERRY FUSSION",
+    ingredientes: "GINEBRA, FRUTOS ROJOS, TOQUE DE ALBAHACA, AGUA TÓNICA",
+    descripcion:
+      "Es un cóctel dulce y muy refrescante, donde la acidez de las bayas y el toque herbal de la albahaca realzan los botánicos naturales de la ginebra.",
+    imagen:
+      "https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&q=80&w=400",
+    categoria: "Gin",
+    estado: "Activo",
+    paquetes: ["MEDIUM", "BASIC", "PREMIUM", "DIAMANTE"],
+  },
 ];
 
 export default function Cocteles() {
+  const [activarMenu, setActivarMenu] = useState("landing");
+
   const [cocteles, setCocteles] = useState(INITIAL_COCTELES);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [categoriaFiltro, setCategoriaFiltro] = useState('Todos');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState("Todos");
 
   // Modales
   const [showAddModal, setShowAddModal] = useState(false);
@@ -47,18 +56,18 @@ export default function Cocteles() {
 
   // Formulario Coctel State
   const [formData, setFormData] = useState({
-    nombre: '',
-    categoria: 'Tequila',
-    estado: 'Activo',
-    descripcion: '',
-    ingredientes: '',
-    paquetes: []
+    nombre: "",
+    categoria: "Tequila",
+    estado: "Activo",
+    descripcion: "",
+    ingredientes: "",
+    paquetes: [],
   });
 
   // Formulario Categoría State
   const [catData, setCatData] = useState({
-    nombre: '',
-    estado: 'Activo'
+    nombre: "",
+    estado: "Activo",
   });
 
   const handleOpenEdit = (coctel) => {
@@ -69,33 +78,41 @@ export default function Cocteles() {
       estado: coctel.estado,
       descripcion: coctel.descripcion,
       ingredientes: coctel.ingredientes,
-      paquetes: coctel.paquetes || []
+      paquetes: coctel.paquetes || [],
     });
     setShowEditModal(true);
   };
 
   const togglePaqueteSelect = (pkg) => {
     if (formData.paquetes.includes(pkg)) {
-      setFormData({ ...formData, paquetes: formData.paquetes.filter(p => p !== pkg) });
+      setFormData({
+        ...formData,
+        paquetes: formData.paquetes.filter((p) => p !== pkg),
+      });
     } else {
       setFormData({ ...formData, paquetes: [...formData.paquetes, pkg] });
     }
   };
 
   const handleDelete = (id) => {
-    if (window.confirm('¿Deseas eliminar este cóctel?')) {
-      setCocteles(cocteles.filter(c => c.id !== id));
+    if (window.confirm("¿Deseas eliminar este cóctel?")) {
+      setCocteles(cocteles.filter((c) => c.id !== id));
     }
   };
 
   const filteredCocteles = cocteles.filter((item) => {
-    const matchesSearch = item.nombre.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoriaFiltro === 'Todos' || item.categoria === categoriaFiltro;
+    const matchesSearch = item.nombre
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      categoriaFiltro === "Todos" || item.categoria === categoriaFiltro;
     return matchesSearch && matchesCategory;
   });
 
   return (
     <div className="cocteles-container">
+      <Siderbar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
+
       {/* HEADER Y BOTONES SUPERIORES */}
       <header className="cocteles-header">
         <div>
@@ -163,8 +180,18 @@ export default function Cocteles() {
         {filteredCocteles.map((coctel) => (
           <div key={coctel.id} className="coctel-card">
             <div className="card-top-icons">
-              <button className="icon-btn" onClick={() => handleOpenEdit(coctel)}>✏️</button>
-              <button className="icon-btn" onClick={() => handleDelete(coctel.id)}>🗑️</button>
+              <button
+                className="icon-btn"
+                onClick={() => handleOpenEdit(coctel)}
+              >
+                ✏️
+              </button>
+              <button
+                className="icon-btn"
+                onClick={() => handleDelete(coctel.id)}
+              >
+                🗑️
+              </button>
             </div>
 
             <div className="coctel-img-wrapper">
@@ -177,11 +204,15 @@ export default function Cocteles() {
               <p className="coctel-description">{coctel.descripcion}</p>
 
               <div className="coctel-badges">
-                {coctel.paquetes && coctel.paquetes.map((pkg) => (
-                  <span key={pkg} className={`pkg-badge badge-${pkg.toLowerCase()}`}>
-                    {pkg}
-                  </span>
-                ))}
+                {coctel.paquetes &&
+                  coctel.paquetes.map((pkg) => (
+                    <span
+                      key={pkg}
+                      className={`pkg-badge badge-${pkg.toLowerCase()}`}
+                    >
+                      {pkg}
+                    </span>
+                  ))}
               </div>
             </div>
           </div>
@@ -193,7 +224,9 @@ export default function Cocteles() {
         <div className="modal-backdrop">
           <div className="modal-content coctel-modal">
             <h2>Agregar Coctel</h2>
-            <p className="modal-sub">Completa la información para agregar un nuevo coctel</p>
+            <p className="modal-sub">
+              Completa la información para agregar un nuevo coctel
+            </p>
 
             <div className="form-row-3">
               <div className="f-group">
@@ -202,11 +235,18 @@ export default function Cocteles() {
               </div>
               <div className="f-group">
                 <label>Categoria</label>
-                <select><option>Gin</option><option>Tequila</option><option>Mezcal</option></select>
+                <select>
+                  <option>Gin</option>
+                  <option>Tequila</option>
+                  <option>Mezcal</option>
+                </select>
               </div>
               <div className="f-group">
                 <label>Estado</label>
-                <select><option>Activo</option><option>Inactivo</option></select>
+                <select>
+                  <option>Activo</option>
+                  <option>Inactivo</option>
+                </select>
               </div>
             </div>
 
@@ -221,29 +261,38 @@ export default function Cocteles() {
               <div className="f-group">
                 <label>Vista previa</label>
                 <div className="preview-box">
-                  <img src="https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&q=80&w=200" alt="Preview" />
+                  <img
+                    src="https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&q=80&w=200"
+                    alt="Preview"
+                  />
                 </div>
               </div>
             </div>
 
             <div className="f-group">
               <label>Descripción del coctel</label>
-              <textarea placeholder="Ej. Infusión botánica de ginebra con pétalos de rosa..." rows="2"></textarea>
+              <textarea
+                placeholder="Ej. Infusión botánica de ginebra con pétalos de rosa..."
+                rows="2"
+              ></textarea>
             </div>
 
             <div className="f-group">
               <label>Ingredientes</label>
-              <input type="text" placeholder="Ej. Ginebra, Frutos rojos, Agua tónica" />
+              <input
+                type="text"
+                placeholder="Ej. Ginebra, Frutos rojos, Agua tónica"
+              />
             </div>
 
             <div className="f-group">
               <label>Paquete</label>
               <div className="modal-packages-selector">
-                {['MEDIUM', 'BASIC', 'PREMIUM', 'DIAMANTE'].map((p) => (
+                {["MEDIUM", "BASIC", "PREMIUM", "DIAMANTE"].map((p) => (
                   <button
                     key={p}
                     type="button"
-                    className={`pkg-select-btn ${formData.paquetes.includes(p) ? 'selected' : ''}`}
+                    className={`pkg-select-btn ${formData.paquetes.includes(p) ? "selected" : ""}`}
                     onClick={() => togglePaqueteSelect(p)}
                   >
                     {p}
@@ -253,8 +302,18 @@ export default function Cocteles() {
             </div>
 
             <div className="modal-buttons">
-              <button className="btn-cancel" onClick={() => setShowAddModal(false)}>Cancelar</button>
-              <button className="btn-save" onClick={() => setShowAddModal(false)}>Agregar coctel</button>
+              <button
+                className="btn-cancel"
+                onClick={() => setShowAddModal(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                className="btn-save"
+                onClick={() => setShowAddModal(false)}
+              >
+                Agregar coctel
+              </button>
             </div>
           </div>
         </div>
@@ -265,7 +324,9 @@ export default function Cocteles() {
         <div className="modal-backdrop">
           <div className="modal-content coctel-modal">
             <h2>Editar Coctel</h2>
-            <p className="modal-sub">Completa la información para editar un coctel</p>
+            <p className="modal-sub">
+              Completa la información para editar un coctel
+            </p>
 
             <div className="form-row-3">
               <div className="f-group">
@@ -273,14 +334,18 @@ export default function Cocteles() {
                 <input
                   type="text"
                   value={formData.nombre}
-                  onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, nombre: e.target.value })
+                  }
                 />
               </div>
               <div className="f-group">
                 <label>Categoria</label>
                 <select
                   value={formData.categoria}
-                  onChange={(e) => setFormData({ ...formData, categoria: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, categoria: e.target.value })
+                  }
                 >
                   <option value="Gin">Gin</option>
                   <option value="Tequila">Tequila</option>
@@ -291,7 +356,9 @@ export default function Cocteles() {
                 <label>Estado</label>
                 <select
                   value={formData.estado}
-                  onChange={(e) => setFormData({ ...formData, estado: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, estado: e.target.value })
+                  }
                 >
                   <option value="Activo">Activo</option>
                   <option value="Inactivo">Inactivo</option>
@@ -319,7 +386,9 @@ export default function Cocteles() {
               <label>Descripción del coctel</label>
               <textarea
                 value={formData.descripcion}
-                onChange={(e) => setFormData({ ...formData, descripcion: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, descripcion: e.target.value })
+                }
                 rows="2"
               ></textarea>
             </div>
@@ -329,18 +398,20 @@ export default function Cocteles() {
               <input
                 type="text"
                 value={formData.ingredientes}
-                onChange={(e) => setFormData({ ...formData, ingredientes: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, ingredientes: e.target.value })
+                }
               />
             </div>
 
             <div className="f-group">
               <label>Paquete</label>
               <div className="modal-packages-selector">
-                {['MEDIUM', 'BASIC', 'PREMIUM', 'DIAMANTE'].map((p) => (
+                {["MEDIUM", "BASIC", "PREMIUM", "DIAMANTE"].map((p) => (
                   <button
                     key={p}
                     type="button"
-                    className={`pkg-select-btn ${formData.paquetes.includes(p) ? 'selected' : ''}`}
+                    className={`pkg-select-btn ${formData.paquetes.includes(p) ? "selected" : ""}`}
                     onClick={() => togglePaqueteSelect(p)}
                   >
                     {p}
@@ -350,8 +421,18 @@ export default function Cocteles() {
             </div>
 
             <div className="modal-buttons">
-              <button className="btn-cancel" onClick={() => setShowEditModal(false)}>Cancelar</button>
-              <button className="btn-save" onClick={() => setShowEditModal(false)}>Guardar Cambios</button>
+              <button
+                className="btn-cancel"
+                onClick={() => setShowEditModal(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                className="btn-save"
+                onClick={() => setShowEditModal(false)}
+              >
+                Guardar Cambios
+              </button>
             </div>
           </div>
         </div>
@@ -362,7 +443,9 @@ export default function Cocteles() {
         <div className="modal-backdrop">
           <div className="modal-content cat-modal">
             <h2>Agregar Categoria</h2>
-            <p className="modal-sub">Completa la información para agregar una nueva categoria</p>
+            <p className="modal-sub">
+              Completa la información para agregar una nueva categoria
+            </p>
 
             <div className="form-row-2">
               <div className="f-group">
@@ -371,14 +454,18 @@ export default function Cocteles() {
                   type="text"
                   placeholder="Ej. Tequila"
                   value={catData.nombre}
-                  onChange={(e) => setCatData({ ...catData, nombre: e.target.value })}
+                  onChange={(e) =>
+                    setCatData({ ...catData, nombre: e.target.value })
+                  }
                 />
               </div>
               <div className="f-group">
                 <label>Estado</label>
                 <select
                   value={catData.estado}
-                  onChange={(e) => setCatData({ ...catData, estado: e.target.value })}
+                  onChange={(e) =>
+                    setCatData({ ...catData, estado: e.target.value })
+                  }
                 >
                   <option value="Activo">Activo</option>
                   <option value="Inactivo">Inactivo</option>
@@ -387,8 +474,18 @@ export default function Cocteles() {
             </div>
 
             <div className="modal-buttons">
-              <button className="btn-cancel" onClick={() => setShowCatModal(false)}>Cancelar</button>
-              <button className="btn-save" onClick={() => setShowCatModal(false)}>Agregar categoria</button>
+              <button
+                className="btn-cancel"
+                onClick={() => setShowCatModal(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                className="btn-save"
+                onClick={() => setShowCatModal(false)}
+              >
+                Agregar categoria
+              </button>
             </div>
           </div>
         </div>
