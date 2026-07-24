@@ -250,3 +250,56 @@
   padding: 6px 0;
   color: #334155;
 }
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-regresar {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  color: #666;
+}
+
+.state-container h4 {
+  margin: 12px 0 4px 0;
+  color: #333;
+  font-size: 1.1rem;
+}
+
+.state-container p {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.no-data-text {
+  padding: 15px;
+  color: #777;
+  font-size: 0.9rem;
+  text-align: center;
+}
