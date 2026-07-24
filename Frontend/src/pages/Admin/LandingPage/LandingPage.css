@@ -641,3 +641,40 @@
   margin: 0 auto;
   padding: 0 16px;
 }
+.dashboard-sections{
+    width:100%;
+}
+/* Asegura que el contenedor general de la derecha ocupe todo el espacio libre y permita crecer */
+.main-content {
+  flex: 1;
+  width: calc(100% - 260px); /* O el ancho fijo que tenga tu Sidebar */
+  padding: 2rem;
+  box-sizing: border-box;
+  overflow-x: hidden; /* Evita desbordamientos horizontales extraños */
+}
+
+/* Corrige la grilla del editor para que respete los límites de la pantalla sin cortarse */
+.editor-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .editor-grid {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/* Asegura que tanto los paneles de formularios como la vista previa se adapten al 100% */
+.editor-panel, 
+.preview-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-width: 0; /* Vital para que los elementos hijos nofuercen un ancho mayor al contenedor */
+  box-sizing: border-box;
+}

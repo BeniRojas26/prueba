@@ -9,8 +9,11 @@ import Clientes from "../src/pages/Admin/Clientes/Clientes.jsx";
 import Dashboard from "../src/pages/Admin/Dashboard/Dashboard.jsx";
 import Eventos from "../src/pages/Admin/Eventos/Eventos.jsx";
 import Cotizaciones from "../src/pages/Admin/Cotizaciones/Cotizaciones.jsx";
-import Cocteles from "../src/pages/Admin/Cocteles/Cocteles.jsx";
+import Cocteles from "../src/pages/Admin/Cocteles/Cocteles.jsx"
 import Paquetes from "../src/pages/Admin/Paquetes/Paquetes.jsx";
+import Encuestas from "../src/pages/Admin/Encuestas/Encuestas.jsx"
+import Reportes from "../src/pages/Admin/Reportes/Reportes.jsx"
+import Configuracion from "../src/pages/Admin/Configuracion/Configuracion.jsx"
 
 /**cliente */
 import Logistica from "../src/pages/Panel_Cliente/Logistica/Logistica_pc.jsx";
@@ -52,11 +55,13 @@ export default function AppRouter() {
                 />
                 <Route path="/admin/cliente" element={<Clientes />}/>
                 <Route path="/admin/dashboard" element={<Dashboard />}/>
-                <Route path="/admin/eventos" element={<Eventos />} />
+                <Route path="/admin/eventos" element={<Eventos />}/>
                 <Route path="/admin/cotizaciones" element={<Cotizaciones />} /> 
-                <Route path="/admin/cocteles" element={<Cocteles />} />
-                <Route path="/admin/paquetes" element={<Paquetes />} />
-
+                <Route path="/admin/cocteles" element={<Cocteles />}/>
+                <Route path="/admin/paquetes" element={<Paquetes />}/>
+                <Route path="/admin/encuestas" element={<Encuestas />}/>
+                <Route path="/admin/reportes" element={<Reportes />}/>
+                <Route path="/admin/configuracion" element={<Configuracion />}/>
 
                 {/* Dashboard */}
                 <Route 

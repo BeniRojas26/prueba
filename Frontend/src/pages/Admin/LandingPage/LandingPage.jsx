@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "../LandingPage/LandingPage.css";
+import "../LandingPage/LandingPage.css"
 import Siderbar from "../../../components/Sidebar/Sidebar.jsx";
 
 const API_BASE_URL = "http://localhost:4000/api";
@@ -435,6 +435,7 @@ export default function LandingPage() {
                 </button>
               </div>
             </header>
+            
 
             {message && <p className="status-message">{message}</p>}
 
@@ -540,7 +541,7 @@ export default function LandingPage() {
                     >
                       <input
                         type="text"
-                        style={{ width: "40px", textAlign: "center" }}
+                        style={{ width: "300px", textAlign: "center" }}
                         value={item.icon || ""}
                         onChange={(e) => {
                           const value = e.target.value;
@@ -591,6 +592,7 @@ export default function LandingPage() {
                   <div
                     className="preview-header"
                     style={{
+                      width: "400px",
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
@@ -629,8 +631,8 @@ export default function LandingPage() {
                           : "none",
                         backgroundSize: "cover",
                         backgroundPosition: "center",
-                        width: deviceView === "mobile" ? "320px" : "100%",
-                        height: deviceView === "mobile" ? "568px" : "650px",
+                        width: deviceView === "mobile" ? "320px" : "500px",
+                        height: deviceView === "mobile" ? "568px" : "450px",
                         transition: "width 0.3s ease, height 0.3s ease",
                         borderRadius: deviceView === "mobile" ? "24px" : "8px",
                         border:
@@ -748,7 +750,7 @@ export default function LandingPage() {
                 backgroundColor: "#fff",
                 padding: "2rem",
                 borderRadius: "16px",
-                width: "450px",
+                width: "650px",
                 maxWidth: "90%",
                 boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
               }}

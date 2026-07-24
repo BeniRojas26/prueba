@@ -298,3 +298,12 @@
 .btn-detalles:hover {
   background: #fefce8;
 }
+
+.admin-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+}

@@ -20,74 +20,6 @@ const CocktailIcon = () => (
   </svg>
 );
 
-const GlassIcon = () => (
-  <svg
-    width="24"
-    height="32"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M8 22h8" />
-    <path d="M12 15v7" />
-    <path d="M6 3h12l-1 8a5 5 0 0 1-5 4h0a5 5 0 0 1-5-4Z" />
-  </svg>
-);
-
-const CubasIcon = () => (
-  <svg
-    width="24"
-    height="32"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M7 3h10l-1 18H8L7 3z" />
-    <path d="M6 7h12" />
-    <path d="M9 12h6" />
-  </svg>
-);
-
-const ShotsIcon = () => (
-  <svg
-    width="24"
-    height="32"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M6 4h12l-1.5 16h-9L6 4z" />
-    <path d="M7 9h10" />
-  </svg>
-);
-
-const CarajilloIcon = () => (
-  <svg
-    width="28"
-    height="32"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <rect x="5" y="4" width="11" height="16" rx="2" />
-    <path d="M16 8h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3" />
-    <path d="M8 2v2" />
-    <path d="M13 2v2" />
-  </svg>
-);
-
 const LocationPinIcon = () => (
   <svg
     width="14"
@@ -150,12 +82,11 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     highlights: [],
     stats: [],
   });
+
   useEffect(() => {
     fetch("http://localhost:4000/api/landing/hero")
       .then((res) => res.json())
       .then((data) => {
-        console.log(data);
-
         setHeroData(data);
       })
       .catch((error) => {
@@ -185,7 +116,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   return (
     <div className="hero-wrapper">
       {/* NAVBAR */}
-      <header className="hero-navbar">
+      <header className="hero-navbar glass-effect">
         <div className="navbar-logo" onClick={(e) => handleNav("#inicio", e)}>
           <div className="logo-icon">
             <CocktailIcon />
@@ -244,7 +175,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
           style={{
             backgroundImage: `url(${heroData.bg_image_url})`,
           }}
-        />{" "}
+        />
         <div className="hero-overlay" />
         <div className="hero-container">
           <div className="hero-content">
@@ -276,7 +207,6 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
                 <React.Fragment key={stat.id || index}>
                   <div className="stat-item">
                     <h2 className="stat-number">{stat.number}</h2>
-
                     <span className="stat-label">{stat.label}</span>
                   </div>
 
@@ -291,13 +221,11 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
       </section>
 
       {/* SERVICES BAR */}
-      {/* SERVICES BAR */}
       <section className="services-icon-bar">
         <div className="services-container">
           {heroData.highlights?.map((item, index) => (
             <div className="service-card" key={item.id || index}>
               <div className="service-icon">{item.icon}</div>
-
               <div className="service-info">
                 <h4>{item.title}</h4>
                 <p>{item.subtitle}</p>

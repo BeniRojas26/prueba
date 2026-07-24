@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "./Packages.css";
+import api from "../../../src/api/axios.js"; // Asegúrate de ajustar esta ruta según la ubicación de tu archivo axios
 
 // SVG Icons
 const SparklesIcon = () => (
@@ -15,41 +16,23 @@ const ArrowRightIcon = () => (
   </svg>
 );
 
-const DEFAULT_PACKAGES = [
-  {
-    id: "basico",
-    name: "Básico",
-    price: "54",
-    button: "COTIZAR AHORA",
-  },
-  {
-    id: "medium",
-    name: "Medium",
-    price: "75",
-    button: "COTIZAR AHORA",
-  },
-  {
-    id: "premium",
-    name: "Premium",
-    price: "111",
-    button: "LO QUIERO",
-    popular: true,
-  },
-  {
-    id: "diamante",
-    name: "Diamante",
-    price: "150",
-    button: "COTIZAR AHORA",
-  },
-  {
-    id: "tailor-made",
-    name: "Tailor-made",
-    custom: true,
-    button: "CONTACTAR",
-  },
-];
+export default function Packages({ onSelectPackage }) {
+  const [packagesList, setPackagesList] = useState([]);
 
-export default function Packages({ packages = DEFAULT_PACKAGES, onSelectPackage }) {
+  // Cargar los paquetes desde la base de datos al montar el componente
+  useEffect(() => {
+    const cargarPaquetesPublicos = async () => {
+      try {
+        const response = await api.get("/paquetes");
+        setPackagesList(response.data);
+      } catch (error) {
+        console.error("Error al cargar los paquetes públicos:", error);
+      }
+    };
+
+    cargarPaquetesPublicos();
+  }, []);
+
   const handleSelect = (pkg) => {
     if (onSelectPackage) {
       onSelectPackage(pkg);
@@ -73,48 +56,51 @@ export default function Packages({ packages = DEFAULT_PACKAGES, onSelectPackage 
 
         {/* TARJETAS DE PAQUETES */}
         <div className="packages-grid">
-          {packages.map((item) => (
-            <article 
-              key={item.id || item.name}
-              className={`package-card ${item.popular ? "popular" : ""} ${item.custom ? "custom-card" : ""}`}
-            >
-              {item.popular && (
-                <div className="popular-badge">
-                  <SparklesIcon />
-                  <span>MÁS POPULAR</span>
-                </div>
-              )}
-
-              <div className="card-body">
-                <h3 className="package-name">{item.name}</h3>
-
-                {item.custom ? (
-                  <div className="price-container custom-price">
-                    <p className="custom-text">
-                      Personaliza tu servicio a la medida
-                    </p>
+          {packagesList.map((item) => {
+            // Evaluamos si es popular (puedes ajustar esta lógica según tus campos en la BD)
+            const isPopular = item.nombre_paquete === "Premium";
+            
+            return (
+              <article 
+                key={item.id_paquete || item.name}
+                className={`package-card ${isPopular ? "popular" : ""}`}
+                // Aplicamos opcionalmente el color que viene de la base de datos si tu CSS lo permite
+                style={{ backgroundColor: item.color_tarjeta }}
+              >
+                {isPopular && (
+                  <div className="popular-badge">
+                    <SparklesIcon />
+                    <span>MÁS POPULAR</span>
                   </div>
-                ) : (
+                )}
+
+                <div className="card-body">
+                  <h3 className="package-name">{item.nombre_paquete}</h3>
+
                   <div className="price-container">
                     <span className="price-prefix">DESDE</span>
                     <div className="price-value">
                       <span className="currency">$</span>
-                      <span className="amount">{item.price}</span>
+                      <span className="amount">{item.precio_base}</span>
                     </div>
                     <span className="price-suffix">/ PAX</span>
                   </div>
-                )}
 
-                <button 
-                  className={`btn-package ${item.popular ? "btn-popular" : ""}`}
-                  onClick={() => handleSelect(item)}
-                >
-                  <span>{item.button}</span>
-                  <ArrowRightIcon />
-                </button>
-              </div>
-            </article>
-          ))}
+                  <p className="package-card-desc" style={{ fontSize: "12px", margin: "10px 0", opacity: 0.9 }}>
+                    {item.descripcion}
+                  </p>
+
+                  <button 
+                    className={`btn-package ${isPopular ? "btn-popular" : ""}`}
+                    onClick={() => handleSelect(item)}
+                  >
+                    <span>{isPopular ? "LO QUIERO" : "COTIZAR AHORA"}</span>
+                    <ArrowRightIcon />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
       </div>

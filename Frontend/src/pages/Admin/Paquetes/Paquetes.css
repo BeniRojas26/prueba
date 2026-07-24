@@ -188,3 +188,68 @@
 .main-content {
   flex: 1;
 }
+.paquetes-actions-top {
+  display: flex;
+  justify-content: flex-end;
+  margin: 20px 0;
+}
+
+.btn-crear-paquete {
+  background: #1f2937;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-crear-paquete:hover {
+  background: #111827;
+}
+
+.paquetes-actions-top{
+    display:flex;
+    justify-content:flex-end;
+    margin:20px 0;
+}
+
+.btn-crear-paquete{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    width:450px;
+}
+
+.modal form{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.modal input,
+.modal textarea{
+    padding:10px;
+}
+
+.modal-buttons{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
