@@ -1,208 +1,208 @@
 .admin-container {
-  display: flex;
-  min-height: 100vh;
-  background-color: #f6f5f1 !important;
-  width: 100%;
+    display: flex;
+    min-height: 100vh;
+    background-color: #f6f5f1 !important;
+    width: 100%;
 }
 
 .encuestas-container {
-  flex: 1;
-  padding: 36px 40px;
-  background-color: #f6f5f1 !important;
-  color: #1e242d;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  min-height: 100vh;
-  box-sizing: border-box;
+    flex: 1;
+    padding: 36px 40px;
+    background-color: #f6f5f1 !important;
+    color: #1e242d;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
 /* HEADER */
 .encuestas-header {
-  margin-bottom: 28px;
+    margin-bottom: 28px;
 }
 
 .encuestas-header h1 {
-  font-size: 32px !important;
-  font-weight: 700 !important;
-  color: #1e242d !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  letter-spacing: -0.3px;
+    font-size: 32px !important;
+    font-weight: 700 !important;
+    color: #1e242d !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    letter-spacing: -0.3px;
 }
 
 .encuestas-header .subtitle {
-  color: #717d8a !important;
-  margin-top: 6px !important;
-  margin-bottom: 0 !important;
-  font-size: 14px;
-  font-weight: 400;
+    color: #717d8a !important;
+    margin-top: 6px !important;
+    margin-bottom: 0 !important;
+    font-size: 14px;
+    font-weight: 400;
 }
 
 /* KPIS CALCADOS A OTROS PANELS */
 .encuestas-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
 }
 
 .kpi-card-enc {
-  background: #ffffff !important;
-  border-radius: 16px;
-  padding: 22px 28px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  border: 1px solid rgba(0, 0, 0, 0.03);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    background: #ffffff !important;
+    border-radius: 16px;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
 .kpi-icon-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .kpi-content-enc h2 {
-  margin: 0 !important;
-  font-size: 26px !important;
-  font-weight: 700 !important;
-  color: #1e242d !important;
-  line-height: 1.1;
+    margin: 0 !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    color: #1e242d !important;
+    line-height: 1.1;
 }
 
 .kpi-content-enc p {
-  margin: 4px 0 0 0 !important;
-  font-size: 13px !important;
-  color: #64748b !important;
-  font-weight: 400 !important;
+    margin: 4px 0 0 0 !important;
+    font-size: 13px !important;
+    color: #64748b !important;
+    font-weight: 400 !important;
 }
 
 /* GRID INFERIOR DE PANELES */
 .encuestas-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
 }
 
 .card-panel {
-  background: #ffffff !important;
-  border-radius: 18px;
-  padding: 24px 28px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-  border: 1px solid rgba(0, 0, 0, 0.03);
+    background: #ffffff !important;
+    border-radius: 18px;
+    padding: 24px 28px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.03);
 }
 
 .card-panel h3 {
-  margin: 0 0 20px 0;
-  font-size: 17px;
-  font-weight: 600;
-  color: #1e242d;
+    margin: 0 0 20px 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #1e242d;
 }
 
 /* DISTRIBUCIÓN DE CALIFICACIONES */
 .ratings-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
 }
 
 .rating-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
 .star-label-box {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: 32px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #1e242d;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 32px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e242d;
 }
 
 .progress-bar-bg {
-  flex: 1;
-  height: 8px;
-  background-color: #f1f5f9;
-  border-radius: 10px;
-  overflow: hidden;
+    flex: 1;
+    height: 8px;
+    background-color: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
 }
 
 .progress-bar-fill {
-  height: 100%;
-  background-color: #334155;
-  border-radius: 10px;
+    height: 100%;
+    background-color: #334155;
+    border-radius: 10px;
 }
 
 .count-label {
-  width: 30px;
-  text-align: right;
-  font-size: 13px;
-  color: #64748b;
-  font-weight: 500;
+    width: 30px;
+    text-align: right;
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
 }
 
 /* COMENTARIOS */
 .comments-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .comment-card {
-  background-color: #f8fafc;
-  border-radius: 12px;
-  padding: 16px 18px;
-  border: 1px solid #f1f5f9;
+    background-color: #f8fafc;
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid #f1f5f9;
 }
 
 .comment-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
 }
 
 .comment-header strong {
-  font-size: 14px;
-  color: #1e242d;
-  font-weight: 600;
+    font-size: 14px;
+    color: #1e242d;
+    font-weight: 600;
 }
 
 .stars-row {
-  display: flex;
-  gap: 2px;
+    display: flex;
+    gap: 2px;
 }
 
 .comment-text {
-  margin: 0 0 8px 0;
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
 }
 
 .comment-date {
-  font-size: 11px;
-  color: #94a3b8;
-  font-weight: 500;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 500;
 }
 
 @media (max-width: 900px) {
-  .encuestas-kpis {
+    .encuestas-kpis {
     grid-template-columns: 1fr;
-  }
-  .encuestas-grid {
+    }
+    .encuestas-grid {
     grid-template-columns: 1fr;
-  }
+    }
 }
 
 /* Estilo cuando no existen encuestas en la BD */
 .no-data-text {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 14px;
-  padding: 30px 0;
-  margin: 0;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    padding: 30px 0;
+    margin: 0;
 }
