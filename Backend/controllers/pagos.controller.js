@@ -1,0 +1,233 @@
+import conexion from "../config/database.js";
+
+// GET TODOS LOS PAGOS
+export const getPagos = async (req, res) => {
+
+    try {
+
+        const sql = "SELECT * FROM pagos";
+
+        const [resultado] = await conexion.query(sql);
+
+        return res.status(200).json(resultado);
+
+    } catch(error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+
+    }
+
+};
+
+
+// GET POR ID
+export const getPagoById = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        const sql = `
+            SELECT *
+            FROM pagos
+            WHERE id_pago = ?
+        `;
+
+        const [resultado] = await conexion.query(sql,[id]);
+
+
+        if(resultado.length === 0){
+
+            return res.status(404).json({
+                mensaje:"Pago no encontrado"
+            });
+
+        }
+
+
+        return res.status(200).json(resultado[0]);
+
+
+    } catch(error){
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje:"Error interno en el servidor"
+        });
+
+    }
+
+};
+
+
+// POST CREAR PAGO
+export const createPago = async (req,res)=>{
+
+    try{
+
+        const {
+            id_evento,
+            monto,
+            metodo_pago,
+            concepto,
+            referencia_pago,
+            estado_pago
+        } = req.body;
+
+
+        const sql = `
+            INSERT INTO pagos
+            (
+                id_evento,
+                monto,
+                metodo_pago,
+                concepto,
+                referencia_pago,
+                estado_pago
+            )
+            VALUES (?,?,?,?,?,?)
+        `;
+
+
+        const [resultado] = await conexion.query(sql,[
+            id_evento,
+            monto,
+            metodo_pago,
+            concepto,
+            referencia_pago,
+            estado_pago
+        ]);
+
+
+        return res.status(201).json({
+            mensaje:"Pago creado correctamente",
+            id:resultado.insertId
+        });
+
+
+    }catch(error){
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje:"Error interno en el servidor"
+        });
+
+    }
+
+};
+
+
+// PUT ACTUALIZAR PAGO
+export const updatePago = async(req,res)=>{
+
+    try{
+
+        const {id}=req.params;
+
+
+        const {
+            monto,
+            metodo_pago,
+            concepto,
+            referencia_pago,
+            estado_pago
+        }=req.body;
+
+
+        const sql=`
+            UPDATE pagos
+            SET
+                monto=?,
+                metodo_pago=?,
+                concepto=?,
+                referencia_pago=?,
+                estado_pago=?
+            WHERE id_pago=?
+        `;
+
+
+        const [resultado]=await conexion.query(sql,[
+            monto,
+            metodo_pago,
+            concepto,
+            referencia_pago,
+            estado_pago,
+            id
+        ]);
+
+
+        if(resultado.affectedRows===0){
+
+            return res.status(404).json({
+                mensaje:"Pago no encontrado"
+            });
+
+        }
+
+
+        return res.status(200).json({
+            mensaje:"Pago actualizado correctamente"
+        });
+
+
+    }catch(error){
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje:"Error interno en el servidor"
+        });
+
+    }
+
+};
+
+
+// DELETE ELIMINAR PAGO
+export const deletePago = async(req,res)=>{
+
+    try{
+
+        const {id}=req.params;
+
+
+        const sql=`
+            DELETE FROM pagos
+            WHERE id_pago=?
+        `;
+
+
+        const [resultado]=await conexion.query(sql,[id]);
+
+
+        if(resultado.affectedRows===0){
+
+            return res.status(404).json({
+                mensaje:"Pago no encontrado"
+            });
+
+        }
+
+
+        return res.status(200).json({
+            mensaje:"Pago eliminado correctamente"
+        });
+
+
+    }catch(error){
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje:"Error interno en el servidor"
+        });
+
+    }
+
+};
