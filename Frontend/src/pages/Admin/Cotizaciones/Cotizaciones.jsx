@@ -1,111 +1,88 @@
-import React, { useState } from "react";
-import "./Cotizaciones.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import React, { useState, useEffect } from 'react';
+import './Cotizaciones.css';
+import Sidebar from '../../../components/Sidebar/Sidebar';
+import { 
+  FileText, 
+  Clock, 
+  CheckCircle, 
+  DollarSign, 
+  Search, 
+  Eye, 
+  X, 
+  Gem, 
+  Calendar, 
+  Users, 
+  Check, 
+  Package,
+  Inbox
+} from 'lucide-react';
 
-const COTIZACIONES_DATA = [
-  {
-    id: 1,
-    cliente: "Juan Pérez",
-    verified: false,
-    email: "juan@gmail.com",
-    telefono: "33 1234 5678",
-    evento: "Boda",
-    fechaEvento: "2025-04-15",
-    personas: 150,
-    paquete: "Premium - 6hrs",
-    paqueteBadge: "Premium",
-    estado: "Pendiente",
-    monto: 98500,
-    fechaCreada: "2025-03-01",
-    cardStyle: "gold",
-  },
-  {
-    id: 2,
-    cliente: "Diego Hernández",
-    verified: false,
-    email: "diego@gmail.com",
-    telefono: "33 2345 6789",
-    evento: "Corporativo",
-    fechaEvento: "2025-04-20",
-    personas: 80,
-    paquete: "Medium - 4hrs",
-    paqueteBadge: "Medium",
-    estado: "Contratado",
-    monto: 45000,
-    fechaCreada: "2025-02-19",
-    cardStyle: "gray",
-  },
-  {
-    id: 3,
-    cliente: "Sofía Ramírez",
-    verified: false,
-    email: "sofia@gmail.com",
-    telefono: "33 3456 7890",
-    evento: "XV Años",
-    fechaEvento: "2025-05-10",
-    personas: 200,
-    paquete: "Premium - 6hrs",
-    paqueteBadge: "Premium",
-    estado: "Pendiente",
-    monto: 125000,
-    fechaCreada: "2025-02-27",
-    cardStyle: "gold",
-  },
-  {
-    id: 4,
-    cliente: "Carmen Vega",
-    verified: false,
-    email: "carmen@gmail.com",
-    telefono: "33 5678 9012",
-    evento: "Boda",
-    fechaEvento: "2025-06-20",
-    personas: 180,
-    paquete: "Premium - 7hrs",
-    paqueteBadge: "Premium",
-    estado: "Rechazada",
-    monto: 115000,
-    fechaCreada: "2025-02-28",
-    cardStyle: "gold-dark",
-  },
-  {
-    id: 5,
-    cliente: "Roberto Sánchez",
-    verified: true,
-    email: "roberto@gmail.com",
-    telefono: "33 5678 9012",
-    evento: "Boda",
-    fechaEvento: "2025-06-20",
-    personas: 180,
-    paquete: "Diamante - 7hrs",
-    paqueteBadge: "Diamante",
-    estado: "Pendiente",
-    monto: 115000,
-    fechaCreada: "2025-02-28",
-    cardStyle: "blue",
-  },
+const MESES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
 ];
 
 export default function Cotizaciones() {
-  const [activarMenu, setActivarMenu] = useState("eventos");
+  const [activarMenu, setActivarMenu] = useState("cotizaciones");
+  
+  // ESTADOS DE DATOS REALES DE BD
+  const [cotizaciones, setCotizaciones] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("Todas (5)");
+  // FILTROS Y CONTROLES DE BÚSQUEDA
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('Todas');
+  const [selectedYear, setSelectedYear] = useState('2025');
+  const [selectedMonth, setSelectedMonth] = useState('Agosto');
+
+  // MODAL
   const [showModal, setShowModal] = useState(false);
   const [selectedClientModal, setSelectedClientModal] = useState(null);
 
-  // Filtrado por buscador y tabs
-  const cotizacionesFiltradas = COTIZACIONES_DATA.filter((item) => {
-    const matchesSearch =
-      item.cliente.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.email.toLowerCase().includes(searchTerm.toLowerCase());
+  // CONSUMO DE API / BD
+  useEffect(() => {
+    const fetchCotizaciones = async () => {
+      try {
+        setLoading(true);
+        
+        // AQUÍ CONECTAS CON TU ENDPOINT
+        // const res = await fetch(`http://localhost:5000/api/cotizaciones?year=${selectedYear}&month=${selectedMonth}`);
+        // const data = await res.json();
+        // setCotizaciones(data);
 
-    if (!matchesSearch) return false;
+        // Por ahora inicia en arreglo vacío listo para recibir tus registros reales:
+        setCotizaciones([]);
+      } catch (error) {
+        console.error("Error al obtener cotizaciones de la BD:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    if (activeTab.includes("Nuevas")) return item.estado === "Pendiente";
-    if (activeTab.includes("Contratados")) return item.estado === "Contratado";
-    if (activeTab.includes("Rechazadas")) return item.estado === "Rechazada";
+    fetchCotizaciones();
+  }, [selectedYear, selectedMonth]);
+
+  // FILTRADO DINÁMICO
+  const cotizacionesFiltradas = cotizaciones.filter((item) => {
+    const clienteMatch = item.cliente?.toLowerCase().includes(searchTerm.toLowerCase());
+    const emailMatch = item.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    if (searchTerm && !clienteMatch && !emailMatch) return false;
+
+    if (activeTab === 'Nuevas') return item.estado === 'Pendiente';
+    if (activeTab === 'Contratados') return item.estado === 'Contratado';
+    if (activeTab === 'Rechazadas') return item.estado === 'Rechazada';
+    
     return true;
   });
+
+  // MÉTRICAS CALCULADAS DINÁMICAMENTE
+  const totalCotizaciones = cotizaciones.length;
+  const nuevasCount = cotizaciones.filter(c => c.estado === 'Pendiente').length;
+  const contratadosCount = cotizaciones.filter(c => c.estado === 'Contratado').length;
+  const valorContratadoTotal = cotizaciones
+    .filter(c => c.estado === 'Contratado')
+    .reduce((sum, item) => sum + Number(item.monto || 0), 0);
 
   const handleOpenModal = (item) => {
     setSelectedClientModal(item);
@@ -116,42 +93,50 @@ export default function Cotizaciones() {
     <div className="admin-container">
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
 
-      <div className="cotizaciones-container">
+      <div className="dashboard-content">
         <header className="cotizaciones-header">
           <h1>Cotizaciones</h1>
           <p className="subtitle">Gestión de solicitudes de cotización</p>
         </header>
 
-        {/* TARJETAS DE KPIS SUPERIORES */}
+        {/* TARJETAS KPI (METRICAS EN TIEMPO REAL) */}
         <div className="kpis-grid">
           <div className="kpi-card-c">
-            <div className="kpi-icon-c icon-brown">📄</div>
+            <div className="kpi-icon-c icon-brown">
+              <FileText size={20} color="#ffffff" />
+            </div>
             <div className="kpi-text-c">
-              <h2>4</h2>
+              <h2>{totalCotizaciones}</h2>
               <p>Total</p>
             </div>
           </div>
 
           <div className="kpi-card-c">
-            <div className="kpi-icon-c icon-yellow">⏱️</div>
+            <div className="kpi-icon-c icon-yellow">
+              <Clock size={20} color="#ffffff" />
+            </div>
             <div className="kpi-text-c">
-              <h2>2</h2>
+              <h2>{nuevasCount}</h2>
               <p>Nuevas cotizaciones</p>
             </div>
           </div>
 
           <div className="kpi-card-c">
-            <div className="kpi-icon-c icon-green">✔</div>
+            <div className="kpi-icon-c icon-green">
+              <CheckCircle size={20} color="#ffffff" />
+            </div>
             <div className="kpi-text-c">
-              <h2>1</h2>
+              <h2>{contratadosCount}</h2>
               <p>Contratados</p>
             </div>
           </div>
 
           <div className="kpi-card-c">
-            <div className="kpi-icon-c icon-gray">$</div>
+            <div className="kpi-icon-c icon-gray">
+              <DollarSign size={20} color="#ffffff" />
+            </div>
             <div className="kpi-text-c">
-              <h2>$268,500</h2>
+              <h2>${valorContratadoTotal.toLocaleString()}</h2>
               <p>Valor contratado</p>
             </div>
           </div>
@@ -163,37 +148,47 @@ export default function Cotizaciones() {
             <h3>Lista de Cotizaciones</h3>
 
             <div className="filters-right">
-              <select className="select-dropdown">
-                <option>2025</option>
-                <option>2026</option>
+              <select 
+                className="select-dropdown"
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(e.target.value)}
+              >
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
               </select>
-              <select className="select-dropdown">
-                <option>Agosto</option>
-                <option>Septiembre</option>
+
+              <select 
+                className="select-dropdown"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+              >
+                {MESES.map((mes) => (
+                  <option key={mes} value={mes}>{mes}</option>
+                ))}
               </select>
 
               <div className="tabs-group">
                 {[
-                  "Todas (5)",
-                  "Nuevas (2)",
-                  "Contratados (1)",
-                  "Rechazadas",
+                  { id: 'Todas', label: `Todas (${totalCotizaciones})` },
+                  { id: 'Nuevas', label: `Nuevas (${nuevasCount})` },
+                  { id: 'Contratados', label: `Contratados (${contratadosCount})` },
+                  { id: 'Rechazadas', label: 'Rechazadas' }
                 ].map((tab) => (
                   <button
-                    key={tab}
-                    className={`tab-btn ${activeTab === tab ? "active" : ""}`}
-                    onClick={() => setActiveTab(tab)}
+                    key={tab.id}
+                    className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+                    onClick={() => setActiveTab(tab.id)}
                   >
-                    {tab}
+                    {tab.label}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* BUSCADOR */}
+          {/* BUSCADOR CON ÍCONO SVG RECTIFICADO */}
           <div className="search-input-wrapper">
-            <span className="search-icon-c">🔍</span>
+            <Search className="search-icon-c" size={18} color="#94a3b8" />
             <input
               type="text"
               placeholder="Buscar por cliente o email..."
@@ -202,125 +197,128 @@ export default function Cotizaciones() {
             />
           </div>
 
-          {/* LISTA DE TARJETAS DE COTIZACIÓN */}
-          <div className="cotizaciones-list">
-            {cotizacionesFiltradas.map((item) => (
-              <div
-                key={item.id}
-                className={`cotizacion-card card-${item.cardStyle}`}
-              >
-                <div className="card-info-side">
-                  <div className="client-header-line">
-                    <span className="client-name-title">
-                      {item.cliente}{" "}
-                      {item.verified && <span className="blue-check">✔</span>}
-                    </span>
-                    <span
-                      className={`status-tag tag-${item.estado.toLowerCase()}`}
-                    >
-                      {item.estado}
-                    </span>
-                    <span
-                      className={`package-tag pkg-${item.paqueteBadge.toLowerCase()}`}
-                    >
-                      {item.paqueteBadge} 💎
-                    </span>
+          {/* RENDERING DE ESTADOS (CARGA / VACÍO / REGISTROS) */}
+          {loading ? (
+            <div className="empty-state-box">
+              <p>Cargando información desde la base de datos...</p>
+            </div>
+          ) : cotizacionesFiltradas.length === 0 ? (
+            <div className="empty-state-box">
+              <Inbox size={44} color="#94a3b8" />
+              <h4>No hay cotizaciones para mostrar</h4>
+              <p>Las solicitudes realizadas por clientes aparecerán automáticamente aquí.</p>
+            </div>
+          ) : (
+            <div className="cotizaciones-list">
+              {cotizacionesFiltradas.map((item) => (
+                <div key={item.id || item._id} className={`cotizacion-card card-${item.cardStyle || 'gold'}`}>
+                  <div className="card-info-side">
+                    <div className="client-header-line">
+                      <span className="client-name-title">
+                        {item.cliente}
+                        {item.verified && <Check size={16} color="#2563eb" style={{ marginLeft: 4 }} />}
+                      </span>
+                      
+                      <span className={`status-tag tag-${item.estado?.toLowerCase()}`}>
+                        {item.estado}
+                      </span>
+                      
+                      {item.paqueteBadge && (
+                        <span className={`package-tag pkg-${item.paqueteBadge.toLowerCase()}`}>
+                          {item.paqueteBadge} <Gem size={12} style={{ marginLeft: 4 }} />
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="client-contact">
+                      {item.email} | {item.telefono}
+                    </p>
+
+                    {/* ÍCONOS SVG EN LUGAR DE EMOJIS */}
+                    <div className="event-details-row">
+                      <span><Package size={14} color="#64748b" /> {item.evento}</span>
+                      <span><Calendar size={14} color="#64748b" /> {item.fechaEvento}</span>
+                      <span><Users size={14} color="#64748b" /> {item.personas} Personas</span>
+                      <span>{item.paquete}</span>
+                    </div>
                   </div>
 
-                  <p className="client-contact">
-                    {item.email} | {item.telefono}
-                  </p>
+                  <div className="card-actions-side">
+                    <div className="price-box">
+                      <span className="price-amount">${Number(item.monto || 0).toLocaleString()}</span>
+                      <span className="creation-date">Creada: {item.fechaCreada}</span>
+                    </div>
 
-                  <div className="event-details-row">
-                    <span>📋 {item.evento}</span>
-                    <span>📅 {item.fechaEvento}</span>
-                    <span>👥 {item.personas} Personas</span>
-                    <span>{item.paquete}</span>
+                    <div className="buttons-row">
+                      <button className="action-circle-btn" title="Ver detalle">
+                        <Eye size={16} color="#475569" />
+                      </button>
+
+                      {item.estado === 'Pendiente' && !item.verified && (
+                        <>
+                          <button
+                            className="btn-crear-cuenta"
+                            onClick={() => handleOpenModal(item)}
+                          >
+                            Crear cuenta
+                          </button>
+                          <button className="btn-cancel-red" title="Rechazar">
+                            <X size={16} color="#ffffff" />
+                          </button>
+                        </>
+                      )}
+
+                      {item.verified && (
+                        <>
+                          <button className="btn-check-green" title="Aprobado">
+                            <Check size={16} color="#ffffff" />
+                          </button>
+                          <button className="btn-cancel-red" title="Cancelar">
+                            <X size={16} color="#ffffff" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-
-                <div className="card-actions-side">
-                  <div className="price-box">
-                    <span className="price-amount">
-                      ${item.monto.toLocaleString()}
-                    </span>
-                    <span className="creation-date">
-                      Creada: {item.fechaCreada}
-                    </span>
-                  </div>
-
-                  <div className="buttons-row">
-                    <button className="action-circle-btn">👁️</button>
-
-                    {item.estado === "Pendiente" && !item.verified && (
-                      <>
-                        <button
-                          className="btn-crear-cuenta"
-                          onClick={() => handleOpenModal(item)}
-                        >
-                          Crear cuenta
-                        </button>
-                        <button className="btn-cancel-red">✕</button>
-                      </>
-                    )}
-
-                    {item.verified && (
-                      <>
-                        <button className="btn-check-green">✔</button>
-                        <button className="btn-cancel-red">✕</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* MODAL CREAR CUENTA */}
         {showModal && selectedClientModal && (
-          <div className="modal-overlay">
-            <div className="modal-box">
-              <h3>Crear cuenta</h3>
+          <div className="modal-overlay" onClick={() => setShowModal(false)}>
+            <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header-line">
+                <h3>Crear cuenta</h3>
+                <button className="close-btn" onClick={() => setShowModal(false)}>
+                  <X size={18} />
+                </button>
+              </div>
 
               <div className="form-group">
                 <label>Nombre completo</label>
-                <input
-                  type="text"
-                  defaultValue={selectedClientModal.cliente}
-                  readOnly
-                />
+                <input type="text" defaultValue={selectedClientModal.cliente} readOnly />
               </div>
 
               <div className="form-group">
                 <label>Correo electrónico</label>
-                <input
-                  type="email"
-                  defaultValue={selectedClientModal.email}
-                  readOnly
-                />
+                <input type="email" defaultValue={selectedClientModal.email} readOnly />
               </div>
 
               <div className="form-group">
                 <label>Teléfono</label>
-                <input
-                  type="text"
-                  defaultValue={selectedClientModal.telefono}
-                  readOnly
-                />
+                <input type="text" defaultValue={selectedClientModal.telefono} readOnly />
               </div>
 
               <div className="note-box">
-                <p>
-                  NOTA: El usuario y la contraseña se generarán automáticamente
-                  al crear la cuenta
-                </p>
+                <p>NOTA: El usuario y la contraseña se generarán automáticamente al crear la cuenta</p>
               </div>
 
               <div className="checkbox-group">
                 <label>
-                  <input type="checkbox" defaultChecked /> Enviar credenciales
-                  por correo electrónico.
+                  <input type="checkbox" defaultChecked /> Enviar credenciales por correo electrónico.
                 </label>
                 <label>
                   <input type="checkbox" /> Preparar para WhatsApp.
@@ -328,16 +326,10 @@ export default function Cotizaciones() {
               </div>
 
               <div className="modal-actions">
-                <button
-                  className="btn-modal-cancel"
-                  onClick={() => setShowModal(false)}
-                >
+                <button className="btn-modal-cancel" onClick={() => setShowModal(false)}>
                   Cancelar
                 </button>
-                <button
-                  className="btn-modal-confirm"
-                  onClick={() => setShowModal(false)}
-                >
+                <button className="btn-modal-confirm" onClick={() => setShowModal(false)}>
                   Crear cuenta
                 </button>
               </div>

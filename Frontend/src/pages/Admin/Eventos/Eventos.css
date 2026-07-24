@@ -315,7 +315,7 @@
   background: #fefce8;
 }
 
-<<<<<<< HEAD
+
 .admin-container {
   display: flex;
   min-height: 100vh;
@@ -323,7 +323,8 @@
 
 .main-content {
   flex: 1;
-=======
+}
+
 /* MODAL STYLES */
 .modal-overlay {
   position: fixed;
@@ -437,5 +438,4 @@
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
->>>>>>> aeccab0049d323eda84e5df5b4a3dfb68a6ce271
 }
