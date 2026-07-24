@@ -1,54 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Eventos.css';
 import Sidebar from '../../../components/Sidebar/Sidebar';
-import { Calendar as CalendarIcon, Clock, Users, MapPin, X, ChevronLeft, ChevronRight } from 'lucide-react';
-
-const EVENTOS_DATA = [
-  {
-    id: 1,
-    cliente: 'María García',
-    tipo: 'Boda - paquete Premium',
-    fecha: '2025-03-15',
-    hora: '19:00',
-    personas: 150,
-    ubicacion: 'Jardín Las Palmas',
-    estado: 'Próximo',
-    mapUrl: 'https://via.placeholder.com/400x200/e2e8f0/475569?text=Ubicacion+Jard%C3%ADn+Las+Palmas'
-  },
-  {
-    id: 2,
-    cliente: 'Carlos Rodríguez',
-    tipo: 'Corporativo - Paquete Medium',
-    fecha: '2025-03-18',
-    hora: '18:00',
-    personas: 80,
-    ubicacion: 'Hotel Marriott',
-    estado: 'Próximo',
-    mapUrl: 'https://via.placeholder.com/400x200/e2e8f0/475569?text=Ubicacion+Hotel+Marriott'
-  },
-  {
-    id: 3,
-    cliente: 'Ana López',
-    tipo: 'XV Años - Paquete Premium',
-    fecha: '2025-03-22',
-    hora: '20:00',
-    personas: 200,
-    ubicacion: 'Salón Imperial',
-    estado: 'Próximo',
-    mapUrl: 'https://via.placeholder.com/400x200/e2e8f0/475569?text=Ubicacion+Sal%C3%B3n+Imperial'
-  },
-  {
-    id: 4,
-    cliente: 'Roberto Sánchez',
-    tipo: 'Cumpleaños - Paquete Básico',
-    fecha: '2025-02-28',
-    hora: '17:00',
-    personas: 60,
-    ubicacion: 'Casa Particular',
-    estado: 'Realizado',
-    mapUrl: 'https://via.placeholder.com/400x200/e2e8f0/475569?text=Ubicacion+Casa+Particular'
-  }
-];
+import { 
+  Calendar as CalendarIcon, 
+  Clock, 
+  Users, 
+  MapPin, 
+  X, 
+  ChevronLeft, 
+  ChevronRight,
+  Loader2,
+  CalendarDays
+} from 'lucide-react';
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
@@ -58,11 +21,41 @@ const MESES = [
 export default function Eventos() {
   const [activarMenu, setActivarMenu] = useState("eventos");
   const [filter, setFilter] = useState('Todos');
+  const [eventos, setEventos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   const [selectedEventMap, setSelectedEventMap] = useState(null);
   const [selectedEventDetail, setSelectedEventDetail] = useState(null);
 
-  // Estado para la fecha navegable del calendario (Inicializado en Marzo 2025)
+  // Estado para la fecha navegable del calendario (Inicializado en el mes actual)
   const [currentDate, setCurrentDate] = useState(new Date(2025, 2, 1));
+
+  // Petición a la base de datos / backend
+  useEffect(() => {
+    const fetchEventos = async () => {
+      try {
+        setLoading(true);
+        // Sustituye esta URL por tu endpoint real cuando esté listo (ej. 'http://localhost:5000/api/eventos')
+        const response = await fetch('/api/eventos'); 
+        
+        if (!response.ok) {
+          throw new Error('No se pudieron obtener los eventos.');
+        }
+
+        const data = await response.json();
+        setEventos(data);
+      } catch (err) {
+        console.warn("API en desarrollo. Inicializando con lista de eventos vacía:", err.message);
+        setError(err.message);
+        setEventos([]); // Mantiene la lista vacía mientras se desarrolla la API
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEventos();
+  }, []);
 
   // Funciones de navegación de meses
   const handlePrevMonth = () => {
@@ -84,13 +77,18 @@ export default function Eventos() {
   const emptyDays = Array.from({ length: firstDayIndex }, (_, i) => i);
 
   // Filtrado de la lista inferior
-  const eventosFiltrados = EVENTOS_DATA.filter((ev) => {
+  const eventosFiltrados = eventos.filter((ev) => {
     if (filter === 'Todos') return true;
     if (filter === 'Proximos') return ev.estado === 'Próximo';
     if (filter === 'Relizados') return ev.estado === 'Realizado';
     if (filter === 'Cancelados') return ev.estado === 'Cancelado';
     return true;
   });
+
+  // Cálculo de contadores para las tarjetas KPI
+  const proximosCount = eventos.filter(e => e.estado === 'Próximo').length;
+  const realizadosCount = eventos.filter(e => e.estado === 'Realizado').length;
+  const canceladosCount = eventos.filter(e => e.estado === 'Cancelado').length;
 
   return (
     <div className="admin-container">
@@ -99,7 +97,9 @@ export default function Eventos() {
       <div className="dashboard-content">
         <header className="eventos-header">
           <h1>Eventos</h1>
-          <p className="subtitle">Calendario y gestión de eventos</p>
+          <p className="subtitle">
+            {loading ? 'Cargando calendario y eventos...' : 'Calendario y gestión de eventos'}
+          </p>
         </header>
 
         {/* SECCIÓN SUPERIOR: CALENDARIO Y KPIS */}
@@ -125,15 +125,13 @@ export default function Eventos() {
                 <div key={day} className="day-name">{day}</div>
               ))}
 
-              {/* Días vacíos del inicio del mes */}
               {emptyDays.map((_, i) => (
                 <div key={`empty-${i}`} className="empty-day"></div>
               ))}
 
-              {/* Días con fecha del mes */}
               {daysInMonth.map((day) => {
                 const formattedDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const evento = EVENTOS_DATA.find((e) => e.fecha === formattedDate);
+                const evento = eventos.find((e) => e.fecha === formattedDate);
 
                 return (
                   <div
@@ -144,7 +142,7 @@ export default function Eventos() {
                     <span className="day-number">{day}</span>
                     {evento && (
                       <div className={`event-chip badge-${(evento.estado || 'proximo').toLowerCase()}`}>
-                        {evento.tipo.split('-')[0]}
+                        {evento.tipo ? evento.tipo.split('-')[0] : 'Evento'}
                       </div>
                     )}
                   </div>
@@ -152,13 +150,17 @@ export default function Eventos() {
               })}
             </div>
 
-            {/* POPOVER CON EL MAPA (Al hacer clic en un día del calendario) */}
+            {/* POPOVER CON EL MAPA */}
             {selectedEventMap && (
               <div className="map-popover">
                 <button className="close-popover" onClick={() => setSelectedEventMap(null)}>
                   <X size={16} />
                 </button>
-                <img src={selectedEventMap.mapUrl} alt="Mapa" className="map-img" />
+                {selectedEventMap.mapUrl ? (
+                  <img src={selectedEventMap.mapUrl} alt="Mapa" className="map-img" />
+                ) : (
+                  <div className="no-map-placeholder">Sin ubicación en mapa</div>
+                )}
                 <div className="popover-info">
                   <div>
                     <strong>{selectedEventMap.cliente}</strong>
@@ -173,38 +175,37 @@ export default function Eventos() {
           </div>
 
           {/* CARDS KPIS */}
-<div className="kpi-column">
-  <div className="kpi-card">
-    <div className="kpi-icon icon-green">
-      <CalendarIcon size={22} color="#ffffff" />
-    </div>
-    <div className="kpi-data">
-      <h2>3</h2>
-      <p>Próximos eventos</p>
-    </div>
-  </div>
+          <div className="kpi-column">
+            <div className="kpi-card">
+              <div className="kpi-icon icon-green">
+                <CalendarIcon size={22} color="#ffffff" />
+              </div>
+              <div className="kpi-data">
+                <h2>{loading ? '-' : proximosCount}</h2>
+                <p>Próximos eventos</p>
+              </div>
+            </div>
 
-  <div className="kpi-card">
-    <div className="kpi-icon icon-yellow">
-      <CalendarIcon size={22} color="#ffffff" />
-    </div>
-    <div className="kpi-data">
-      <h2>2</h2>
-      <p>Eventos realizados</p>
-    </div>
-  </div>
+            <div className="kpi-card">
+              <div className="kpi-icon icon-yellow">
+                <CalendarIcon size={22} color="#ffffff" />
+              </div>
+              <div className="kpi-data">
+                <h2>{loading ? '-' : realizadosCount}</h2>
+                <p>Eventos realizados</p>
+              </div>
+            </div>
 
-  <div className="kpi-card">
-    <div className="kpi-icon icon-red">
-      <CalendarIcon size={22} color="#ffffff" />
-    </div>
-    <div className="kpi-data">
-      <h2>1</h2>
-      <p>Eventos cancelados</p>
-    </div>
-  </div>
-</div>
-          
+            <div className="kpi-card">
+              <div className="kpi-icon icon-red">
+                <CalendarIcon size={22} color="#ffffff" />
+              </div>
+              <div className="kpi-data">
+                <h2>{loading ? '-' : canceladosCount}</h2>
+                <p>Eventos cancelados</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* SECCIÓN INFERIOR: LISTA DE EVENTOS */}
@@ -225,33 +226,46 @@ export default function Eventos() {
             </div>
           </div>
 
-          <div className="event-list">
-            {eventosFiltrados.map((item) => (
-              <div key={item.id} className="event-item">
-                <div className="event-main-info">
-                  <div className="client-row">
-                    <strong>{item.cliente}</strong>
-                    <span className={`status-pill pill-${item.estado.toLowerCase()}`}>
-                      {item.estado}
-                    </span>
+          {loading ? (
+            <div className="state-container">
+              <Loader2 className="spinner" size={32} color="#a16207" />
+              <p>Cargando información del servidor...</p>
+            </div>
+          ) : eventosFiltrados.length === 0 ? (
+            <div className="state-container">
+              <CalendarDays size={40} color="#aaa" />
+              <h4>No hay eventos registrados</h4>
+              <p>Los eventos programados o desde la base de datos aparecerán aquí.</p>
+            </div>
+          ) : (
+            <div className="event-list">
+              {eventosFiltrados.map((item) => (
+                <div key={item._id || item.id} className="event-item">
+                  <div className="event-main-info">
+                    <div className="client-row">
+                      <strong>{item.cliente}</strong>
+                      <span className={`status-pill pill-${(item.estado || 'proximo').toLowerCase()}`}>
+                        {item.estado || 'Próximo'}
+                      </span>
+                    </div>
+                    <p className="event-type">{item.tipo}</p>
+                    <div className="event-meta">
+                      <span><CalendarIcon size={14} /> {item.fecha}</span>
+                      <span><Clock size={14} /> {item.hora} hrs</span>
+                      <span><Users size={14} /> {item.personas} personas</span>
+                      <span><MapPin size={14} /> {item.ubicacion}</span>
+                    </div>
                   </div>
-                  <p className="event-type">{item.tipo}</p>
-                  <div className="event-meta">
-                    <span><CalendarIcon size={14} /> {item.fecha}</span>
-                    <span><Clock size={14} /> {item.hora}</span>
-                    <span><Users size={14} /> {item.personas}</span>
-                    <span><MapPin size={14} /> {item.ubicacion}</span>
-                  </div>
+                  <button 
+                    className="btn-detalles"
+                    onClick={() => setSelectedEventDetail(item)}
+                  >
+                    Ver Detalles
+                  </button>
                 </div>
-                <button 
-                  className="btn-detalles"
-                  onClick={() => setSelectedEventDetail(item)}
-                >
-                  Ver Detalles
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -269,8 +283,8 @@ export default function Eventos() {
             <div className="modal-body">
               <div className="modal-section">
                 <h3>{selectedEventDetail.cliente}</h3>
-                <span className={`status-pill pill-${selectedEventDetail.estado.toLowerCase()}`}>
-                  {selectedEventDetail.estado}
+                <span className={`status-pill pill-${(selectedEventDetail.estado || 'proximo').toLowerCase()}`}>
+                  {selectedEventDetail.estado || 'Próximo'}
                 </span>
               </div>
 
@@ -278,7 +292,7 @@ export default function Eventos() {
 
               <div className="modal-grid">
                 <div className="modal-info-item">
-                  <CalendarIcon size={18} color="#007bff" />
+                  <CalendarIcon size={18} color="#a16207" />
                   <div>
                     <label>Fecha</label>
                     <p>{selectedEventDetail.fecha}</p>
@@ -286,7 +300,7 @@ export default function Eventos() {
                 </div>
 
                 <div className="modal-info-item">
-                  <Clock size={18} color="#007bff" />
+                  <Clock size={18} color="#a16207" />
                   <div>
                     <label>Hora</label>
                     <p>{selectedEventDetail.hora} hrs</p>
@@ -294,7 +308,7 @@ export default function Eventos() {
                 </div>
 
                 <div className="modal-info-item">
-                  <Users size={18} color="#007bff" />
+                  <Users size={18} color="#a16207" />
                   <div>
                     <label>Invitados</label>
                     <p>{selectedEventDetail.personas} personas</p>
@@ -302,7 +316,7 @@ export default function Eventos() {
                 </div>
 
                 <div className="modal-info-item">
-                  <MapPin size={18} color="#007bff" />
+                  <MapPin size={18} color="#a16207" />
                   <div>
                     <label>Ubicación</label>
                     <p>{selectedEventDetail.ubicacion}</p>
@@ -312,7 +326,11 @@ export default function Eventos() {
 
               <div className="modal-map-container">
                 <h4>Ubicación en Mapa</h4>
-                <img src={selectedEventDetail.mapUrl} alt="Mapa del evento" className="modal-map-img" />
+                {selectedEventDetail.mapUrl ? (
+                  <img src={selectedEventDetail.mapUrl} alt="Mapa del evento" className="modal-map-img" />
+                ) : (
+                  <div className="no-map-placeholder">Sin mapa registrado</div>
+                )}
               </div>
             </div>
           </div>
