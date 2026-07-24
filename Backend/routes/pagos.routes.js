@@ -1,0 +1,39 @@
+import express from "express";
+
+import {
+    getPagos,
+    getPagoById,
+    createPago,
+    updatePago,
+    deletePago
+} from "../controllers/pagos.controller.js";
+
+
+import { verificarToken } from "../middlewares/auth.middleware.js";
+import { verificarRol } from "../middlewares/role.middlewre.js";
+
+
+const router = express.Router();
+
+
+// Obtener todos
+router.get("/", verificarToken, verificarRol("admin"), getPagos);
+
+
+// Obtener por ID
+router.get("/:id", verificarToken, verificarRol("admin"), getPagoById);
+
+
+// Crear pago
+router.post("/", verificarToken, verificarRol("admin"), createPago);
+
+
+// Actualizar pago
+router.put("/:id", verificarToken, verificarRol("admin"), updatePago);
+
+
+// Eliminar pago
+router.delete("/:id", verificarToken, verificarRol("admin"), deletePago);
+
+
+export default router;
