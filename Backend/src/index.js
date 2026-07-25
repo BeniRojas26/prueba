@@ -14,6 +14,7 @@ import coctelesRouter from "../routes/cocteles.routes.js";
 import heroRoutes from "../routes/landing/hero.routes.js";
 import encuestasRoutes from "../routes/encuestas.routes.js";
 import pagosRoutes from "../routes/pagos.routes.js";
+import ciudadesRoutes from "../routes/ciudades.routes.js";
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use("/eventos", eventosRoutes);
 app.use("/cocteles", coctelesRouter);
 app.use("/api/encuestas", encuestasRoutes);
 app.use("/pagos", pagosRoutes);
+app.use("/api/ciudades", ciudadesRoutes);
 
 app.get("/", (req, res) => {
     res.send("Backend de Barfest funcionando");
