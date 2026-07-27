@@ -1,6 +1,35 @@
 import React, { useState, useEffect } from "react";
 import "../LandingPage/LandingPage.css"
 import Siderbar from "../../../components/Sidebar/Sidebar.jsx";
+import { 
+  // Bebidas y Gastronomía
+  Wine, 
+  GlassWater, 
+  Beer, 
+
+  // UI y Navegación
+  Home, 
+  Building2, 
+  ArrowLeft, 
+  ChevronLeft, 
+  ChevronRight, 
+  X, 
+  Plus, 
+  Trash2, 
+  UploadCloud, 
+  Monitor, 
+  Sparkles, 
+
+  // Contacto y Comunicación
+  Mail, 
+  Phone, 
+  Smartphone, 
+  MessageSquare, 
+  MessageCircle, 
+  Music2, 
+  Share2, 
+  Globe 
+} from "lucide-react";
 
 const API_BASE_URL = "http://localhost:4000/api";
 
@@ -17,7 +46,7 @@ export default function LandingPage() {
   // Estado para controlar el Modal de agregar highlight
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newHighlight, setNewHighlight] = useState({
-    icon: "🍸",
+    icon: "Wine",
     title: "",
     subtitle: "PARA TU EVENTO",
     image_file: null,
@@ -32,10 +61,10 @@ export default function LandingPage() {
     bg_image_url: "",
     bg_file: null,
     highlights: [
-      { id: 1, icon: "🍸", title: "COCTELERÍA", subtitle: "PARA TU EVENTO" },
-      { id: 2, icon: "🥂", title: "BARRA LIBRE", subtitle: "PARA TU EVENTO" },
-      { id: 3, icon: "🥃", title: "SHOTS", subtitle: "PARA TU EVENTO" },
-      { id: 4, icon: "🍺", title: "CERVEZAS", subtitle: "PARA TU EVENTO" },
+      { id: 1, icon: "Wine", title: "COCTELERÍA", subtitle: "PARA TU EVENTO" },
+      { id: 2, icon: "GlassWater", title: "BARRA LIBRE", subtitle: "PARA TU EVENTO" },
+      { id: 3, icon: "Beer", title: "SHOTS", subtitle: "PARA TU EVENTO" },
+      { id: 4, icon: "Sparkles", title: "CERVEZAS", subtitle: "PARA TU EVENTO" },
     ],
     stats: [
       { id: 1, number: "500+", label: "EVENTOS EXITOSOS" },
@@ -156,7 +185,7 @@ export default function LandingPage() {
           bg_file: null,
         }));
 
-        setMessage("✅ Hero actualizado correctamente");
+        setMessage("Hero actualizado correctamente");
 
         await fetchLandingData();
 
@@ -170,7 +199,7 @@ export default function LandingPage() {
       }
     } catch (error) {
       console.error(error);
-      setMessage("❌ Error de conexión");
+      setMessage("Error de conexión");
     }
   };
 
@@ -193,7 +222,7 @@ export default function LandingPage() {
 
   const handleOpenModal = () => {
     setNewHighlight({
-      icon: "🍸",
+      icon: "Wine",
       title: "",
       subtitle: "PARA TU EVENTO",
       image_file: null,
@@ -275,7 +304,7 @@ export default function LandingPage() {
             <div className="sections-grid">
               <div className="section-card">
                 <div className="card-header">
-                  <span className="card-icon">🏠</span>
+                  <span className="card-icon"><Home /></span>
                   <h3>Banner principal</h3>
                 </div>
                 <p className="card-desc">
@@ -296,7 +325,7 @@ export default function LandingPage() {
 
               <div className="section-card">
                 <div className="card-header">
-                  <span className="card-icon">🍸</span>
+                  <span className="card-icon"><Wine /></span>
                   <h3>Modalidades de coctelería</h3>
                 </div>
                 <p className="card-desc">
@@ -313,7 +342,7 @@ export default function LandingPage() {
 
               <div className="section-card">
                 <div className="card-header">
-                  <span className="card-icon">🍸</span>
+                  <span className="card-icon"><GlassWater /></span>
                   <h3>Servicios</h3>
                 </div>
                 <p className="card-desc">
@@ -330,7 +359,7 @@ export default function LandingPage() {
 
               <div className="section-card">
                 <div className="card-header">
-                  <span className="card-icon">🏛️</span>
+                  <span className="card-icon"><Building2 /></span>
                   <h3>Catálogo de mobiliario</h3>
                 </div>
                 <p className="card-desc">
@@ -347,7 +376,7 @@ export default function LandingPage() {
 
               <div className="section-card">
                 <div className="card-header">
-                  <span className="card-icon">💬</span>
+                  <span className="card-icon"><MessageCircle /></span>
                   <h3>Momentos</h3>
                 </div>
                 <p className="card-desc">
@@ -364,7 +393,7 @@ export default function LandingPage() {
 
               <div className="section-card">
                 <div className="card-header">
-                  <span className="card-icon">✉️</span>
+                  <span className="card-icon"><Mail /></span>
                   <h3>Clientes destacados</h3>
                 </div>
                 <p className="card-desc">
@@ -381,18 +410,18 @@ export default function LandingPage() {
 
               <div className="section-card contact-card">
                 <div className="card-header">
-                  <span className="card-icon">✉️</span>
+                  <span className="card-icon"><Mail /></span>
                   <h3>Información de contacto</h3>
                 </div>
                 <p className="card-desc">
                   Edita la información de contacto y redes sociales.
                 </p>
                 <ul className="contact-list-preview">
-                  <li>📱 WhatsApp</li>
-                  <li>✉️ Correo electrónico</li>
-                  <li>📷 Instagram</li>
-                  <li>👍 Facebook</li>
-                  <li>🎵 TikTok</li>
+                  <li><Phone /> WhatsApp</li>
+                  <li><Mail /> Correo electrónico</li>
+                  <li><MessageCircle /> Instagram</li>
+                  <li><Share2 /> Facebook</li>
+                  <li><Globe /> TikTok</li>
                 </ul>
                 <button
                   className="btn-edit"
@@ -572,7 +601,7 @@ export default function LandingPage() {
                         onClick={() => handleRemoveHighlight(item.id)}
                         className="btn-icon-delete"
                       >
-                        🗑️
+                        
                       </button>
                     </div>
                   ))}
