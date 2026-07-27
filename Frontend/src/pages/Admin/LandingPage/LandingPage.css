@@ -334,3 +334,32 @@ div[class*="admin"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* 1. Asegurar que el contenedor padre use el 100% del espacio */
+.landing-container,
+.main-content,
+.paquetes-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 30px !important;
+}
+
+/* 2. FORZAR LAS 3 COLUMNAS COMO EN TU FIGMA */
+.menu-grid,
+.landing-grid,
+.paquetes-grid {
+  display: grid !important;
+  /* Esta línea fuerza a que siempre sean 3 columnas iguales */
+  grid-template-columns: repeat(3, 1fr) !important; 
+  gap: 24px !important;
+  width: 100% !important;
+}
+
+/* 3. Hacer que cada tarjeta se ajuste al ancho de su columna */
+.card-menu,
+.landing-card,
+.paquete-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
