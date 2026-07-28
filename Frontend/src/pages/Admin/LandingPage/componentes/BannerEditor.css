@@ -1,0 +1,446 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+
+/* CONTENEDOR CONTENEDOR PRINCIPAL - ABARCAR TODO EL ESPACIO */
+.banner-editor {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+/* CABECERA */
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  background: #ffffff;
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.header-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-arrow-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  color: #1a1a1a;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.back-arrow-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.serif-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0;
+  color: #111111;
+}
+
+.subtitle {
+  margin: 2px 0 0 0;
+  font-size: 0.85rem;
+  color: #666666;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-cancel {
+  background-color: #e5e5e5;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 24px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #333333;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  background-color: #d8d8d8;
+}
+
+.btn-save {
+  background-color: #2b2b2b;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 24px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-save:hover {
+  background-color: #111111;
+}
+
+/* GRID PRINCIPAL DE DOS COLUMNAS */
+.editor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.editor-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.serif-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  color: #111;
+}
+
+/* FORMULARIOS */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555555;
+  margin-bottom: 6px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group textarea {
+  background-color: #f7f7f8;
+  border: 1px solid #e2e2e4;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: #222;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #111111;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* 1. IMAGEN DE FONDO */
+.bg-image-preview-container {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #ececec;
+  border: 1px dashed #cccccc;
+}
+
+.bg-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-change-image {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease;
+}
+
+.btn-change-image:hover {
+  transform: translateY(-1px);
+}
+
+/* LISTAS DE DATOS Y BOTONES NUEVOS */
+.list-items-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background-color: #f9f9fa;
+  border: 1px solid #ededf0;
+  border-radius: 10px;
+}
+
+.item-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-title-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #333;
+}
+
+.stat-info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.stat-number {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #111;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #666;
+}
+
+.item-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-action-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #666;
+  padding: 6px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.btn-action-icon:hover {
+  background-color: #eaeaea;
+  color: #000;
+}
+
+/* DISEÑO DE BOTONES DE AGREGAR DATO */
+.btn-dark-pill {
+  background-color: #2b2b2b;
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+
+.btn-dark-pill:hover {
+  background-color: #000000;
+  transform: translateY(-1px);
+}
+
+/* 4. VISTA PREVIA Y MOCKUP RESPONSIVO */
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.device-toggles {
+  display: flex;
+  gap: 6px;
+  background-color: #f0f0f0;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.btn-device {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.btn-device.active {
+  background-color: #ffffff;
+  color: #111;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.live-preview-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e9ecef;
+  border-radius: 12px;
+  padding: 1.5rem;
+  min-height: 340px;
+}
+
+/* SIN RECUADRO AZUL - Estilo realista de Banner */
+.mockup-frame {
+  transition: all 0.3s ease;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+  background-color: #1a1a1a !important; /* Forzamos fondo negro de respaldo en lugar del azul */
+}
+
+/* Modifica esta regla en tu CSS para que ocupe el 100% */
+.mockup-frame.desktop {
+    width: 100%;
+    max-width: 100% !important; /* <--- Se quitó los 480px para que ocupe todo el espacio disponible */
+    height: 280px;
+    border-radius: 12px;
+}
+
+.mockup-frame.mobile {
+  width: 220px;
+  height: 380px;
+  border-radius: 24px;
+  border: 6px solid #2b2b2b;
+}
+
+.mockup-hero {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #121212 !important; /* <--- Si no hay imagen subida, el fondo será oscuro y no azul */
+  position: relative;
+}
+
+/* CAPA DE SOMBRA PROFESIONAL (Gradiente en vez de azul plano) */
+.mockup-overlay {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.8) 100%);
+  width: 100%;
+  height: 100%;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.mockup-tagline {
+  font-size: 0.6rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #d4af37; /* Tono dorado elegante */
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.mockup-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  margin: 4px 0 8px 0;
+}
+
+.mockup-desc {
+  font-size: 0.65rem;
+  margin-bottom: 12px;
+  opacity: 0.85;
+  line-height: 1.3;
+}
+
+.mockup-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.mockup-btn-primary {
+  background-color: #c89d35; /* Color corporativo de coctelería */
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.mockup-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+/* En la clase del contenedor donde se inserta la página de Admin */
+.admin-content {
+  flex: 1;
+  width: 100%;
+  max-width: 100% !important; /* Quita el límite centrado */
+  padding: 0;
+}
+
+/* Asegúrate de que esta regla esté en tu CSS global (index.css o App.css) */
+main, .admin-main-container, .admin-content {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1;
+}
