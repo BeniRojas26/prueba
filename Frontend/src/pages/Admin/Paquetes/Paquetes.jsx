@@ -4,19 +4,84 @@ import Sidebar from "../../../components/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
 
 const PAQUETE_COLORES = {
-  Básico: "#ccebc5", 
-  Medium: "#fdf1cc", 
-  Premium: "#f3d1d1", 
-  Diamante: "#c2e7f0", 
-  default: "#ffffff", 
+  Básico: "#ccebc5",
+  Medium: "#fdf1cc",
+  Premium: "#f3d1d1",
+  Diamante: "#c2e7f0",
+  default: "#ffffff",
 };
+
+// Íconos SVG alineados al diseño de Cocteles (Gris)
+const PackageIcon = () => (
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#475569"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="m7.5 4.27 9 5.15" />
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+    <path d="m3.3 7 8.7 5 8.7-5" />
+    <path d="M12 22V12" />
+  </svg>
+);
+
+const CrownIcon = () => (
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#475569"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.3 8.87l5.487.8a.5.5 0 0 1 .277.852l-3.97 3.87 1.05 5.463a.5.5 0 0 1-.726.527L12 18.802l-4.918 2.58a.5.5 0 0 1-.726-.527l1.05-5.463-3.97-3.87a.5.5 0 0 1 .277-.852l5.487-.8 2.862-5.604z" />
+  </svg>
+);
+
+const EditIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 6h18" />
+    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+  </svg>
+);
 
 export default function Paquetes() {
   const [activarMenu, setActivarMenu] = useState("paquetes");
   const [paquetes, setPaquetes] = useState([]);
   const [mostrarModal, setMostrarModal] = useState(false);
-  
-  // Estado para saber si estamos editando un paquete existente y cuál es su ID
   const [editandoId, setEditandoId] = useState(null);
 
   const [nuevoPaquete, setNuevoPaquete] = useState({
@@ -42,28 +107,32 @@ export default function Paquetes() {
 
     const colorAsignado = PAQUETE_COLORES[nuevoPaquete.nombre_paquete] || PAQUETE_COLORES.default;
 
-    const paqueteConColor = {
-      ...nuevoPaquete,
+    // Limpiar y asegurar que los números sean enviados correctamente junto con el color
+    const datosAEnviar = {
+      nombre_paquete: nuevoPaquete.nombre_paquete,
+      descripcion: nuevoPaquete.descripcion,
+      precio_base: nuevoPaquete.precio_base ? Number(nuevoPaquete.precio_base) : 0,
+      cantidad_bebidas: nuevoPaquete.cantidad_bebidas ? Number(nuevoPaquete.cantidad_bebidas) : 0,
+      horas_incluidas: nuevoPaquete.horas_incluidas ? Number(nuevoPaquete.horas_incluidas) : 0,
+      precio_hora_extra: nuevoPaquete.precio_hora_extra ? Number(nuevoPaquete.precio_hora_extra) : 0,
       color_tarjeta: colorAsignado,
     };
 
     try {
       if (editandoId) {
-        // Si hay un ID en edición, hacemos PUT para actualizar
-        await api.put(`/paquetes/${editandoId}`, paqueteConColor);
-        alert("Paquete actualizado correctamente");
+        await api.put(`/paquetes/${editandoId}`, datosAEnviar);
       } else {
-        // Si no hay ID, hacemos POST para crear uno nuevo
-        await api.post("/paquetes", paqueteConColor);
-        alert("Paquete creado correctamente");
+        await api.post("/paquetes", datosAEnviar);
       }
 
       setMostrarModal(false);
       limpiarFormulario();
       cargarPaquetes();
     } catch (error) {
-      console.error(error);
-      alert(editandoId ? "Error al actualizar paquete" : "Error al crear paquete");
+      console.error("Error al guardar paquete:", error.response?.data || error);
+      alert(
+        editandoId ? "Error al actualizar paquete" : "Error al crear paquete"
+      );
     }
   };
 
@@ -116,61 +185,69 @@ export default function Paquetes() {
 
   const obtenerClaseColor = (nombre) => {
     switch (nombre) {
-      case "Básico": return "card-basico";
-      case "Medium": return "card-medium";
-      case "Premium": return "card-premium";
-      case "Diamante": return "card-diamante";
-      default: return "";
+      case "Básico":
+        return "card-basico";
+      case "Medium":
+        return "card-medium";
+      case "Premium":
+        return "card-premium";
+      case "Diamante":
+        return "card-diamante";
+      default:
+        return "";
     }
   };
 
   return (
     <div className="admin-container">
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
-      <div className="paquetes-container">
-        {/* HEADER */}
-        <header className="paquetes-header">
-          <h1>Paquetes</h1>
-          <p className="subtitle">Gestión de paquetes de servicio</p>
-        </header>
-
-        <div className="paquetes-actions-top">
-          <button
-            className="btn-crear-paquete"
-            onClick={abrirModalCrear}
-          >
+      
+      <main className="paquetes-container">
+        {/* HEADER IGUAL AL DE COCTELES */}
+        <header className="paquetes-header-flex">
+          <div>
+            <h1 className="paquetes-main-title">Paquetes</h1>
+            <p className="subtitle">Gestión de paquetes de servicio</p>
+          </div>
+          <button className="btn-agregar-paquete" onClick={abrirModalCrear}>
             + Nuevo paquete
           </button>
-        </div>
+        </header>
 
-        {/* KPIS SUPERIORES */}
+        {/* KPIS TIPO COCTELES */}
         <div className="paquetes-kpis-grid">
           <div className="kpi-card-p">
-            <span className="kpi-icon-p">📦</span>
-            <div className="kpi-text-p">
+            <div className="kpi-icon-wrapper">
+              <PackageIcon />
+            </div>
+            <div className="kpi-content-p">
               <h2>{paquetes.length}</h2>
               <p>Total de paquetes</p>
             </div>
           </div>
 
           <div className="kpi-card-p">
-            <span className="kpi-icon-p">📦</span>
-            <div className="kpi-text-p">
+            <div className="kpi-icon-wrapper">
+              <PackageIcon />
+            </div>
+            <div className="kpi-content-p">
               <h2>{paquetes.length}</h2>
               <p>Paquetes activos</p>
             </div>
           </div>
 
           <div className="kpi-card-p">
-            <span className="kpi-icon-p">👑</span>
-            <div className="kpi-text-p">
+            <div className="kpi-icon-wrapper">
+              <CrownIcon />
+            </div>
+            <div className="kpi-content-p">
               <h2>Premium</h2>
               <p>Más vendido</p>
             </div>
           </div>
         </div>
 
-        {/* GRID DE PAQUETES */}
+        {/* GRID DE TARJETAS DE PAQUETES */}
         <div className="paquetes-grid">
           {paquetes.map((paquete) => (
             <div
@@ -182,131 +259,159 @@ export default function Paquetes() {
                 <p className="paquete-description">{paquete.descripcion}</p>
 
                 <div className="paquete-price-block">
-                  <p>
-                    <strong>Precio:</strong> ${paquete.precio_base}
-                  </p>
-                  <p>
-                    <strong>Bebidas:</strong> {paquete.cantidad_bebidas}
-                  </p>
-                  <p>
-                    <strong>Horas:</strong> {paquete.horas_incluidas}
-                  </p>
-                  <p>
-                    <strong>Hora extra:</strong> ${paquete.precio_hora_extra}
-                  </p>
+                  <p><strong>Precio:</strong> ${paquete.precio_base}</p>
+                  <p><strong>Bebidas:</strong> {paquete.cantidad_bebidas}</p>
+                  <p><strong>Horas:</strong> {paquete.horas_incluidas}</p>
+                  <p><strong>Hora extra:</strong> ${paquete.precio_hora_extra}</p>
                 </div>
               </div>
 
               <div className="paquete-actions">
-                <button 
-                  className="icon-action-btn" 
+                <button
+                  className="icon-action-btn"
                   title="Editar"
                   onClick={() => abrirModalEditar(paquete)}
                 >
-                  ✏️
+                  <EditIcon />
                 </button>
                 <button
-                  className="icon-action-btn"
+                  className="icon-action-btn delete"
                   title="Eliminar"
                   onClick={() => handleDelete(paquete.id_paquete)}
                 >
-                  🗑️
+                  <TrashIcon />
                 </button>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </main>
 
-      {/* MODAL */}
+      {/* MODAL NUEVO / EDITAR PAQUETE */}
       {mostrarModal && (
         <div className="modal-overlay">
-          <div className="modal">
-            <h2>{editandoId ? "Editar paquete" : "Nuevo paquete"}</h2>
-
-            <form onSubmit={guardarPaquete}>
-              <label htmlFor="nombre-paquete-select">Tipo de paquete:</label>
-              <select
-                id="nombre-paquete-select"
-                value={nuevoPaquete.nombre_paquete}
-                onChange={(e) =>
-                  setNuevoPaquete({
-                    ...nuevoPaquete,
-                    nombre_paquete: e.target.value,
-                  })
-                }
-                required
+          <div className="modal-content-p">
+            <div className="modal-header-p">
+              <h2>{editandoId ? "Editar Paquete" : "Nuevo Paquete"}</h2>
+              <button
+                className="close-btn"
+                onClick={() => setMostrarModal(false)}
               >
-                <option value="Básico">Básico</option>
-                <option value="Medium">Medium</option>
-                <option value="Premium">Premium</option>
-                <option value="Diamante">Diamante</option>
-              </select>
+                ×
+              </button>
+            </div>
 
-              <textarea
-                placeholder="Descripción"
-                value={nuevoPaquete.descripcion}
-                onChange={(e) =>
-                  setNuevoPaquete({
-                    ...nuevoPaquete,
-                    descripcion: e.target.value,
-                  })
-                }
-              />
+            <form onSubmit={guardarPaquete} className="modal-form-p">
+              <div className="form-group-p">
+                <label htmlFor="nombre-paquete-select">Tipo de paquete</label>
+                <select
+                  id="nombre-paquete-select"
+                  value={nuevoPaquete.nombre_paquete}
+                  onChange={(e) =>
+                    setNuevoPaquete({
+                      ...nuevoPaquete,
+                      nombre_paquete: e.target.value,
+                    })
+                  }
+                  required
+                >
+                  <option value="Básico">Básico</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Premium">Premium</option>
+                  <option value="Diamante">Diamante</option>
+                </select>
+              </div>
 
-              <input
-                type="number"
-                placeholder="Precio base"
-                value={nuevoPaquete.precio_base}
-                onChange={(e) =>
-                  setNuevoPaquete({
-                    ...nuevoPaquete,
-                    precio_base: e.target.value,
-                  })
-                }
-                required
-              />
+              <div className="form-group-p">
+                <label>Descripción</label>
+                <textarea
+                  placeholder="Escribe una breve descripción del servicio..."
+                  rows="3"
+                  value={nuevoPaquete.descripcion}
+                  onChange={(e) =>
+                    setNuevoPaquete({
+                      ...nuevoPaquete,
+                      descripcion: e.target.value,
+                    })
+                  }
+                />
+              </div>
 
-              <input
-                type="number"
-                placeholder="Cantidad de bebidas"
-                value={nuevoPaquete.cantidad_bebidas}
-                onChange={(e) =>
-                  setNuevoPaquete({
-                    ...nuevoPaquete,
-                    cantidad_bebidas: e.target.value,
-                  })
-                }
-              />
+              <div className="form-row-grid">
+                <div className="form-group-p">
+                  <label>Precio Base ($)</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 1500"
+                    value={nuevoPaquete.precio_base}
+                    onChange={(e) =>
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        precio_base: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                </div>
 
-              <input
-                type="number"
-                placeholder="Horas incluidas"
-                value={nuevoPaquete.horas_incluidas}
-                onChange={(e) =>
-                  setNuevoPaquete({
-                    ...nuevoPaquete,
-                    horas_incluidas: e.target.value,
-                  })
-                }
-              />
+                <div className="form-group-p">
+                  <label>Cantidad de Bebidas</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 50"
+                    value={nuevoPaquete.cantidad_bebidas}
+                    onChange={(e) =>
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        cantidad_bebidas: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              </div>
 
-              <input
-                type="number"
-                placeholder="Precio hora extra"
-                value={nuevoPaquete.precio_hora_extra}
-                onChange={(e) =>
-                  setNuevoPaquete({
-                    ...nuevoPaquete,
-                    precio_hora_extra: e.target.value,
-                  })
-                }
-              />
+              <div className="form-row-grid">
+                <div className="form-group-p">
+                  <label>Horas Incluidas</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 4"
+                    value={nuevoPaquete.horas_incluidas}
+                    onChange={(e) =>
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        horas_incluidas: e.target.value,
+                      })
+                    }
+                  />
+                </div>
 
-              <div className="modal-buttons">
-                <button type="submit">{editandoId ? "Actualizar" : "Guardar"}</button>
-                <button type="button" onClick={() => setMostrarModal(false)}>
+                <div className="form-group-p">
+                  <label>Precio Hora Extra ($)</label>
+                  <input
+                    type="number"
+                    placeholder="Ej. 300"
+                    value={nuevoPaquete.precio_hora_extra}
+                    onChange={(e) =>
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        precio_hora_extra: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="modal-buttons-p">
+                <button
+                  type="button"
+                  className="btn-cancelar"
+                  onClick={() => setMostrarModal(false)}
+                >
                   Cancelar
+                </button>
+                <button type="submit" className="btn-guardar">
+                  {editandoId ? "Actualizar" : "Guardar"}
                 </button>
               </div>
             </form>

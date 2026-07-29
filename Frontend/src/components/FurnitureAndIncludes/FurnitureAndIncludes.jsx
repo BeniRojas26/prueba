@@ -5,39 +5,28 @@ import "./FurnitureAndIncludes.css";
 const INCLUDES_DATA = [
   {
     id: 1,
-    title: "Bartenders profesionales",
-    image:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
-  },
+    title: "Bartenders profesionales"
+    },
   {
     id: 2,
     title: "Garnituras y frescos",
-    image:
-      "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&q=80&w=400",
   },
   {
     id: 3,
     title: "Cristalería premium",
-    image:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400",
+
   },
   {
     id: 4,
     title: "Insumos para tus cócteles",
-    image:
-      "https://images.unsplash.com/photo-1527061011665-3652c757a4d4?auto=format&fit=crop&q=80&w=400",
   },
   {
     id: 5,
     title: "Cócteles ilimitados",
-    image:
-      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&q=80&w=400",
   },
   {
     id: 6,
     title: "Hielos premium",
-    image:
-      "https://images.unsplash.com/photo-1499638673689-79a0b5115d87?auto=format&fit=crop&q=80&w=400",
   },
 ];
 
@@ -50,8 +39,6 @@ const FURNITURE_DATA = [
     description:
       "Sofisticada estación de coctelería diseñada para brindar una experiencia única, actual y memorable en eventos especiales.",
     capacity: "Ideal para 20 a 70 personas",
-    image:
-      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&q=80&w=800",
   },
   {
     id: 2,
@@ -60,8 +47,6 @@ const FURNITURE_DATA = [
     description:
       "Elegante barra modular de diseño vanguardista, ideal para elevar la experiencia de tu evento con estilo y funcionalidad.",
     capacity: "Ideal para 100 personas",
-    image:
-      "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&q=80&w=800",
   },
   {
     id: 3,
@@ -70,8 +55,6 @@ const FURNITURE_DATA = [
     description:
       "Carrito móvil versátil y compacto, perfecto para eventos al aire libre, bodas, jardines y espacios que necesitan coctelería móvil con estilo.",
     capacity: "Ideal para 25 a 60 personas",
-    image:
-      "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&q=80&w=800",
   },
 ];
 
