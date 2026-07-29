@@ -1,45 +1,82 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-/* CONTENEDOR CONTENEDOR PRINCIPAL - ABARCAR TODO EL ESPACIO */
-.banner-editor {
-  width: 100%;
-  max-width: 100%;
-  padding: 1.5rem;
-  box-sizing: border-box;
+/* ==========================================================================
+   1. ELIMINAR FONDOS O MARCOS EN EL PADRE Y EXPANDIR A PANTALLA COMPLETA
+   ========================================================================== */
+
+/* Anula fondos o contenedores blancos que envuelvan este componente */
+div:has(> .banner-editor-page),
+main:has(> .banner-editor-page) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
-/* CABECERA */
+.banner-editor-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  background-color: transparent !important; /* Quita el cuadro blanco */
+  padding: 1.5rem 2rem;
+  box-sizing: border-box !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.banner-editor-loading {
+  padding: 3rem;
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: #666666;
+}
+
+.empty-state-text {
+  font-size: 0.8rem;
+  color: #888888;
+  font-style: italic;
+  margin: 6px 0;
+}
+
+/* ==========================================================================
+   2. CABECERA
+   ========================================================================== */
+
 .content-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.5rem;
-  background: #ffffff;
-  padding: 1.25rem 1.5rem;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 2rem;
+  background: transparent;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .header-title-area {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .back-arrow-btn {
-  background: none;
-  border: none;
+  background: #ffffff;
+  border: 1px solid #ededf0;
   cursor: pointer;
-  padding: 6px;
+  padding: 8px;
   display: flex;
   align-items: center;
+  justify-content: center;
   color: #1a1a1a;
   border-radius: 50%;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, transform 0.2s;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.03);
 }
 
 .back-arrow-btn:hover {
-  background-color: #f0f0f0;
+  background-color: #f2f2f2;
+  transform: translateX(-2px);
 }
 
 .serif-title {
@@ -47,13 +84,13 @@
   font-size: 1.75rem;
   font-weight: 600;
   margin: 0;
-  color: #111111;
+  color: #111111 !important;
 }
 
 .subtitle {
   margin: 2px 0 0 0;
   font-size: 0.85rem;
-  color: #666666;
+  color: #666666 !important;
 }
 
 .header-actions {
@@ -62,19 +99,21 @@
 }
 
 .btn-cancel {
-  background-color: #e5e5e5;
-  border: none;
+  background-color: #f0f0f2;
+  border: 1px solid #e2e2e5;
   border-radius: 20px;
   padding: 10px 24px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 600;
   font-size: 0.85rem;
-  color: #333333;
+  color: #444444 !important;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .btn-cancel:hover {
-  background-color: #d8d8d8;
+  background-color: #e2e2e5;
+  color: #111111 !important;
 }
 
 .btn-save {
@@ -82,31 +121,64 @@
   border: none;
   border-radius: 20px;
   padding: 10px 24px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 600;
   font-size: 0.85rem;
-  color: #ffffff;
+  color: #ffffff !important;
   cursor: pointer;
   transition: all 0.2s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
 
 .btn-save:hover {
-  background-color: #111111;
+  background-color: #000000;
+  transform: translateY(-1px);
 }
 
-/* GRID PRINCIPAL DE DOS COLUMNAS */
+.success-banner-msg {
+  background-color: #e6f4ea;
+  color: #137333;
+  padding: 12px 20px;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border: 1px solid #ceebd6;
+}
+
+/* ==========================================================================
+   3. GRID Y TARJETAS INDIVIDUALES
+   ========================================================================== */
+
 .editor-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  align-items: start;
+  gap: 2rem;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+@media (max-width: 992px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.editor-column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 .editor-card {
   background: #ffffff;
+  border: 1px solid #ededf0;
   border-radius: 16px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
 .serif-subtitle {
@@ -115,39 +187,44 @@
   font-weight: 600;
   margin-top: 0;
   margin-bottom: 1.25rem;
-  color: #111;
+  color: #111111 !important;
 }
 
-/* FORMULARIOS */
+/* ==========================================================================
+   4. FORMULARIOS
+   ========================================================================== */
+
 .form-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1rem;
+  margin-bottom: 1.2rem;
 }
 
 .form-group label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #555555;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #555555 !important;
   margin-bottom: 6px;
+  letter-spacing: 0.5px;
 }
 
-.form-group input[type="text"],
-.form-group input[type="email"],
+.form-group input,
 .form-group textarea {
-  background-color: #f7f7f8;
-  border: 1px solid #e2e2e4;
-  border-radius: 8px;
+  background-color: #f8f8fa;
+  border: 1px solid #e2e2e5;
+  border-radius: 10px;
   padding: 10px 14px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.85rem;
-  color: #222;
+  color: #111111 !important;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
   border-color: #111111;
+  background-color: #ffffff;
 }
 
 .form-row {
@@ -156,15 +233,26 @@
   gap: 12px;
 }
 
-/* 1. IMAGEN DE FONDO */
+/* ==========================================================================
+   5. IMAGEN DE FONDO
+   ========================================================================== */
+
 .bg-image-preview-container {
   position: relative;
   width: 100%;
   height: 140px;
   border-radius: 12px;
   overflow: hidden;
-  background-color: #ececec;
+  background-color: #f4f4f6;
   border: 1px dashed #cccccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bg-placeholder-text {
+  font-size: 0.8rem;
+  color: #888888 !important;
 }
 
 .bg-preview-img {
@@ -178,6 +266,7 @@
   bottom: 10px;
   right: 10px;
   background-color: #ffffff;
+  color: #222222 !important;
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 0.8rem;
@@ -187,14 +276,181 @@
   gap: 6px;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  transition: transform 0.15s ease;
 }
 
-.btn-change-image:hover {
-  transform: translateY(-1px);
+/* ==========================================================================
+   6. VISTA PREVIA
+   ========================================================================== */
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
 }
 
-/* LISTAS DE DATOS Y BOTONES NUEVOS */
+.device-toggles {
+  display: flex;
+  gap: 4px;
+  background-color: #f0f0f2;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.btn-device {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #666666 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-device.active {
+  background-color: #ffffff;
+  color: #111111 !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.live-preview-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f7f7f9;
+  border-radius: 14px;
+  padding: 1.5rem;
+  min-height: 360px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mockup-frame {
+  transition: all 0.3s ease;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+  border-radius: 16px;
+  background-color: #ffffff;
+  width: 100%;
+}
+
+.mockup-frame.desktop {
+  width: 100%;
+  height: 320px;
+}
+
+.mockup-frame.mobile {
+  width: 240px;
+  height: 420px;
+  border-radius: 28px;
+  border: 6px solid #2b2b2b;
+}
+
+.mockup-hero {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.mockup-overlay {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(1px);
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  position: relative;
+}
+
+.mockup-pill-tag {
+  background-color: rgba(235, 230, 218, 0.9);
+  color: #705b38 !important;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.mockup-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 500;
+  color: #1a1a1a !important;
+  margin: 0 0 16px 0;
+  line-height: 1.1;
+}
+
+.mockup-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: auto;
+}
+
+.mockup-btn-primary {
+  background-color: #212121;
+  color: #ffffff !important;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.5px;
+}
+
+.mockup-btn-secondary {
+  background-color: #ffffff;
+  color: #212121 !important;
+  border: 1px solid #e0e0e0;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.mockup-stats-bar {
+  display: flex;
+  gap: 20px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  width: 100%;
+}
+
+.mockup-stat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.mockup-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #111111 !important;
+}
+
+.mockup-stat-lbl {
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: #666666 !important;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   7. LISTAS Y BOTONES ACCIÓN
+   ========================================================================== */
+
 .list-items-container {
   display: flex;
   flex-direction: column;
@@ -207,23 +463,16 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  background-color: #f9f9fa;
+  background-color: #f9f9fb;
   border: 1px solid #ededf0;
   border-radius: 10px;
-}
-
-.item-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .item-title-text {
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: #333;
+  color: #333333 !important;
 }
 
 .stat-info {
@@ -236,41 +485,33 @@
   font-family: 'Playfair Display', serif;
   font-weight: 700;
   font-size: 1.1rem;
-  color: #111;
+  color: #111111 !important;
 }
 
 .stat-label {
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
   text-transform: uppercase;
-  color: #666;
-}
-
-.item-actions {
-  display: flex;
-  gap: 6px;
+  color: #555555 !important;
 }
 
 .btn-action-icon {
   background: none;
   border: none;
   cursor: pointer;
-  color: #666;
+  color: #888888 !important;
   padding: 6px;
   border-radius: 6px;
-  transition: background 0.2s;
 }
 
 .btn-action-icon:hover {
   background-color: #eaeaea;
-  color: #000;
+  color: #d93025 !important;
 }
 
-/* DISEÑO DE BOTONES DE AGREGAR DATO */
 .btn-dark-pill {
   background-color: #2b2b2b;
-  color: #ffffff;
+  color: #ffffff !important;
   border: none;
   border-radius: 20px;
   padding: 10px 20px;
@@ -281,166 +522,98 @@
   gap: 8px;
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  transition: all 0.2s;
 }
 
 .btn-dark-pill:hover {
   background-color: #000000;
-  transform: translateY(-1px);
 }
 
-/* 4. VISTA PREVIA Y MOCKUP RESPONSIVO */
-.preview-header {
+/* ==========================================================================
+   8. MODALES
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-card {
+  background-color: #ffffff !important;
+  border-radius: 24px;
+  padding: 2rem 2.2rem;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  position: relative;
+  box-sizing: border-box;
+}
+
+.modal-header-container {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
 }
 
-.device-toggles {
-  display: flex;
-  gap: 6px;
-  background-color: #f0f0f0;
-  padding: 4px;
-  border-radius: 8px;
+.modal-header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #111111 !important;
+  margin: 0;
 }
 
-.btn-device {
+.modal-header-subtitle {
+  font-size: 0.85rem;
+  color: #666666 !important;
+  margin: 4px 0 0 0;
+}
+
+.modal-close-btn {
   background: none;
   border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
   cursor: pointer;
-  color: #666;
+  color: #888888 !important;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.modal-actions {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 1.8rem;
 }
 
-.btn-device.active {
-  background-color: #ffffff;
-  color: #111;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-
-.live-preview-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #e9ecef;
-  border-radius: 12px;
-  padding: 1.5rem;
-  min-height: 340px;
-}
-
-/* SIN RECUADRO AZUL - Estilo realista de Banner */
-.mockup-frame {
-  transition: all 0.3s ease;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-  background-color: #1a1a1a !important; /* Forzamos fondo negro de respaldo en lugar del azul */
-}
-
-/* Modifica esta regla en tu CSS para que ocupe el 100% */
-.mockup-frame.desktop {
-    width: 100%;
-    max-width: 100% !important; /* <--- Se quitó los 480px para que ocupe todo el espacio disponible */
-    height: 280px;
-    border-radius: 12px;
-}
-
-.mockup-frame.mobile {
-  width: 220px;
-  height: 380px;
-  border-radius: 24px;
-  border: 6px solid #2b2b2b;
-}
-
-.mockup-hero {
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-color: #121212 !important; /* <--- Si no hay imagen subida, el fondo será oscuro y no azul */
-  position: relative;
-}
-
-/* CAPA DE SOMBRA PROFESIONAL (Gradiente en vez de azul plano) */
-.mockup-overlay {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.8) 100%);
-  width: 100%;
-  height: 100%;
-  padding: 1.25rem;
-  box-sizing: border-box;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.mockup-tagline {
-  font-size: 0.6rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: #d4af37; /* Tono dorado elegante */
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.mockup-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.15rem;
-  line-height: 1.2;
-  margin: 4px 0 8px 0;
-}
-
-.mockup-desc {
-  font-size: 0.65rem;
-  margin-bottom: 12px;
-  opacity: 0.85;
-  line-height: 1.3;
-}
-
-.mockup-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.mockup-btn-primary {
-  background-color: #c89d35; /* Color corporativo de coctelería */
-  color: #ffffff;
+.btn-modal-cancel {
+  background-color: #f0f0f2;
+  color: #333333 !important;
   border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.65rem;
+  border-radius: 20px;
+  padding: 10px 22px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.85rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.mockup-btn-secondary {
-  background-color: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(4px);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.65rem;
+.btn-modal-submit {
+  background-color: #2b2b2b;
+  color: #ffffff !important;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 22px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.85rem;
   font-weight: 600;
-}
-
-/* En la clase del contenedor donde se inserta la página de Admin */
-.admin-content {
-  flex: 1;
-  width: 100%;
-  max-width: 100% !important; /* Quita el límite centrado */
-  padding: 0;
-}
-
-/* Asegúrate de que esta regla esté en tu CSS global (index.css o App.css) */
-main, .admin-main-container, .admin-content {
-  width: 100% !important;
-  max-width: 100% !important;
-  flex: 1;
+  cursor: pointer;
 }
