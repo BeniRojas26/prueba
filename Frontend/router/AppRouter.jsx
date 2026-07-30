@@ -17,6 +17,11 @@ import Configuracion from "../src/pages/Admin/Configuracion/Configuracion.jsx"
 
 /**cliente */
 import Logistica from "../src/pages/Panel_Cliente/Logistica/Logistica_pc.jsx";
+import DashboardClient from "../src/pages/Panel_Cliente/Dashboard/Dashboard_pc.jsx";
+import MiEvento from "../src/pages/Panel_Cliente/MiEvento/MiEvento_pc.jsx";
+import ClientLayout from "../src/components/ClientLayout.jsx";
+import EncuestaClient from "../src/pages/Panel_Cliente/Encuesta/Encuesta_pc.jsx";
+import PagosClient from "../src/pages/Panel_Cliente/Pagos/Pagos_pc.jsx";
 
 
 import LandingPage from "../src/pages/landingPage/LandingPage.jsx";
@@ -130,11 +135,19 @@ export default function AppRouter() {
 
                 {/**cliente */}
                 <Route
-                    path="/logistica"
+                    path="/cliente/mi-evento"
                     element={
-                        <Logistica />
+                        <ProtectedRoute rol="cliente">
+                            <MiEvento />
+                        </ProtectedRoute>
                     }
-                    />
+                />
+                <Route element={<ProtectedRoute rol="cliente"><ClientLayout /></ProtectedRoute>}>
+                    <Route path="/cliente/dashboard" element={<DashboardClient />} />
+                    <Route path="/logistica" element={<Logistica />} />
+                    <Route path="/cliente/encuesta" element={<EncuestaClient />} />
+                    <Route path="/cliente/pagos" element={<PagosClient />} />
+                </Route>
             </Routes>
         </BrowserRouter>
     );

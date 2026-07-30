@@ -1,74 +1,108 @@
-import React from 'react';
-import './MiEvento_pc.css';
-import { 
-  LayoutDashboard, 
-  Calendar, 
-  Truck, 
-  Armchair, 
-  Wine, 
-  CreditCard, 
-  MessageSquare,                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
-  MapPin, 
-  Users, 
-  Clock, 
-  User, 
-  GlassWater 
-} from 'lucide-react';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Calendar,
+  Truck,
+  Armchair,
+  Wine,
+  CreditCard,
+  MessageSquare,
+  LogOut,
+  MapPin,
+  Users,
+  Clock,
+  User,
+  GlassWater
+} from "lucide-react";
+import logoOficial from "../../../../assets/images/logo-oficial.png";
+import "./MiEvento_pc.css";
 
 export default function MiEvento() {
+  const navigate = useNavigate();
+
+  // Load user info from localStorage
+  const usuario = JSON.parse(localStorage.getItem("usuario")) || {
+    nombre: "Juan",
+    apellidos: "Perez",
+    rol: "cliente"
+  };
+
+  // Sidebar Menu Items for Client
+  const menuItems = [
+    { label: "DASHBOARD", path: "/cliente/dashboard", icon: <LayoutDashboard size={18} />, active: false },
+    { label: "MI EVENTO", path: "/cliente/mi-evento", icon: <Calendar size={18} />, active: true },
+    { label: "LOGÍSTICA", path: "/logistica", icon: <Truck size={18} />, active: false },
+    { label: "MOBILIARIO", path: "/cliente/mobiliario", icon: <Armchair size={18} />, active: false },
+    { label: "CÓCTELES", path: "/cliente/cocteles", icon: <Wine size={18} />, active: false },
+    { label: "PAGOS", path: "/cliente/pagos", icon: <CreditCard size={18} />, active: false },
+    { label: "ENCUESTA", path: "/cliente/encuesta", icon: <MessageSquare size={18} />, active: false },
+  ];
+
+  // Logout handler
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+    navigate("/login", { replace: true });
+  };
+
+  // Safe navigation mapping
+  const handleNavigation = (path) => {
+    if (path === "/logistica" || path === "/cliente/dashboard" || path === "/cliente/mi-evento" || path === "/cliente/encuesta" || path === "/cliente/pagos") {
+      navigate(path);
+    }
+  };
+
   return (
     <div className="layout-container">
       
-      {/* ==================== 1. SIDEBAR / MENÚ LATERAL ==================== */}
+      {/* 1. SIDEBAR (CLIENT PANEL) */}
       <aside className="sidebar">
-        
-        {/* Logo BarFest */}
         <div className="logo-box">
-          <span className="logo-title">BARFEST</span>
-          <span className="logo-subtitle">Mixology</span>
+          {/* TODO: Reemplazar por la imagen definitiva del proyecto si es necesario. */}
+          <img 
+            src={logoOficial} 
+            alt="BarFest Mixology Logo" 
+            className="sidebar-logo-img" 
+          />
         </div>
 
-        {/* Menú de Navegación */}
         <nav className="nav-menu">
-          <a href="#" className="nav-item">
-            <LayoutDashboard size={18} />
-            <span>DASHBOARD</span>
-          </a>
-
-          {/* Opción Seleccionada (Mi Evento) */}
-          <a href="#" className="nav-item active">
-            <Calendar size={18} />
-            <span>MI EVENTO</span>
-          </a>
-
-          <a href="#" className="nav-item">
-            <Truck size={18} />
-            <span>LOGÍSTICA</span>
-          </a>
-
-          <a href="#" className="nav-item">
-            <Armchair size={18} />
-            <span>MOBILIARIO</span>
-          </a>
-
-          <a href="#" className="nav-item">
-            <Wine size={18} />
-            <span>CÓCTELES</span>
-          </a>
-
-          <a href="#" className="nav-item">
-            <CreditCard size={18} />
-            <span>PAGOS</span>
-          </a>
-
-          <a href="#" className="nav-item">
-            <MessageSquare size={18} />
-            <span>ENCUESTA</span>
-          </a>
+          {menuItems.map((item) => (
+            <button
+              key={item.label}
+              className={`nav-item ${item.active ? "active" : ""}`}
+              onClick={() => handleNavigation(item.path)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
         </nav>
+
+        {/* Sidebar Footer with user info & logout */}
+        <div className="sidebar-footer">
+          <div className="user-profile">
+            <div className="avatar-placeholder">
+              {usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : "U"}
+            </div>
+            <div className="user-info">
+              <span className="user-name">
+                {usuario.nombre} {usuario.apellidos || ""}
+              </span>
+              <span className="user-role">
+                {usuario.rol === "cliente" ? "Cliente" : "Usuario"}
+              </span>
+            </div>
+          </div>
+          <button className="logout-btn" onClick={handleLogout}>
+            <LogOut size={16} />
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
       </aside>
 
-      {/* ==================== 2. CONTENIDO PRINCIPAL ==================== */}
+      {/* 2. MAIN CONTENT AREA */}
       <main className="main-content">
         
         {/* Encabezado */}
@@ -77,7 +111,7 @@ export default function MiEvento() {
           <p>DETALLES DE TU EVENTO CONTRATADO</p>
         </header>
 
-        {/* Tarjeta: Estado Actual */}
+        {/* Tarjeta Estado del Evento */}
         <div className="card status-card">
           <div className="status-info">
             <span className="label">Estado actual</span>
@@ -86,10 +120,9 @@ export default function MiEvento() {
           <span className="badge-confirmed">Confirmado</span>
         </div>
 
-        {/* Tarjeta: Detalles del Evento */}
+        {/* Tarjeta Detalles del Evento */}
         <div className="card details-card">
           <h3>Detalles del Evento</h3>
-          
           <div className="grid-2-cols">
             
             <div className="detail-item">
@@ -136,7 +169,7 @@ export default function MiEvento() {
           </div>
         </div>
 
-        {/* Bloque Doble: Paquete y Tipo de Evento */}
+        {/* Paquete y Tipo de Evento (Mismo tamaño al 50%/50%) */}
         <div className="grid-2-cols gap-md">
           
           <div className="card simple-card">
@@ -161,28 +194,28 @@ export default function MiEvento() {
 
         </div>
 
-        {/* Tarjeta: Información de Contacto */}
+        {/* Contacto Principal */}
         <div className="card contact-card">
-          <h3>Información de Contacto</h3>
+          <h3>Contacto Principal</h3>
           <div className="person-row">
             <div className="icon-wrapper">
               <User size={20} />
             </div>
             <div className="person-details">
               <h4>Juan Pérez</h4>
-              <p>33 1234 5678</p>
               <p>juan@email.com</p>
+              <p>33 1234 5678</p>
             </div>
           </div>
         </div>
 
-        {/* Tarjeta: Asesor BarFest */}
+        {/* Asesor BarFest */}
         <div className="card advisor-card">
           <h3>Asesor BarFest Encargado de Tu Evento</h3>
           
           <div className="person-row">
-            <div className="icon-wrapper advisor-icon">
-              <User size={20} />
+            <div className="avatar-placeholder advisor-avatar">
+              M
             </div>
             <div className="person-details">
               <h4 className="advisor-name">Maria González</h4>
@@ -193,7 +226,7 @@ export default function MiEvento() {
           </div>
 
           <p className="advisor-footer">
-            Tu asesora está disponible para cualquier duda o seguimiento de tu evento.
+            Tu asesor está disponible para cualquier duda sobre tu evento.
           </p>
         </div>
 

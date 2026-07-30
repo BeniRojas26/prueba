@@ -1,0 +1,165 @@
+.dashboard-event-location-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015) !important;
+  box-sizing: border-box !important;
+  width: 95% !important;
+  max-width: 800px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  margin-top: 24px !important; /* Separación vertical */
+}
+
+.dashboard-event-location-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.dashboard-event-location-title {
+  font-family: 'Georgia', serif !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  color: #222222 !important;
+  margin: 0 !important;
+}
+
+.dashboard-event-location-subtitle {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  color: #888888 !important;
+  margin: 4px 0 0 0 !important;
+}
+
+.dashboard-event-location-content {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 24px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-event-location-info-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+}
+
+.dashboard-location-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.dashboard-location-label {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  color: #888888 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.dashboard-location-value {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #222222 !important;
+  margin-top: 3px !important;
+}
+
+.dashboard-location-row-fields {
+  display: flex !important;
+  gap: 16px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-location-row-fields .dashboard-location-field {
+  flex: 1 !important;
+}
+
+.dashboard-event-location-map-col {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-event-location-map-placeholder {
+  width: 100% !important;
+  height: 220px !important;
+  background-color: #FAF6F0 !important; /* Crema claro */
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-event-location-map-marker {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.dashboard-map-marker-pin {
+  color: #C19A82 !important; /* Café institucional */
+  z-index: 2 !important;
+}
+
+.dashboard-map-marker-pulse {
+  position: absolute !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  background-color: rgba(193, 154, 130, 0.3) !important;
+  animation: dashboardMarkerPulse 1.8s infinite ease-in-out !important;
+  z-index: 1 !important;
+}
+
+.dashboard-event-location-map-text {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: #888888 !important;
+}
+
+@keyframes dashboardMarkerPulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* RESPONSIVE DESIGN (MEDIA QUERIES) */
+@media (max-width: 900px) {
+  .dashboard-event-location-content {
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-event-location-content {
+    grid-template-columns: 1fr !important; /* Una columna en móvil */
+    gap: 20px !important;
+  }
+
+  .dashboard-event-location-map-placeholder {
+    height: 180px !important; /* Altura ajustada en móviles */
+  }
+}

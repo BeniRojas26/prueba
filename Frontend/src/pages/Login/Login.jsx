@@ -26,6 +26,9 @@ function Login() {
       if (usuarioObj.rol === "admin") {
         // Redirige al destino previsto si ya está autenticado
         navigate(from, { replace: true });
+      } else if (usuarioObj.rol === "cliente") {
+        // Redirige al dashboard de cliente si es rol cliente
+        navigate("/cliente/dashboard", { replace: true });
       }
     }
   }, [navigate, from]); // 3. Se agregaron las dependencias
@@ -54,6 +57,9 @@ function Login() {
         if (data.usuario.rol === "admin") {
           // 4. Redirección dinámica hacia la página protegida que intentó acceder
           navigate(from, { replace: true });
+        } else if (data.usuario.rol === "cliente") {
+          // Redirección al panel del cliente
+          navigate("/cliente/dashboard", { replace: true });
         }
       }
     } catch (error) {

@@ -1,0 +1,111 @@
+.dashboard-summary-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 10px 8px !important;
+  background-color: transparent !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  border-bottom: 1px solid #FAF6F0 !important;
+}
+
+.dashboard-summary-item:last-child {
+  border-bottom: none !important;
+}
+
+.dashboard-summary-item-icon-wrapper {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background-color: #FAF6F0 !important;
+  color: #C19A82 !important; /* Café institucional BarFest */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.dashboard-summary-item-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  flex: 1 !important;
+  margin-left: 12px !important;
+}
+
+.dashboard-summary-item-title {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #222222 !important;
+}
+
+.dashboard-summary-item-subtitle {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  color: #888888 !important;
+  margin-top: 1px !important;
+}
+
+.dashboard-summary-item-status-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.dashboard-summary-item-status-text {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.dashboard-summary-indicator {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* ESTADOS DE TEXTO E INDICADOR */
+.dashboard-summary-item.completed .dashboard-summary-item-status-text {
+  color: #2B7A4B !important; /* Verde institucional */
+}
+
+.dashboard-summary-item.completed .dashboard-summary-indicator {
+  background-color: #2B7A4B !important;
+}
+
+.dashboard-summary-check-icon {
+  color: #FFFFFF !important;
+}
+
+.dashboard-summary-item.current .dashboard-summary-item-status-text {
+  color: #D96B27 !important; /* Naranja institucional */
+}
+
+.dashboard-summary-item.current .dashboard-summary-indicator {
+  background-color: #D96B27 !important;
+}
+
+.dashboard-summary-item.pending .dashboard-summary-item-status-text {
+  color: #C81E1E !important; /* Rojo institucional */
+}
+
+.dashboard-summary-item.pending .dashboard-summary-indicator {
+  background-color: #C81E1E !important;
+}
+
+.dashboard-summary-dots {
+  color: #FFFFFF !important;
+  font-size: 8px !important;
+  letter-spacing: -0.8px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 2px !important;
+}
