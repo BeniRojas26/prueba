@@ -74,10 +74,11 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   const [activeSection, setActiveSection] = useState("#inicio");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroData, setHeroData] = useState({
+    tagline: "",
     title: "",
     subtitle: "",
     button_text: "",
-    button_link: "",
+    button_text_2: "",
     bg_image_url: "",
     highlights: [],
     stats: [],
@@ -87,7 +88,9 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     fetch("http://localhost:4000/api/landing/hero")
       .then((res) => res.json())
       .then((data) => {
-        setHeroData(data);
+        if (data) {
+          setHeroData(data);
+        }
       })
       .catch((error) => {
         console.log("Error cargando hero:", error);
@@ -109,7 +112,13 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
 
     if (target === "/cotizador" && onCotizar) return onCotizar();
     if (target === "/cocteles" && onCocteles) return onCocteles();
-    if (target === "/login" && onLogin) return onLogin();
+    
+    // Manejo de la redirección al login
+    if (target === "/login") {
+      if (onLogin) return onLogin();
+      if (onNavigate) return onNavigate("/login");
+    }
+
     if (onNavigate) return onNavigate(target);
   };
 
@@ -149,9 +158,11 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
         </nav>
 
         <div className="navbar-actions">
+          {/* Botón de Iniciar Sesión apuntando a /login */}
           <button className="btn-link" onClick={(e) => handleNav("/login", e)}>
             INICIAR SESIÓN
           </button>
+          
           <button
             className="btn-navbar-cotizar"
             onClick={(e) => handleNav("/cotizador", e)}
@@ -181,7 +192,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
           <div className="hero-content">
             <div className="hero-tag">
               <span className="tag-icon">🍸</span>
-              <span className="tag-text">{heroData.subtitle}</span>
+              <span className="tag-text">{heroData.tagline || heroData.subtitle}</span>
             </div>
 
             <h1 className="hero-title">{heroData.title}</h1>
@@ -198,7 +209,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
                 className="btn-secondary"
                 onClick={(e) => handleNav("/cocteles", e)}
               >
-                VER CÓCTELES
+                {heroData.button_text_2 || "VER CÓCTELES"}
               </button>
             </div>
 

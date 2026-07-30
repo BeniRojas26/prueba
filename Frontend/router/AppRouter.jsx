@@ -1,10 +1,14 @@
-
-import Sidebar from "../src/components/Sidebar/Sidebar.jsx";
 import Landing from "../src/pages/Admin/LandingPage/LandingPage.jsx";
-import AdminLanding from "../src/pages/Admin/LandingPage/LandingPage.jsx";
+
 import Login from "../src/pages/Login/Login.jsx";
+
+//editor del admin
+import AdminLanding from "../src/pages/Admin/LandingPage/LandingPage.jsx";
+import BannerEditor from "../src/pages/Admin/LandingPage/componentes/BannerEditor.jsx";
+
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
+// Importaciones de vistas de Administrador
 import Clientes from "../src/pages/Admin/Clientes/Clientes.jsx";
 import Dashboard from "../src/pages/Admin/Dashboard/Dashboard.jsx";
 import Eventos from "../src/pages/Admin/Eventos/Eventos.jsx";
@@ -15,38 +19,24 @@ import Encuestas from "../src/pages/Admin/Encuestas/Encuestas.jsx"
 import Reportes from "../src/pages/Admin/Reportes/Reportes.jsx"
 import Configuracion from "../src/pages/Admin/Configuracion/Configuracion.jsx"
 
+// Importaciones públicas y de cliente
 import Cotizador from "../src/pages/cotizaEvento/Cotizador.jsx";
-
-/**cliente */
 import Logistica from "../src/pages/Panel_Cliente/Logistica/Logistica_pc.jsx";
-
-
 import LandingPage from "../src/pages/landingPage/LandingPage.jsx";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 export default function AppRouter() {
-
     return (
         <BrowserRouter>
-
             <Routes>
+                {/* ----------------- Rutas Públicas ----------------- */}
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/cotizador" element={<Cotizador />} />
+                <Route path="/logistica" element={<Logistica />} />
 
-                {/* Página pública */}
-                <Route 
-                    path="/" 
-                    element={<LandingPage />} 
-                />
-
-
-                {/* Login */}
-                <Route 
-                    path="/login" 
-                    element={<Login />} 
-                />
-
-
-                {/* Panel administrador */}
+                {/* ----------------- Rutas Protegidas (Administrador) ----------------- */}
                 <Route 
                     path="/admin"
                     element={
@@ -55,17 +45,7 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-                <Route path="/admin/cliente" element={<Clientes />}/>
-                <Route path="/admin/dashboard" element={<Dashboard />}/>
-                <Route path="/admin/eventos" element={<Eventos />}/>
-                <Route path="/admin/cotizaciones" element={<Cotizaciones />} /> 
-                <Route path="/admin/cocteles" element={<Cocteles />}/>
-                <Route path="/admin/paquetes" element={<Paquetes />}/>
-                <Route path="/admin/encuestas" element={<Encuestas />}/>
-                <Route path="/admin/reportes" element={<Reportes />}/>
-                <Route path="/admin/configuracion" element={<Configuracion />}/>
-
-                {/* Dashboard */}
+                
                 <Route 
                     path="/admin/dashboard"
                     element={
@@ -74,9 +54,6 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-
-
-                {/* Clientes */}
                 <Route 
                     path="/admin/clientes"
                     element={
@@ -85,9 +62,6 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-
-
-                {/* Eventos */}
                 <Route 
                     path="/admin/eventos"
                     element={
@@ -96,9 +70,6 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-
-
-                {/* Cotizaciones */}
                 <Route 
                     path="/admin/cotizaciones"
                     element={
@@ -107,9 +78,6 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-
-
-                {/* Cocteles */}
                 <Route 
                     path="/admin/cocteles"
                     element={
@@ -118,9 +86,6 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-
-
-                {/* Paquetes */}
                 <Route 
                     path="/admin/paquetes"
                     element={
@@ -129,16 +94,30 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-
-                {/**cliente */}
-                <Route
-                    path="/logistica"
+                <Route 
+                    path="/admin/encuestas"
                     element={
-                        <Logistica />
+                        <ProtectedRoute rol="admin">
+                            <Encuestas />
+                        </ProtectedRoute>
                     }
-                    />
-                
-                <Route path="/Cotizador" element={<Cotizador />} />
+                />
+                <Route 
+                    path="/admin/reportes"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Reportes />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route 
+                    path="/admin/configuracion"
+                    element={
+                        <ProtectedRoute rol="admin">
+                            <Configuracion />
+                        </ProtectedRoute>
+                    }
+                />
             </Routes>
         </BrowserRouter>
     );

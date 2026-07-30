@@ -13,7 +13,7 @@ import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-router.get("/", verificarToken, verificarRol("admin"), getPaquetes);
+router.get("/", getPaquetes);
 
 router.get("/:id", verificarToken, verificarRol("admin"), getPaqueteById);
 

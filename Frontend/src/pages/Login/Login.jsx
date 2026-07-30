@@ -1,8 +1,7 @@
 import "./Login.css";
 import logo from "../../../assets/images/logo.png";
 import loginImage from "../../../assets/images/login-image.jpg";
-import { useState, useEffect } from "react";
-// 1. Importar useLocation junto a useNavigate
+import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 function Login() {
@@ -10,25 +9,9 @@ function Login() {
   const [contraseña, setContraseña] = useState("");
 
   const navigate = useNavigate();
-  // 2. Hook de ubicación
   const location = useLocation();
 
-  // Lee de forma segura 'from' usando encadenamiento opcional ?.
-  // Si no hay origen previo (location.state es null), toma "/admin" como fallback
   const from = location.state?.from?.pathname || "/admin";
-
-  useEffect(() => {
-    const usuarioGuardado = localStorage.getItem("usuario");
-
-    if (usuarioGuardado) {
-      const usuarioObj = JSON.parse(usuarioGuardado);
-
-      if (usuarioObj.rol === "admin") {
-        // Redirige al destino previsto si ya está autenticado
-        navigate(from, { replace: true });
-      }
-    }
-  }, [navigate, from]); // 3. Se agregaron las dependencias
 
   const iniciarSesion = async (e) => {
     e.preventDefault();
@@ -48,16 +31,19 @@ function Login() {
       console.log(data);
 
       if (respuesta.ok) {
+        // Guardamos los datos frescos del nuevo inicio de sesión
         localStorage.setItem("token", data.token);
         localStorage.setItem("usuario", JSON.stringify(data.usuario));
 
         if (data.usuario.rol === "admin") {
-          // 4. Redirección dinámica hacia la página protegida que intentó acceder
           navigate(from, { replace: true });
         }
+      } else {
+        alert(data.mensaje || "Credenciales incorrectas");
       }
     } catch (error) {
       console.error(error);
+      alert("Error al conectar con el servidor");
     }
   };
 
@@ -105,6 +91,7 @@ function Login() {
                   value={usuario}
                   onChange={(e) => setUsuario(e.target.value)}
                   placeholder="Ingrese su usuario"
+                  required
                 />
               </div>
 
@@ -116,6 +103,7 @@ function Login() {
                   value={contraseña}
                   onChange={(e) => setContraseña(e.target.value)}
                   placeholder="Ingresa tu contraseña"
+                  required
                 />
               </div>
 
