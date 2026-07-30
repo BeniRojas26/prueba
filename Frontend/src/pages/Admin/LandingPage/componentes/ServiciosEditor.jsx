@@ -1,51 +1,8 @@
 import React, { useState } from "react";
 import "./ServiciosEditor.css";
-import { ArrowLeft, Trash2, Edit3, X, UploadCloud, Eye } from "lucide-react";
+import { ArrowLeft, Trash2, Edit2, Upload, X, Eye } from "lucide-react";
 
-// Componente para renderizar la tabla de servicios
-const ServiciosTable = ({ servicios, onEdit, onDelete }) => {
-  return (
-    <div className="tabla-servicios-container">
-      <div className="tabla-header">
-        <div className="col-imagen">Imagen</div>
-        <div className="col-titulo">Título</div>
-        <div className="col-acciones">Acciones</div>
-      </div>
-      <div className="tabla-body">
-        {servicios.map((servicio) => (
-          <div className="tabla-row" key={servicio.id}>
-            <div className="col-imagen">
-              <img
-                src={servicio.image_url || "https://via.placeholder.com/150x100"}
-                alt={servicio.title}
-                className="img-preview-tabla"
-              />
-            </div>
-            <div className="col-titulo">{servicio.title}</div>
-            <div className="col-acciones">
-              <button
-                className="btn-accion edit"
-                onClick={() => onEdit(servicio)}
-                title="Editar"
-              >
-                <Edit3 size={18} />
-              </button>
-              <button
-                className="btn-accion delete"
-                onClick={() => onDelete(servicio.id)}
-                title="Eliminar"
-              >
-                <Trash2 size={18} />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// Componente del Modal para agregar/editar
+// Modal emergente para agregar / editar servicio
 const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioActual }) => {
   const [imageFile, setImageFile] = useState(null);
 
@@ -53,7 +10,6 @@ const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioAct
     const file = e.target.files[0];
     if (file) {
       setImageFile(file);
-      // Actualizamos la url temporal en el estado del servicio actual para la vista previa
       setServicioActual({
         ...servicioActual,
         image_url: URL.createObjectURL(file),
@@ -63,36 +19,36 @@ const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioAct
 
   const handleSave = (e) => {
     e.preventDefault();
-    // Aquí pasaríamos el archivo de imagen real si fuera necesario para subir
     onSave(imageFile);
-    setImageFile(null); // Reseteamos el input file
+    setImageFile(null);
   };
 
   if (!isOpen) return null;
 
-  const esEdicion = servicioActual && servicioActual.id;
+  const esEdicion = Boolean(servicioActual && servicioActual.id);
 
   return (
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <button className="btn-back-modal" onClick={onClose}>
-            <ArrowLeft size={18} />
-          </button>
-          <h2>{esEdicion ? "Editar servicio" : "Agregar servicio"}</h2>
-          <button className="btn-close-modal" onClick={onClose}>
-            <X size={20} />
+          <div className="modal-title-group">
+            <button className="modal-back-btn" onClick={onClose} type="button">
+              <ArrowLeft size={18} />
+            </button>
+            <h3>{esEdicion ? "Editar servicio" : "Agregar servicio"}</h3>
+          </div>
+          <button className="modal-close-x" onClick={onClose} type="button">
+            <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="modal-form">
+        <form onSubmit={handleSave}>
           <div className="form-group">
-            <label htmlFor="titulo">Título</label>
+            <label>Título</label>
             <input
               type="text"
-              id="titulo"
               placeholder="Ej. Bartenders profesionales"
-              value={servicioActual.title}
+              value={servicioActual?.title || ""}
               onChange={(e) =>
                 setServicioActual({ ...servicioActual, title: e.target.value })
               }
@@ -100,37 +56,30 @@ const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioAct
             />
           </div>
 
-          <div className="form-row-images">
-            <div className="form-group upload-section">
+          <div className="image-upload-grid">
+            <div className="upload-box-wrapper">
               <label>Imagen</label>
-              <div className="upload-box">
+              <label className="upload-dropzone">
+                <Upload size={22} className="upload-icon" />
+                <span>Subir imagen</span>
+                <small>PNG, JPG (max. 10MB)</small>
                 <input
                   type="file"
-                  id="imageUpload"
                   accept="image/png, image/jpeg"
                   onChange={handleImageChange}
-                  style={{ display: "none" }}
+                  hidden
                 />
-                <label htmlFor="imageUpload" className="upload-label">
-                  <UploadCloud size={32} />
-                  <span>Subir imagen</span>
-                  <small>png, jpg (max. 5mb)</small>
-                </label>
-              </div>
+              </label>
             </div>
 
-            <div className="form-group preview-section">
+            <div className="preview-box-wrapper">
               <label>Vista previa</label>
-              <div className="preview-box">
-                {servicioActual.image_url ? (
-                  <img
-                    src={servicioActual.image_url}
-                    alt="Vista previa"
-                    className="img-preview-modal"
-                  />
+              <div className="preview-image-container">
+                {servicioActual?.image_url ? (
+                  <img src={servicioActual.image_url} alt="Vista previa" />
                 ) : (
-                  <div className="no-image-preview">
-                    <Eye size={32} />
+                  <div className="no-preview">
+                    <Eye size={24} />
                     <span>Sin imagen</span>
                   </div>
                 )}
@@ -139,11 +88,7 @@ const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioAct
           </div>
 
           <div className="modal-actions">
-            <button
-              type="button"
-              className="btn-modal-cancel"
-              onClick={onClose}
-            >
+            <button type="button" className="btn-modal-cancel" onClick={onClose}>
               Cancelar
             </button>
             <button type="submit" className="btn-modal-submit">
@@ -156,13 +101,37 @@ const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioAct
   );
 };
 
-export default function ServiciosEditor({ servicios, setServicios, onSaveAll }) {
-  const [vistaActual, setVistaActual] = useState("menu");
-  const [loading, setLoading] = useState(false);
+export default function ServiciosEditor({
+  servicios: serviciosProp,
+  setServicios: setServiciosProp,
+  onSaveAll,
+  onBack,
+}) {
+  const [localServicios, setLocalServicios] = useState([
+    {
+      id: 1,
+      title: "Bartenders profesionales",
+      image_url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
+    },
+    {
+      id: 2,
+      title: "Barras móviles iluminadas",
+      image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300",
+    },
+  ]);
+
+  const servicios = serviciosProp || localServicios;
+  const setServicios = setServiciosProp || setLocalServicios;
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [servicioActual, setServicioActual] = useState({ title: "", image_url: "" });
 
-  const handleOpenModal = (servicio = { title: "", image_url: "" }) => {
+  const handleOpenAddModal = () => {
+    setServicioActual({ title: "", image_url: "" });
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEditModal = (servicio) => {
     setServicioActual(servicio);
     setIsModalOpen(true);
   };
@@ -172,84 +141,95 @@ export default function ServiciosEditor({ servicios, setServicios, onSaveAll }) 
     setServicioActual({ title: "", image_url: "" });
   };
 
-  const handleSaveServicio = (imageFile) => {
+  const handleSaveServicio = () => {
     if (servicioActual.id) {
-      // Editar existente
       setServicios(
-        servicios.map((s) =>
-          s.id === servicioActual.id ? servicioActual : s
-        )
+        servicios.map((s) => (s.id === servicioActual.id ? servicioActual : s))
       );
     } else {
-      // Agregar nuevo (generamos una ID temporal para mock)
       const nuevoServicio = {
         ...servicioActual,
         id: Date.now(),
       };
       setServicios([...servicios, nuevoServicio]);
     }
-    // NOTA: Aquí deberías manejar la lógica de subida de imagen real si imageFile existe
     handleCloseModal();
   };
 
   const handleDeleteServicio = (id) => {
-    if (window.confirm("¿Seguro que quieres eliminar este servicio?")) {
-      setServicios(servicios.filter((s) => s.id !== id));
-    }
+    setServicios(servicios.filter((s) => s.id !== id));
   };
 
   return (
-    <div className="servicios-editor-view">
-      <header className="header-view-admin">
-        <div className="title-area">
-          <button
-            className="btn-back-main"
-            onClick={() => {
-              /* Lógica para volver al menú principal */
-            }}
-          >
-            <ArrowLeft size={22} />
+    <div className="servicios-container">
+      {/* CABECERA */}
+      <div className="servicios-header">
+        <div className="header-left">
+          <button className="btn-back" 
+          onClick={onBack}
+          type="button">
+            <ArrowLeft size={20} />
           </button>
-          <h1>Servicios</h1>
+          <div>
+            <h2>Servicios</h2>
+            <p>Administra los servicios que ofreces en tu landing page.</p>
+          </div>
         </div>
-        <div className="actions-header">
-          <button
-            className="btn-cancel"
-            onClick={() => {
-              /* Lógica para cancelar cambios */
-            }}
-          >
+
+        <div className="header-actions">
+          <button className="btn-cancel" onClick={onBack} type="button">
             Cancelar
           </button>
-          <button className="btn-save-all" onClick={onSaveAll}>
+          <button className="btn-save-main" onClick={onSaveAll || onBack} type="button">
             Guardar cambios
           </button>
         </div>
-      </header>
+      </div>
 
-      <p className="subtitle-view">
-        Administra los servicios que ofreces en tu landing page.
-      </p>
-
-      {/* Grid de tarjetas o Tabla de edición */}
-      {vistaActual === "menu" ? (
-        <div className="servicios-content">
-          <ServiciosTable
-            servicios={servicios}
-            onEdit={handleOpenModal}
-            onDelete={handleDeleteServicio}
-          />
-          <button
-            className="btn-add-servicio"
-            onClick={() => handleOpenModal()}
-          >
-            + Agregar servicio
-          </button>
+      {/* CARD / TABLA SIN COLUMNA DE DESCRIPCIÓN */}
+      <div className="servicios-card-table">
+        <div className="table-header-grid">
+          <span>Imagen</span>
+          <span>Título</span>
+          <span className="text-right">Acciones</span>
         </div>
-      ) : (
-        <p>Vista de edición detallada (no implementada según capturas)</p>
-      )}
 
+        <div className="table-body">
+          {servicios.map((item) => (
+            <div key={item.id} className="table-row-grid">
+              <div className="col-image">
+                <img src={item.image_url} alt={item.title} />
+              </div>
+              <div className="col-titulo">
+                <h4>{item.title}</h4>
+              </div>
+              <div className="col-acciones">
+                <button
+                  className="action-btn"
+                  onClick={() => handleDeleteServicio(item.id)}
+                  type="button"
+                >
+                  <Trash2 size={18} />
+                </button>
+                <button
+                  className="action-btn"
+                  onClick={() => handleOpenEditModal(item)}
+                  type="button"
+                >
+                  <Edit2 size={18} />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* BOTÓN INFERIOR */}
+      <button className="btn-add-servicio-bottom" onClick={handleOpenAddModal} type="button">
+        + Agregar servicio
+      </button>
+
+      {/* MODAL POP-UP */}
       <ServicioModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

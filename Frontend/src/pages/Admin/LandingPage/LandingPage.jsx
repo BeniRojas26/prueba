@@ -4,6 +4,10 @@ import Siderbar from "../../../components/Sidebar/Sidebar.jsx";
 import BannerEditor from "./componentes/BannerEditor.jsx";
 import ModalidadesEditor from "./componentes/ModalidadesEditor.jsx";
 import ServiciosEditor from "./componentes/ServiciosEditor.jsx";
+import MobiliarioEditor from "./componentes/MobiliarioEditor.jsx";
+import MomentosEditor from "./componentes/MomentosEditor.jsx";
+import ClientesEditor from "./componentes/ClientesEditor.jsx";
+import ContactoEditor from "./componentes/ContactoEditor.jsx";
 
 import { 
   Wine, 
@@ -14,7 +18,8 @@ import {
   Phone, 
   MessageCircle, 
   Share2, 
-  Globe 
+  Globe, 
+  Contact
 } from "lucide-react";
 
 const API_BASE_URL = "http://localhost:4000/api";
@@ -265,61 +270,42 @@ export default function LandingPage() {
             apiBaseUrl={API_BASE_URL} 
           />
         )}
-
-        {/* VISTAS GENÉRICAS RESTANTES (Ya sin "modalidades") */}
-        {!loading &&
-          [
-            "servicios",
-            "mobiliario",
-            "momentos",
-            "clientes",
-            "contacto"
-          ].includes(vistaActual) && (
-            <div className="banner-editor">
-              <header className="content-header">
-                <div className="header-title-area">
-                  <button
-                    className="back-arrow"
-                    onClick={() => setVistaActual("menu")}
-                  >
-                    ←
-                  </button>
-                  <div>
-                    <h1 style={{ textTransform: "capitalize" }}>
-                      {vistaActual}
-                    </h1>
-                    <p className="subtitle">
-                      Gestión de la lista de {vistaActual}
-                    </p>
-                  </div>
-                </div>
-                <button className="btn-save">+ Agregar nuevo</button>
-              </header>
-
-              <div className="editor-card">
-                {getColeccionActual().length === 0 ? (
-                  <p>No hay elementos registrados en {vistaActual}.</p>
-                ) : (
-                  <ul className="collection-list">
-                    {getColeccionActual().map((item, index) => (
-                      <li key={item.id || index} className="collection-item">
-                        <span>
-                          {item.title ||
-                            item.nombre ||
-                            item.name ||
-                            `Elemento ${index + 1}`}
-                        </span>
-                        <div className="item-actions">
-                          <button className="btn-edit-sm">Editar</button>
-                          <button className="btn-delete-sm">Eliminar</button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          )}
+        {/* VISTA SERVICIOS (Ahora renderiza tu componente completo) */}
+        {!loading && vistaActual === "servicios" && (
+          <ServiciosEditor 
+            onVolver={() => setVistaActual("menu")} 
+            apiBaseUrl={API_BASE_URL} 
+          />
+        )}
+        {/* VISTA MOBILIARIO (Ahora renderiza tu componente completo) */}
+        {!loading && vistaActual === "mobiliario" && (
+          <MobiliarioEditor 
+            onVolver={() => setVistaActual("menu")} 
+            apiBaseUrl={API_BASE_URL} 
+          />
+        )}
+        {/* VISTA MOMENTOS (Ahora renderiza tu componente completo) */}
+        {!loading && vistaActual === "momentos" && (
+          <MomentosEditor
+            onVolver={() => setVistaActual("menu")} 
+            apiBaseUrl={API_BASE_URL} 
+          />
+        )}
+        {/* VISTA CLIENTES (Ahora renderiza tu componente completo) */}
+        {!loading && vistaActual === "clientes" && (
+          <ClientesEditor
+            onVolver={() => setVistaActual("menu")} 
+            apiBaseUrl={API_BASE_URL} 
+          />
+        )}
+         {/* VISTA CONTACTO (Ahora renderiza tu componente completo) */}
+        {!loading && vistaActual === "contacto" && (
+          <ContactoEditor
+            onVolver={() => setVistaActual("menu")} 
+            apiBaseUrl={API_BASE_URL}
+          />
+        )}
+      
       </main>
     </div>
   );
