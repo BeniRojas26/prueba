@@ -6,7 +6,6 @@ const modesData = [
     id: 1,
     title: "Coctel de Bienvenida",
     subtitle: "Para recepción y romper el hielo",
-    image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80",
     description: "Ideal para dar la bienvenida a tus invitados con una copa insignia fría y decorada a la perfección.",
     duration: "1 - 2 Horas",
     includes: [
@@ -20,7 +19,6 @@ const modesData = [
     id: 2,
     title: "Coctelería 4 hrs ilimitadas",
     subtitle: "El estándar preferido para bodas y galas",
-    image: "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80",
     description: "Barra libre de coctelería gourmet durante cuatro horas continuas con insumos de alta gama.",
     duration: "4 Horas continuas",
     includes: [
@@ -34,7 +32,6 @@ const modesData = [
     id: 3,
     title: "Coctelería 6 hrs ilimitadas",
     subtitle: "Experiencia completa para grandes celebraciones",
-    image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
     description: "Servicio extendido que acompaña a tus invitados desde el coctel inicial hasta el clímax de la noche.",
     duration: "6 Horas continuas",
     includes: [
@@ -48,7 +45,6 @@ const modesData = [
     id: 4,
     title: "Puedes personalizar tu servicio",
     subtitle: "Diseñado exactamente a tu medida",
-    image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=800&q=80",
     description: "Combina horarios, barras temáticas, maridaje exclusivo o carta de autor desarrollada especialmente para tu evento.",
     duration: "A elegir por el cliente",
     includes: [

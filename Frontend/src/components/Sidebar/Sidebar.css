@@ -1,13 +1,17 @@
+/* ========================================================================== */
+/* ESTILOS DE LA BARRA LATERAL (SIDEBAR)                                      */
+/* ========================================================================== */
+
 .sidebar {
-  width: 240px;
+  width: 260px;
   min-height: 100vh;
-  background-color: #1A1A1A !important;
-  color: #f8fafc;
+  background: #121212 !important;
+  color: #ffffff !important;
   display: flex;
   flex-direction: column;
-  padding: 32px 14px 24px 14px;
-  /* Bajamos el padding lateral de 20px a 14px para dar más espacio interno */
+  padding: 0;
   box-sizing: border-box;
+  box-shadow: 4px 0 25px rgba(0, 0, 0, 0.5);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -17,31 +21,11 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  margin-bottom: 32px;
-  text-align: center;
-}
-
-/* Barra lateral */
-.sidebar {
-  width: 260px;
-  min-height: 100vh;
   background: #121212 !important;
-  color: #ffffff !important;
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  box-shadow: 4px 0 25px rgba(0, 0, 0, 0.5);
-}
-
-.sidebar-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  background: #121212 !important;
-  padding: 25px 20px;
+  padding: 28px 20px 20px 20px;
   margin-bottom: 10px;
   box-sizing: border-box;
+  text-align: center;
 }
 
 .sidebar-logo {
@@ -55,7 +39,7 @@
   color: #737373;
   font-size: 11px;
   letter-spacing: 2.5px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -63,111 +47,10 @@
 .sidebar-menu {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  flex: 1;
-}
-
-.menu-item {
-  background: transparent;
-  border: none;
-  color: #a3a3a3;
-  text-align: left;
-  padding: 12px 18px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  border-radius: 12px;
-  transition: all 0.2s ease-in-out;
-  width: 100%;
-}
-
-.menu-item:hover {
-  color: #ffffff;
-}
-
-/* Botón Activo Estilo Píldora (Gris Claro) */
-.menu-item.active {
-  background-color: #9ca3af;
-  /* Gris píldora exacto */
-  color: #000000;
-  font-weight: 700;
-  border-radius: 14px;
-}
-
-/* Pie de página (Perfil de Usuario y Logout) */
-.sidebar-footer {
-  width: 100%;
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-top: 20px;
-}
-
-.user-profile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background-color: #242424;
-  /* Recuadro del usuario */
-  padding: 12px 16px;
-  border-radius: 18px;
-}
-
-.avatar-placeholder {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background-color: #ffffff;
-  color: #111827;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 14px;
-  flex-shrink: 0;
-  margin-top: 10px;
-  color: #777777 !important;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-/* Contenedor del menú configurado como relativo para albergar el indicador deslizante */
-.sidebar-menu {
-  display: flex;
-  flex-direction: column;
   gap: 4px;
   flex: 1;
   padding: 0 12px;
   position: relative;
-}
-
-/* Efecto de Cristal Líquido (Liquid Glass estilo iOS) estático y limpio sin caída */
-.glass-slider-indicator {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  /* Gradiente translúcido con brillo superior característico de Apple */
-  background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(255, 255, 255, 0.05) 100%);
-  backdrop-filter: blur(20px) saturate(210%);
-  -webkit-backdrop-filter: blur(20px) saturate(210%);
-  /* Bordes de cristal refinados con destello superior intenso */
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-top: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 12px;
-  /* Sombras profundas y brillo interno tridimensional */
-  box-shadow:
-    0 12px 35px 0 rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.3);
-  /* Transición únicamente para cambiar de posición de forma fluida */
-  transition: top 0.35s cubic-bezier(0.25, 1, 0.35, 1), height 0.3s ease;
-  pointer-events: none;
-  z-index: 1;
 }
 
 .menu-item {
@@ -186,7 +69,7 @@
   gap: 12px;
   position: relative;
   z-index: 2;
-  /* Mantiene el texto siempre nítido por encima del cristal */
+  width: 100%;
 }
 
 .menu-item:hover {
@@ -203,12 +86,40 @@
   font-weight: 600;
 }
 
+/* Efecto de Cristal Líquido (Liquid Glass estilo iOS) */
+.glass-slider-indicator {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  backdrop-filter: blur(20px) saturate(210%);
+  -webkit-backdrop-filter: blur(20px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  box-shadow:
+    0 12px 35px 0 rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.3);
+  transition: top 0.35s cubic-bezier(0.25, 1, 0.35, 1), height 0.3s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Pie de página (Perfil de Usuario y Logout) */
 .sidebar-footer {
   width: 100%;
   background: #000000 !important;
   padding: 20px;
   margin-top: auto;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .user-profile {
@@ -230,8 +141,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-weight: bold;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1px;
 }
 
 .user-info {
@@ -249,65 +162,49 @@
 
 .user-role {
   font-size: 11px;
-  color: #888888;
-  margin-top: 2px;
-  font-size: 13px;
   font-weight: 600;
-  color: #e2e8f0 !important;
-}
-
-.user-role {
-  font-size: 11px;
   color: #94a3b8 !important;
+  margin-top: 2px;
 }
 
-/* Botón de Cerrar Sesión con cuadro naranja alineado */
+/* ========================================================================== */
+/* BOTÓN DE CERRAR SESIÓN (CORREGIDO Y OPTIMIZADO)                            */
+/* ========================================================================== */
+
 .logout-btn {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-  transition: opacity 0.2s;
-  width: fit-content;
-}
-
-.logout-btn:hover {
-  opacity: 0.8;
-}
-
-.logout-square {
-  width: 10px;
-  height: 10px;
-  background-color: #ea580c;
-  /* Cuadrado naranja exacto */
-  border-radius: 2px;
-  display: inline-block;
-  flex-shrink: 0;
-  width: 100%;
-  margin-top: 12px;
   background: rgba(239, 68, 68, 0.08) !important;
   border: 1px solid rgba(239, 68, 68, 0.15);
   color: #fca5a5 !important;
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
-  padding: 10px;
-  border-radius: 8px;
-  transition: transform 0.15s ease, background 0.2s ease;
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .logout-btn:hover {
   background: #ef4444 !important;
-  color: white !important;
+  color: #ffffff !important;
+  border-color: #ef4444;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .logout-btn:active {
   transform: scale(0.97);
+}
+
+/* Cuadrado naranja o ícono interno del botón de salida */
+.logout-square {
+  width: 8px;
+  height: 8px;
+  background-color: #ea580c;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
 }
