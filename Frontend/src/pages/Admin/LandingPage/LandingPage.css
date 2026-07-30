@@ -5,26 +5,34 @@
   display: flex;
   width: 100%;
   min-height: 100vh;
-  background-color: #1a1d21; /* Ajusta a tu paleta oscura */
-  color: #f3f4f6;
+  background-color: #f6f6f4;
+  color: #1e293b;
   font-family: system-ui, -apple-system, sans-serif;
 }
 
+/* Forzamos que main-content ocupe TODO el ancho libre */
 .main-content {
-  flex: 1;
+  flex: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
   padding: 32px 40px;
-  width: 100%;
-  max-width: 100%;
   box-sizing: border-box;
+}
+
+/* Forzamos que el envoltorio de las secciones no limite el ancho */
+.dashboard-sections {
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 /* ==========================================
    HEADER DE LA LANDING
    ========================================== */
 .content-header-main h1 {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 700;
-  color: #ffffff;
+  color: #0f172a;
+  margin-top: 0;
   margin-bottom: 24px;
 }
 
@@ -32,37 +40,34 @@
   padding: 12px;
   border-radius: 8px;
   background-color: rgba(59, 130, 246, 0.1);
-  color: #60a5fa;
+  color: #2563eb;
   margin-bottom: 20px;
 }
 
 /* ==========================================
-   GRID DE TARJETAS (SECCIONES DE LA LANDING)
+   GRID DE TARJETAS (3 COLUMNAS A ANCHO COMPLETO)
    ========================================== */
 .sections-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  display: grid !important;
+  /* 3 columnas iguales que se expanden a todo lo ancho */
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 24px;
-  width: 100%;
+  width: 100% !important;
   box-sizing: border-box;
 }
 
 /* Tarjeta individual */
 .section-card {
-  background: #252930;
-  border-radius: 16px;
+  background: #ffffff;
+  border-radius: 20px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.section-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .card-header {
@@ -72,37 +77,39 @@
   margin-bottom: 12px;
 }
 
+/* ==========================================
+   ÍCONOS SIN FONDO Y AZUL REY
+   ========================================== */
 .card-icon {
-  background: rgba(255, 255, 255, 0.08);
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  background: transparent !important; /* SIN FONDO */
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #3b82f6;
+}
+
+/* Color exacto azul rey del Dashboard */
+.card-icon svg {
+  color: #1e293b !important; 
+  stroke: #1e293b !important;
+  width: 24px !important;
+  height: 24px !important;
 }
 
 .card-header h3 {
   margin: 0;
   font-size: 18px;
-  color: #ffffff;
+  font-weight: 600;
+  color: #1e293b;
 }
 
 .card-desc {
   font-size: 13px;
-  color: #9ca3af;
+  color: #64748b;
   line-height: 1.4;
   margin-bottom: 16px;
-}
-
-/* Miniaturas de vista previa */
-.card-preview-thumb {
-  height: 80px;
-  background: #1a1d21;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  border: 1px dashed rgba(255, 255, 255, 0.1);
 }
 
 /* Previews de lista para tarjeta de contacto */
@@ -112,49 +119,39 @@
   margin: 0 0 16px 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .contact-list-preview li {
   font-size: 13px;
-  color: #d1d5db;
+  color: #475569;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-/* Botón Editar */
+/* Íconos de lista de contacto en el mismo azul sin fondo */
+.contact-list-preview li svg {
+  color: #1e293b !important;
+  stroke: #1e293b !important;
+  width: 18px;
+  height: 18px;
+}
+
+/* Botón Editar estilo píldora oscura */
 .btn-edit {
-  background: #3b82f6;
-  color: white;
+  background: #475569;
+  color: #ffffff;
   border: none;
-  padding: 10px;
-  border-radius: 8px;
+  padding: 12px;
+  border-radius: 10px;
   font-weight: 600;
+  font-size: 14px;
   cursor: pointer;
   transition: background 0.2s ease;
   width: 100%;
 }
 
 .btn-edit:hover {
-  background: #2563eb;
-}
-
-/* ==========================================
-   RESPONSIVO
-   ========================================== */
-@media (max-width: 1024px) {
-  .sections-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .sections-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .main-content {
-    padding: 20px;
-  }
+  background: #334155;
 }
