@@ -1,4 +1,4 @@
-/* RESET BÁSICO Y VARIABLES DE COLOR */
+/* VARIABLES DE COLOR */
 :root {
   --bg-main: #FAF6F0;
   --bg-sidebar: #525252;
@@ -21,243 +21,475 @@ body {
 
 /* 1. LAYOUT PRINCIPAL */
 .layout-container {
-  display: flex;
-  min-height: 100vh;
+  display: flex !important;
+  min-height: 100vh !important;
+  background-color: var(--bg-main) !important;
 }
 
 /* 2. SIDEBAR */
-.sidebar {
-  width: 250px;
-  background-color: var(--bg-sidebar);
-  color: #FFFFFF;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
+.layout-container .sidebar {
+  width: 250px !important;
+  background-color: var(--bg-sidebar) !important;
+  color: #FFFFFF !important;
+  padding: 24px 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 24px !important;
+  box-sizing: border-box !important;
 }
 
-.logo-box {
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 15px;
-  text-align: center;
-  border-radius: 4px;
+.layout-container .logo-box {
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  padding: 12px !important;
+  text-align: center !important;
+  border-radius: 4px !important;
 }
 
-.logo-title {
-  display: block;
-  font-weight: 700;
-  letter-spacing: 3px;
-  font-size: 14px;
+.layout-container .logo-title {
+  display: block !important;
+  font-weight: 700 !important;
+  letter-spacing: 3px !important;
+  font-size: 13px !important;
 }
 
-.logo-subtitle {
-  display: block;
-  font-size: 11px;
-  color: #CCC;
-  letter-spacing: 1px;
+.layout-container .logo-subtitle {
+  display: block !important;
+  font-size: 10px !important;
+  color: #CCC !important;
+  letter-spacing: 1px !important;
 }
 
-.nav-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.sidebar-logo-img {
+  display: block !important;
+  width: 95% !important;
+  max-width: 190px !important;
+  height: 104px !important; /* Aumentar aproximadamente 30% */
+  object-fit: contain !important;
+  margin: 0 auto !important;
 }
 
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  color: #DDDDDD;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
+.layout-container .nav-menu {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex: 1 !important;
 }
 
-.nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+.layout-container .nav-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  color: #DDDDDD !important;
+  background: none !important;
+  border: none !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 1.2px !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  text-align: left !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
 }
 
-.nav-item.active {
-  background-color: var(--accent-color);
-  color: #FFFFFF;
+.layout-container .nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
+}
+
+.layout-container .nav-item.active {
+  background-color: var(--accent-color) !important;
+  color: #FFFFFF !important;
+}
+
+/* SIDEBAR FOOTER */
+.layout-container .sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-top: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: transparent !important; /* Forzar fondo continuo */
+}
+
+.layout-container .user-profile {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: rgba(255, 255, 255, 0.05) !important; /* Quitar bloque negro, usar overlay sutil */
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+}
+
+.layout-container .avatar-placeholder {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background-color: var(--accent-color) !important;
+  color: #FFFFFF !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+}
+
+.layout-container .user-info {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.layout-container .user-name {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #FFFFFF !important;
+}
+
+.layout-container .user-role {
+  font-size: 9px !important;
+  color: #CCC !important;
+}
+
+.layout-container .logout-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: transparent !important; /* Quitar fondo negro */
+  border: none !important;
+  color: #FF8F8F !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.layout-container .logout-btn:hover {
+  background-color: rgba(255, 143, 143, 0.1) !important;
 }
 
 /* 3. CONTENIDO PRINCIPAL */
-.main-content {
-  flex: 1;
-  padding: 40px;
-  max-width: 800px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.layout-container .main-content {
+  flex: 1 !important;
+  padding: 24px 32px !important;
+  max-width: 850px !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important; /* Separación vertical moderada para respirar mejor */
+  box-sizing: border-box !important;
+  position: relative !important;
+  align-items: stretch !important; /* Estira horizontalmente, pero no verticalmente */
+  justify-content: flex-start !important;
+  min-height: auto !important;
 }
 
 /* ENCABEZADO */
-.page-header h1 {
-  font-family: 'Georgia', serif;
-  font-size: 32px;
-  margin: 0;
-  font-weight: bold;
+.layout-container .page-header {
+  display: flex !important;
+  flex-direction: column !important;
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: auto !important;
 }
 
-.page-header p {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: var(--text-muted);
-  margin-top: 4px;
+.layout-container .page-header h1 {
+  font-family: 'Georgia', serif !important;
+  font-size: 26px !important;
+  margin: 0 !important;
+  font-weight: bold !important;
+  text-align: left !important;
+}
+
+.layout-container .page-header p {
+  font-size: 10px !important;
+  letter-spacing: 1.2px !important;
+  color: var(--text-muted) !important;
+  margin-top: 3px !important;
   font-weight: 600;
+  text-align: left !important;
 }
 
-/* ESTILOS DE TARJETAS (CARDS) */
-.card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  padding: 20px 24px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+/* REFINAMIENTO DE LAS TARJETAS MÓDULO MI EVENTO (ESTILO DASHBOARD, MÁS ESPACIO) */
+.status-card, 
+.details-card, 
+.contact-card, 
+.advisor-card, 
+.simple-card {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important; 
+  padding: 24px !important; /* Incrementado para dar más aire */
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015) !important; 
+  box-sizing: border-box !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  justify-content: center !important; /* Centrar verticalmente */
+  align-items: flex-start !important; /* Alineado a la izquierda */
+  text-align: left !important;
+  height: auto !important;
+  min-height: 120px !important; /* Mayor presencia con altura mínima */
+  max-height: none !important;
+  flex-grow: 0 !important;
+  flex-shrink: 1 !important;
 }
 
 /* Tarjeta Estado */
 .status-card {
-  background-color: var(--bg-card-highlight);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  background-color: var(--bg-card-highlight) !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 20px 24px !important; 
+  min-height: 80px !important; /* Altura mínima menor específica para el estado */
+}
+
+.status-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
 }
 
 .status-info h2 {
-  font-family: 'Georgia', serif;
-  font-size: 20px;
-  margin: 4px 0 0 0;
+  font-family: 'Georgia', serif !important;
+  font-size: 16px !important;
+  margin: 1px 0 0 0 !important;
+  text-align: left !important;
 }
 
 .badge-confirmed {
-  background-color: var(--bg-green);
-  color: var(--text-green);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 20px;
+  background-color: var(--bg-green) !important;
+  color: var(--text-green) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  border-radius: 12px !important;
 }
 
-/* Tarjeta Detalles */
+/* Títulos de Tarjetas */
 .details-card h3, 
 .contact-card h3, 
 .advisor-card h3 {
-  font-family: 'Georgia', serif;
-  font-size: 15px;
-  margin-top: 0;
-  margin-bottom: 20px;
+  font-family: 'Georgia', serif !important;
+  font-size: 14px !important; /* Ligeramente superior */
+  margin-top: 0 !important;
+  margin-bottom: 16px !important; /* Mayor separación entre título e información */
+  text-align: left !important;
+  width: 100% !important;
+  font-weight: bold !important;
 }
 
-/* GRILLAS (GRIDS) */
+/* GRILLAS Y DETALLES EN FILA */
 .grid-2-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 30px;
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important; /* Distribuye en fila horizontal en desktop */
+  gap: 16px 20px !important;
+  width: 100% !important;
+  align-items: start !important;
 }
 
 .gap-md {
-  gap: 20px;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important; /* Mantiene 50%/50% para paquete y tipo */
+  gap: 16px !important;
+  align-items: start !important;
 }
 
 .detail-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important; /* Mayor separación entre icono y textos */
+  text-align: left !important;
 }
 
 .detail-item div {
-  display: flex;
-  flex-direction: column;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
 }
 
 .detail-item strong {
-  font-size: 13px;
-  color: var(--text-dark);
+  font-size: 12px !important;
+  color: var(--text-dark) !important;
+  line-height: 1.2 !important;
 }
 
 .detail-item small {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 10px !important;
+  color: var(--text-muted) !important;
+  margin-top: 2px !important;
 }
 
-/* ICONOS CON CONTENEDOR REDONDO */
-.icon-wrapper {
-  background-color: var(--bg-card-highlight);
-  color: #666;
-  padding: 10px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Iconos de las Tarjetas */
+.detail-item .icon-wrapper {
+  background-color: var(--bg-card-highlight) !important;
+  color: #666 !important;
+  padding: 8px !important; /* Incrementado */
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
 }
 
+.detail-item .icon-wrapper svg {
+  width: 18px !important; /* Iconos más grandes estilo dashboard */
+  height: 18px !important;
+}
+
+/* Tarjetas Simples de Paquete / Tipo (Alineación Mejorada) */
 .simple-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 16px !important; /* Mayor espacio */
+  padding: 24px !important;
+  min-height: 110px !important;
 }
 
 .simple-card .icon-wrapper {
-  border-radius: 8px; /* Cuadrado con bordes suaves para esta sección */
+  border-radius: 8px !important;
+  padding: 8px !important; /* Incrementado */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: var(--bg-card-highlight) !important;
+}
+
+.simple-card .icon-wrapper svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.simple-card div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
 }
 
 .simple-card strong {
-  display: block;
-  font-size: 16px;
+  display: block !important;
+  font-size: 14px !important;
+  margin-top: 3px !important;
+}
+
+.simple-card .label {
+  font-size: 9.5px !important;
 }
 
 .font-serif {
-  font-family: 'Georgia', serif;
+  font-family: 'Georgia', serif !important;
 }
 
 /* INFORMACIÓN DE CONTACTO Y ASESOR */
 .person-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important; /* Mayor espacio */
+  width: 100% !important;
 }
 
 .person-row .icon-wrapper {
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 8px !important;
+  padding: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center;
+  background-color: var(--bg-card-highlight) !important;
+}
+
+.person-row .icon-wrapper svg {
+  width: 20px !important; /* Icono mayor */
+  height: 20px !important;
+}
+
+.person-details {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
 }
 
 .person-details h4 {
-  margin: 0;
-  font-size: 14px;
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  text-align: left !important;
 }
 
 .person-details p {
-  margin: 2px 0 0 0;
-  font-size: 12px;
-  color: var(--text-muted);
+  margin: 2px 0 0 0 !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+  text-align: left !important;
+  line-height: 1.3 !important;
 }
 
-.advisor-icon {
-  color: var(--accent-color) !important;
+.advisor-avatar {
+  background-color: var(--accent-color) !important;
+  color: #FFFFFF !important;
+  width: 42px !important; /* Avatar más grande */
+  height: 42px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  flex-shrink: 0 !important;
 }
 
 .advisor-role {
   color: #555 !important;
-  font-weight: 500;
+  font-weight: 500 !important;
 }
 
+/* MENSAJE INFORMATIVO ASESOR */
 .advisor-footer {
-  margin-top: 15px;
-  padding-top: 12px;
-  border-top: 1px solid #F0F0F0;
-  font-size: 11px;
-  color: var(--text-muted);
+  margin: 12px 0 0 58px !important; /* Ajustado al avatar (42px) + gap (16px) */
+  padding-top: 10px !important;
+  border-top: 1px solid #FAF6F0 !important;
+  font-size: 10.5px !important;
+  color: var(--text-muted) !important;
+  text-align: left !important;
+  width: calc(100% - 58px) !important;
 }
 
 .label {
-  font-size: 11px;
-  color: var(--text-muted);
-  display: block;
+  font-size: 10px !important;
+  color: var(--text-muted) !important;
+  display: block !important;
+  text-align: left !important;
+}
+
+/* RESPONSIVE DESIGN (MEDIA QUERIES) */
+@media (max-width: 900px) {
+  .grid-2-cols {
+    grid-template-columns: 1fr 1fr !important; /* Dos columnas en tablets */
+  }
+  
+  .layout-container .main-content {
+    padding: 20px !important;
+    gap: 16px !important;
+  }
+  
+  .advisor-footer {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid-2-cols {
+    grid-template-columns: 1fr !important; /* Una sola columna en móvil */
+    gap: 12px !important;
+  }
+  
+  .gap-md {
+    grid-template-columns: 1fr !important;
+  }
 }

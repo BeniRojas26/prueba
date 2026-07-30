@@ -1,7 +1,7 @@
 import "./Login.css";
 import logo from "../../../assets/images/logo.png";
 import loginImage from "../../../assets/images/login-image.jpg";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 function Login() {
@@ -12,6 +12,22 @@ function Login() {
   const location = useLocation();
 
   const from = location.state?.from?.pathname || "/admin";
+
+  useEffect(() => {
+    const usuarioGuardado = localStorage.getItem("usuario");
+
+    if (usuarioGuardado) {
+      const usuarioObj = JSON.parse(usuarioGuardado);
+
+      if (usuarioObj.rol === "admin") {
+        // Redirige al destino previsto si ya está autenticado
+        navigate(from, { replace: true });
+      } else if (usuarioObj.rol === "cliente") {
+        // Redirige al dashboard de cliente si es rol cliente
+        navigate("/cliente/dashboard", { replace: true });
+      }
+    }
+  }, [navigate, from]); // 3. Se agregaron las dependencias
 
   const iniciarSesion = async (e) => {
     e.preventDefault();
@@ -37,6 +53,9 @@ function Login() {
 
         if (data.usuario.rol === "admin") {
           navigate(from, { replace: true });
+        } else if (data.usuario.rol === "cliente") {
+          // Redirección al panel del cliente
+          navigate("/cliente/dashboard", { replace: true });
         }
       } else {
         alert(data.mensaje || "Credenciales incorrectas");

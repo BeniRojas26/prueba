@@ -43,7 +43,7 @@
     align-items: start;
 }
 
-@media (max-width: 968px) {
+@media (max-width: 96px) {
     .cotizador-layout {
         grid-template-columns: 1fr;
     }
@@ -123,7 +123,7 @@
     outline: none;
 }
 
-/* Chips de Tipo de Evento */
+/* Chips generales (Tipo de evento, Modalidad, Horas) */
 .chips-row {
     display: flex;
     flex-wrap: wrap;
@@ -149,36 +149,44 @@
     font-weight: 600;
 }
 
-/* Slider de Invitados */
+/* Slider de Invitados Compacto */
+.form-card:has(.slider-container) {
+    padding: 16px 20px;
+}
+
 .slider-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
+    padding: 4px 0;
+    height: 130px;
+    width: 650px;
 }
 
 .guests-indicator-bubble {
     background: #262626;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 6px 16px;
-    border-radius: 20px;
+    padding: 4px 12px;
+    border-radius: 16px;
     font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 1px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
 }
 
 .range-slider {
     width: 100%;
     accent-color: #ea580c;
     cursor: pointer;
-    margin: 10px 0;
+    margin: 4px 0;
 }
 
 .slider-labels {
     width: 100%;
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 11px;
     color: #777;
 }
 
@@ -221,7 +229,7 @@
     font-size: 13px;
 }
 
-/* Selector de Paquetes */
+/* Selector de Paquetes con Miniatura */
 .packages-grid-selector {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -232,7 +240,7 @@
     background: #121212;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 14px;
-    padding: 16px;
+    padding: 12px;
     cursor: pointer;
     position: relative;
     transition: 0.2s;
@@ -258,6 +266,15 @@
     padding: 3px 8px;
     border-radius: 6px;
     letter-spacing: 0.5px;
+    z-index: 2;
+}
+
+.pkg-thumb {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 2px;
 }
 
 .package-select-card h3 {
@@ -287,6 +304,53 @@
     color: #888;
     margin: 0;
     line-height: 1.4;
+}
+
+/* Mobiliario para tu evento */
+.mobiliario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.mobiliario-card {
+    background: #121212;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+
+.mobiliario-card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+.mobiliario-card.selected {
+    border-color: #ea580c;
+    background: rgba(234, 88, 12, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.mob-info {
+    padding: 12px;
+}
+
+.mob-info h4 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.mob-info p {
+    margin: 0;
+    font-size: 11px;
+    color: #888;
 }
 
 /* Columna Derecha: Resumen Sticky */

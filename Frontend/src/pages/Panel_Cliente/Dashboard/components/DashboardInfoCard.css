@@ -1,0 +1,51 @@
+.dashboard-info-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 12px !important;
+  padding: 16px 20px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  box-sizing: border-box !important;
+  flex: 1 !important;
+  min-width: 170px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.info-card-icon-wrapper {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background-color: #FAF6F0 !important; /* Círculo claro */
+  color: #C19A82 !important; /* Café institucional BarFest */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+.info-card-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.info-card-title {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  color: #888888 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin: 0 !important;
+}
+
+.info-card-value {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #222222 !important;
+  margin-top: 2px !important;
+}

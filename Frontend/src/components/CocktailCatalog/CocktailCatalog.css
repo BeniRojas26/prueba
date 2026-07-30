@@ -94,7 +94,7 @@
 }
 
 /* Estilo base de cada tarjeta */
-.card {
+.catalog .card {
   position: absolute;
   width: 260px;
   height: 420px;
@@ -145,7 +145,7 @@
   line-height: 1.2;
 }
 
-.card h3 {
+.catalog .card h3 {
   font-family: 'Playfair Display', serif;
   font-size: 1.1rem;
   margin: 0 0 8px 0;
@@ -186,38 +186,38 @@
 /* ==========================================
    4. POSICIONAMIENTO EN CAPAS (COVERFLOW)
    ========================================== */
-.card.center {
+.catalog .card.center {
   transform: translateX(0) scale(1.15);
   z-index: 5;
   opacity: 1;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
 }
 
-.card.left-1 {
+.catalog .card.left-1 {
   transform: translateX(-160px) scale(0.92);
   z-index: 4;
   opacity: 0.9;
 }
 
-.card.right-1 {
+.catalog .card.right-1 {
   transform: translateX(160px) scale(0.92);
   z-index: 4;
   opacity: 0.9;
 }
 
-.card.left-2 {
+.catalog .card.left-2 {
   transform: translateX(-300px) scale(0.78);
   z-index: 3;
   opacity: 0.7;
 }
 
-.card.right-2 {
+.catalog .card.right-2 {
   transform: translateX(300px) scale(0.78);
   z-index: 3;
   opacity: 0.7;
 }
 
-.card.hidden {
+.catalog .card.hidden {
   transform: translateX(0) scale(0.5);
   opacity: 0;
   z-index: 1;
@@ -320,25 +320,25 @@
     height: 440px;
   }
 
-  .card {
+  .catalog .card {
     width: 230px;
     height: 390px;
     padding: 16px;
   }
 
-  .card.left-1 {
+  .catalog .card.left-1 {
     transform: translateX(-110px) scale(0.88);
   }
 
-  .card.right-1 {
+  .catalog .card.right-1 {
     transform: translateX(110px) scale(0.88);
   }
 
-  .card.left-2 {
+  .catalog .card.left-2 {
     transform: translateX(-190px) scale(0.72);
   }
 
-  .card.right-2 {
+  .catalog .card.right-2 {
     transform: translateX(190px) scale(0.72);
   }
 
@@ -365,7 +365,7 @@
     height: 410px;
   }
 
-  .card {
+  .catalog .card {
     width: 210px;
     height: 370px;
     padding: 14px;
@@ -379,7 +379,7 @@
     font-size: 0.58rem;
   }
 
-  .card h3 {
+  .catalog .card h3 {
     font-size: 0.95rem;
   }
 
@@ -387,23 +387,23 @@
     font-size: 0.68rem;
   }
 
-  .card.left-2,
-  .card.right-2 {
+  .catalog .card.left-2,
+  .catalog .card.right-2 {
     opacity: 0;
     pointer-events: none;
   }
 
-  .card.left-1 {
+  .catalog .card.left-1 {
     transform: translateX(-75px) scale(0.82);
     opacity: 0.4;
   }
 
-  .card.right-1 {
+  .catalog .card.right-1 {
     transform: translateX(75px) scale(0.82);
     opacity: 0.4;
   }
 
-  .card.center {
+  .catalog .card.center {
     transform: translateX(0) scale(1.05);
   }
 

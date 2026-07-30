@@ -1,291 +1,427 @@
-/* VARIABLES Y BASE GENERAL */
+/* VARIABLES DE COLOR ESPECÍFICAS DE BARFEST */
 :root {
   --bg-main: #FAF6F0;
-  --bg-sidebar: #525252;
   --bg-card: #FFFFFF;
+  --bg-card-highlight: #F5EFE6;
   --border-color: #E2D7C7;
-  --accent-color: #C19A82;
+  --accent-color: #C19A82; /* Color principal de BarFest */
   --text-dark: #222222;
-  --text-muted: #777777;
+  --text-muted: #888888;
   --input-border: #E5E5E5;
   --input-bg-disabled: #FAFAFA;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: var(--bg-main);
-  color: var(--text-dark);
+/* ========================================================
+   REFINAMIENTO VISUAL DE LOGÍSTICA (ESTILO MI EVENTO)
+   ======================================================== */
+
+/* CONTENEDOR ESPECÍFICO DEL FORMULARIO */
+.logistica-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important; /* Separación vertical reducida entre tarjetas */
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-/* LAYOUT */
-.layout-container {
-  display: flex;
-  min-height: 100vh;
+/* TARJETAS CON ALTURA COMPACTA ALINEADAS A LA IZQUIERDA */
+.logistica-form .card {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important; /* Radio de bordes refinado idéntico a Mi Evento */
+  padding: 12px 18px !important; /* Padding interno compacto */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.015) !important; /* Sombra sutil idéntica a Mi Evento */
+  box-sizing: border-box !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important; /* Espaciado interno reducido */
+  position: relative !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important; /* Todo alineado a la izquierda */
+  text-align: left !important;
+  height: auto !important;
+  min-height: auto !important;
+  max-height: none !important;
 }
 
-/* SIDEBAR */
-.sidebar {
-  width: 250px;
-  background-color: var(--bg-sidebar);
-  color: #FFFFFF;
-  padding: 30px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.logo-box {
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 15px;
-  text-align: center;
-  border-radius: 4px;
-}
-
-.logo-title {
-  display: block;
-  font-weight: 700;
-  letter-spacing: 3px;
-  font-size: 14px;
-}
-
-.logo-subtitle {
-  display: block;
-  font-size: 11px;
-  color: #CCC;
-  letter-spacing: 1px;
-}
-
-.nav-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  color: #DDDDDD;
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
-}
-
-.nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.nav-item.active {
-  background-color: var(--accent-color);
-  color: #FFFFFF;
-}
-
-/* CONTENIDO PRINCIPAL */
-.main-content {
-  flex: 1;
-  padding: 40px;
-  max-width: 750px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.page-header h1 {
-  font-family: 'Georgia', serif;
-  font-size: 30px;
-  margin: 0;
-}
-
-.page-header p {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: var(--text-muted);
-  margin-top: 4px;
-  font-weight: 600;
-}
-
-/* ALERTA SUPERIOR */
-.alert-banner {
-  background-color: #FFFDF9;
-  border: 1px solid #F3E3D3;
-  border-radius: 8px;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.alert-icon {
-  color: #B28359;
-  flex-shrink: 0;
-}
-
-.alert-banner p {
-  margin: 0;
-  font-size: 11px;
-  color: #8C6A48;
-  line-height: 1.4;
-}
-
-/* TARJETAS DE FORMULARIO */
-.card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-}
-
+/* CABECERA DE LAS TARJETAS (ESTILO MI EVENTO) */
 .card-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-  color: #333;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 2px !important; /* Espacio mínimo antes del contenido */
+  color: var(--text-dark) !important;
+  width: 100% !important;
 }
 
 .card-header h2 {
-  font-family: 'Georgia', serif;
-  font-size: 16px;
-  margin: 0;
+  font-family: 'Georgia', serif !important;
+  font-size: 13.5px !important; /* Misma jerarquía que Mi Evento */
+  margin: 0 !important;
+  font-weight: bold !important;
 }
 
-/* FORMULARIOS E INPUTS */
+/* RESTAURADA: TARJETA DE AVISO SUPERIOR (CREMA/CAFÉ ORIGINAL DEL PROTOTIPO) */
+.alert-banner {
+  background-color: #FFFDF9 !important; /* Fondo crema muy claro */
+  border: 1px solid #F3E3D3 !important; /* Borde café claro */
+  color: #8C6A48 !important; /* Texto color café */
+  padding: 10px 14px !important;
+  border-radius: 8px !important; /* Esquinas redondeadas */
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.alert-icon {
+  color: #B28359 !important; /* Ícono de candado color café claro */
+  flex-shrink: 0 !important;
+}
+
+.alert-banner p {
+  margin: 0 !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+}
+
+/* MENSAJE DE ÉXITO */
+.success-banner {
+  background-color: #DEF7EC !important;
+  border: 1px solid #BCF0DA !important;
+  color: #03543F !important;
+  padding: 10px 14px !important;
+  border-radius: 8px !important;
+  font-size: 11.5px !important;
+  margin-bottom: 10px !important;
+  font-weight: 600 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+}
+
+/* FORMULARIOS: LABELS Y GRUPOS DE CAMPOS */
 .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 16px;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important; /* Separación mínima */
+  margin-bottom: 10px !important; /* Más compacto */
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .form-group:last-child {
-  margin-bottom: 0;
+  margin-bottom: 0 !important;
 }
 
+/* TIPOGRAFÍA UNIFICADA DE LABELS (SANS-SERIF) */
 .form-group label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #444;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10px !important; /* Mismo tamaño de label que Mi Evento */
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  color: var(--text-muted) !important;
+  text-align: left !important;
+  margin: 0 0 4px 0 !important;
+  line-height: 1.2 !important;
+  min-height: 14px !important; /* Altura mínima consistente para alineación vertical perfecta en columnas */
+  display: flex !important;
+  align-items: center !important;
 }
 
-input[type="text"], textarea {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  font-size: 13px;
-  color: #333;
-  background-color: var(--input-bg-disabled);
-  box-sizing: border-box;
-  font-family: inherit;
+/* TIPOGRAFÍA UNIFICADA DE PREGUNTAS (SANS-SERIF) */
+.question-label {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  text-transform: none !important;
+  font-size: 12px !important; /* Letra de pregunta refinada */
+  letter-spacing: 0 !important;
+  color: var(--text-dark) !important;
+  font-weight: 600 !important;
+  margin-bottom: 2px !important;
+  text-align: left !important;
+}
+
+input[type="text"],
+input[type="url"],
+select,
+textarea {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  width: 100% !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--input-border) !important;
+  border-radius: 6px !important;
+  background-color: #FFFFFF !important;
+  font-size: 12.5px !important;
+  color: var(--text-dark) !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  cursor: pointer !important;
+  height: 37px !important; /* Altura idéntica al input de texto */
+  line-height: 1.2 !important;
+}
+
+/* PLACEHOLDERS UNIFICADOS */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 0.6 !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12.5px !important;
 }
 
 textarea {
-  resize: none;
+  resize: none !important;
+  height: auto !important;
 }
 
-.input-with-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
+/* Reducción de altura inicial para Comentarios Adicionales */
+textarea[rows="3"] {
+  height: 52px !important; /* Altura compacta inicial para solo 2-3 líneas */
+  min-height: 52px !important;
 }
 
-.field-icon {
-  position: absolute;
-  right: 12px;
-  color: #888;
-  pointer-events: none;
+input[type="text"]:focus,
+input[type="url"]:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(193, 154, 130, 0.15) !important;
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background-color: var(--input-bg-disabled) !important;
+  color: #777777 !important;
+  cursor: not-allowed !important;
 }
 
-.help-text {
-  font-size: 10.5px;
-  color: var(--text-muted);
+input[readonly] {
+  background-color: var(--input-bg-disabled) !important;
+  color: var(--text-dark) !important;
+  cursor: default !important;
 }
-
-.mt-2 {
-  margin-top: 8px;
-}
-
-/* GRILLAS Y RADIOS */
-.grid-2-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
-
-.question-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #333;
-}
-
+/* GRUPOS DE RADIO BUTTONS MÁS COMPACTOS */
 .radio-group {
-  display: flex;
-  gap: 20px;
-  margin-top: 4px;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-top: 2px !important;
+  align-items: flex-start !important;
 }
 
 .radio-option {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: #555;
-  cursor: pointer;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important; /* Texto de radio más pequeño y alineado */
+  color: var(--text-dark) !important;
 }
 
-/* CAJA DE ADVERTENCIA / AVISO IMPORTANTE */
+.radio-option input[type="radio"] {
+  width: 14px !important; /* Radio buttons reducidos para coincidir con el prototipo */
+  height: 14px !important;
+  accent-color: var(--accent-color) !important;
+  margin: 0 !important;
+}
+
+.radio-option input[type="radio"]:disabled {
+  accent-color: #888888 !important;
+  cursor: not-allowed !important;
+}
+
+/* HORA CON ICONO */
+.input-with-icon {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.field-icon {
+  position: absolute !important;
+  right: 10px !important;
+  color: #888888 !important;
+  pointer-events: none !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.help-text {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  color: var(--text-muted) !important;
+  text-align: left !important;
+  margin-top: 1px !important;
+}
+
+.mt-2 {
+  margin-top: 4px !important;
+}
+
+/* GRILLAS MÁS COMPACTAS */
+.grid-2-cols {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px 20px !important;
+  width: 100% !important;
+}
+
+/* AVISO IMPORTANTE OPERATIVO (WARNING BOX COMPACTO) */
 .warning-box {
-  background-color: #FFFCF7;
-  border: 1px solid #F6E7D8;
-  border-radius: 8px;
-  padding: 14px;
-  display: flex;
-  gap: 12px;
-  margin-top: 10px;
+  background-color: #FFF9F2 !important;
+  border: 1px solid #FFEEDD !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  gap: 10px !important;
+  margin-top: 10px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  align-items: flex-start !important;
 }
 
 .warning-icon {
-  color: #B28359;
-  flex-shrink: 0;
+  color: #D96B27 !important;
+  flex-shrink: 0 !important;
+  width: 16px !important;
+  height: 16px !important;
 }
 
 .warning-box strong {
-  display: block;
-  font-size: 11.5px;
-  color: #333;
-  margin-bottom: 2px;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  color: #A04B10 !important;
+  display: block !important;
+  margin-bottom: 1px !important;
+  text-align: left !important;
 }
 
 .warning-box p {
-  margin: 0;
-  font-size: 10.5px;
-  color: #777;
-  line-height: 1.4;
+  margin: 0 !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  color: #8C6A48 !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
 }
 
-/* BOTÓN FINAL */
+/* BOTONES DE ACCIÓN (MISMO DISEÑO DE MI EVENTO / PALETA BARFEST) */
 .form-actions {
-  display: flex;
-  justify-content: flex-start;
+  display: flex !important;
+  justify-content: flex-start !important; /* Alinear al extremo izquierdo */
+  margin-top: 4px !important;
+  width: 100% !important;
 }
 
 .btn-save {
-  background-color: #E2C7B7;
-  color: #FFFFFF;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: not-allowed;
-  opacity: 0.8;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background-color: var(--accent-color) !important; /* Color principal de BarFest */
+  color: #FFFFFF !important;
+  border: 1px solid var(--accent-color) !important;
+  padding: 8px 16px !important; /* Equilibrio entre compacto y legible */
+  border-radius: 8px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important; /* Altamente legible y moderado */
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+  transition: opacity 0.2s ease, background-color 0.2s ease !important;
+  width: auto !important; /* Garantizar ancho automático según contenido */
+  max-width: fit-content !important;
+  flex: none !important; /* Evitar que crezca o se estire */
+}
+
+.btn-save:hover:not(:disabled) {
+  opacity: 0.9 !important;
+}
+
+.btn-save:disabled {
+  background-color: #CCCCCC !important;
+  border-color: #CCCCCC !important;
+  cursor: not-allowed !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+  .grid-2-cols {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid-2-cols {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .btn-save {
+    padding: 10px 20px !important; /* Cómodo para touch */
+    font-size: 11.5px !important;
+    width: 100% !important; /* Ocupa todo el ancho en móviles */
+    justify-content: center !important;
+  }
+}
+
+/* ALINEACIÓN ESTRUCTURAL DE HORARIOS (CON GRID DE 3 FILAS Y 2 COLUMNAS) */
+@media (min-width: 601px) {
+  .logistica-form-grid-aligned {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: auto auto auto !important;
+    gap: 0px 20px !important;
+  }
+
+  .logistica-form-grid-aligned .form-group {
+    display: contents !important;
+  }
+
+  /* Columna izquierda (Hora de Inicio) */
+  .logistica-form-grid-aligned .form-group:nth-child(1) label {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    margin-bottom: 6px !important;
+    align-self: start !important;
+  }
+  .logistica-form-grid-aligned .form-group:nth-child(1) .input-with-icon {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  .logistica-form-grid-aligned .form-group:nth-child(1) .help-text {
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    margin-top: 4px !important;
+  }
+
+  /* Columna derecha (Hora de Montaje) */
+  .logistica-form-grid-aligned .form-group:nth-child(2) label {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin-bottom: 6px !important;
+    align-self: start !important;
+  }
+  .logistica-form-grid-aligned .form-group:nth-child(2) .input-with-icon {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  .logistica-form-grid-aligned .form-group:nth-child(2) .help-text {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    margin-top: 4px !important;
+  }
 }
