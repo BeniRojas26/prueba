@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Cocteles.css";
 import Sidebar from "../../../components/Sidebar/Sidebar";
+import api from "../../../api/axios.js";
 import { 
   Wine, 
   Check, 
@@ -16,7 +17,7 @@ import {
 export default function Cocteles() {
   const [activarMenu, setActivarMenu] = useState("cocteles");
 
-  // ESTADOS DINÁMICOS (INICIAN VACÍOS)
+  // ESTADOS DINÁMICOS
   const [cocteles, setCocteles] = useState([]);
   const [categorias, setCategorias] = useState([]);
 
@@ -37,7 +38,6 @@ export default function Cocteles() {
     estado: "Activo",
     descripcion: "",
     ingredientes: "",
-    paquetes: [],
     imagen: "",
   };
   const [formData, setFormData] = useState(initialFormState);
@@ -48,6 +48,24 @@ export default function Cocteles() {
     estado: "Activo",
   });
 
+  // CARGAR DATOS DESDE EL BACKEND
+  const cargarDatos = async () => {
+    try {
+      const [resCocteles, resCategorias] = await Promise.all([
+        api.get("/cocteles"),
+        api.get("/categorias")
+      ]);
+      setCocteles(resCocteles.data);
+      setCategorias(resCategorias.data);
+    } catch (error) {
+      console.error("Error al cargar datos:", error);
+    }
+  };
+
+  useEffect(() => {
+    cargarDatos();
+  }, []);
+
   // MANEJADORES DE IMAGEN
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
@@ -57,95 +75,112 @@ export default function Cocteles() {
     }
   };
 
-  // SELECCIÓN DE PAQUETES (TOGGLE)
-  const togglePaqueteSelect = (pkg) => {
-    setFormData((prev) => {
-      const existe = prev.paquetes.includes(pkg);
-      return {
-        ...prev,
-        paquetes: existe
-          ? prev.paquetes.filter((p) => p !== pkg)
-          : [...prev.paquetes, pkg],
-      };
-    });
-  };
-
   // ABRIR MODAL EDITAR
   const handleOpenEdit = (coctel) => {
     setEditingCoctel(coctel);
     setFormData({
-      nombre: coctel.nombre,
-      categoria: coctel.categoria,
-      estado: coctel.estado,
-      descripcion: coctel.descripcion,
-      ingredientes: coctel.ingredientes,
-      paquetes: coctel.paquetes || [],
+      nombre: coctel.nombre || "",
+      categoria: coctel.categoria || "",
+      estado: coctel.estado || "Activo",
+      descripcion: coctel.descripcion || "",
+      ingredientes: coctel.ingredientes || "",
       imagen: coctel.imagen || "",
     });
     setShowEditModal(true);
   };
 
   // AGREGAR COCTEL
-  const handleAddCoctel = (e) => {
+  const handleAddCoctel = async (e) => {
     e.preventDefault();
     if (!formData.nombre.trim()) {
       alert("Por favor ingresa el nombre del cóctel");
       return;
     }
-    const newCoctel = {
-      ...formData,
-      id: Date.now(),
-      categoria: formData.categoria || (categorias[0]?.nombre || "Sin categoría"),
-    };
-    setCocteles([...cocteles, newCoctel]);
-    setFormData(initialFormState);
-    setShowAddModal(false);
+
+    try {
+      const nuevoCoctelPayload = {
+        nombre: formData.nombre,
+        descripcion: formData.descripcion,
+        ingredientes: formData.ingredientes,
+        categoria: formData.categoria || (categorias[0]?.nombre || "General"),
+        imagen: formData.imagen,
+        estado: formData.estado,
+      };
+
+      await api.post("/cocteles", nuevoCoctelPayload);
+      setShowAddModal(false);
+      setFormData(initialFormState);
+      cargarDatos();
+    } catch (error) {
+      console.error("Error al crear cóctel:", error);
+      alert("Error al guardar el cóctel en el servidor");
+    }
   };
 
   // GUARDAR EDICIÓN
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
-    setCocteles(
-      cocteles.map((item) =>
-        item.id === editingCoctel.id ? { ...formData, id: editingCoctel.id } : item
-      )
-    );
-    setFormData(initialFormState);
-    setShowEditModal(false);
-    setEditingCoctel(null);
+    try {
+      const editPayload = {
+        nombre: formData.nombre,
+        descripcion: formData.descripcion,
+        ingredientes: formData.ingredientes,
+        categoria: formData.categoria,
+        imagen: formData.imagen,
+        estado: formData.estado,
+      };
+
+      await api.put(`/cocteles/${editingCoctel.id}`, editPayload);
+      setShowEditModal(false);
+      setFormData(initialFormState);
+      setEditingCoctel(null);
+      cargarDatos();
+    } catch (error) {
+      console.error("Error al actualizar cóctel:", error);
+      alert("Error al actualizar el cóctel");
+    }
   };
 
   // ELIMINAR COCTEL
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm("¿Deseas eliminar este cóctel?")) {
-      setCocteles(cocteles.filter((c) => c.id !== id));
+      try {
+        await api.delete(`/cocteles/${id}`);
+        cargarDatos();
+      } catch (error) {
+        console.error("Error al eliminar cóctel:", error);
+        alert("Error al eliminar el cóctel");
+      }
     }
   };
 
   // AGREGAR CATEGORÍA
-  const handleAddCategory = (e) => {
+  const handleAddCategory = async (e) => {
     e.preventDefault();
     if (!catData.nombre.trim()) {
       alert("Ingresa el nombre de la categoría");
       return;
     }
-    const newCategory = {
-      id: Date.now(),
-      nombre: catData.nombre.trim(),
-      estado: catData.estado,
-    };
-    setCategorias([...categorias, newCategory]);
-    setCatData({ nombre: "", estado: "Activo" });
-    setShowCatModal(false);
+
+    try {
+      await api.post("/categorias", {
+        nombre: catData.nombre.trim(),
+        estado: catData.estado,
+      });
+      setShowCatModal(false);
+      setCatData({ nombre: "", estado: "Activo" });
+      cargarDatos();
+    } catch (error) {
+      console.error("Error al crear categoría:", error);
+      alert("Error al crear la categoría");
+    }
   };
 
   // FILTRADO DINÁMICO
   const filteredCocteles = cocteles.filter((item) => {
-    const matchesSearch = item.nombre
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      categoriaFiltro === "Todos" || item.categoria === categoriaFiltro;
+    const nombreCoctel = item.nombre || "";
+    const matchesSearch = nombreCoctel.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = categoriaFiltro === "Todos" || item.categoria === categoriaFiltro;
     return matchesSearch && matchesCategory;
   });
 
@@ -159,7 +194,6 @@ export default function Cocteles() {
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
 
       <div className="cocteles-main-content">
-        {/* HEADER Y BOTONES SUPERIORES */}
         <header className="cocteles-header">
           <div>
             <h1>Cocteles</h1>
@@ -181,7 +215,6 @@ export default function Cocteles() {
           </div>
         </header>
 
-        {/* TARJETAS KPI (100% DINÁMICAS) */}
         <div className="kpis-row">
           <div className="kpi-box">
             <div className="kpi-icon-wrapper">
@@ -214,7 +247,6 @@ export default function Cocteles() {
           </div>
         </div>
 
-        {/* BARRA DE BÚSQUEDA Y FILTRO DE CATEGORÍAS */}
         <div className="search-filter-bar">
           <div className="search-input-wrapper-coctel">
             <Search className="search-icon-c" size={17} />
@@ -233,14 +265,13 @@ export default function Cocteles() {
           >
             <option value="Todos">Todas las categorías</option>
             {categorias.map((cat) => (
-              <option key={cat.id} value={cat.nombre}>
+              <option key={cat.id || cat.id_categoria} value={cat.nombre}>
                 {cat.nombre}
               </option>
             ))}
           </select>
         </div>
 
-        {/* GRID DE COCTELES */}
         {filteredCocteles.length === 0 ? (
           <div style={{ textAlign: "center", padding: "60px 0", color: "#a1a1aa" }}>
             <p>No hay cócteles registrados aún.</p>
@@ -278,18 +309,6 @@ export default function Cocteles() {
                   <p className="coctel-ingredients-text">{coctel.ingredientes}</p>
                   <h2 className="coctel-title">{coctel.nombre}</h2>
                   <p className="coctel-description">{coctel.descripcion}</p>
-
-                  <div className="coctel-badges">
-                    {coctel.paquetes &&
-                      coctel.paquetes.map((pkg) => (
-                        <span
-                          key={pkg}
-                          className={`pkg-badge pkg-btn-${pkg.toLowerCase()}`}
-                        >
-                          {pkg}
-                        </span>
-                      ))}
-                  </div>
                 </div>
               </div>
             ))}
@@ -336,7 +355,7 @@ export default function Cocteles() {
                       <option value="">Sin categorías</option>
                     ) : (
                       categorias.map((cat) => (
-                        <option key={cat.id} value={cat.nombre}>
+                        <option key={cat.id || cat.id_categoria} value={cat.nombre}>
                           {cat.nombre}
                         </option>
                       ))
@@ -407,24 +426,6 @@ export default function Cocteles() {
                 />
               </div>
 
-              <div className="f-group">
-                <label>Paquete</label>
-                <div className="modal-packages-selector">
-                  {["BASIC", "MEDIUM", "PREMIUM", "DIAMANTE"].map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`pkg-select-btn pkg-btn-${p.toLowerCase()} ${
-                        formData.paquetes.includes(p) ? "selected" : ""
-                      }`}
-                      onClick={() => togglePaqueteSelect(p)}
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div className="modal-buttons">
                 <button
                   type="button"
@@ -477,7 +478,7 @@ export default function Cocteles() {
                     }
                   >
                     {categorias.map((cat) => (
-                      <option key={cat.id} value={cat.nombre}>
+                      <option key={cat.id || cat.id_categoria} value={cat.nombre}>
                         {cat.nombre}
                       </option>
                     ))}
@@ -543,24 +544,6 @@ export default function Cocteles() {
                     setFormData({ ...formData, ingredientes: e.target.value })
                   }
                 />
-              </div>
-
-              <div className="f-group">
-                <label>Paquetes</label>
-                <div className="modal-packages-selector">
-                  {["BASIC", "MEDIUM", "PREMIUM", "DIAMANTE"].map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      className={`pkg-select-btn pkg-btn-${p.toLowerCase()} ${
-                        formData.paquetes.includes(p) ? "selected" : ""
-                      }`}
-                      onClick={() => togglePaqueteSelect(p)}
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="modal-buttons">

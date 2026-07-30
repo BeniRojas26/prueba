@@ -1,81 +1,70 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./CocktailCatalog.css";
-
-const categories = [
-  "Tequila",
-  "Ginebra",
-  "Ron",
-  "Mezcal",
-  "Whisky",
-  "Vodka",
-];
-
-const cocktails = [
-  {
-    id: 1,
-    name: "PINNEAPLE SOUL",
-    ingredients: "TEQUILA, PIÑA, CLARA DE HUEVO Y LIMÓN",
-    description: "Mezcla fresca y tropical con cilantro y piña natural. Una bebida equilibrada y deliciosa.",
-    image: "https://placehold.co/300x400",
-    tags: ["PREMIUM"],
-    category: "Tequila"
-  },
-  {
-    id: 2,
-    name: "TANITTO",
-    ingredients: "TEQUILA, NARANJA, JUGO DE CHILE Y LIMÓN",
-    description: "Cóctel cítrico y complejo con chile y especias, sabor intenso con un sutil toque de chile.",
-    image: "https://placehold.co/300x400",
-    tags: ["MEDIUM", "PREMIUM"],
-    category: "Ginebra"
-  },
-  {
-    id: 3,
-    name: "NOCHE DE JALISCO",
-    ingredients: "TEQUILA, TORONJA, LIMÓN Y JARABE NATURAL",
-    description: "Sofisticado y enérgico. Tequila y toronja con notas cítricas de toronja activa, un clásico vibrante con estilo.",
-    image: "https://placehold.co/300x400",
-    tags: ["MEDIUM", "PREMIUM"],
-    category: "Ginebra"
-  },
-  {
-    id: 4,
-    name: "PARAÍSO TROPICAL",
-    ingredients: "TEQUILA, MANGO, MARACUYÁ Y PIÑA",
-    description: "Exótico y refrescante con jalapeño que equilibra el dulzor de la fruta del mango, maracuyá y piña fresca.",
-    image: "https://placehold.co/300x400",
-    tags: ["MEDIUM", "PREMIUM"],
-    category: "Ginebra"
-  },
-  {
-    id: 5,
-    name: "MEXICAN MADRAS",
-    ingredients: "TEQUILA, MARACUYÁ, JARABE Y LIMÓN",
-    description: "La mezcla perfecta entre dulce y ácido. La frescura del maracuyá con el carácter de la mandarina.",
-    image: "https://placehold.co/300x400",
-    tags: ["PREMIUM"],
-    category: "Vodka"
-  },
-];
+import api from "../../api/axios.js"
 
 export default function CocktailCatalog() {
-  const [activeCategory, setActiveCategory] = useState("Ginebra");
-  const [currentIndex, setCurrentIndex] = useState(2); // Inicia en el centro (índice 2)
+  const [categories, setCategories] = useState([]);
+  const [cocktails, setCocktails] = useState([]);
+  const [activeCategory, setActiveCategory] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  // 1. Cargar categorías y cócteles desde el backend
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [resCat, resCocteles] = await Promise.all([
+          api.get("/categorias"),
+          api.get("/cocteles")
+        ]);
+
+        const cats = resCat.data.filter(c => !c.estado || c.estado === "Activo");
+        const coctels = resCocteles.data.filter(c => !c.estado || c.estado === "Activo");
+
+        setCategories(cats);
+        setCocktails(coctels);
+
+        // Establecer la primera categoría por defecto si existe
+        if (cats.length > 0) {
+          setActiveCategory(cats[0].nombre);
+        }
+      } catch (error) {
+        console.error("Error al cargar el catálogo:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // Filtrar cócteles según la categoría seleccionada
+  const filteredCocktails = cocktails.filter(
+    (drink) => !activeCategory || drink.categoria === activeCategory
+  );
+
+  // Reiniciar el índice del carrusel al cambiar de categoría
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [activeCategory]);
 
   const prev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? cocktails.length - 1 : prev - 1));
+    if (filteredCocktails.length === 0) return;
+    setCurrentIndex((prev) => (prev === 0 ? filteredCocktails.length - 1 : prev - 1));
   };
 
   const next = () => {
-    setCurrentIndex((prev) => (prev === cocktails.length - 1 ? 0 : prev + 1));
+    if (filteredCocktails.length === 0) return;
+    setCurrentIndex((prev) => (prev === filteredCocktails.length - 1 ? 0 : prev + 1));
   };
 
-  // Cálculo circular para asegurar que siempre haya exactamente 5 tarjetas visibles
+  // Cálculo circular para asegurar que siempre haya tarjetas visibles en el Coverflow
   const getCardPosition = (index) => {
-    const total = cocktails.length;
+    const total = filteredCocktails.length;
+    if (total === 0) return "card hidden";
+    
     let diff = (index - currentIndex) % total;
 
-    // Normalizar la distancia para movimiento circular en ambos sentidos
     if (diff < -Math.floor(total / 2)) {
       diff += total;
     } else if (diff > Math.floor(total / 2)) {
@@ -91,6 +80,14 @@ export default function CocktailCatalog() {
     return "card hidden";
   };
 
+  if (loading) {
+    return (
+      <section className="catalog" style={{ textAlign: "center", padding: "80px 0" }}>
+        <p style={{ color: "#a1a1aa" }}>Cargando catálogo...</p>
+      </section>
+    );
+  }
+
   return (
     <section className="catalog">
       <div className="header">
@@ -98,64 +95,73 @@ export default function CocktailCatalog() {
         <span className="subtitle">catálogo</span>
       </div>
 
-      {/* Filtros de Categorías */}
+      {/* Filtros de Categorías Dinámicos */}
       <div className="filters">
         {categories.map((cat) => (
           <button
-            key={cat}
-            className={`filter-btn ${activeCategory === cat ? "active" : ""}`}
-            onClick={() => setActiveCategory(cat)}
+            key={cat.id || cat.id_categoria}
+            className={`filter-btn ${activeCategory === cat.nombre ? "active" : ""}`}
+            onClick={() => setActiveCategory(cat.nombre)}
           >
-            {cat}
+            {cat.nombre}
           </button>
         ))}
       </div>
 
-      {/* Carrusel 3D / Coverflow */}
-      <div className="slider-container">
-        <button className="arrow left" onClick={prev}>
-          ❮
-        </button>
-
-        <div className="cards-wrapper">
-          {cocktails.map((drink, index) => (
-            <div key={drink.id} className={getCardPosition(index)}>
-              <div className="img-container">
-                <img src={drink.image} alt={drink.name} />
-              </div>
-
-              <div className="card-content">
-                <p className="ingredients">{drink.ingredients}</p>
-                <h3>{drink.name}</h3>
-                <p className="description">{drink.description}</p>
-
-                <div className="tags">
-                  {drink.tags.map((tag) => (
-                    <span key={tag} className={`tag ${tag.toLowerCase()}`}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+      {filteredCocktails.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "60px 0", color: "#a1a1aa" }}>
+          <p>No hay cócteles disponibles en esta categoría.</p>
         </div>
+      ) : (
+        <>
+          {/* Carrusel 3D / Coverflow */}
+          <div className="slider-container">
+            <button className="arrow left" onClick={prev}>
+              ❮
+            </button>
 
-        <button className="arrow right" onClick={next}>
-          ❯
-        </button>
-      </div>
+            <div className="cards-wrapper">
+              {filteredCocktails.map((drink, index) => (
+                <div key={drink.id} className={getCardPosition(index)}>
+                  <div className="img-container">
+                    <img 
+                      src={drink.imagen || "https://placehold.co/300x400"} 
+                      alt={drink.nombre} 
+                    />
+                  </div>
 
-      {/* Indicadores / Dots */}
-      <div className="dots">
-        {cocktails.map((_, index) => (
-          <span
-            key={index}
-            className={`dot ${currentIndex === index ? "active" : ""}`}
-            onClick={() => setCurrentIndex(index)}
-          />
-        ))}
-      </div>
+                  <div className="card-content">
+                    <p className="ingredients">{drink.ingredientes}</p>
+                    <h3>{drink.nombre}</h3>
+                    <p className="description">{drink.descripcion}</p>
+
+                    <div className="tags">
+                      <span className="tag premium">
+                        {drink.categoria || "PREMIUM"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button className="arrow right" onClick={next}>
+              ❯
+            </button>
+          </div>
+
+          {/* Indicadores / Dots */}
+          <div className="dots">
+            {filteredCocktails.map((_, index) => (
+              <span
+                key={index}
+                className={`dot ${currentIndex === index ? "active" : ""}`}
+                onClick={() => setCurrentIndex(index)}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }

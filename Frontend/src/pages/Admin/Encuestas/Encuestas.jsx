@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./Encuestas.css";
 import Sidebar from "../../../components/Sidebar/Sidebar";
+import api from "../../../api/axios.js";
 
 // Componentes de iconos SVG
 const MessageIcon = () => (
@@ -28,46 +29,60 @@ const StarFilled = () => (
   </svg>
 );
 
+const TrashIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="3 6 5 6 21 6"></polyline>
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+  </svg>
+);
+
 export default function Encuestas() {
   const [activarMenu, setActivarMenu] = useState("encuestas");
-
-  // Estados para conectar con la BD en el futuro
   const [encuestas, setEncuestas] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Ejemplo de llamada a API/BD
+  // Cargar encuestas desde el backend
+  const obtenerEncuestas = async () => {
+    try {
+      const response = await api.get("/encuestas");
+      setEncuestas(response.data);
+    } catch (error) {
+      console.error("Error al cargar encuestas:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const obtenerEncuestas = async () => {
-      setLoading(true);
-      try {
-        // Aquí harás la consulta a tu base de datos o API
-        // const res = await fetch('/api/encuestas');
-        // const data = await res.json();
-        // setEncuestas(data);
-        setEncuestas([]); // Actualmente vacío
-      } catch (error) {
-        console.error("Error al cargar encuestas:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     obtenerEncuestas();
   }, []);
 
-  // Cálculos dinámicos (serán 0 si el arreglo 'encuestas' está vacío)
+  // Eliminar encuesta conectando con el backend
+  const handleDelete = async (id) => {
+    if (!window.confirm("¿Estás seguro de que deseas eliminar esta encuesta?")) return;
+
+    try {
+      await api.delete(`/encuestas/${id}`);
+      setEncuestas(encuestas.filter((item) => item.id !== id));
+    } catch (error) {
+      console.error("Error al eliminar la encuesta:", error);
+      alert("No se pudo eliminar la encuesta.");
+    }
+  };
+
+  // Cálculos dinámicos
   const totalRespuestas = encuestas.length;
   const promedioCalificacion = totalRespuestas > 0 
-    ? (encuestas.reduce((acc, curr) => acc + curr.estrellas, 0) / totalRespuestas).toFixed(1)
+    ? (encuestas.reduce((acc, curr) => acc + Number(curr.estrellas), 0) / totalRespuestas).toFixed(1)
     : "0.0";
 
   const porcentaje5Estrellas = totalRespuestas > 0
-    ? `${Math.round((encuestas.filter(e => e.estrellas === 5).length / totalRespuestas) * 100)}%`
+    ? `${Math.round((encuestas.filter(e => Number(e.estrellas) === 5).length / totalRespuestas) * 100)}%`
     : "0%";
 
   // Conteo dinámico por estrella
   const calificaciones = [5, 4, 3, 2, 1].map((numEstrellas) => {
-    const cantidad = encuestas.filter((e) => e.estrellas === numEstrellas).length;
+    const cantidad = encuestas.filter((e) => Number(e.estrellas) === numEstrellas).length;
     const porcentaje = totalRespuestas > 0 ? `${(cantidad / totalRespuestas) * 100}%` : "0%";
     return { estrellas: numEstrellas, cantidad, porcentaje };
   });
@@ -143,21 +158,41 @@ export default function Encuestas() {
           <div className="card-panel">
             <h3>Comentarios Recientes</h3>
             <div className="comments-list">
-              {encuestas.length === 0 ? (
+              {loading ? (
+                <p className="no-data-text">Cargando encuestas...</p>
+              ) : encuestas.length === 0 ? (
                 <p className="no-data-text">No hay encuestas registradas aún.</p>
               ) : (
                 encuestas.map((item) => (
-                  <div key={item.id} className="comment-card">
+                  <div key={item.id} className="comment-card" style={{ position: "relative" }}>
+                    <button 
+                      onClick={() => handleDelete(item.id)}
+                      style={{
+                        position: "absolute",
+                        top: "15px",
+                        right: "15px",
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: "4px"
+                      }}
+                      title="Eliminar encuesta"
+                    >
+                      <TrashIcon />
+                    </button>
+
                     <div className="comment-header">
-                      <strong>{item.nombre}</strong>
+                      <strong>{item.nombre || "Cliente Anónimo"}</strong>
                       <div className="stars-row">
-                        {[...Array(item.estrellas)].map((_, i) => (
+                        {[...Array(Number(item.estrellas) || 0)].map((_, i) => (
                           <StarFilled key={i} />
                         ))}
                       </div>
                     </div>
                     <p className="comment-text">"{item.comentario}"</p>
-                    <span className="comment-date">{item.fecha}</span>
+                    <span className="comment-date">
+                      {item.fecha ? new Date(item.fecha).toLocaleDateString() : ""}
+                    </span>
                   </div>
                 ))
               )}

@@ -15,6 +15,8 @@ import Encuestas from "../src/pages/Admin/Encuestas/Encuestas.jsx"
 import Reportes from "../src/pages/Admin/Reportes/Reportes.jsx"
 import Configuracion from "../src/pages/Admin/Configuracion/Configuracion.jsx"
 
+import Cotizador from "../src/pages/cotizaEvento/Cotizador.jsx";
+
 /**cliente */
 import Logistica from "../src/pages/Panel_Cliente/Logistica/Logistica_pc.jsx";
 
@@ -135,6 +137,8 @@ export default function AppRouter() {
                         <Logistica />
                     }
                     />
+                
+                <Route path="/Cotizador" element={<Cotizador />} />
             </Routes>
         </BrowserRouter>
     );

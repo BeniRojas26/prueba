@@ -19,6 +19,7 @@ import mobiliarioRoutes from "../routes/mobiliario.routes.js";
 import modalidadesRoutes from "../routes/modalidades.routes.js";
 import cotizadorRoutes from "../routes/cotizador.routes.js";
 
+import categoriaRoutes from "../routes/categorias.routes.js";
 const app = express();
 
 app.use(cors());
@@ -40,6 +41,8 @@ app.use("/api/ciudades", ciudadesRoutes);
 app.use("/api/mobiliario", mobiliarioRoutes);
 app.use("/api/modalidades", modalidadesRoutes);
 app.use("/cotizador", cotizadorRoutes);
+app.use("/categorias", categoriaRoutes);
+
 
 app.get("/", (req, res) => {
     res.send("Backend de Barfest funcionando");

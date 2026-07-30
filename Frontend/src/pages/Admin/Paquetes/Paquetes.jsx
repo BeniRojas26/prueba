@@ -13,32 +13,68 @@ const PAQUETE_COLORES = {
 
 // Íconos SVG alineados al diseño de Cocteles (Gris)
 const PackageIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m7.5 4.27 9 5.15"/>
-    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-    <path d="m3.3 7 8.7 5 8.7-5"/>
-    <path d="M12 22V12"/>
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#475569"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="m7.5 4.27 9 5.15" />
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+    <path d="m3.3 7 8.7 5 8.7-5" />
+    <path d="M12 22V12" />
   </svg>
 );
 
 const CrownIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.3 8.87l5.487.8a.5.5 0 0 1 .277.852l-3.97 3.87 1.05 5.463a.5.5 0 0 1-.726.527L12 18.802l-4.918 2.58a.5.5 0 0 1-.726-.527l1.05-5.463-3.97-3.87a.5.5 0 0 1 .277-.852l5.487-.8 2.862-5.604z"/>
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#475569"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.3 8.87l5.487.8a.5.5 0 0 1 .277.852l-3.97 3.87 1.05 5.463a.5.5 0 0 1-.726.527L12 18.802l-4.918 2.58a.5.5 0 0 1-.726-.527l1.05-5.463-3.97-3.87a.5.5 0 0 1 .277-.852l5.487-.8 2.862-5.604z" />
   </svg>
 );
 
 const EditIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 20h9"/>
-    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
   </svg>
 );
 
 const TrashIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 6h18"/>
-    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M3 6h18" />
+    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
   </svg>
 );
 
@@ -68,25 +104,35 @@ export default function Paquetes() {
 
   const guardarPaquete = async (e) => {
     e.preventDefault();
+
     const colorAsignado = PAQUETE_COLORES[nuevoPaquete.nombre_paquete] || PAQUETE_COLORES.default;
-    const paqueteConColor = {
-      ...nuevoPaquete,
+
+    // Limpiar y asegurar que los números sean enviados correctamente junto con el color
+    const datosAEnviar = {
+      nombre_paquete: nuevoPaquete.nombre_paquete,
+      descripcion: nuevoPaquete.descripcion,
+      precio_base: nuevoPaquete.precio_base ? Number(nuevoPaquete.precio_base) : 0,
+      cantidad_bebidas: nuevoPaquete.cantidad_bebidas ? Number(nuevoPaquete.cantidad_bebidas) : 0,
+      horas_incluidas: nuevoPaquete.horas_incluidas ? Number(nuevoPaquete.horas_incluidas) : 0,
+      precio_hora_extra: nuevoPaquete.precio_hora_extra ? Number(nuevoPaquete.precio_hora_extra) : 0,
       color_tarjeta: colorAsignado,
     };
 
     try {
       if (editandoId) {
-        await api.put(`/paquetes/${editandoId}`, paqueteConColor);
+        await api.put(`/paquetes/${editandoId}`, datosAEnviar);
       } else {
-        await api.post("/paquetes", paqueteConColor);
+        await api.post("/paquetes", datosAEnviar);
       }
 
       setMostrarModal(false);
       limpiarFormulario();
       cargarPaquetes();
     } catch (error) {
-      console.error(error);
-      alert(editandoId ? "Error al actualizar paquete" : "Error al crear paquete");
+      console.error("Error al guardar paquete:", error.response?.data || error);
+      alert(
+        editandoId ? "Error al actualizar paquete" : "Error al crear paquete"
+      );
     }
   };
 
@@ -139,11 +185,16 @@ export default function Paquetes() {
 
   const obtenerClaseColor = (nombre) => {
     switch (nombre) {
-      case "Básico": return "card-basico";
-      case "Medium": return "card-medium";
-      case "Premium": return "card-premium";
-      case "Diamante": return "card-diamante";
-      default: return "";
+      case "Básico":
+        return "card-basico";
+      case "Medium":
+        return "card-medium";
+      case "Premium":
+        return "card-premium";
+      case "Diamante":
+        return "card-diamante";
+      default:
+        return "";
     }
   };
 
@@ -216,8 +267,8 @@ export default function Paquetes() {
               </div>
 
               <div className="paquete-actions">
-                <button 
-                  className="icon-action-btn" 
+                <button
+                  className="icon-action-btn"
                   title="Editar"
                   onClick={() => abrirModalEditar(paquete)}
                 >
@@ -242,7 +293,12 @@ export default function Paquetes() {
           <div className="modal-content-p">
             <div className="modal-header-p">
               <h2>{editandoId ? "Editar Paquete" : "Nuevo Paquete"}</h2>
-              <button className="close-btn" onClick={() => setMostrarModal(false)}>×</button>
+              <button
+                className="close-btn"
+                onClick={() => setMostrarModal(false)}
+              >
+                ×
+              </button>
             </div>
 
             <form onSubmit={guardarPaquete} className="modal-form-p">
@@ -252,7 +308,10 @@ export default function Paquetes() {
                   id="nombre-paquete-select"
                   value={nuevoPaquete.nombre_paquete}
                   onChange={(e) =>
-                    setNuevoPaquete({ ...nuevoPaquete, nombre_paquete: e.target.value })
+                    setNuevoPaquete({
+                      ...nuevoPaquete,
+                      nombre_paquete: e.target.value,
+                    })
                   }
                   required
                 >
@@ -270,7 +329,10 @@ export default function Paquetes() {
                   rows="3"
                   value={nuevoPaquete.descripcion}
                   onChange={(e) =>
-                    setNuevoPaquete({ ...nuevoPaquete, descripcion: e.target.value })
+                    setNuevoPaquete({
+                      ...nuevoPaquete,
+                      descripcion: e.target.value,
+                    })
                   }
                 />
               </div>
@@ -283,7 +345,10 @@ export default function Paquetes() {
                     placeholder="Ej. 1500"
                     value={nuevoPaquete.precio_base}
                     onChange={(e) =>
-                      setNuevoPaquete({ ...nuevoPaquete, precio_base: e.target.value })
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        precio_base: e.target.value,
+                      })
                     }
                     required
                   />
@@ -296,7 +361,10 @@ export default function Paquetes() {
                     placeholder="Ej. 50"
                     value={nuevoPaquete.cantidad_bebidas}
                     onChange={(e) =>
-                      setNuevoPaquete({ ...nuevoPaquete, cantidad_bebidas: e.target.value })
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        cantidad_bebidas: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -310,7 +378,10 @@ export default function Paquetes() {
                     placeholder="Ej. 4"
                     value={nuevoPaquete.horas_incluidas}
                     onChange={(e) =>
-                      setNuevoPaquete({ ...nuevoPaquete, horas_incluidas: e.target.value })
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        horas_incluidas: e.target.value,
+                      })
                     }
                   />
                 </div>
@@ -322,14 +393,21 @@ export default function Paquetes() {
                     placeholder="Ej. 300"
                     value={nuevoPaquete.precio_hora_extra}
                     onChange={(e) =>
-                      setNuevoPaquete({ ...nuevoPaquete, precio_hora_extra: e.target.value })
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        precio_hora_extra: e.target.value,
+                      })
                     }
                   />
                 </div>
               </div>
 
               <div className="modal-buttons-p">
-                <button type="button" className="btn-cancelar" onClick={() => setMostrarModal(false)}>
+                <button
+                  type="button"
+                  className="btn-cancelar"
+                  onClick={() => setMostrarModal(false)}
+                >
                   Cancelar
                 </button>
                 <button type="submit" className="btn-guardar">

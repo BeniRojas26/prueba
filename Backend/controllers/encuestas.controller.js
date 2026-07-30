@@ -87,7 +87,7 @@ export const getEncuestaById = async (req, res) => {
 
         const [resultado] = await conexion.query(sql, [id]);
 
-        if(resultado.length === 0){
+        if (resultado.length === 0) {
 
             return res.status(404).json({
                 mensaje: "Encuesta no encontrada"
@@ -97,7 +97,7 @@ export const getEncuestaById = async (req, res) => {
 
         return res.status(200).json(resultado[0]);
 
-    } catch(error){
+    } catch (error) {
 
         console.error(error);
 
@@ -137,7 +137,7 @@ export const updateEncuesta = async (req, res) => {
         ]);
 
 
-        if(resultado.affectedRows === 0){
+        if (resultado.affectedRows === 0) {
 
             return res.status(404).json({
                 mensaje: "Encuesta no encontrada"
@@ -151,7 +151,7 @@ export const updateEncuesta = async (req, res) => {
         });
 
 
-    } catch(error){
+    } catch (error) {
 
         console.error(error);
 
@@ -178,7 +178,7 @@ export const deleteEncuesta = async (req, res) => {
         const [resultado] = await conexion.query(sql, [id]);
 
 
-        if(resultado.affectedRows === 0){
+        if (resultado.affectedRows === 0) {
 
             return res.status(404).json({
                 mensaje: "Encuesta no encontrada"
@@ -192,7 +192,7 @@ export const deleteEncuesta = async (req, res) => {
         });
 
 
-    } catch(error){
+    } catch (error) {
 
         console.error(error);
 
