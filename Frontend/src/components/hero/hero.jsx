@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./hero.css";
 
 // SVG Icons
@@ -71,6 +72,7 @@ const MenuIcon = () => (
 );
 
 export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("#inicio");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroData, setHeroData] = useState({
@@ -111,6 +113,9 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     if (target === "/cocteles" && onCocteles) return onCocteles();
     if (target === "/login" && onLogin) return onLogin();
     if (onNavigate) return onNavigate(target);
+    
+    // Si no se proporcionó ninguna función por props, navega con react-router-dom
+    navigate(target);
   };
 
   return (

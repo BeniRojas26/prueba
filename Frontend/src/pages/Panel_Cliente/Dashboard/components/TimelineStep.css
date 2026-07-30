@@ -1,0 +1,85 @@
+.dashboard-timeline-step {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 1 !important;
+  min-width: 90px !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-timeline-circle {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  margin-bottom: 12px !important;
+  position: relative !important;
+  background-color: #FFFFFF !important; /* Por defecto */
+}
+
+/* ESTADO COMPLETADO */
+.dashboard-timeline-step.completed .dashboard-timeline-circle {
+  background-color: #C19A82 !important; /* Café/crema institucional BarFest */
+  border: none !important;
+}
+
+.dashboard-completed-check-icon {
+  color: #FFFFFF !important;
+}
+
+/* ESTADO EN CURSO */
+.dashboard-timeline-step.current .dashboard-timeline-circle {
+  background-color: #FFFFFF !important;
+  border: 3px solid #8C6A48 !important; /* Borde café oscuro */
+}
+
+.dashboard-current-dot {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50% !important;
+  background-color: #8C6A48 !important; /* Punto central café */
+}
+
+/* ESTADO PENDIENTE */
+.dashboard-timeline-step.pending .dashboard-timeline-circle {
+  background-color: #E2D7C7 !important; /* Café claro institucional */
+  border: none !important;
+}
+
+.dashboard-pending-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background-color: #FFFFFF !important; /* Punto central claro */
+}
+
+/* TEXTOS */
+.dashboard-timeline-step-texts {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+.dashboard-step-title {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: #222222 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin: 0 !important;
+}
+
+.dashboard-step-status {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  color: #888888 !important;
+  margin-top: 2px !important;
+}
