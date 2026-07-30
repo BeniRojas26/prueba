@@ -92,8 +92,8 @@
 
 /* Color exacto azul rey del Dashboard */
 .card-icon svg {
-  color: #2563eb !important; 
-  stroke: #2563eb !important;
+  color: #1e293b !important; 
+  stroke: #1e293b !important;
   width: 24px !important;
   height: 24px !important;
 }
@@ -132,8 +132,8 @@
 
 /* Íconos de lista de contacto en el mismo azul sin fondo */
 .contact-list-preview li svg {
-  color: #2563eb !important;
-  stroke: #2563eb !important;
+  color: #1e293b !important;
+  stroke: #1e293b !important;
   width: 18px;
   height: 18px;
 }

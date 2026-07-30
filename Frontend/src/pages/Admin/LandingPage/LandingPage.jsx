@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import "../LandingPage/LandingPage.css";
 import Siderbar from "../../../components/Sidebar/Sidebar.jsx";
 import BannerEditor from "./componentes/BannerEditor.jsx";
+import ModalidadesEditor from "./componentes/ModalidadesEditor.jsx";
+import ServiciosEditor from "./componentes/ServiciosEditor.jsx";
 
 import { 
   Wine, 
@@ -248,7 +250,7 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* VISTA 2: BANNER PRINCIPAL (Componente Modularizado) */}
+       {/* VISTA BANNER PRINCIPAL */}
         {!loading && vistaActual === "banner" && (
           <BannerEditor 
             onBack={() => setVistaActual("menu")} 
@@ -256,10 +258,17 @@ export default function LandingPage() {
           />
         )}
 
-        {/* VISTAS GENÉRICAS PARA MÓDULOS DE COLECCIÓN */}
+        {/* VISTA MODALIDADES (Ahora renderiza tu componente completo) */}
+        {!loading && vistaActual === "modalidades" && (
+          <ModalidadesEditor 
+            onVolver={() => setVistaActual("menu")} 
+            apiBaseUrl={API_BASE_URL} 
+          />
+        )}
+
+        {/* VISTAS GENÉRICAS RESTANTES (Ya sin "modalidades") */}
         {!loading &&
           [
-            "modalidades",
             "servicios",
             "mobiliario",
             "momentos",
