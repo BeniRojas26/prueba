@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./hero.css";
+import {Wine} from "lucide-react";
 
 // SVG Icons
 const CocktailIcon = () => (
@@ -223,7 +224,9 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
         <div className="hero-container">
           <div className="hero-content">
             <div className="hero-tag">
-              <span className="tag-icon">🍸</span>
+              <span className="tag-icon">
+                <Wine  color="#B89357" size={18}/>
+                </span>
               <span className="tag-text">
                 {heroData.tagline || heroData.subtitle}
               </span>
