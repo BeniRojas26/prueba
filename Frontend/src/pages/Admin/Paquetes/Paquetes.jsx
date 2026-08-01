@@ -11,6 +11,14 @@ const PAQUETE_COLORES = {
   default: "#ffffff",
 };
 
+// Orden de jerarquía deseado
+const ORDEN_JERARQUIA = {
+  "Básico": 1,
+  "Medium": 2,
+  "Premium": 3,
+  "Diamante": 4
+};
+
 // Íconos SVG alineados al diseño de Cocteles (Gris)
 const PackageIcon = () => (
   <svg
@@ -91,12 +99,20 @@ export default function Paquetes() {
     cantidad_bebidas: "",
     horas_incluidas: "",
     precio_hora_extra: "",
+    imagen: null, // Agregado para manejar el archivo de imagen
   });
 
   const cargarPaquetes = async () => {
     try {
       const response = await api.get("/paquetes");
-      setPaquetes(response.data);
+      
+      const paquetesOrdenados = response.data.sort((a, b) => {
+        const ordenA = ORDEN_JERARQUIA[a.nombre_paquete] || 99;
+        const ordenB = ORDEN_JERARQUIA[b.nombre_paquete] || 99;
+        return ordenA - ordenB;
+      });
+
+      setPaquetes(paquetesOrdenados);
     } catch (error) {
       console.error("Error al cargar paquetes:", error);
     }
@@ -107,22 +123,31 @@ export default function Paquetes() {
 
     const colorAsignado = PAQUETE_COLORES[nuevoPaquete.nombre_paquete] || PAQUETE_COLORES.default;
 
-    // Limpiar y asegurar que los números sean enviados correctamente junto con el color
-    const datosAEnviar = {
-      nombre_paquete: nuevoPaquete.nombre_paquete,
-      descripcion: nuevoPaquete.descripcion,
-      precio_base: nuevoPaquete.precio_base ? Number(nuevoPaquete.precio_base) : 0,
-      cantidad_bebidas: nuevoPaquete.cantidad_bebidas ? Number(nuevoPaquete.cantidad_bebidas) : 0,
-      horas_incluidas: nuevoPaquete.horas_incluidas ? Number(nuevoPaquete.horas_incluidas) : 0,
-      precio_hora_extra: nuevoPaquete.precio_hora_extra ? Number(nuevoPaquete.precio_hora_extra) : 0,
-      color_tarjeta: colorAsignado,
-    };
+    // Usamos FormData para enviar tanto los textos como el archivo de imagen al backend
+    const formData = new FormData();
+    formData.append("nombre_paquete", nuevoPaquete.nombre_paquete);
+    formData.append("descripcion", nuevoPaquete.descripcion);
+    formData.append("precio_base", nuevoPaquete.precio_base ? Number(nuevoPaquete.precio_base) : 0);
+    formData.append("cantidad_bebidas", nuevoPaquete.cantidad_bebidas ? Number(nuevoPaquete.cantidad_bebidas) : 0);
+    formData.append("horas_incluidas", nuevoPaquete.horas_incluidas ? Number(nuevoPaquete.horas_incluidas) : 0);
+    formData.append("precio_hora_extra", nuevoPaquete.precio_hora_extra ? Number(nuevoPaquete.precio_hora_extra) : 0);
+    formData.append("color_tarjeta", colorAsignado);
+    
+    if (nuevoPaquete.imagen) {
+      formData.append("imagen", nuevoPaquete.imagen);
+    }
 
     try {
+      const config = {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      };
+
       if (editandoId) {
-        await api.put(`/paquetes/${editandoId}`, datosAEnviar);
+        await api.put(`/paquetes/${editandoId}`, formData, config);
       } else {
-        await api.post("/paquetes", datosAEnviar);
+        await api.post("/paquetes", formData, config);
       }
 
       setMostrarModal(false);
@@ -151,6 +176,7 @@ export default function Paquetes() {
       cantidad_bebidas: paquete.cantidad_bebidas,
       horas_incluidas: paquete.horas_incluidas,
       precio_hora_extra: paquete.precio_hora_extra,
+      imagen: null, // La imagen se deja en null por si no se desea cambiar
     });
     setMostrarModal(true);
   };
@@ -163,6 +189,7 @@ export default function Paquetes() {
       cantidad_bebidas: "",
       horas_incluidas: "",
       precio_hora_extra: "",
+      imagen: null,
     });
     setEditandoId(null);
   };
@@ -203,7 +230,7 @@ export default function Paquetes() {
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
       
       <main className="paquetes-container">
-        {/* HEADER IGUAL AL DE COCTELES */}
+        {/* HEADER */}
         <header className="paquetes-header-flex">
           <div>
             <h1 className="paquetes-main-title">Paquetes</h1>
@@ -214,7 +241,7 @@ export default function Paquetes() {
           </button>
         </header>
 
-        {/* KPIS TIPO COCTELES */}
+        {/* KPIS */}
         <div className="paquetes-kpis-grid">
           <div className="kpi-card-p">
             <div className="kpi-icon-wrapper">
@@ -253,7 +280,21 @@ export default function Paquetes() {
             <div
               key={paquete.id_paquete}
               className={`paquete-card ${obtenerClaseColor(paquete.nombre_paquete)}`}
+              style={{ backgroundColor: paquete.color_tarjeta }}
             >
+              {/* Imagen del paquete */}
+              <div className="paquete-img-container" style={{ width: "100%", height: "140px", overflow: "hidden", display: "flex", justifyContent: "center", alignItems: "center" }}>
+                {paquete.imagen ? (
+                  <img 
+                    src={`http://localhost:4000${paquete.imagen}`} 
+                    alt={paquete.nombre_paquete} 
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : (
+                  <span style={{ fontSize: "12px", color: "#888" }}>Sin imagen</span>
+                )}
+              </div>
+
               <div className="paquete-content">
                 <h2 className="paquete-title">{paquete.nombre_paquete}</h2>
                 <p className="paquete-description">{paquete.descripcion}</p>
@@ -325,13 +366,28 @@ export default function Paquetes() {
               <div className="form-group-p">
                 <label>Descripción</label>
                 <textarea
-                  placeholder="Escribe una breve descripción del servicio..."
+                  placeholder="Escribe una breve description del servicio..."
                   rows="3"
                   value={nuevoPaquete.descripcion}
                   onChange={(e) =>
                     setNuevoPaquete({
                       ...nuevoPaquete,
                       descripcion: e.target.value,
+                    })
+                  }
+                />
+              </div>
+
+              {/* Input para seleccionar la imagen */}
+              <div className="form-group-p">
+                <label>Imagen del Paquete</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setNuevoPaquete({
+                      ...nuevoPaquete,
+                      imagen: e.target.files[0],
                     })
                   }
                 />

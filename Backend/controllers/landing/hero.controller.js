@@ -10,7 +10,7 @@ import fs from "fs";
 export const getHeroBanner = async (req, res) => {
     try {
         const [rows] = await db.query(
-            "SELECT * FROM hero_banner WHERE id = 1"
+            "SELECT * FROM landing_heroes WHERE id = 1"
         );
 
         if (rows.length === 0) {
@@ -21,7 +21,7 @@ export const getHeroBanner = async (req, res) => {
 
         const hero = rows[0];
 
-        // Parseamos los campos JSON si tu base de datos los guarda como texto
+        // Parseamos los campos JSON si la base de datos los devuelve como texto
         const responseData = {
             ...hero,
             highlights: typeof hero.highlights === "string" ? JSON.parse(hero.highlights || "[]") : (hero.highlights || []),
@@ -46,10 +46,13 @@ export const getHeroBanner = async (req, res) => {
 // ==========================================
 
 export const updateHeroBanner = async (req, res) => {
+    // 1. Extraemos TODOS los campos necesarios de req.body
     const {
+        tagline,
         title,
         subtitle,
         button_text,
+        button_text_2,
         button_link,
         highlights,
         stats
@@ -57,7 +60,7 @@ export const updateHeroBanner = async (req, res) => {
 
     try {
         const [current] = await db.query(
-            "SELECT * FROM hero_banner WHERE id = 1"
+            "SELECT * FROM landing_heroes WHERE id = 1"
         );
 
         if (current.length === 0) {
@@ -75,25 +78,27 @@ export const updateHeroBanner = async (req, res) => {
             bg_image_url = req.body.bg_image_url;
         }
 
-        // Convertimos los arrays a JSON string si tu columna es de tipo TEXT o JSON en MySQL
-        // Convertimos correctamente los JSON recibidos desde FormData
+        // 2. Procesamos highlights y stats (si vienen como string JSON desde FormData, los parseamos si es necesario)
+        let highlightsParsed = heroActual.highlights;
+        if (highlights) {
+            highlightsParsed = typeof highlights === "string" ? highlights : JSON.stringify(highlights);
+        }
 
-        const highlightsParsed = highlights
-            ? highlights
-            : heroActual.highlights;
+        let statsParsed = heroActual.stats;
+        if (stats) {
+            statsParsed = typeof stats === "string" ? stats : JSON.stringify(stats);
+        }
 
-
-        const statsParsed = stats
-            ? stats
-            : heroActual.stats;
-
+        // 3. Ejecutamos la consulta UPDATE incluyendo tagline y button_text_2
         const [result] = await db.query(
             `
-            UPDATE hero_banner
+            UPDATE landing_heroes
             SET 
+            tagline = ?,
             title = ?,
             subtitle = ?,
             button_text = ?,
+            button_text_2 = ?,
             button_link = ?,
             bg_image_url = ?,
             highlights = ?,
@@ -101,9 +106,11 @@ export const updateHeroBanner = async (req, res) => {
             WHERE id = 1
             `,
             [
+                tagline ?? heroActual.tagline,
                 title ?? heroActual.title,
                 subtitle ?? heroActual.subtitle,
                 button_text ?? heroActual.button_text,
+                button_text_2 ?? heroActual.button_text_2,
                 button_link ?? heroActual.button_link,
                 bg_image_url,
                 highlightsParsed,
@@ -117,21 +124,24 @@ export const updateHeroBanner = async (req, res) => {
             });
         }
 
+        // 4. Devolvemos la respuesta formateada
         res.status(200).json({
             message: "Hero actualizado correctamente",
             data: {
+                tagline: tagline ?? heroActual.tagline,
                 title: title ?? heroActual.title,
                 subtitle: subtitle ?? heroActual.subtitle,
                 button_text: button_text ?? heroActual.button_text,
+                button_text_2: button_text_2 ?? heroActual.button_text_2,
                 button_link: button_link ?? heroActual.button_link,
                 bg_image_url: bg_image_url,
                 highlights: highlights
-                    ? JSON.parse(highlights)
-                    : JSON.parse(heroActual.highlights || "[]"),
+                    ? (typeof highlights === "string" ? JSON.parse(highlights) : highlights)
+                    : (typeof heroActual.highlights === "string" ? JSON.parse(heroActual.highlights || "[]") : (heroActual.highlights || [])),
 
                 stats: stats
-                    ? JSON.parse(stats)
-                    : JSON.parse(heroActual.stats || "[]")
+                    ? (typeof stats === "string" ? JSON.parse(stats) : stats)
+                    : (typeof heroActual.stats === "string" ? JSON.parse(heroActual.stats || "[]") : (heroActual.stats || []))
             }
         });
 

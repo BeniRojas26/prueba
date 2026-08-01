@@ -12,11 +12,14 @@ import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-router.get("/",verificarToken,verificarRol("admin"), getSolicitudes);
-router.get("/:id", getSolicitudesById);
-router.post("/", createSolicitud);
+// Rutas protegidas para administradores
+router.get("/", verificarToken, verificarRol("admin"), getSolicitudes);
 router.put("/:id", verificarToken, verificarRol("admin"), updateSolicitud);
 router.delete("/:id", verificarToken, verificarRol("admin"), deleteSolicitud);
-router.put("/:id/aprobar",verificarToken,verificarRol("admin"), aprobarSolicitud);
+router.put("/:id/aprobar", verificarToken, verificarRol("admin"), aprobarSolicitud);
+
+// Rutas abiertas o específicas
+router.get("/:id", getSolicitudesById);
+router.post("/", createSolicitud);
 
 export default router;

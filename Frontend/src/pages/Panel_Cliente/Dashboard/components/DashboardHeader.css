@@ -1,0 +1,24 @@
+.dashboard-header-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.dashboard-title {
+  font-family: 'Georgia', serif !important;
+  font-size: 28px !important;
+  font-weight: bold !important;
+  color: #222222 !important;
+  margin: 0 0 6px 0 !important;
+}
+
+.dashboard-subtitle {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  color: #888888 !important;
+  margin: 0 !important;
+  font-weight: 500 !important;
+}

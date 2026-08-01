@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Configuracion.css";
 import Sidebar from "../../../components/Sidebar/Sidebar";
+import api from "../../../api/axios.js";
 
 // Componentes de Iconos SVG
 const PercentIcon = () => (
@@ -71,40 +72,77 @@ export default function Configuracion() {
     premium: { base: 25000, porPersona: 280 },
   });
 
-  // Estado para la sección de Administradores
-  const [admins, setAdmins] = useState([
-    {
-      id: 1,
-      nombre: "Administrador",
-      email: "admin@barfest.com",
-      rol: "Super Admin",
-    },
-  ]);
+  // Estado para la sección de Administradores (CRUD)
+  const [admins, setAdmins] = useState([]);
+  const [editandoId, setEditandoId] = useState(null);
   const [nuevoAdmin, setNuevoAdmin] = useState({
     nombre: "",
-    email: "",
-    password: "",
+    correo: "",
+    usuario: "",
+    contrasena: "",
+    rol: "admin",
   });
 
-  // Manejar creación de admin
-  const handleAddAdmin = (e) => {
-    e.preventDefault();
-    if (!nuevoAdmin.nombre || !nuevoAdmin.email) return;
+  // Cargar administradores desde el backend
+  const cargarAdmins = async () => {
+    try {
+      const response = await api.get("/administradores");
+      setAdmins(response.data);
+    } catch (error) {
+      console.error("Error al cargar administradores:", error);
+    }
+  };
 
-    setAdmins([
-      ...admins,
-      {
-        id: Date.now(),
-        nombre: nuevoAdmin.nombre,
-        email: nuevoAdmin.email,
-        rol: "Admin",
-      },
-    ]);
-    setNuevoAdmin({ nombre: "", email: "", password: "" });
+  useEffect(() => {
+    cargarAdmins();
+  }, []);
+
+  // Manejar creación o actualización de admin
+  const handleSaveAdmin = async (e) => {
+    e.preventDefault();
+    try {
+      if (editandoId) {
+        await api.put(`/administradores/${editandoId}`, nuevoAdmin);
+        alert("Administrador actualizado correctamente");
+      } else {
+        await api.post("/administradores", nuevoAdmin);
+        alert("Administrador registrado con éxito");
+      }
+
+      setNuevoAdmin({ nombre: "", correo: "", usuario: "", contrasena: "", rol: "admin" });
+      setEditandoId(null);
+      cargarAdmins();
+    } catch (error) {
+      console.error("Error al guardar administrador:", error);
+      alert("Error al procesar la solicitud");
+    }
+  };
+
+  const handleEditAdmin = (adm) => {
+    setEditandoId(adm.id_admin);
+    setNuevoAdmin({
+      nombre: adm.nombre,
+      correo: adm.correo,
+      usuario: adm.usuario,
+      contrasena: "", // No exponemos la contraseña al editar
+      rol: adm.rol,
+    });
+  };
+
+  const handleDeleteAdmin = async (id) => {
+    if (window.confirm("¿Estás seguro de eliminar este administrador?")) {
+      try {
+        await api.delete(`/administradores/${id}`);
+        cargarAdmins();
+      } catch (error) {
+        console.error("Error al eliminar administrador:", error);
+        alert("Error al eliminar");
+      }
+    }
   };
 
   const handleSaveAll = () => {
-    alert("¡Configuración guardada correctamente!");
+    alert("¡Configuración general guardada correctamente!");
   };
 
   return (
@@ -422,17 +460,17 @@ export default function Configuracion() {
             </div>
           </section>
 
-          {/* Card 6: Gestión de Administradores */}
+          {/* Card 6: Gestión de Administradores (CRUD Integrado) */}
           <section className="config-card">
             <div className="card-title-flex">
               <UserCheckIcon />
               <h2>Gestión de Administradores</h2>
             </div>
             <p className="card-subtitle">
-              Añade o gestiona los usuarios con acceso al panel
+              {editandoId ? "Editando administrador seleccionado" : "Añade o gestiona los usuarios con acceso al panel"}
             </p>
 
-            <form onSubmit={handleAddAdmin} className="add-admin-form">
+            <form onSubmit={handleSaveAdmin} className="add-admin-form">
               <div className="grid-3-cols">
                 <div>
                   <label>Nombre Completo</label>
@@ -450,30 +488,76 @@ export default function Configuracion() {
                   <label>Correo Electrónico</label>
                   <input
                     type="email"
-                    placeholder="admin@barfest.com"
-                    value={nuevoAdmin.email}
+                    placeholder="correo@barfest.com"
+                    value={nuevoAdmin.correo}
                     onChange={(e) =>
-                      setNuevoAdmin({ ...nuevoAdmin, email: e.target.value })
+                      setNuevoAdmin({ ...nuevoAdmin, correo: e.target.value })
                     }
                     required
                   />
                 </div>
                 <div>
-                  <label>Contraseña Temporal</label>
+                  <label>Nombre de Usuario</label>
                   <input
-                    type="password"
-                    placeholder="••••••••"
-                    value={nuevoAdmin.password}
+                    type="text"
+                    placeholder="usuario123"
+                    value={nuevoAdmin.usuario}
                     onChange={(e) =>
-                      setNuevoAdmin({ ...nuevoAdmin, password: e.target.value })
+                      setNuevoAdmin({ ...nuevoAdmin, usuario: e.target.value })
                     }
                     required
                   />
                 </div>
               </div>
-              <button type="submit" className="btn-add-admin">
-                + Registrar Nuevo Admin
-              </button>
+
+              <div className="grid-3-cols" style={{ marginTop: "12px" }}>
+                {!editandoId && (
+                  <div>
+                    <label>Contraseña</label>
+                    <input
+                      type="password"
+                      placeholder="••••••••"
+                      value={nuevoAdmin.contrasena}
+                      onChange={(e) =>
+                        setNuevoAdmin({ ...nuevoAdmin, contrasena: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                )}
+                <div>
+                  <label>Rol</label>
+                  <select
+                    value={nuevoAdmin.rol}
+                    onChange={(e) =>
+                      setNuevoAdmin({ ...nuevoAdmin, rol: e.target.value })
+                    }
+                    style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #ccc" }}
+                  >
+                    <option value="admin">Administrador</option>
+                    <option value="superadmin">Super Administrador</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "10px", marginTop: "16px" }}>
+                <button type="submit" className="btn-add-admin" style={{ flex: 1 }}>
+                  {editandoId ? "Actualizar Administrador" : "+ Registrar Nuevo Admin"}
+                </button>
+                {editandoId && (
+                  <button
+                    type="button"
+                    className="btn-cancelar"
+                    onClick={() => {
+                      setEditandoId(null);
+                      setNuevoAdmin({ nombre: "", correo: "", usuario: "", contrasena: "", rol: "admin" });
+                    }}
+                    style={{ padding: "8px 16px" }}
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
             </form>
 
             {/* Lista de admins existentes */}
@@ -481,11 +565,15 @@ export default function Configuracion() {
               <h4>Administradores Actuales</h4>
               <ul>
                 {admins.map((adm) => (
-                  <li key={adm.id} className="admin-item">
+                  <li key={adm.id_admin} className="admin-item" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
-                      <strong>{adm.nombre}</strong> — <span>{adm.email}</span>
+                      <strong>{adm.nombre}</strong> ({adm.usuario}) — <span>{adm.correo}</span>
                     </div>
-                    <span className="badge-rol">{adm.rol}</span>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                      <span className="badge-rol">{adm.rol}</span>
+                      <button onClick={() => handleEditAdmin(adm)} style={{ background: "none", border: "none", cursor: "pointer" }}>✏️</button>
+                      <button onClick={() => handleDeleteAdmin(adm.id_admin)} style={{ background: "none", border: "none", cursor: "pointer" }}>🗑️</button>
+                    </div>
                   </li>
                 ))}
               </ul>

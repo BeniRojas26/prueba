@@ -1,6 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Packages.css";
-import api from "../../../src/api/axios.js"; // Asegúrate de ajustar esta ruta según la ubicación de tu archivo axios
+import api from "../../../src/api/axios.js";
+
+// Orden de jerarquía deseado
+const ORDEN_JERARQUIA = {
+  "Básico": 1,
+  "Medium": 2,
+  "Premium": 3,
+  "Diamante": 4
+};
 
 // SVG Icons
 const SparklesIcon = () => (
@@ -19,12 +27,20 @@ const ArrowRightIcon = () => (
 export default function Packages({ onSelectPackage }) {
   const [packagesList, setPackagesList] = useState([]);
 
-  // Cargar los paquetes desde la base de datos al montar el componente
+  // Cargar y ordenar los paquetes desde la base de datos al montar el componente
   useEffect(() => {
     const cargarPaquetesPublicos = async () => {
       try {
         const response = await api.get("/paquetes");
-        setPackagesList(response.data);
+        
+        // Ordenar los paquetes del Básico al Diamante usando la jerarquía
+        const paquetesOrdenados = response.data.sort((a, b) => {
+          const ordenA = ORDEN_JERARQUIA[a.nombre_paquete] || 99;
+          const ordenB = ORDEN_JERARQUIA[b.nombre_paquete] || 99;
+          return ordenA - ordenB;
+        });
+
+        setPackagesList(paquetesOrdenados);
       } catch (error) {
         console.error("Error al cargar los paquetes públicos:", error);
       }
@@ -57,14 +73,12 @@ export default function Packages({ onSelectPackage }) {
         {/* TARJETAS DE PAQUETES */}
         <div className="packages-grid">
           {packagesList.map((item) => {
-            // Evaluamos si es popular (puedes ajustar esta lógica según tus campos en la BD)
             const isPopular = item.nombre_paquete === "Premium";
             
             return (
               <article 
                 key={item.id_paquete || item.name}
                 className={`package-card ${isPopular ? "popular" : ""}`}
-                // Aplicamos opcionalmente el color que viene de la base de datos si tu CSS lo permite
                 style={{ backgroundColor: item.color_tarjeta }}
               >
                 {isPopular && (

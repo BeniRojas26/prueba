@@ -18,6 +18,9 @@ import ciudadesRoutes from "../routes/ciudades.routes.js";
 import mobiliarioRoutes from "../routes/mobiliario.routes.js";
 import modalidadesRoutes from "../routes/modalidades.routes.js";
 import cotizadorRoutes from "../routes/cotizador.routes.js";
+import adminRoutes from "../routes/admin.routes.js"
+
+import modaliRouter from "../routes/landing/modalities.routes.js"
 
 import categoriaRoutes from "../routes/categorias.routes.js";
 const app = express();
@@ -42,6 +45,9 @@ app.use("/api/mobiliario", mobiliarioRoutes);
 app.use("/api/modalidades", modalidadesRoutes);
 app.use("/cotizador", cotizadorRoutes);
 app.use("/categorias", categoriaRoutes);
+app.use("/admin", adminRoutes);
+
+app.use("/modalidad", modaliRouter);
 
 
 app.get("/", (req, res) => {

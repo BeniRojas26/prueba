@@ -1,0 +1,172 @@
+.dashboard-payment-summary-card {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015) !important;
+  box-sizing: border-box !important;
+  width: 95% !important;
+  max-width: 800px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  text-align: left !important;
+  margin-top: 24px !important; /* Separación vertical */
+}
+
+.dashboard-card-section-title {
+  font-family: 'Georgia', serif !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  color: #222222 !important;
+  margin: 0 !important;
+}
+
+.dashboard-payment-total-box {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  background-color: #F5EFE6 !important; /* Crema institucional */
+  padding: 14px 18px !important;
+  border-radius: 12px !important;
+  border: 1px solid #E2D7C7 !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-payment-icon-wrapper {
+  color: #C19A82 !important; /* Café institucional BarFest */
+  display: flex !important;
+  align-items: center !important;
+}
+
+.dashboard-payment-total-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+.dashboard-payment-total-label {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  color: #888888 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.dashboard-payment-total-amount {
+  font-family: 'Georgia', serif !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #222222 !important;
+  margin-top: 2px !important;
+}
+
+.dashboard-payment-progress-container {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.dashboard-payment-progress-labels {
+  display: flex !important;
+  justify-content: space-between !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #222222 !important;
+}
+
+.dashboard-remaining-label {
+  color: #888888 !important;
+}
+
+.dashboard-progress-bar-track {
+  height: 10px !important;
+  background-color: #F5EFE6 !important;
+  border-radius: 5px !important;
+  overflow: hidden !important;
+  border: 1px solid #E2D7C7 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-progress-bar-fill {
+  height: 100% !important;
+  background-color: #C19A82 !important; /* Café institucional BarFest */
+  border-radius: 5px !important;
+}
+
+.dashboard-next-payment-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background-color: #FAF6F0 !important; /* Beige/crema oficial */
+  border: 1px dashed #E2D7C7 !important;
+  padding: 12px 14px !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-next-payment-icon {
+  color: #222222 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.dashboard-next-payment-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+
+.dashboard-next-payment-label {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 9.5px !important;
+  color: #888888 !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.dashboard-next-payment-amount {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #222222 !important;
+  margin-top: 2px !important;
+}
+
+.dashboard-btn-pago {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border: none !important;
+  padding: 12px !important;
+  border-radius: 8px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  width: 100% !important;
+  transition: opacity 0.2s ease !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-btn-pago.btn-verde {
+  background-color: #1E4620 !important; /* Verde foresta institucional */
+  color: #FFFFFF !important;
+  cursor: pointer !important;
+}
+
+.dashboard-btn-pago.btn-verde:hover {
+  opacity: 0.9 !important;
+}
+
+.dashboard-btn-pago.btn-disabled {
+  background-color: #E5E5E5 !important;
+  color: #888888 !important;
+  cursor: not-allowed !important;
+}

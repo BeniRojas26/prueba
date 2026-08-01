@@ -1,0 +1,272 @@
+/* VARIABLES DE COLOR */
+:root {
+  --bg-main: #FAF6F0;
+  --bg-sidebar: #525252;
+  --bg-card: #FFFFFF;
+  --bg-card-highlight: #F5EFE6;
+  --border-color: #E2D7C7;
+  --accent-color: #C19A82;
+  --text-dark: #222222;
+  --text-muted: #888888;
+}
+
+.dashboard-page-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  text-align: left !important;
+  box-sizing: border-box !important;
+}
+
+/* TARJETA DE CUENTA REGRESIVA (CAFÉ INSTITUCIONAL) */
+.dashboard-countdown-card {
+  width: 95% !important;
+  max-width: 800px !important;
+  background-color: var(--accent-color) !important; /* Café institucional BarFest sin degradado */
+  border-radius: 20px !important; /* Bordes redondeados grandes */
+  padding: 32px !important; /* Padding amplio */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important; /* Sombra muy sutil */
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  box-sizing: border-box !important;
+  margin-top: 32px !important; /* Separación respecto al selector */
+}
+
+.countdown-card-legend {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #FFFFFF !important;
+  margin: 0 0 20px 0 !important;
+  display: block !important;
+}
+
+.countdown-timer-row {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important; /* Permitir envoltura en móvil */
+  gap: 48px !important; /* Separación limpia entre columnas */
+  width: 100% !important;
+}
+
+.countdown-time-block {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left;
+}
+
+.countdown-number {
+  font-family: 'Georgia', serif !important;
+  font-size: 56px !important; /* Tamaño grande Serif */
+  font-weight: bold !important;
+  color: #FFFFFF !important;
+  line-height: 1 !important;
+  margin: 0 0 4px 0 !important;
+}
+
+.countdown-label {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #FFFFFF !important;
+  margin: 0 !important;
+}
+
+/* GRID DE TARJETAS INFORMATIVAS (4 EN FILA EN ESCRITORIO) */
+.dashboard-info-cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 20px !important;
+  width: 95% !important;
+  max-width: 800px !important;
+  margin-top: 24px !important; /* Separación vertical respecto a la cuenta regresiva */
+  box-sizing: border-box !important;
+}
+
+/* SECCIÓN TIMELINE DEL EVENTO */
+.dashboard-timeline-card {
+  width: 95% !important;
+  max-width: 800px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015) !important;
+  margin-top: 24px !important; /* Separación vertical respecto a las tarjetas informativas */
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.dashboard-timeline-card h2 {
+  font-family: 'Georgia', serif !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  color: #222222 !important;
+  margin: 0 0 24px 0 !important;
+}
+
+.dashboard-timeline-wrapper {
+  position: relative !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 10px 0 !important;
+}
+
+.dashboard-timeline-connector-line {
+  position: absolute !important;
+  top: 26px !important; /* Alineado exactamente con el centro del círculo de 32px */
+  left: 45px !important; /* Centrado del primer paso */
+  right: 45px !important; /* Centrado del último paso */
+  height: 2.5px !important;
+  background-color: #E2D7C7 !important; /* Línea continua horizontal */
+  z-index: 1 !important;
+}
+
+.dashboard-timeline-steps-list {
+  display: flex !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  z-index: 2 !important;
+  position: relative !important;
+}
+
+/* SECCIÓN INFERIOR DE DOS COLUMNAS (38% / 62% EN ESCRITORIO) */
+.dashboard-bottom-section {
+  display: grid !important;
+  grid-template-columns: 0.38fr 0.62fr !important; /* Proporciones del prototipo */
+  gap: 24px !important;
+  width: 95% !important;
+  max-width: 800px !important;
+  margin-top: 24px !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-payment-column {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  height: 100% !important;
+}
+
+/* Invalidación limpia de márgenes del componente de pagos para encajar en el layout */
+.dashboard-payment-column .dashboard-payment-summary-card {
+  margin-top: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.dashboard-event-summary-column {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* SIDEBAR OVERRIDES FOR UNIFIED VISUALS (IF ACTIVE) */
+.sidebar-logo-img {
+  display: block !important;
+  width: 95% !important;
+  max-width: 190px !important;
+  height: 104px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  padding-top: 20px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 15px !important;
+  background: transparent !important;
+}
+
+.user-profile {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+}
+
+.logout-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #FF8F8F !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  padding: 8px 12px !important;
+  border-radius: 4px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.logout-btn:hover {
+  background-color: rgba(255, 143, 143, 0.1) !important;
+}
+
+/* RESPONSIVE DESIGN (MEDIA QUERIES) */
+@media (max-width: 900px) {
+  .dashboard-page-container {
+    padding: 0 !important;
+  }
+
+  .countdown-timer-row {
+    gap: 24px !important;
+  }
+
+  .countdown-number {
+    font-size: 40px !important;
+  }
+
+  .dashboard-info-cards-grid {
+    grid-template-columns: repeat(2, 1fr) !important; /* 2x2 en tabletas */
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-info-cards-grid {
+    grid-template-columns: 1fr !important; /* 1 columna en móviles pequeños */
+  }
+
+  /* Timeline con desplazamiento horizontal sin comprimir */
+  .dashboard-timeline-wrapper {
+    overflow-x: auto !important;
+    padding-bottom: 20px !important;
+  }
+
+  .dashboard-timeline-steps-list {
+    width: 650px !important; /* Ancho fijo para mantener la línea */
+  }
+
+  .dashboard-timeline-connector-line {
+    width: 560px !important; /* Ajuste proporcional de la línea */
+    left: 45px !important;
+    right: auto !important;
+  }
+
+  /* Apilar columnas en móviles */
+  .dashboard-bottom-section {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-payment-column {
+    display: block !important;
+    height: auto !important;
+  }
+}

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./hero.css";
+import {Wine} from "lucide-react";
 
 // SVG Icons
 const CocktailIcon = () => (
@@ -71,13 +73,15 @@ const MenuIcon = () => (
 );
 
 export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("#inicio");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroData, setHeroData] = useState({
+    tagline: "",
     title: "",
     subtitle: "",
     button_text: "",
-    button_link: "",
+    button_text_2: "",
     bg_image_url: "",
     highlights: [],
     stats: [],
@@ -87,7 +91,9 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     fetch("http://localhost:4000/api/landing/hero")
       .then((res) => res.json())
       .then((data) => {
-        setHeroData(data);
+        if (data) {
+          setHeroData(data);
+        }
       })
       .catch((error) => {
         console.log("Error cargando hero:", error);
@@ -109,8 +115,17 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
 
     if (target === "/cotizador" && onCotizar) return onCotizar();
     if (target === "/cocteles" && onCocteles) return onCocteles();
-    if (target === "/login" && onLogin) return onLogin();
+
+    // Manejo de la redirección al login
+    if (target === "/login") {
+      if (onLogin) return onLogin();
+      if (onNavigate) return onNavigate("/login");
+    }
+
     if (onNavigate) return onNavigate(target);
+
+    // Si no se proporcionó ninguna función por props, navega con react-router-dom
+    navigate(target);
   };
 
   return (
@@ -141,23 +156,52 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
               key={link.id}
               href={link.id}
               className={activeSection === link.id ? "active" : ""}
-              onClick={(e) => handleNav(link.id, e)}
+              onClick={(e) => {
+                handleNav(link.id, e);
+                setMobileMenuOpen(false);
+              }}
             >
               {link.label}
             </a>
           ))}
+
+          {/* Solo móvil */}
+          <button
+            className="btn-link mobile-only"
+            onClick={(e) => {
+              handleNav("/login", e);
+              setMobileMenuOpen(false);
+            }}
+          >
+            INICIAR SESIÓN
+          </button>
+
+          <button
+            className="btn-navbar-cotizar mobile-only"
+            onClick={(e) => {
+              handleNav("/cotizador", e);
+              setMobileMenuOpen(false);
+            }}
+          >
+            COTIZAR EVENTO <CocktailIcon />
+          </button>
         </nav>
 
         <div className="navbar-actions">
-          <button className="btn-link" onClick={(e) => handleNav("/login", e)}>
+          <button
+            className="btn-link desktop-only"
+            onClick={(e) => handleNav("/login", e)}
+          >
             INICIAR SESIÓN
           </button>
+
           <button
-            className="btn-navbar-cotizar"
+            className="btn-navbar-cotizar desktop-only"
             onClick={(e) => handleNav("/cotizador", e)}
           >
             COTIZAR EVENTO <CocktailIcon />
           </button>
+
           <button
             className="mobile-menu-toggle"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -180,8 +224,12 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
         <div className="hero-container">
           <div className="hero-content">
             <div className="hero-tag">
-              <span className="tag-icon">🍸</span>
-              <span className="tag-text">{heroData.subtitle}</span>
+              <span className="tag-icon">
+                <Wine  color="#B89357" size={18}/>
+                </span>
+              <span className="tag-text">
+                {heroData.tagline || heroData.subtitle}
+              </span>
             </div>
 
             <h1 className="hero-title">{heroData.title}</h1>
@@ -198,7 +246,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
                 className="btn-secondary"
                 onClick={(e) => handleNav("/cocteles", e)}
               >
-                VER CÓCTELES
+                {heroData.button_text_2 || "VER CÓCTELES"}
               </button>
             </div>
 
