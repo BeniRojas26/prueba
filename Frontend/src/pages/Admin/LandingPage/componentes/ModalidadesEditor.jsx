@@ -1,8 +1,19 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./ModalidadesEditor.css";
 import { ArrowLeft, Plus, Pencil, Trash2, Upload, X } from "lucide-react";
 
 export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
+  const navigate = useNavigate();
+
+  const handleGoBack = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      navigate("/admin");
+    }
+  };
+
   const [modalidades, setModalidades] = useState(
     modalidadesData || [
       {
@@ -104,7 +115,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
       {/* HEADER PRINCIPAL */}
       <header className="modalidades-header">
         <div className="header-left">
-          <button className="btn-back" onClick={onBack}>
+          <button className="btn-back" type="button" onClick={handleGoBack}>
             <ArrowLeft size={20} />
           </button>
           <div>
@@ -114,12 +125,16 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
         </div>
 
         <div className="header-actions">
-          <button className="btn-cancel" onClick={onBack}>
+          <button className="btn-cancel" type="button" onClick={handleGoBack}>
             Cancelar
           </button>
           <button
             className="btn-save-main"
-            onClick={() => onSave && onSave(modalidades)}
+            type="button"
+            onClick={() => {
+              if (onSave) onSave(modalidades);
+              handleGoBack();
+            }}
           >
             Guardar cambios
           </button>
@@ -152,6 +167,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
                   className="action-btn"
                   onClick={() => handleOpenEdit(mod)}
                   title="Editar"
+                  type="button"
                 >
                   <Pencil size={18} />
                 </button>
@@ -159,6 +175,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
                   className="action-btn"
                   onClick={() => handleDelete(mod.id)}
                   title="Eliminar"
+                  type="button"
                 >
                   <Trash2 size={18} />
                 </button>
@@ -169,7 +186,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
       </div>
 
       {/* BOTÓN INFERIOR AGREGAR MODALIDAD */}
-      <button className="btn-add-modalidad-bottom" onClick={handleOpenAdd}>
+      <button className="btn-add-modalidad-bottom" onClick={handleOpenAdd} type="button">
         + Agregar modalidad
       </button>
 
@@ -186,6 +203,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
               <button
                 className="modal-close-x"
                 onClick={() => setIsModalOpen(false)}
+                type="button"
               >
                 <X size={20} />
               </button>
