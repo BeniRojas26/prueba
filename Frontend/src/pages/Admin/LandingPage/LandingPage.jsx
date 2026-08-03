@@ -168,7 +168,7 @@ export default function LandingPage() {
         <p className="card-desc">
           Administra los servicios que ofrecemos en tu landing page.
         </p>
-        {/* 🛑 CAMBIO AQUÍ: Usamos services-thumb en lugar de grid-4-thumb */}
+        {/*  CAMBIO AQUÍ: Usamos services-thumb en lugar de grid-4-thumb */}
         <div className="card-preview-thumb services-thumb"></div>
         <button
           className="btn-edit"
@@ -255,14 +255,6 @@ export default function LandingPage() {
   </div>
 )}
 
-{/* VISTA BANNER PRINCIPAL */}
-{!loading && vistaActual === "banner" && (
-  <BannerEditor 
-    onBack={() => setVistaActual("menu")} 
-    apiBaseUrl={API_BASE_URL} 
-  />
-)}
-
        {/* VISTA BANNER PRINCIPAL */}
         {!loading && vistaActual === "banner" && (
           <BannerEditor 
@@ -274,42 +266,43 @@ export default function LandingPage() {
         {/* VISTA MODALIDADES (Ahora renderiza tu componente completo) */}
         {!loading && vistaActual === "modalidades" && (
           <ModalidadesEditor 
-            onVolver={() => setVistaActual("menu")} 
+            onBack={() => setVistaActual("menu")} 
             apiBaseUrl={API_BASE_URL} 
           />
         )}
+
         {/* VISTA SERVICIOS (Ahora renderiza tu componente completo) */}
         {!loading && vistaActual === "servicios" && (
           <ServiciosEditor 
-            onVolver={() => setVistaActual("menu")} 
+            onBack={() => setVistaActual("menu")} 
             apiBaseUrl={API_BASE_URL} 
           />
         )}
         {/* VISTA MOBILIARIO (Ahora renderiza tu componente completo) */}
         {!loading && vistaActual === "mobiliario" && (
           <MobiliarioEditor 
-            onVolver={() => setVistaActual("menu")} 
+            onBack={() => setVistaActual("menu")} 
             apiBaseUrl={API_BASE_URL} 
           />
         )}
         {/* VISTA MOMENTOS (Ahora renderiza tu componente completo) */}
         {!loading && vistaActual === "momentos" && (
           <MomentosEditor
-            onVolver={() => setVistaActual("menu")} 
+            onBack={() => setVistaActual("menu")} 
             apiBaseUrl={API_BASE_URL} 
           />
         )}
         {/* VISTA CLIENTES (Ahora renderiza tu componente completo) */}
         {!loading && vistaActual === "clientes" && (
           <ClientesEditor
-            onVolver={() => setVistaActual("menu")} 
+            onBack={() => setVistaActual("menu")} 
             apiBaseUrl={API_BASE_URL} 
           />
         )}
          {/* VISTA CONTACTO (Ahora renderiza tu componente completo) */}
         {!loading && vistaActual === "contacto" && (
           <ContactoEditor
-            onVolver={() => setVistaActual("menu")} 
+            onBack={() => setVistaActual("menu")} 
             apiBaseUrl={API_BASE_URL}
           />
         )}

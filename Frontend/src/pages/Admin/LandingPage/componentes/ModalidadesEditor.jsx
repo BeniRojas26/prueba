@@ -8,10 +8,10 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
 
   const handleGoBack = () => {
     if (onBack) {
-      onBack();
-    } else {
-      navigate("/admin");
-    }
+  onBack();
+} else {
+  navigate("/admin");
+}
   };
 
   const [modalidades, setModalidades] = useState(
@@ -125,9 +125,9 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
         </div>
 
         <div className="header-actions">
-          <button className="btn-cancel" type="button" onClick={handleGoBack}>
-            Cancelar
-          </button>
+  <button className="btn-cancel" type="button" onClick={handleGoBack}>
+    Cancelar
+  </button>
           <button
             className="btn-save-main"
             type="button"

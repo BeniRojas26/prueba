@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom"; // 👈 1. Importado correctamente
 import "./ServiciosEditor.css";
 import { ArrowLeft, Trash2, Edit2, Upload, X, Eye } from "lucide-react";
 
@@ -107,6 +108,16 @@ export default function ServiciosEditor({
   onSaveAll,
   onBack,
 }) {
+  const navigate = useNavigate();
+
+  const handleGoBack = () => {
+    if (typeof onBack === "function") {
+      onBack();
+    } else {
+      navigate("/admin");
+    }
+  };
+
   const [localServicios, setLocalServicios] = useState([
     {
       id: 1,
@@ -165,9 +176,7 @@ export default function ServiciosEditor({
       {/* CABECERA */}
       <div className="servicios-header">
         <div className="header-left">
-          <button className="btn-back" 
-          onClick={onBack}
-          type="button">
+          <button className="btn-back" onClick={handleGoBack} type="button">
             <ArrowLeft size={20} />
           </button>
           <div>
@@ -177,16 +186,16 @@ export default function ServiciosEditor({
         </div>
 
         <div className="header-actions">
-          <button className="btn-cancel" onClick={onBack} type="button">
+          <button className="btn-cancel" onClick={handleGoBack} type="button">
             Cancelar
           </button>
-          <button className="btn-save-main" onClick={onSaveAll || onBack} type="button">
+          <button className="btn-save-main" onClick={onSaveAll || handleGoBack} type="button">
             Guardar cambios
           </button>
         </div>
       </div>
 
-      {/* CARD / TABLA SIN COLUMNA DE DESCRIPCIÓN */}
+      {/* CARD / TABLA */}
       <div className="servicios-card-table">
         <div className="table-header-grid">
           <span>Imagen</span>
