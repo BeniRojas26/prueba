@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "./Configuracion.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
 
 // Componentes de Iconos SVG
@@ -86,8 +86,9 @@ export default function Configuracion() {
   // Cargar administradores desde el backend
   const cargarAdmins = async () => {
     try {
-      const response = await api.get("/administradores");
-      setAdmins(response.data);
+      const response = await api.get("/admin");
+      const data = Array.isArray(response.data) ? response.data : [];
+      setAdmins(data);
     } catch (error) {
       console.error("Error al cargar administradores:", error);
     }

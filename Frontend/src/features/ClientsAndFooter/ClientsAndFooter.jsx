@@ -1,0 +1,360 @@
+import React, { useState, useEffect } from "react";
+import "./ClientsAndFooter.css";
+import { Phone, Mail, MessageCircle, Globe } from "lucide-react";
+
+// 1. Datos de Clientes Destacados
+const CLIENTS_DATA = [
+  {
+    id: 1,
+    name: "LAND ROVER",
+  },
+  {
+    id: 2,
+    name: "BMW",
+  },
+  {
+    id: 3,
+    name: "TOYOTA",
+  },
+  {
+    id: 4,
+    name: "MONT BLANC",
+  },
+  {
+    id: 5,
+    name: "DOLCE & GABBANA",
+  },
+];
+
+// 2. Datos de Galería de Momentos
+const GALLERY_DATA = [
+  {
+    id: 1,
+  },
+  {
+    id: 2,
+  },
+  {
+    id: 3,
+  },
+  {
+    id: 4,
+  },
+  {
+    id: 5,
+  },
+];
+
+// SVG Icons
+const CameraIcon = () => (
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#B89357"
+    strokeWidth="1.5"
+  >
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+    <circle cx="12" cy="13" r="4" />
+  </svg>
+);
+
+const ChevronLeftIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+  >
+    <path d="m15 18-6-6 6-6" />
+  </svg>
+);
+
+const ChevronRightIcon = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+  >
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+
+export default function ClientsAndFooter() {
+  const [clientIndex, setClientIndex] = useState(2);
+  const [galleryIndex, setGalleryIndex] = useState(2);
+  const [clientsData, setClientsData] = useState([]);
+  const [galleryData, setGalleryData] = useState([]);
+  const [contactInfo, setContactInfo] = useState({});
+
+  useEffect(() => {
+    const fetchLandingData = async () => {
+      try {
+        const [clientesRes, momentosRes, contactoRes] = await Promise.all([
+          fetch("/api/landing/clientes"),
+          fetch("/api/landing/momentos"),
+          fetch("/api/landing/contact"),
+        ]);
+        const clientes = Array.isArray(await clientesRes.json()) ? await clientesRes.json() : [];
+        const momentos = Array.isArray(await momentosRes.json()) ? await momentosRes.json() : [];
+        const contacto = await contactoRes.json();
+
+        setClientsData(clientes.map((item) => ({ id: item.id, name: item.titulo, image: item.imagen || "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=300" })));
+        setGalleryData(momentos.map((item) => ({ id: item.id, image: item.imagen || "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600" })));
+        setContactInfo(contacto || {});
+      } catch (error) {
+        console.error("Error cargando contenido del footer:", error);
+      }
+    };
+
+    fetchLandingData();
+  }, []);
+
+  return (
+    <div className="bottom-sections-wrapper">
+      {/* SECCIÓN 1: CLIENTES DESTACADOS */}
+      <section className="clients-section">
+        <div className="clients-container">
+          <header className="section-header">
+            <h2>CLIENTES DESTACADOS</h2>
+            <div className="header-line" />
+          </header>
+
+          <div className="coverflow-wrapper">
+            <button
+              className="arrow-btn left"
+              onClick={() =>
+                setClientIndex((prev) =>
+                  prev === 0 ? CLIENTS_DATA.length - 1 : prev - 1,
+                )
+              }
+            >
+              <ChevronLeftIcon />
+            </button>
+
+            <div className="coverflow-track">
+              {(clientsData.length === 0 ? CLIENTS_DATA : clientsData).map((item, idx) => {
+                const isCenter = idx === clientIndex;
+                return (
+                  <article
+                    key={item.id}
+                    className={`client-card ${isCenter ? "center" : ""}`}
+                  >
+                    <div className="card-media">
+                      <img src={item.image} alt={item.name} />
+                    </div>
+                    <div className="card-footer">
+                      <span>{item.name}</span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <button
+              className="arrow-btn right"
+              onClick={() =>
+                setClientIndex((prev) =>
+                  prev === CLIENTS_DATA.length - 1 ? 0 : prev + 1,
+                )
+              }
+            >
+              <ChevronRightIcon />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* SECCIÓN 2: GALERÍA */}
+      <section className="gallery-section">
+        <div className="gallery-container">
+          <header className="section-header">
+            <CameraIcon />
+            <span className="gallery-subtitle">GALERÍA</span>
+            <h2>Momentos que hemos creado</h2>
+          </header>
+
+          <div className="coverflow-wrapper">
+            <button
+              className="arrow-btn left"
+              onClick={() =>
+                setGalleryIndex((prev) =>
+                  prev === 0 ? GALLERY_DATA.length - 1 : prev - 1,
+                )
+              }
+            >
+              <ChevronLeftIcon />
+            </button>
+
+            <div className="coverflow-track">
+              {(galleryData.length === 0 ? GALLERY_DATA : galleryData).map((item, idx) => {
+                const isCenter = idx === galleryIndex;
+                return (
+                  <div
+                    key={item.id}
+                    className={`gallery-card ${isCenter ? "center" : ""}`}
+                  >
+                    <img src={item.image} alt="Momento Barfest" />
+                  </div>
+                );
+              })}
+            </div>
+
+            <button
+              className="arrow-btn right"
+              onClick={() =>
+                setGalleryIndex((prev) =>
+                  prev === GALLERY_DATA.length - 1 ? 0 : prev + 1,
+                )
+              }
+            >
+              <ChevronRightIcon />
+            </button>
+          </div>
+
+          <div className="carousel-dots">
+            {(galleryData.length === 0 ? GALLERY_DATA : galleryData).map((_, idx) => (
+              <span
+                key={idx}
+                className={`dot ${idx === galleryIndex ? "active" : ""}`}
+              />
+            ))}
+          </div>
+
+          <div className="action-wrapper">
+            <button className="btn-see-more">
+              VER MÁS <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* SECCIÓN 3: FOOTER */}
+<footer className="main-footer">
+  {/* Barra Social Superior */}
+  <div className="footer-social-bar">
+    <a href="#phone" aria-label="Teléfono">
+      <Phone size={20} />
+    </a>
+    <a href="#email" aria-label="Email">
+      <Mail size={20} />
+    </a>
+    <a href="#instagram" aria-label="Instagram">
+      <MessageCircle size={20} />
+    </a>
+    <a href="#tiktok" aria-label="TikTok">
+      <Globe size={20} />
+    </a>
+  </div>
+
+        <div className="footer-content">
+          {/* Marca / Branding */}
+          <div className="footer-col brand-col">
+            <h3 className="footer-logo">BARFEST</h3>
+            <p className="footer-desc">
+              Creamos experiencias premium de coctelería para bodas, eventos
+              corporativos y celebraciones privadas.
+            </p>
+            <button className="btn-quote">COTIZA TU EVENTO</button>
+          </div>
+
+          {/* Menú de Navegación */}
+          <div className="footer-col">
+            <ul className="footer-links">
+              <li>
+                <a href="#inicio">INICIO</a>
+              </li>
+              <li>
+                <a href="#calidades">CALIDADES</a>
+              </li>
+              <li>
+                <a href="#modalidades">MODALIDADES</a>
+              </li>
+              <li>
+                <a href="#cocteles">CÓCTELES</a>
+              </li>
+              <li>
+                <a href="#mobiliario">MOBILIARIO</a>
+              </li>
+              <li>
+                <a href="#eventos">EVENTOS</a>
+              </li>
+              <li>
+                <a href="#contacto">CONTACTO</a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Servicios */}
+          <div className="footer-col">
+            <ul className="footer-links">
+              <li>
+                <a href="#cocteleria">Coctelería Premium</a>
+              </li>
+              <li>
+                <a href="#barras">Barras móviles</a>
+              </li>
+              <li>
+                <a href="#bartenders">Bartenders</a>
+              </li>
+              <li>
+                <a href="#signature">Cócteles Signature</a>
+              </li>
+              <li>
+                <a href="#privados">Eventos privados</a>
+              </li>
+              <li>
+                <a href="#corporativos">Eventos corporativos</a>
+              </li>
+              <li>
+                <a href="#personalizacion">Personalización</a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contacto & Horarios */}
+          <div className="footer-col contact-col">
+            <ul className="social-list">
+              <li>
+                <a href="#wa">WhatsApp</a>
+              </li>
+              <li>
+                <a href="#mail">Correo electrónico</a>
+              </li>
+              <li>
+                <a href="#ig">Instagram</a>
+              </li>
+              <li>
+                <a href="#fb">Facebook</a>
+              </li>
+              <li>
+                <a href="#tk">TikTok</a>
+              </li>
+            </ul>
+            <p className="schedule-text">
+              Lunes a Domingo:
+              <br />
+              10:00 AM - 10:00 PM
+            </p>
+          </div>
+        </div>
+
+        {/* Legal Subfooter */}
+        <div className="footer-bottom">
+          <p>© 2026 BARFEST MIXOLOGY.</p>
+          <div className="legal-links">
+            <a href="#privacidad">POLÍTICA DE PRIVACIDAD</a>
+            <a href="#terminos">TÉRMINOS Y CONDICIONES</a>
+            <a href="#legal">AVISO LEGAL</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

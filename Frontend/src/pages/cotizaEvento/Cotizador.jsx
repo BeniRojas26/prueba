@@ -11,22 +11,6 @@ import {
   ShieldCheck
 } from "lucide-react";
 
-import html2pdf from 'html2pdf.js';
-import PresupuestoPDF from './PresupuestoPDF';
-const handleDescargarPDF = () => {
-  const element = document.getElementById('presupuesto-pdf-template');
-  
-  const opt = {
-    margin:       [10, 10, 10, 10], // márgenes en mm
-    filename:     `Presupuesto_Barfest_${datosCliente.nombre || 'Evento'}.pdf`,
-    image:        { type: 'jpeg', quality: 0.98 },
-    html2canvas:  { scale: 2, useCORS: true },
-    jsPDF:        { unit: 'mm', format: 'letter', orientation: 'portrait' }
-  };
-
-  html2pdf().set(opt).from(element).save();
-};
-
 // Tarifas de transporte por ciudad (Local)
 const TARIFAS_TRANSPORTE = {
   "Puebla": 0,
@@ -40,42 +24,22 @@ const TARIFAS_TRANSPORTE = {
   "Morelos": 7000,
   "Otro": null
 };
-
-// 1. LISTA BASE DE CÓCTELES (NOMBRES EN MAYÚSCULAS)
+// LISTA BASE DE CÓCTELES
 const COCTELES_BASE = {
-  MEXICAN_MANDRAS: { id: 101, nombre: 'MEXICAN MANDRAS', imagen: 'https://via.placeholder.com/100?text=Mexican+Mandras' },
-  PINEAPPLE_SOUR: { id: 102, nombre: 'PINEAPPLE SOUR', imagen: 'https://via.placeholder.com/100?text=Pineapple+Sour' },
-  BERRY_FUSION: { id: 103, nombre: 'BERRY FUSION', imagen: 'https://via.placeholder.com/100?text=Berry+Fusion' },
-  MARACUZCAL: { id: 104, nombre: 'MARACUZCAL', imagen: 'https://via.placeholder.com/100?text=Maracuzcal' },
-  WHITE_CHERRY: { id: 105, nombre: 'WHITE CHERRY', imagen: 'https://via.placeholder.com/100?text=White+Cherry' },
-
-  MARGARITA: { id: 201, nombre: 'MARGARITA', imagen: 'https://via.placeholder.com/100?text=Margarita' },
-  TEQUILA_SUNRISE: { id: 202, nombre: 'TEQUILA SUNRISE', imagen: 'https://via.placeholder.com/100?text=Tequila+Sunrise' },
-  DAIQUIRI: { id: 203, nombre: 'DAIQUIRI', imagen: 'https://via.placeholder.com/100?text=Daiquiri' },
-  PINA_COLADA: { id: 204, nombre: 'PIÑA COLADA', imagen: 'https://via.placeholder.com/100?text=Pina+Colada' },
-  MEDIAS_DE_SEDA: { id: 205, nombre: 'MEDIAS DE SEDA', imagen: 'https://via.placeholder.com/100?text=Medias+de+Seda' },
-  WHISKY_LEMONADE: { id: 206, nombre: 'WHISKY LEMONADE', imagen: 'https://via.placeholder.com/100?text=Whisky+Lemonade' },
-  ELECTRIC_LEMONADE: { id: 207, nombre: 'ELECTRIC LEMONADE', imagen: 'https://via.placeholder.com/100?text=Electric+Lemonade' },
-  LONG_ISLAND: { id: 208, nombre: 'LONG ISLAND ICE TEA', imagen: 'https://via.placeholder.com/100?text=Long+Island' },
-
-  TANTITO: { id: 301, nombre: 'TANTITO', imagen: 'https://via.placeholder.com/100?text=Tantito' },
-  NOCHE_DE_JALISCO: { id: 302, nombre: 'NOCHE DE JALISCO', imagen: 'https://via.placeholder.com/100?text=Noche+Jalisco' },
-  PARASIO_TROPICAL: { id: 303, nombre: 'PARAÍSO TROPICAL', imagen: 'https://via.placeholder.com/100?text=Paraiso+Tropical' },
-  PINK_TONIC: { id: 304, nombre: 'PINK & TONIC', imagen: 'https://via.placeholder.com/100?text=Pink+Tonic' },
-  CUCUM_TONIC: { id: 305, nombre: 'CUCUM-TONIC', imagen: 'https://via.placeholder.com/100?text=Cucum+Tonic' },
-  SUMMER_FIZZ: { id: 306, nombre: 'SUMMER FIZZ', imagen: 'https://via.placeholder.com/100?text=Summer+Fizz' },
-  ELECTRIC_CARIBBEAN: { id: 307, nombre: 'ELECTRIC CARIBBEAN', imagen: 'https://via.placeholder.com/100?text=Electric+Caribbean' },
-  QUEENS_SWIZZLE: { id: 308, nombre: "QUEEN'S PARK SWIZZLE", imagen: 'https://via.placeholder.com/100?text=Queens+Swizzle' },
-  BLUE_HAWAII: { id: 309, nombre: 'BLUE HAWAII', imagen: 'https://via.placeholder.com/100?text=Blue+Hawaii' },
-  MONTE_VERDE: { id: 310, nombre: 'MONTE VERDE', imagen: 'https://via.placeholder.com/100?text=Monte+Verde' },
-  BESO_DE_OAXACA: { id: 311, nombre: 'BESO DE OAXACA', imagen: 'https://via.placeholder.com/100?text=Beso+Oaxaca' },
-  SWEET_PEACH: { id: 312, nombre: 'SWEET PEACH', imagen: 'https://via.placeholder.com/100?text=Sweet+Peach' },
-  JOHN_COLLINS: { id: 313, nombre: 'JOHN COLLINS', imagen: 'https://via.placeholder.com/100?text=John+Collins' },
-  WHITE_RUSSIAN: { id: 314, nombre: 'WHITE RUSSIAN', imagen: 'https://via.placeholder.com/100?text=White+Russian' },
-  KHALUA_COLADA: { id: 315, nombre: 'KHALUA COLADA', imagen: 'https://via.placeholder.com/100?text=Khalua+Colada' },
-  PEPINAWER: { id: 316, nombre: 'PEPINAWER', imagen: 'https://via.placeholder.com/100?text=Pepinawer' },
+  MEXICAN_MANDRAS: { id: 101, nombre: 'MEXICAN MANDRAS', imagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=200&q=80' },
+  PINEAPPLE_SOUR: { id: 102, nombre: 'PINEAPPLE SOUR', imagen: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=200&q=80' },
+  BERRY_FUSION: { id: 103, nombre: 'BERRY FUSION', imagen: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=200&q=80' },
+  MARACUZCAL: { id: 104, nombre: 'MARACUZCAL', imagen: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=200&q=80' },
+  WHITE_CHERRY: { id: 105, nombre: 'WHITE CHERRY', imagen: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=200&q=80' },
+  MARGARITA: { id: 201, nombre: 'MARGARITA', imagen: 'https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=200&q=80' },
+  TEQUILA_SUNRISE: { id: 202, nombre: 'TEQUILA SUNRISE', imagen: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=200&q=80' },
+  DAIQUIRI: { id: 203, nombre: 'DAIQUIRI', imagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=200&q=80' },
+  PINA_COLADA: { id: 204, nombre: 'PIÑA COLADA', imagen: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=200&q=80' },
+  MEDIAS_DE_SEDA: { id: 205, nombre: 'MEDIAS DE SEDA', imagen: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=200&q=80' },
+  WHISKY_LEMONADE: { id: 206, nombre: 'WHISKY LEMONADE', imagen: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=200&q=80' },
+  ELECTRIC_LEMONADE: { id: 207, nombre: 'ELECTRIC LEMONADE', imagen: 'https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=200&q=80' },
+  LONG_ISLAND: { id: 208, nombre: 'LONG ISLAND ICE TEA', imagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=200&q=80' },
 };
-
 const COCTELES_BASIC = [
   COCTELES_BASE.MARGARITA,
   COCTELES_BASE.TEQUILA_SUNRISE,
@@ -86,67 +50,47 @@ const COCTELES_BASIC = [
   COCTELES_BASE.LONG_ISLAND,
   COCTELES_BASE.MEDIAS_DE_SEDA,
 ];
-
 const COCTELES_MEDIUM = [
   ...COCTELES_BASIC,
-  COCTELES_BASE.TANTITO,
-  COCTELES_BASE.NOCHE_DE_JALISCO,
-  COCTELES_BASE.PARASIO_TROPICAL,
-  COCTELES_BASE.PINK_TONIC,
-  COCTELES_BASE.CUCUM_TONIC,
-  COCTELES_BASE.SUMMER_FIZZ,
-  COCTELES_BASE.ELECTRIC_CARIBBEAN,
-  COCTELES_BASE.QUEENS_SWIZZLE,
-  COCTELES_BASE.BLUE_HAWAII,
-  COCTELES_BASE.MONTE_VERDE,
-  COCTELES_BASE.BESO_DE_OAXACA,
-  COCTELES_BASE.SWEET_PEACH,
-  COCTELES_BASE.JOHN_COLLINS,
-  COCTELES_BASE.WHITE_RUSSIAN,
-  COCTELES_BASE.KHALUA_COLADA,
-  COCTELES_BASE.PEPINAWER,
-];
-
-const COCTELES_PREMIUM = [
-  ...COCTELES_MEDIUM,
   COCTELES_BASE.MEXICAN_MANDRAS,
   COCTELES_BASE.PINEAPPLE_SOUR,
+];
+const COCTELES_PREMIUM = [
+  ...COCTELES_MEDIUM,
   COCTELES_BASE.BERRY_FUSION,
   COCTELES_BASE.MARACUZCAL,
   COCTELES_BASE.WHITE_CHERRY,
 ];
-
 const PAQUETES = [
   {
     id: 'basic',
     nombre: 'Basic',
     popular: false,
-    imagen: 'https://via.placeholder.com/300x200?text=Basic',
+    imagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80',
     cocteles: COCTELES_BASIC,
   },
   {
     id: 'medium',
     nombre: 'Medium',
     popular: false,
-    imagen: 'https://via.placeholder.com/300x200?text=Medium',
+    imagen: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80',
     cocteles: COCTELES_MEDIUM,
   },
   {
     id: 'premium',
     nombre: 'Premium',
     popular: true,
-    imagen: 'https://via.placeholder.com/300x200?text=Premium',
+    imagen: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=400&q=80',
     cocteles: COCTELES_PREMIUM,
   },
   {
     id: 'diamante',
     nombre: 'Diamante',
     popular: false,
-    imagen: 'https://via.placeholder.com/300x200?text=Diamante',
+    imagen: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80',
     cocteles: COCTELES_PREMIUM,
   },
 ];
-
 const TABLA_PRECIOS = {
   basic: {
     bienvenida: 54,
@@ -165,7 +109,6 @@ const TABLA_PRECIOS = {
     horas: { 1: 210, 2: 350, 3: 410, 4: 480, 5: 580, 6: 660, 7: 700, 8: 750, 9: 800, 10: 850 }
   }
 };
-
 const MOBILIARIO_OPCIONES = [
   {
     id: 'black_onyx_compacta',
@@ -173,7 +116,7 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Configuración ideal para 20 a 70 personas',
     disponibilidad: 'Siempre disponible',
     precioExtra: 0,
-    imagen: 'https://via.placeholder.com/400x300?text=Black+Onyx+Compacta'
+    imagen: 'https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'black_onyx_grande',
@@ -181,7 +124,7 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Ideal para +100 personas',
     disponibilidad: 'Siempre disponible',
     precioExtra: 0,
-    imagen: 'https://via.placeholder.com/400x300?text=Black+Onyx+Grande'
+    imagen: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'carrito_nomad',
@@ -189,7 +132,7 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Ideal para eventos de 20 a 70 personas',
     disponibilidad: 'Siempre disponible',
     precioExtra: 600,
-    imagen: 'https://via.placeholder.com/400x300?text=Carrito+Nomad'
+    imagen: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'shadow_wood',
@@ -197,7 +140,7 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Ideal para 20 a 80 personas',
     disponibilidad: 'Sujeto a disponibilidad',
     precioExtra: 600,
-    imagen: 'https://via.placeholder.com/400x300?text=Shadow+Wood'
+    imagen: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'oasis_pequena',
@@ -205,7 +148,7 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Ideal para 20 a 70 personas',
     disponibilidad: 'Sujeto a disponibilidad',
     precioExtra: 1500,
-    imagen: 'https://via.placeholder.com/400x300?text=Oasis+Pequena'
+    imagen: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'oasis_grande',
@@ -213,7 +156,7 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Ideal para +100 personas',
     disponibilidad: 'Sujeto a disponibilidad',
     precioExtra: 1500,
-    imagen: 'https://via.placeholder.com/400x300?text=Oasis+Grande'
+    imagen: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=400&q=80'
   },
   {
     id: 'white_moment',
@@ -221,18 +164,14 @@ const MOBILIARIO_OPCIONES = [
     capacidad: 'Configuración ideal para +100 personas',
     disponibilidad: 'Sujeto a disponibilidad',
     precioExtra: 2500,
-    imagen: 'https://via.placeholder.com/400x300?text=White+Moment'
+    imagen: 'https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=400&q=80'
   }
 ];
-
 export default function Cotizador() {
   const [loading, setLoading] = useState(false);
-
   // Estados de Configuración de Servicio
   const [modalidadTipo, setModalidadTipo] = useState('4_hrs'); // 'bienvenida' | 'horas'
   const [horasSeleccionadas, setHorasSeleccionadas] = useState(4);
-  const [piezasBienvenida, setPiezasBienvenida] = useState(50);
-
   // Datos del Cliente y Evento
   const [nombre, setNombre] = useState("Juan Pérez");
   const [telefono, setTelefono] = useState("222 123 4567");
@@ -243,7 +182,6 @@ export default function Cotizador() {
   const [ciudadSeleccionada, setCiudadSeleccionada] = useState("Puebla");
   const [paqueteSeleccionado, setPaqueteSeleccionado] = useState("Premium");
   const [mobiliarioSeleccionado, setMobiliarioSeleccionado] = useState(MOBILIARIO_OPCIONES[0]);
-
   // Selección de Modalidad Simplificada
   const seleccionarModalidad = (tipo, horas = 4) => {
     if (tipo === 'bienvenida') {
@@ -253,25 +191,21 @@ export default function Cotizador() {
       setHorasSeleccionadas(horas);
     }
   };
-
   // Cálculo del subtotal base según paquete y modalidad
   const calcularSubtotal = () => {
     const pkgKey = paqueteSeleccionado ? paqueteSeleccionado.toLowerCase() : 'basic';
     const tarifas = TABLA_PRECIOS[pkgKey] || TABLA_PRECIOS.basic;
-
     if (modalidadTipo === 'bienvenida') {
-      const piezas = invitados < 50 ? 50 : invitados; // Garantiza mínimo 50 piezas
+      const piezas = invitados < 50 ? 50 : invitados;
       return piezas * tarifas.bienvenida;
     } else {
       const precioPersona = tarifas.horas[horasSeleccionadas] || tarifas.horas[4];
       return invitados * precioPersona;
     }
   };
-
   if (loading) {
     return <div className="cotizador-loading">Cargando cotizador...</div>;
   }
-
   // Cálculos dinámicos
   const subtotalBase = calcularSubtotal();
   const costoMobiliarioExtra = mobiliarioSeleccionado?.precioExtra || 0;
@@ -280,42 +214,53 @@ export default function Cotizador() {
   const iva = subtotal * 0.16;
   const transporteCosto = TARIFAS_TRANSPORTE[ciudadSeleccionada] || 0;
   const totalConTransporte = subtotal + iva + transporteCosto;
-
   const handleContinuarReserva = async () => {
     try {
       const partesNombre = nombre.trim().split(" ");
       const primerNombre = partesNombre[0] || "Cliente";
       const apellidoPaterno = partesNombre.slice(1).join(" ") || "Por definir";
-
+      const MAPA_PAQUETES_ID = {
+        "Diamante": 9,
+        "Medium": 11,
+        "Premium": 12,
+        "Basic": 11
+      };
       const datosCotizador = {
         id_cliente: null,
         nombre: primerNombre,
         apellidos: apellidoPaterno,
         correo: email || "cliente@barfest.com",
         telefono: telefono,
-        id_paquete: paqueteSeleccionado,
+        id_paquete: MAPA_PAQUETES_ID[paqueteSeleccionado] || 12,
         cantidad_personas: invitados,
-        fecha_evento: fecha
+        fecha_evento: fecha,
+        horas_extra: horasSeleccionadas > 4 ? (horasSeleccionadas - 4) : 0,
+        total_estimado: totalConTransporte
       };
-
-      const respuesta = await fetch("http://localhost:4000/api/solicitudes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datosCotizador),
-      });
-
-      const resultado = await respuesta.json();
-
-      if (respuesta.ok) {
-        alert(`¡Cotización enviada con éxito! Folio #${resultado.id_solicitud}`);
+      let respuesta;
+      try {
+        respuesta = await api.post("/solicitudes", datosCotizador);
+      } catch (err) {
+        // Respaldo directo por si axios base URL varía
+        const res = await fetch("http://localhost:4000/solicitudes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datosCotizador),
+        });
+        const data = await res.json();
+        respuesta = { data, status: res.status };
+      }
+      if (respuesta.status === 200 || respuesta.status === 201 || respuesta.data?.id_solicitud) {
+        const idSol = respuesta.data?.id_solicitud || "generado";
+        alert(`¡Cotización enviada con éxito! Folio #${idSol}. Nos pondremos en contacto contigo pronto.`);
       } else {
-        alert("Error al enviar la solicitud: " + resultado.mensaje);
+        alert("Error al enviar la solicitud: " + (respuesta.data?.mensaje || "Error inesperado"));
       }
     } catch (error) {
-      alert("No se pudo conectar con el servidor.");
+      console.error(error);
+      alert("No se pudo conectar con el servidor. Verifica que el Backend esté corriendo.");
     }
   };
-
   return (
     <div className="cotizador-page">
       {/* HEADER SUPERIOR */}
@@ -327,7 +272,6 @@ export default function Cotizador() {
         <h1>Cotiza tu evento</h1>
         <p className="subtitle">Obtén un precio estimado al instante y personaliza tu experiencia Barfest.</p>
       </header>
-
       <div className="cotizador-layout">
         {/* COLUMNA IZQUIERDA: PASOS */}
         <div className="cotizador-form-section">
@@ -366,7 +310,6 @@ export default function Cotizador() {
               </div>
             </div>
           </section>
-
           {/* 2. Tipo de evento */}
           <section className="form-card">
             <h2><span className="step-num">2</span> Tipo de evento</h2>
@@ -383,57 +326,45 @@ export default function Cotizador() {
               ))}
             </div>
           </section>
-
           {/* 3. Número de invitados */}
-<section className="form-card" style={{ padding: '16px 20px', minHeight: 'auto' }}>
-  <h2><span className="step-num">3</span> Número de invitados</h2>
-  
-  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: '4px' }}>
-    
-    {/* Burbuja del número súper compacta */}
-    <div style={{ textAlign: 'center', marginBottom: '4px', lineHeight: '1' }}>
-      <span style={{ fontSize: '24px', fontWeight: '700', color: '#2b2b2b', display: 'block', lineHeight: '1' }}>
-        {invitados}
-      </span>
-      <span style={{ fontSize: '10px', fontWeight: '600', letterSpacing: '1.5px', color: '#777', display: 'block', marginTop: '2px' }}>
-        INVITADOS
-      </span>
-    </div>
-
-    {/* Slider de rango */}
-    <input
-      type="range"
-      min="20"
-      max="500"
-      value={invitados}
-      onChange={(e) => setInvitados(Number(e.target.value))}
-      className="range-slider"
-      style={{ width: '100%', margin: '4px 0', accentColor: '#4a4a4a', cursor: 'pointer' }}
-    />
-
-    {/* Etiquetas de valores */}
-    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#888' }}>
-      <span>20</span>
-      <span>125</span>
-      <span>250</span>
-      <span>375</span>
-      <span>500</span>
-    </div>
-
-    {/* Nota al pie */}
-    <p style={{ fontSize: '11px', color: '#888', fontStyle: 'italic', marginTop: '6px', marginBottom: '0', textAlign: 'center' }}>
-      ¿Tu evento es para menos de 20 personas? Contáctanos para una cotización personalizada.
-    </p>
-
-  </div>
-</section>
-
+          <section className="form-card" style={{ padding: '16px 20px', minHeight: 'auto' }}>
+            <h2><span className="step-num">3</span> Número de invitados</h2>
+            
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: '4px' }}>
+              <div style={{ textAlign: 'center', marginBottom: '4px', lineHeight: '1' }}>
+                <span style={{ fontSize: '24px', fontWeight: '700', color: '#2b2b2b', display: 'block', lineHeight: '1' }}>
+                  {invitados}
+                </span>
+                <span style={{ fontSize: '10px', fontWeight: '600', letterSpacing: '1.5px', color: '#777', display: 'block', marginTop: '2px' }}>
+                  INVITADOS
+                </span>
+              </div>
+              <input
+                type="range"
+                min="20"
+                max="500"
+                value={invitados}
+                onChange={(e) => setInvitados(Number(e.target.value))}
+                className="range-slider"
+                style={{ width: '100%', margin: '4px 0', accentColor: '#4a4a4a', cursor: 'pointer' }}
+              />
+              <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#888' }}>
+                <span>20</span>
+                <span>125</span>
+                <span>250</span>
+                <span>375</span>
+                <span>500</span>
+              </div>
+              <p style={{ fontSize: '11px', color: '#888', fontStyle: 'italic', marginTop: '6px', marginBottom: '0', textAlign: 'center' }}>
+                ¿Tu evento es para menos de 20 personas? Contáctanos para una cotización personalizada.
+              </p>
+            </div>
+          </section>
           {/* 4. CIUDAD DEL EVENTO */}
           <div className="form-card">
             <h2>
               <span className="step-num">4</span> Ciudad del evento
             </h2>
-
             <div className="cities-grid">
               {Object.keys(TARIFAS_TRANSPORTE).map((ciudad) => (
                 <button
@@ -450,7 +381,6 @@ export default function Cotizador() {
                 </button>
               ))}
             </div>
-
             {ciudadSeleccionada && (
               <div className={`transport-notice ${ciudadSeleccionada === 'Otro' ? 'notice-warning' : ''}`}>
                 <svg className="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -471,13 +401,11 @@ export default function Cotizador() {
               </div>
             )}
           </div>
-
           {/* 5. SELECCIONA TU PAQUETE */}
           <div className="form-card">
             <h2>
               <span className="step-num">5</span> Selecciona tu paquete
             </h2>
-
             <div className="packages-grid-selector">
               {PAQUETES.map((pkg) => (
                 <div
@@ -490,14 +418,12 @@ export default function Cotizador() {
                   <div className="pkg-img-wrapper">
                     <img src={pkg.imagen} alt={pkg.nombre} className="pkg-thumb" />
                   </div>
-
                   <div className="pkg-info">
                     <h3>{pkg.nombre}</h3>
                   </div>
                 </div>
               ))}
             </div>
-
             {(() => {
               const pkgActual = PAQUETES.find(p => p.nombre === paqueteSeleccionado) || PAQUETES[0];
               return (
@@ -515,7 +441,6 @@ export default function Cotizador() {
               );
             })()}
           </div>
-
           {/* 6. MODALIDAD */}
           <section className="form-card">
             <h2><span className="step-num">6</span> Modalidad</h2>
@@ -537,7 +462,6 @@ export default function Cotizador() {
                   <span className="modalidad-subtitle">Mínimo 50 piezas</span>
                 </div>
               </div>
-
               {/* COCTELERÍA 4 HRS */}
               <div 
                 className={`modalidad-card ${modalidadTipo === 'horas' && horasSeleccionadas === 4 ? 'selected' : ''}`}
@@ -553,7 +477,6 @@ export default function Cotizador() {
                   <span className="modalidad-title">Coctelería 4 hrs ilimitadas</span>
                 </div>
               </div>
-
               {/* COCTELERÍA 6 HRS */}
               <div 
                 className={`modalidad-card ${modalidadTipo === 'horas' && horasSeleccionadas === 6 ? 'selected' : ''}`}
@@ -570,7 +493,6 @@ export default function Cotizador() {
                 </div>
               </div>
             </div>
-
             {/* SECCIÓN MÁS HORAS */}
             {modalidadTipo !== 'bienvenida' && (
               <div className="mas-horas-container">
@@ -590,7 +512,6 @@ export default function Cotizador() {
               </div>
             )}
           </section>
-
           {/* 7. MOBILIARIO */}
           <section className="form-card">
             <h2><span className="step-num">7</span> Mobiliario para tu evento</h2>
@@ -611,7 +532,6 @@ export default function Cotizador() {
                         <span className="badge-incluido">Incluido</span>
                       )}
                     </div>
-
                     <div className="mob-info">
                       <h4>{mob.nombre}</h4>
                       <p className="mob-capacidad">🍸 {mob.capacidad}</p>
@@ -625,18 +545,14 @@ export default function Cotizador() {
               })}
             </div>
           </section>
-
           <button className="btn-cotizar-main" onClick={handleContinuarReserva}>
             COTIZAR
           </button>
-
         </div>
-
         {/* COLUMNA DERECHA: RESUMEN FIJO */}
         <div className="cotizador-summary-section">
           <div className="summary-card-sticky">
             <h3>Resumen de tu cotización</h3>
-
             {/* INFORMACIÓN DEL EVENTO */}
             <div className="summary-block">
               <span className="summary-section-title">INFORMACIÓN DEL EVENTO</span>
@@ -646,7 +562,6 @@ export default function Cotizador() {
               <p><strong>Fecha:</strong> {fecha || 'Por definir'}</p>
               <p><strong>Tipo de Evento:</strong> {tipoEvento || 'Por definir'}</p>
             </div>
-
             {/* CIUDAD DEL EVENTO */}
             <div className="summary-block">
               <span className="summary-section-title">CIUDAD DEL EVENTO</span>
@@ -654,12 +569,10 @@ export default function Cotizador() {
                 {ciudadSeleccionada ? `${ciudadSeleccionada} ${transporteCosto === 0 ? '(Transporte incluido)' : `(+$${transporteCosto.toLocaleString()} MXN)`}` : 'No seleccionada'}
               </p>
             </div>
-
             {/* EXPERIENCIA BARFEST */}
             <div className="summary-block">
               <span className="summary-section-title">EXPERIENCIA BARFEST</span>
               <p>• {invitados || 0} invitados</p>
-
               {/* Selector de Calidad (Paquete) */}
               <div className="summary-selector-group">
                 <span className="summary-sublabel">Selecciona la calidad de tu experiencia</span>
@@ -675,7 +588,6 @@ export default function Cotizador() {
                   ))}
                 </div>
               </div>
-
               {/* Selector de Modalidad */}
               <div className="summary-selector-group">  
                 <span className="summary-price">${subtotalBase.toLocaleString('es-MX')} MXN</span>
@@ -704,7 +616,6 @@ export default function Cotizador() {
                 </div>
               </div>
             </div>
-
             {/* MOBILIARIO */}
             <div className="summary-block">
               <span className="summary-section-title">MOBILIARIO</span>
@@ -713,7 +624,6 @@ export default function Cotizador() {
                 <strong>${costoMobiliarioExtra.toLocaleString('es-MX')}</strong>
               </div>
             </div>
-
             {/* SUBTOTAL */}
             <div className="summary-subtotal-box">
               <span>SUBTOTAL</span>
@@ -721,8 +631,8 @@ export default function Cotizador() {
             </div>
 
             {/* IMPORTAR EN LA PARTE SUPERIOR DE Cotizador.jsx:
-              import { MessageCircle, Download, ShieldCheck } from "lucide-react";
-          */}
+   import { MessageCircle, Download, ShieldCheck } from "lucide-react";
+*/}
 
 {/* TOTAL ESTIMADO Y BOTONES */}
 <div className="summary-totals-block">
@@ -755,10 +665,9 @@ export default function Cotizador() {
       <MessageCircle size={18} /> CONTACTAR POR WHATSAPP
     </a>
 
-    <button type="button" className="btn-download-pdf" onClick={handleDescargarPDF}>
-  <Download size={18} /> DESCARGAR PDF
-</button>
-
+    <button type="button" className="btn-download-pdf" onClick={() => alert("Generando PDF...")}>
+      <Download size={18} /> DESCARGAR PDF
+    </button>
   </div>
 
   {/* NOTA COTIZACIÓN SIN COMPROMISO */}

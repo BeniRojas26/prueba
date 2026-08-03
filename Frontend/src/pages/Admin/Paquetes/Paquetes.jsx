@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Paquetes.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
 
 const PAQUETE_COLORES = {

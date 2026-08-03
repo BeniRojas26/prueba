@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./ContactoEditor.css";
 import {
   ArrowLeft,
@@ -7,25 +7,74 @@ import {
   Clock,
   MapPin,
 } from "lucide-react";
+import api from "../../../../api/axios.js";
 
-export default function ContactoEditor({ onBack, contactoData, onSave }) {
+export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUrl = "/api" }) {
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
   const [formData, setFormData] = useState(
     contactoData || {
-      whatsapp: "+52 220 139 5939",
-      email: "barfestmixology@gmail.com",
-      ciudad: "Puebla",
-      horario: "Lunes a Domingo 10:00 AM-10:00 PM",
-      instagram: "https://www.instagram.com/barfest.mixology?",
-      facebook: "https://www.facebook.com/barfest.mixology?",
-      tiktok: "https://www.tiktok.com/barfest.mixology?",
+      whatsapp: "",
+      email: "",
+      ciudad: "",
+      horario: "",
+      instagram: "",
+      facebook: "",
+      tiktok: "",
       xTwitter: "",
-      textoFooter:
-        "Creamos experiencias premium de coctelería para bodas, eventos corporativos y celebraciones privadas.",
+      textoFooter: "",
     },
   );
 
+  useEffect(() => {
+    fetchContacto();
+  }, []);
+
+  const fetchContacto = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`${apiBaseUrl}/landing/contact`);
+      const data = response?.data ?? {};
+      setFormData({
+        whatsapp: data.whatsapp || "",
+        email: data.email || "",
+        ciudad: data.ciudad || "",
+        horario: data.schedule || data.horario || "",
+        instagram: data.instagram_url || "",
+        facebook: data.facebook_url || "",
+        tiktok: data.tiktok_url || "",
+        xTwitter: data.xTwitter || "",
+        textoFooter: data.textoFooter || "",
+      });
+    } catch (error) {
+      console.error("Error al cargar contacto:", error);
+      setMessage("No se pudo cargar la información de contacto.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = async () => {
+    try {
+      const payload = {
+        whatsapp: formData.whatsapp,
+        email: formData.email,
+        instagram_url: formData.instagram,
+        facebook_url: formData.facebook,
+        tiktok_url: formData.tiktok,
+        schedule: formData.horario,
+      };
+      const response = await api.put(`${apiBaseUrl}/landing/contact`, payload);
+      setMessage("Información de contacto guardada.");
+      if (onSave) onSave(response?.data?.data ?? payload);
+    } catch (error) {
+      console.error("Error al guardar contacto:", error);
+      setMessage("No se pudo guardar la información de contacto.");
+    }
   };
 
   return (
@@ -50,12 +99,15 @@ export default function ContactoEditor({ onBack, contactoData, onSave }) {
           </button>
           <button
             className="btn-save-main"
-            onClick={() => onSave && onSave(formData)}
+            onClick={handleSave}
           >
             Guardar cambios
           </button>
         </div>
       </header>
+
+      {message && <div className="success-banner-msg">{message}</div>}
+      {loading && <div className="empty-state-card">Cargando información...</div>}
 
       {/* GRID DE CAMPOS (2 COLUMNAS) */}
       <div className="contacto-grid">

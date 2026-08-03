@@ -18,7 +18,7 @@ import {
   Inbox
 } from "lucide-react";
 import "./Dashboard.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import Sidebar from "../../../features/Sidebar/Sidebar";
 
 export default function Dashboard() {
   const [activarMenu, setActivarMenu] = useState("dashboard");

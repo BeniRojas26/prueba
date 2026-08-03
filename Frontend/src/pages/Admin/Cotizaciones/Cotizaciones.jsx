@@ -1,59 +1,89 @@
-import React, { useState, useEffect } from 'react';
-import './Cotizaciones.css';
-import Sidebar from '../../../components/Sidebar/Sidebar';
-import { 
-  FileText, 
-  Clock, 
-  CheckCircle, 
-  DollarSign, 
-  Search, 
-  Eye, 
-  X, 
-  Gem, 
-  Calendar, 
-  Users, 
-  Check, 
+import React, { useState, useEffect } from "react";
+import "./Cotizaciones.css";
+import Sidebar from "../../../features/Sidebar/Sidebar";
+import {
+  FileText,
+  Clock,
+  CheckCircle,
+  DollarSign,
+  Search,
+  Eye,
+  X,
+  Calendar,
+  Users,
+  Check,
   Package,
-  Inbox
-} from 'lucide-react';
+  Inbox,
+} from "lucide-react";
 
 const MESES = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
 ];
 
 export default function Cotizaciones() {
   const [activarMenu, setActivarMenu] = useState("cotizaciones");
-  
+
   // ESTADOS DE DATOS REALES DE BD
   const [cotizaciones, setCotizaciones] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // FILTROS Y CONTROLES DE BÚSQUEDA
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState('Todas');
-  const [selectedYear, setSelectedYear] = useState('2025');
-  const [selectedMonth, setSelectedMonth] = useState('Agosto');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeTab, setActiveTab] = useState("Todas");
+  const [selectedYear, setSelectedYear] = useState("Todos");
+  const [selectedMonth, setSelectedMonth] = useState("Todos");
 
-  // MODAL
+  // MODAL Y OPCIONES DE ENVÍO
   const [showModal, setShowModal] = useState(false);
   const [selectedClientModal, setSelectedClientModal] = useState(null);
+  const [enviarCorreo, setEnviarCorreo] = useState(true);
+  const [enviarWhatsapp, setEnviarWhatsapp] = useState(false);
 
   // CONSUMO DE API / BD
   useEffect(() => {
     const fetchCotizaciones = async () => {
       try {
         setLoading(true);
-        
-        // AQUÍ CONECTAS CON TU ENDPOINT
-        // const res = await fetch(`http://localhost:5000/api/cotizaciones?year=${selectedYear}&month=${selectedMonth}`);
-        // const data = await res.json();
-        // setCotizaciones(data);
+        const token = localStorage.getItem("token");
 
-        // Por ahora inicia en arreglo vacío listo para recibir tus registros reales:
-        setCotizaciones([]);
+        const res = await fetch("http://localhost:4000/solicitudes", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await res.json();
+        console.log(data);
+
+        const transformadas = data.map((item) => ({
+          id: item.id_solicitud,
+          cliente: `${item.nombre} ${item.apellidos}`,
+          email: item.correo,
+          telefono: item.telefono,
+          evento: "Evento",
+          fechaEvento: item.fecha_evento,
+          personas: item.cantidad_personas,
+          paquete: item.nombre_paquete,
+          monto: item.total_estimado,
+          estado: item.estado?.trim() || "Pendiente",
+          fechaCreada: item.created_at,
+          tieneCuenta: !!item.id_cliente,
+        }));
+
+        setCotizaciones(transformadas);
       } catch (error) {
-        console.error("Error al obtener cotizaciones de la BD:", error);
+        console.error("Error al obtener cotizaciones:", error);
       } finally {
         setLoading(false);
       }
@@ -64,30 +94,245 @@ export default function Cotizaciones() {
 
   // FILTRADO DINÁMICO
   const cotizacionesFiltradas = cotizaciones.filter((item) => {
-    const clienteMatch = item.cliente?.toLowerCase().includes(searchTerm.toLowerCase());
-    const emailMatch = item.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    if (searchTerm && !clienteMatch && !emailMatch) return false;
+    const clienteMatch = item.cliente
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase());
 
-    if (activeTab === 'Nuevas') return item.estado === 'Pendiente';
-    if (activeTab === 'Contratados') return item.estado === 'Contratado';
-    if (activeTab === 'Rechazadas') return item.estado === 'Rechazada';
-    
+    const emailMatch = item.email
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    // BUSCADOR
+    if (searchTerm && !clienteMatch && !emailMatch) {
+      return false;
+    }
+
+    // FILTRO DE FECHA
+    const fecha = new Date(item.fechaEvento);
+
+    if (isNaN(fecha.getTime())) {
+      return false;
+    }
+
+    const año = fecha.getFullYear().toString();
+    const mes = MESES[fecha.getMonth()];
+
+    if (selectedYear !== "Todos" && año !== selectedYear) {
+      return false;
+    }
+
+    if (selectedMonth !== "Todos" && mes !== selectedMonth) {
+      return false;
+    }
+
+    // FILTRO DE ESTADO
+    if (activeTab === "Nuevas") {
+      return item.estado === "Pendiente";
+    }
+
+    if (activeTab === "Contratados") {
+      return item.estado === "Aprobada";
+    }
+
+    if (activeTab === "Rechazadas") {
+      return item.estado === "Rechazada";
+    }
+
     return true;
   });
 
   // MÉTRICAS CALCULADAS DINÁMICAMENTE
   const totalCotizaciones = cotizaciones.length;
-  const nuevasCount = cotizaciones.filter(c => c.estado === 'Pendiente').length;
-  const contratadosCount = cotizaciones.filter(c => c.estado === 'Contratado').length;
+  const nuevasCount = cotizaciones.filter(
+    (c) => c.estado === "Pendiente",
+  ).length;
+  const contratadosCount = cotizaciones.filter(
+    (c) => c.estado === "Aprobada",
+  ).length;
   const valorContratadoTotal = cotizaciones
-    .filter(c => c.estado === 'Contratado')
+    .filter((c) => c.estado === "Aprobada" || c.estado === "Contratado")
     .reduce((sum, item) => sum + Number(item.monto || 0), 0);
 
   const handleOpenModal = (item) => {
     setSelectedClientModal(item);
+    setEnviarCorreo(true);
+    setEnviarWhatsapp(false);
     setShowModal(true);
   };
+
+  // Aprobar directo para usuarios que YA tienen cuenta registrada
+  const aprobarDirecto = async (item) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:4000/solicitudes/${item.id}/aprobar`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            enviarCorreo: false,
+            enviarWhatsapp: false,
+          }),
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.mensaje || "No se pudo aprobar la solicitud");
+      }
+
+      alert(data.mensaje || "Solicitud aprobada correctamente");
+
+      // Actualiza la solicitud en pantalla
+      setCotizaciones((prev) =>
+        prev.map((c) =>
+          c.id === item.id
+            ? {
+                ...c,
+                estado: "Aprobada",
+              }
+            : c,
+        ),
+      );
+    } catch (error) {
+      console.error(error);
+      alert(error.message);
+    }
+  };
+
+  const aprobarSolicitudModal = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:4000/solicitudes/${selectedClientModal.id}/aprobar`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            enviarCorreo,
+            enviarWhatsapp,
+          }),
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data.mensaje || "No se pudo aprobar la solicitud y crear la cuenta",
+        );
+      }
+
+      if (enviarWhatsapp && selectedClientModal.telefono) {
+        const telefonoLimpio = selectedClientModal.telefono.replace(/\D/g, "");
+        const mensaje = encodeURIComponent(
+          `¡Hola ${selectedClientModal.cliente}! Tu solicitud ha sido aprobada. Se ha creado tu cuenta exitosamente en Barfest.`,
+        );
+        window.open(
+          `https://wa.me/${telefonoLimpio}?text=${mensaje}`,
+          "_blank",
+        );
+      }
+
+      alert(data.mensaje || "Cuenta creada y solicitud aprobada con éxito");
+
+      setCotizaciones((prev) =>
+        prev.map((c) =>
+          c.id === selectedClientModal.id
+            ? {
+                ...c,
+                estado: "Aprobada",
+                tieneCuenta: true,
+              }
+            : c,
+        ),
+      );
+
+      setShowModal(false);
+      setSelectedClientModal(null);
+    } catch (error) {
+      console.error(error);
+      alert(error.message);
+    }
+  };
+  // Rechazar solicitud
+  const rechazarSolicitud = async (item) => {
+    console.log("Rechazando:", item);
+
+    try {
+      const confirmar = window.confirm(
+        "¿Seguro que deseas rechazar esta solicitud?",
+      );
+
+      if (!confirmar) return;
+
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:4000/solicitudes/${item.id}/estado`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            estado: "Rechazada",
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      console.log("Respuesta servidor:", data);
+
+      if (!response.ok) {
+        throw new Error(data.mensaje || "No se pudo rechazar");
+      }
+
+      // ACTUALIZAR EN PANTALLA
+      setCotizaciones((prev) =>
+        prev.map((c) =>
+          c.id === item.id
+            ? {
+                ...c,
+                estado: "Rechazada",
+              }
+            : c,
+        ),
+      );
+
+      alert("Solicitud rechazada correctamente");
+    } catch (error) {
+      console.error("Error:", error);
+      alert(error.message);
+    }
+  };
+
+  const añosDisponibles = [
+    "Todos",
+    ...new Set(
+      cotizaciones
+        .map((item) => {
+          const fecha = new Date(item.fechaEvento);
+          return isNaN(fecha.getTime()) ? null : fecha.getFullYear().toString();
+        })
+        .filter(Boolean),
+    ),
+  ].sort((a, b) => {
+    if (a === "Todos") return -1;
+    if (b === "Todos") return 1;
+    return Number(b) - Number(a);
+  });
 
   return (
     <div className="admin-container">
@@ -99,7 +344,7 @@ export default function Cotizaciones() {
           <p className="subtitle">Gestión de solicitudes de cotización</p>
         </header>
 
-        {/* TARJETAS KPI (METRICAS EN TIEMPO REAL) */}
+        {/* TARJETAS KPI */}
         <div className="kpis-grid">
           <div className="kpi-card-c">
             <div className="kpi-icon-c icon-brown">
@@ -148,35 +393,49 @@ export default function Cotizaciones() {
             <h3>Lista de Cotizaciones</h3>
 
             <div className="filters-right">
-              <select 
+              <select
                 className="select-dropdown"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
               >
-                <option value="2025">2025</option>
-                <option value="2026">2026</option>
+                <option value="Todos">Todos los años</option>
+
+                {añosDisponibles
+                  .filter((año) => año !== "Todos")
+                  .map((año) => (
+                    <option key={año} value={año}>
+                      {año}
+                    </option>
+                  ))}
               </select>
 
-              <select 
+              <select
                 className="select-dropdown"
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(e.target.value)}
               >
+                <option value="Todos">Todos los meses</option>
+
                 {MESES.map((mes) => (
-                  <option key={mes} value={mes}>{mes}</option>
+                  <option key={mes} value={mes}>
+                    {mes}
+                  </option>
                 ))}
               </select>
 
               <div className="tabs-group">
                 {[
-                  { id: 'Todas', label: `Todas (${totalCotizaciones})` },
-                  { id: 'Nuevas', label: `Nuevas (${nuevasCount})` },
-                  { id: 'Contratados', label: `Contratados (${contratadosCount})` },
-                  { id: 'Rechazadas', label: 'Rechazadas' }
+                  { id: "Todas", label: `Todas (${totalCotizaciones})` },
+                  { id: "Nuevas", label: `Nuevas (${nuevasCount})` },
+                  {
+                    id: "Contratados",
+                    label: `Contratados (${contratadosCount})`,
+                  },
+                  { id: "Rechazadas", label: `Rechazadas` },
                 ].map((tab) => (
                   <button
                     key={tab.id}
-                    className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+                    className={`tab-btn ${activeTab === tab.id ? "active" : ""}`}
                     onClick={() => setActiveTab(tab.id)}
                   >
                     {tab.label}
@@ -186,7 +445,7 @@ export default function Cotizaciones() {
             </div>
           </div>
 
-          {/* BUSCADOR CON ÍCONO SVG RECTIFICADO */}
+          {/* BUSCADOR */}
           <div className="search-input-wrapper">
             <Search className="search-icon-c" size={18} color="#94a3b8" />
             <input
@@ -197,7 +456,6 @@ export default function Cotizaciones() {
             />
           </div>
 
-          {/* RENDERING DE ESTADOS (CARGA / VACÍO / REGISTROS) */}
           {loading ? (
             <div className="empty-state-box">
               <p>Cargando información desde la base de datos...</p>
@@ -206,47 +464,56 @@ export default function Cotizaciones() {
             <div className="empty-state-box">
               <Inbox size={44} color="#94a3b8" />
               <h4>No hay cotizaciones para mostrar</h4>
-              <p>Las solicitudes realizadas por clientes aparecerán automáticamente aquí.</p>
+              <p>
+                Las solicitudes realizadas por clientes aparecerán
+                automáticamente aquí.
+              </p>
             </div>
           ) : (
             <div className="cotizaciones-list">
               {cotizacionesFiltradas.map((item) => (
-                <div key={item.id || item._id} className={`cotizacion-card card-${item.cardStyle || 'gold'}`}>
+                <div
+                  key={item.id || item._id}
+                  className={`cotizacion-card card-${item.cardStyle || "gold"}`}
+                >
                   <div className="card-info-side">
                     <div className="client-header-line">
-                      <span className="client-name-title">
-                        {item.cliente}
-                        {item.verified && <Check size={16} color="#2563eb" style={{ marginLeft: 4 }} />}
-                      </span>
-                      
-                      <span className={`status-tag tag-${item.estado?.toLowerCase()}`}>
+                      <span className="client-name-title">{item.cliente}</span>
+                      <span
+                        className={`status-tag tag-${item.estado?.toLowerCase()}`}
+                      >
                         {item.estado}
                       </span>
-                      
-                      {item.paqueteBadge && (
-                        <span className={`package-tag pkg-${item.paqueteBadge.toLowerCase()}`}>
-                          {item.paqueteBadge} <Gem size={12} style={{ marginLeft: 4 }} />
-                        </span>
-                      )}
                     </div>
 
                     <p className="client-contact">
                       {item.email} | {item.telefono}
                     </p>
 
-                    {/* ÍCONOS SVG EN LUGAR DE EMOJIS */}
                     <div className="event-details-row">
-                      <span><Package size={14} color="#64748b" /> {item.evento}</span>
-                      <span><Calendar size={14} color="#64748b" /> {item.fechaEvento}</span>
-                      <span><Users size={14} color="#64748b" /> {item.personas} Personas</span>
+                      <span>
+                        <Package size={14} color="#64748b" /> {item.evento}
+                      </span>
+                      <span>
+                        <Calendar size={14} color="#64748b" />{" "}
+                        {item.fechaEvento}
+                      </span>
+                      <span>
+                        <Users size={14} color="#64748b" /> {item.personas}{" "}
+                        Personas
+                      </span>
                       <span>{item.paquete}</span>
                     </div>
                   </div>
 
                   <div className="card-actions-side">
                     <div className="price-box">
-                      <span className="price-amount">${Number(item.monto || 0).toLocaleString()}</span>
-                      <span className="creation-date">Creada: {item.fechaCreada}</span>
+                      <span className="price-amount">
+                        ${Number(item.monto || 0).toLocaleString()}
+                      </span>
+                      <span className="creation-date">
+                        Creada: {item.fechaCreada}
+                      </span>
                     </div>
 
                     <div className="buttons-row">
@@ -254,27 +521,31 @@ export default function Cotizaciones() {
                         <Eye size={16} color="#475569" />
                       </button>
 
-                      {item.estado === 'Pendiente' && !item.verified && (
+                      {item.estado === "Pendiente" && (
                         <>
-                          <button
-                            className="btn-crear-cuenta"
-                            onClick={() => handleOpenModal(item)}
-                          >
-                            Crear cuenta
-                          </button>
-                          <button className="btn-cancel-red" title="Rechazar">
-                            <X size={16} color="#ffffff" />
-                          </button>
-                        </>
-                      )}
+                          {item.tieneCuenta ? (
+                            <button
+                              className="btn-check-green"
+                              title="Aprobar solicitud"
+                              onClick={() => aprobarDirecto(item)}
+                            >
+                              <Check size={16} />
+                            </button>
+                          ) : (
+                            <button
+                              className="btn-crear-cuenta"
+                              onClick={() => handleOpenModal(item)}
+                            >
+                              Aprobada / Crear cuenta
+                            </button>
+                          )}
 
-                      {item.verified && (
-                        <>
-                          <button className="btn-check-green" title="Aprobado">
-                            <Check size={16} color="#ffffff" />
-                          </button>
-                          <button className="btn-cancel-red" title="Cancelar">
-                            <X size={16} color="#ffffff" />
+                          <button
+                            className="btn-cancel-red"
+                            title="Rechazar solicitud"
+                            onClick={() => rechazarSolicitud(item)}
+                          >
+                            <X size={16} />
                           </button>
                         </>
                       )}
@@ -291,46 +562,80 @@ export default function Cotizaciones() {
           <div className="modal-overlay" onClick={() => setShowModal(false)}>
             <div className="modal-box" onClick={(e) => e.stopPropagation()}>
               <div className="modal-header-line">
-                <h3>Crear cuenta</h3>
-                <button className="close-btn" onClick={() => setShowModal(false)}>
+                <h3>Crear cuenta y Aprobar</h3>
+                <button
+                  className="close-btn"
+                  onClick={() => setShowModal(false)}
+                >
                   <X size={18} />
                 </button>
               </div>
 
               <div className="form-group">
                 <label>Nombre completo</label>
-                <input type="text" defaultValue={selectedClientModal.cliente} readOnly />
+                <input
+                  type="text"
+                  defaultValue={selectedClientModal.cliente}
+                  readOnly
+                />
               </div>
 
               <div className="form-group">
                 <label>Correo electrónico</label>
-                <input type="email" defaultValue={selectedClientModal.email} readOnly />
+                <input
+                  type="email"
+                  defaultValue={selectedClientModal.email}
+                  readOnly
+                />
               </div>
 
               <div className="form-group">
                 <label>Teléfono</label>
-                <input type="text" defaultValue={selectedClientModal.telefono} readOnly />
+                <input
+                  type="text"
+                  defaultValue={selectedClientModal.telefono}
+                  readOnly
+                />
               </div>
 
               <div className="note-box">
-                <p>NOTA: El usuario y la contraseña se generarán automáticamente al crear la cuenta</p>
+                <p>
+                  NOTA: El usuario y la contraseña temporal se generarán
+                  automáticamente en el sistema al aprobar.
+                </p>
               </div>
 
               <div className="checkbox-group">
                 <label>
-                  <input type="checkbox" defaultChecked /> Enviar credenciales por correo electrónico.
+                  <input
+                    type="checkbox"
+                    checked={enviarCorreo}
+                    onChange={(e) => setEnviarCorreo(e.target.checked)}
+                  />{" "}
+                  Enviar credenciales por correo electrónico.
                 </label>
                 <label>
-                  <input type="checkbox" /> Preparar para WhatsApp.
+                  <input
+                    type="checkbox"
+                    checked={enviarWhatsapp}
+                    onChange={(e) => setEnviarWhatsapp(e.target.checked)}
+                  />{" "}
+                  Preparar y abrir WhatsApp con las credenciales.
                 </label>
               </div>
 
               <div className="modal-actions">
-                <button className="btn-modal-cancel" onClick={() => setShowModal(false)}>
+                <button
+                  className="btn-modal-cancel"
+                  onClick={() => setShowModal(false)}
+                >
                   Cancelar
                 </button>
-                <button className="btn-modal-confirm" onClick={() => setShowModal(false)}>
-                  Crear cuenta
+                <button
+                  className="btn-modal-confirm"
+                  onClick={aprobarSolicitudModal}
+                >
+                  Confirmar y Crear Cuenta
                 </button>
               </div>
             </div>

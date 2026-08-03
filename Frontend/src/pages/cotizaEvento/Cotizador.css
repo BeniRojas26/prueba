@@ -2,11 +2,9 @@
    1. CONFIGURACIÓN GENERAL Y FUENTES
    =================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-
 *, *::before, *::after {
   box-sizing: border-box;
 }
-
 .cotizador-page {
   background-color: #faf9f6;
   color: #2b2b2b;
@@ -14,7 +12,6 @@
   padding: 30px 20px 60px 20px;
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-
 /* ===================================================
    2. ENCABEZADO PRINCIPAL (HEADER)
    =================================================== */
@@ -24,14 +21,27 @@
   text-align: center;
   position: relative;
 }
-
+.btn-regresar {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+  transition: color 0.2s;
+}
+.btn-regresar:hover {
+  color: #111111;
+}
 .header-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
 }
-
 .brand-logo {
   font-family: 'Playfair Display', serif;
   font-size: 14px;
@@ -39,14 +49,12 @@
   font-weight: 700;
   color: #1a1a1a;
 }
-
 .brand-logo span {
   font-weight: 400;
   font-size: 11px;
   display: block;
   letter-spacing: 4px;
 }
-
 .btn-back {
   display: flex;
   align-items: center;
@@ -56,7 +64,6 @@
   font-size: 12px;
   font-weight: 500;
 }
-
 .cotizador-main-header h1 {
   font-family: 'Playfair Display', serif;
   font-size: 36px;
@@ -64,13 +71,11 @@
   color: #111111;
   margin: 0 0 6px 0;
 }
-
 .subtitle {
   color: #777;
   font-size: 14px;
   margin: 0;
 }
-
 /* ===================================================
    3. LAYOUT GRID PRINCIPAL (2 COLUMNAS)
    =================================================== */
@@ -82,13 +87,11 @@
   gap: 32px;
   align-items: start;
 }
-
 .cotizador-form-section {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
-
 .form-card {
   background: #ffffff;
   border: 1px solid #eaeaea;
@@ -96,7 +99,6 @@
   padding: 24px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
 }
-
 .form-card h2 {
   font-family: 'Playfair Display', serif;
   font-size: 22px;
@@ -107,7 +109,6 @@
   gap: 12px;
   margin: 0 0 20px 0;
 }
-
 .step-num {
   background: #555555;
   color: #ffffff;
@@ -121,7 +122,6 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
 }
-
 /* ===================================================
    4. PASO 1: INFORMACIÓN DEL CLIENTE (INPUTS DE 4 COLUMNAS)
    =================================================== */
@@ -132,7 +132,6 @@
   width: 100%;
   align-items: end;
 }
-
 .input-group label {
   display: block;
   font-size: 10px;
@@ -141,7 +140,6 @@
   margin-bottom: 8px;
   font-weight: 700;
 }
-
 .input-with-icon {
   display: flex;
   align-items: center;
@@ -152,7 +150,6 @@
   gap: 0.4rem;
   width: 100%;
 }
-
 .input-with-icon input {
   border: none;
   background: transparent;
@@ -161,7 +158,6 @@
   font-size: 0.82rem;
   color: #1a1a1a;
 }
-
 /* ===================================================
    5. PASO 2: TIPO DE EVENTO (CHIPS)
    =================================================== */
@@ -170,7 +166,6 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-
 .chip-btn {
   background: #ffffff;
   border: 1px solid #e0e0e0;
@@ -183,21 +178,18 @@
   letter-spacing: 0.5px;
   transition: all 0.2s;
 }
-
 .chip-btn.active,
 .chip-btn:hover {
   background: #525252;
   color: #ffffff;
   border-color: #525252;
 }
-
 /* ===================================================
    6. PASO 3: INVITADOS (SLIDER COMPACTO)
    =================================================== */
 .form-card:has(.slider-container) {
-  padding: 16px 24px !important; /* Disminuye la altura del contenedor */
+  padding: 16px 24px !important;
 }
-
 .slider-container {
   display: flex;
   flex-direction: column;
@@ -205,23 +197,20 @@
   gap: 2px;
   width: 100%;
 }
-
 .guests-indicator-bubble {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-bottom: 4px !important; /* Reducido espacio inferior */
+  margin-bottom: 4px !important;
 }
-
 .guests-indicator-bubble .count-value {
-  font-size: 26px !important; /* Tamaño compacto como en tu prototipo */
+  font-size: 26px !important;
   font-weight: 700 !important;
-  font-family: inherit !important; /* Utiliza la fuente del proyecto */
+  font-family: inherit !important;
   line-height: 1 !important;
   color: #2b2b2b !important;
 }
-
 .guests-indicator-bubble .count-label {
   font-size: 10px !important;
   letter-spacing: 1.5px !important;
@@ -229,14 +218,12 @@
   color: #666666 !important;
   margin-top: 1px !important;
 }
-
 .range-slider {
   width: 100%;
   accent-color: #4a4a4a;
   cursor: pointer;
   margin: 4px 0 !important;
 }
-
 .slider-labels {
   width: 100%;
   display: flex;
@@ -244,7 +231,6 @@
   font-size: 11px;
   color: #888888;
 }
-
 .slider-note {
   font-size: 11px;
   color: #888888;
@@ -252,13 +238,10 @@
   margin-top: 6px !important;
   text-align: center;
 }
-
-/* El texto aclaratorio final más pegado al slider */
 .guests-footnote {
   margin-top: 0.5rem !important;
   font-size: 0.8rem;
 }
-
 /* ===================================================
    7. PASO 4: CIUDADES Y TRANSPORTE
    =================================================== */
@@ -267,7 +250,6 @@
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
 }
-
 .city-btn {
   background: #ffffff;
   border: 1px solid #e2e2e2;
@@ -283,25 +265,21 @@
   font-weight: 600;
   transition: all 0.2s;
 }
-
 .city-icon {
   width: 16px;
   height: 16px;
   stroke: #777;
   transition: stroke 0.2s;
 }
-
 .city-btn.active,
 .city-btn:hover {
   border-color: #333;
   color: #111;
   background: #f7f7f7;
 }
-
 .city-btn.active .city-icon {
   stroke: #111;
 }
-
 .transport-notice {
   margin-top: 16px;
   background: #f0fdf4;
@@ -314,24 +292,20 @@
   align-items: center;
   gap: 12px;
 }
-
 .transport-notice.notice-warning {
   background: #fffbeb;
   border-color: #fde68a;
   color: #92400e;
 }
-
 .notice-icon {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
-
 .transport-notice p {
   margin: 0;
   line-height: 1.4;
 }
-
 /* ===================================================
    8. PASO 5: PAQUETES DE EXPERIENCIA (4 COLUMNAS)
    =================================================== */
@@ -341,7 +315,6 @@
   gap: 16px;
   width: 100%;
 }
-
 .package-select-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -354,16 +327,13 @@
   flex-direction: column;
   align-items: center;
 }
-
 .package-select-card:hover {
   border-color: #888888;
 }
-
 .package-select-card.selected {
   border: 2px solid #222222;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.08);
 }
-
 .popular-badge-mini {
   position: absolute;
   top: 14px;
@@ -377,7 +347,6 @@
   letter-spacing: 0.8px;
   z-index: 2;
 }
-
 .pkg-img-wrapper {
   width: 100%;
   height: 140px;
@@ -386,13 +355,11 @@
   margin-bottom: 10px;
   background-color: #f7f7f7;
 }
-
 .pkg-thumb {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
 .package-select-card h3 {
   font-family: 'Playfair Display', serif;
   font-size: 18px;
@@ -401,7 +368,6 @@
   margin: 4px 0 6px 0;
   text-align: center;
 }
-
 .pkg-price-tag {
   display: flex;
   align-items: baseline;
@@ -409,21 +375,18 @@
   color: #777;
   font-size: 10px;
 }
-
 .pkg-price-tag strong {
   font-size: 18px;
   color: #111;
   font-weight: 700;
   font-family: 'Playfair Display', serif;
 }
-
 /* Vista previa de Cócteles */
 .cocteles-preview-section {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px dashed #eaeaea;
 }
-
 .cocteles-preview-section h4 {
   font-size: 9px;
   letter-spacing: 1.2px;
@@ -432,14 +395,12 @@
   margin-bottom: 14px;
   text-transform: uppercase;
 }
-
 .cocteles-grid {
   display: flex;
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 8px;
 }
-
 .coctel-card-item {
   flex-shrink: 0;
   width: 65px;
@@ -452,13 +413,11 @@
   align-items: center;
   justify-content: center;
 }
-
 .coctel-card-item img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-
 /* ===================================================
    9. PASO 6: MODALIDAD Y MÁS HORAS
    =================================================== */
@@ -468,7 +427,6 @@
   gap: 1rem;
   margin-top: 1rem;
 }
-
 .modalidad-card {
   display: flex;
   align-items: center;
@@ -480,37 +438,31 @@
   background-color: #fff;
   transition: all 0.2s ease;
 }
-
 .modalidad-card.selected,
 .modalidad-card.active {
   border: 2px solid #000;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
-
 .modalidad-info {
   display: flex;
   flex-direction: column;
 }
-
 .modalidad-title {
   font-weight: 600;
   font-size: 0.9rem;
   color: #1a1a1a;
 }
-
 .modalidad-subtitle {
   font-size: 0.75rem;
   color: #888888;
   margin-top: 0.15rem;
 }
-
 /* Bloque "+ Más Horas" */
 .mas-horas-container {
   margin-top: 1.5rem;
   padding-top: 1rem;
   border-top: 1px solid #f0f0f0;
 }
-
 .mas-horas-container h3 {
   font-size: 1rem;
   font-weight: 700;
@@ -520,13 +472,11 @@
   align-items: center;
   gap: 0.3rem;
 }
-
 .horas-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
 .pill-btn {
   background-color: #f5f5f5;
   border: 1px solid #e0e0e0;
@@ -539,19 +489,16 @@
   transition: all 0.2s ease;
   outline: none;
 }
-
 .pill-btn:hover {
   background-color: #eaeaea;
   border-color: #cccccc;
 }
-
 .pill-btn.active {
   background-color: #1a1a1a;
   color: #ffffff;
   border-color: #1a1a1a;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-
 /* ===================================================
    10. PASO 7: MOBILIARIO (GRID DE 4 COLUMNAS)
    =================================================== */
@@ -561,7 +508,6 @@
   gap: 1rem;
   width: 100%;
 }
-
 .mobiliario-card {
   border: 1px solid #e0e0e0;
   border-radius: 12px;
@@ -572,29 +518,24 @@
   display: flex;
   flex-direction: column;
 }
-
 .mobiliario-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
-
 .mobiliario-card.selected {
   border: 2px solid #000000;
 }
-
 .mob-img-wrapper {
   position: relative;
   width: 100%;
   height: 125px;
   background-color: #f8f8f8;
 }
-
 .mob-img-wrapper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
 .badge-precio-extra, 
 .badge-incluido {
   position: absolute;
@@ -605,17 +546,14 @@
   font-size: 0.68rem;
   font-weight: 600;
 }
-
 .badge-precio-extra {
   background: #1a1a1a;
   color: #ffffff;
 }
-
 .badge-incluido {
   background: #2e7d32;
   color: #ffffff;
 }
-
 .mob-info {
   padding: 0.75rem;
   display: flex;
@@ -623,20 +561,17 @@
   gap: 0.3rem;
   flex-grow: 1;
 }
-
 .mob-info h4 {
   font-size: 0.85rem;
   font-weight: 600;
   color: #111111;
   margin: 0;
 }
-
 .mob-capacidad {
   font-size: 0.72rem;
   color: #777777;
   margin: 0;
 }
-
 /* ===================================================
    11. COLUMNA DERECHA: RESUMEN LATERAL STICKY
    =================================================== */
@@ -649,7 +584,6 @@
   top: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
-
 .summary-card-sticky h3 {
   font-family: 'Playfair Display', serif;
   font-size: 20px;
@@ -659,14 +593,12 @@
   padding-bottom: 12px;
   color: #111;
 }
-
 .summary-block {
   margin-bottom: 14px;
   font-size: 12px;
   border-bottom: 1px solid #f8f8f8;
   padding-bottom: 10px;
 }
-
 .summary-section-title {
   display: block;
   font-size: 9px;
@@ -675,177 +607,46 @@
   font-weight: 700;
   margin-bottom: 4px;
 }
-
 .summary-block p {
   margin: 2px 0;
   color: #444;
 }
-
 .summary-highlight {
   font-weight: 600;
   color: #1a1a1a;
 }
-
-/* Selectores dentro del resumen */
 .summary-selector-group {
   margin-top: 0.6rem;
 }
-
 .summary-sublabel {
   font-size: 0.72rem;
   color: #666;
   display: block;
   margin-bottom: 0.3rem;
 }
-
 .summary-price-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
 }
-
 .summary-price {
   font-size: 1rem;
   font-weight: 700;
   color: #1a1a1a;
   font-family: 'Playfair Display', serif;
 }
-
-.summary-toggle-buttons {
-  display: flex;
-  gap: 0.3rem;
-}
-
-.summary-toggle-buttons.vertical {
-  flex-direction: column;
-}
-
-.summary-btn {
-  flex: 1;
-  background: #f9f9f9;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  padding: 0.35rem 0.2rem;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: #444;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.summary-btn.active {
-  background: #555555;
-  color: #ffffff;
-  border-color: #555555;
-}
-
-.summary-flex-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.85rem;
-  color: #333;
-}
-
-/* Subtotal & Total */
-.summary-subtotal-box {
-  background: #f5f4f0;
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0.8rem 0;
-  font-weight: 600;
-}
-
-.subtotal-amount {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.25rem;
-  color: #1a1a1a;
-}
-
-.summary-totals-block {
-  margin-top: 0.5rem;
-}
-
-.total-amount {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #111;
-  margin: 0.2rem 0 0 0;
-}
-
-.summary-disclaimer {
-  font-size: 0.68rem;
-  color: #888888;
-  font-style: italic;
-  margin-top: 0.5rem;
-  line-height: 1.3;
-}
-
-/* FORZAR COMPACIDAD DEL PASO 3 */
-.form-card:has(input[type="range"]) {
-  min-height: unset !important;
-  height: auto !important;
-  padding: 16px 24px !important;
-}
-
-/* Botones de acción del resumen */
-.btn-continuar-reserva {
-  background: #525252;
-  color: #ffffff;
-  border: none;
-  width: 100%;
-  padding: 14px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.8px;
-  cursor: pointer;
-  margin-top: 10px;
-  transition: 0.2s;
-}
-
-.btn-continuar-reserva:hover {
-  background: #333;
-}
-
-/* Botón principal de cotizar al final del formulario */
-.submit-cotizacion-btn {
-  width: 100%;
-  max-width: 400px; /* Ancho máximo para que no ocupe toda la pantalla */
-  display: block;
-  margin: 2.5rem auto 1rem auto; /* Centrado */
-  padding: 1rem 2rem;
-  background-color: #2c2c2c; /* Gris oscuro elegante */
-  color: #ffffff;
-  font-weight: 600;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.submit-cotizacion-btn:hover {
-  background-color: #1a1a1a;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-}
-
-/* Contenedor en fila para los 3 botones */
 .summary-toggle-buttons {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 columnas de igual tamaño */
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-top: 8px;
   margin-bottom: 16px;
 }
-
-/* Estilo base de cada botón del resumen */
+.summary-toggle-buttons.vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .summary-btn {
   background-color: #ffffff;
   border: 1px solid #b5b5b5;
@@ -862,74 +663,80 @@
   align-items: center;
   justify-content: center;
 }
-
-/* Estado activo (seleccionado) */
 .summary-btn.active {
-  background-color: #595959; /* Gris prototipo */
+  background-color: #595959;
   color: #ffffff;
   border-color: #595959;
 }
-
 .summary-btn:hover:not(.active) {
   border-color: #595959;
   background-color: #f9f9f9;
 }
-
-.summary-total-final {
-  margin-top: 10px;
-  text-align: left; /* Centrado/Alineado a la izquierda según prototipo */
+.summary-flex-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #333;
 }
-
-.summary-sublabel-bold {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #888888;
-  display: block;
+.summary-subtotal-box {
+  background: #f5f4f0;
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.8rem 0;
+  font-weight: 600;
 }
-
-.total-amount-left {
-  font-size: 32px;
-  font-weight: 800;
-  font-family: serif;
+.subtotal-amount {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
   color: #1a1a1a;
-  margin: 4px 0 12px 0;
 }
-
-/* --- ALINEACIÓN Y TIPOGRAFÍA DEL TOTAL ESTIMADO --- */
+.summary-totals-block {
+  margin-top: 0.5rem;
+}
 .summary-total-final {
   margin-top: 12px !important;
-  text-align: right !important; /* Lo fuerza totalmente a la derecha */
+  text-align: right !important;
 }
-
-.summary-total-final .summary-section-title,
-.summary-total-final .summary-sublabel-bold {
+.summary-sublabel-bold {
   font-size: 11px !important;
   font-weight: 700 !important;
   letter-spacing: 1px !important;
   color: #888888 !important;
   display: block !important;
-  font-family: inherit !important;
   text-align: right !important;
 }
-
-.summary-total-final .total-amount,
-.summary-total-final h2 {
+.total-amount-left {
   font-size: 30px !important;
   font-weight: 800 !important;
   color: #1a1a1a !important;
   margin: 4px 0 10px 0 !important;
-  font-family: inherit !important; /* Hereda la tipografía limpia del sitio */
   text-align: right !important;
 }
-/* Apilado de Botones */
+.summary-disclaimer {
+  font-size: 0.68rem;
+  color: #888888;
+  font-style: italic;
+  margin-top: 0.5rem;
+  line-height: 1.3;
+}
+.security-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  color: #777;
+  line-height: 1.3;
+  margin-top: 12px;
+}
 .summary-actions-stack {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 15px;
 }
-
 .btn-continuar-reserva {
   width: 100%;
   padding: 14px;
@@ -940,8 +747,11 @@
   font-weight: 700;
   letter-spacing: 1px;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
-
+.btn-continuar-reserva:hover {
+  background-color: #333333;
+}
 .btn-whatsapp {
   display: flex;
   align-items: center;
@@ -959,11 +769,9 @@
   font-size: 13px;
   transition: all 0.2s ease;
 }
-
 .btn-whatsapp:hover {
   background-color: #f0fdf4;
 }
-
 .btn-download-pdf {
   display: flex;
   align-items: center;
@@ -980,8 +788,6 @@
   cursor: pointer;
   font-size: 13px;
 }
-
-/* Tarjeta informativa final */
 .cotizacion-info-card {
   display: flex;
   align-items: flex-start;
@@ -991,25 +797,39 @@
   border-radius: 8px;
   margin-top: 15px;
 }
-
 .cotizacion-info-card .info-icon {
   color: #554838;
   flex-shrink: 0;
   margin-top: 2px;
 }
-
 .cotizacion-info-card h4 {
   font-size: 13px;
   font-weight: 700;
   margin: 0 0 2px 0;
   color: #333333;
 }
-
 .cotizacion-info-card p {
   font-size: 11px;
   color: #777777;
   margin: 0;
   line-height: 1.3;
+}
+.btn-cotizar-main {
+  width: 100%;
+  padding: 16px;
+  background-color: #4a4a4a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-top: 20px;
+}
+.btn-cotizar-main:hover {
+  background-color: #333333;
 }
 /* ===================================================
    12. RESPONSIVE / ADAPTACIONES A PANTALLAS PEQUEÑAS
@@ -1023,32 +843,35 @@
   .mobiliario-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .summary-card-sticky {
+    position: relative;
+    top: 0;
+    margin-top: 20px;
+  }
 }
-
 @media (max-width: 640px) {
+  .cotizador-page {
+    padding: 20px 12px;
+  }
+  .cotizador-main-header h1 {
+    font-size: 26px;
+  }
+  .form-card {
+    padding: 16px;
+  }
   .inputs-grid,
   .modalidad-grid,
   .packages-grid-selector,
   .mobiliario-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.btn-cotizar-main {
-  width: 100%;
-  padding: 16px;
-  background-color: #4a4a4a; /* Gris oscuro elegante de la paleta */
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  margin-top: 20px;
-}
-
-.btn-cotizar-main:hover {
-  background-color: #333333;
+  .chips-row {
+    gap: 8px;
+  }
+  .chip-btn {
+    padding: 8px 14px;
+    font-size: 12px;
+    flex: 1 1 auto;
+    text-align: center;
+  }
 }
