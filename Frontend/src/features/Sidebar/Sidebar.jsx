@@ -3,9 +3,26 @@ import "./Sidebar.css";
 import logo from "../../../assets/images/Logo3.PNG";
 import { useNavigate, useLocation } from "react-router-dom";
 
+import {
+  Home,
+  LayoutDashboard,
+  Users,
+  CalendarDays,
+  FileText,
+  Martini,
+  Package,
+  ClipboardList,
+  BarChart3,
+  Settings,
+  LogOut,
+  ChevronDown,
+} from "lucide-react";
+
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const menuRef = useRef(null);
 
   const [indicatorStyle, setIndicatorStyle] = useState({
     top: 0,
@@ -13,21 +30,60 @@ export default function Sidebar() {
     opacity: 0,
   });
 
-  const menuRef = useRef(null);
-
-  const usuarioGuardado = JSON.parse(localStorage.getItem("usuario")) || {};
+  const usuarioGuardado =
+    JSON.parse(localStorage.getItem("usuario")) || {};
 
   const menuItems = [
-    { label: "Landing Page", path: "/admin" },
-    { label: "Dashboard", path: "/admin/dashboard" },
-    { label: "Clientes", path: "/admin/clientes" },
-    { label: "Eventos", path: "/admin/eventos" },
-    { label: "Cotizaciones", path: "/admin/cotizaciones" },
-    { label: "Cocteles", path: "/admin/cocteles" },
-    { label: "Paquetes", path: "/admin/paquetes" },
-    { label: "Encuestas", path: "/admin/encuestas" },
-    { label: "Reportes", path: "/admin/reportes" },
-    { label: "Configuración", path: "/admin/configuracion" },
+    {
+      label: "Landing Page",
+      path: "/admin",
+      icon: <Home size={20} />,
+    },
+    {
+      label: "Dashboard",
+      path: "/admin/dashboard",
+      icon: <LayoutDashboard size={20} />,
+    },
+    {
+      label: "Clientes",
+      path: "/admin/clientes",
+      icon: <Users size={20} />,
+    },
+    {
+      label: "Eventos",
+      path: "/admin/eventos",
+      icon: <CalendarDays size={20} />,
+    },
+    {
+      label: "Cotizaciones",
+      path: "/admin/cotizaciones",
+      icon: <FileText size={20} />,
+    },
+    {
+      label: "Cocteles",
+      path: "/admin/cocteles",
+      icon: <Martini size={20} />,
+    },
+    {
+      label: "Paquetes",
+      path: "/admin/paquetes",
+      icon: <Package size={20} />,
+    },
+    {
+      label: "Encuestas",
+      path: "/admin/encuestas",
+      icon: <ClipboardList size={20} />,
+    },
+    {
+      label: "Reportes",
+      path: "/admin/reportes",
+      icon: <BarChart3 size={20} />,
+    },
+    {
+      label: "Configuración",
+      path: "/admin/configuracion",
+      icon: <Settings size={20} />,
+    },
   ];
 
   const updateIndicatorPosition = (path, withAnimation = true) => {
@@ -41,12 +97,13 @@ export default function Sidebar() {
       const buttonRect = activeButton.getBoundingClientRect();
       const containerRect = menuRef.current.getBoundingClientRect();
 
-      const indicator =
-        menuRef.current.querySelector(".glass-slider-indicator");
+      const indicator = menuRef.current.querySelector(
+        ".glass-slider-indicator"
+      );
 
       if (indicator) {
         indicator.style.transition = withAnimation
-          ? "top .3s ease, height .3s ease"
+          ? "top .35s cubic-bezier(.25,1,.35,1), height .35s ease"
           : "none";
       }
 
@@ -63,11 +120,11 @@ export default function Sidebar() {
   }, [location.pathname]);
 
   const handleMenuClick = (path) => {
-    updateIndicatorPosition(path, true);
+    updateIndicatorPosition(path);
 
     setTimeout(() => {
       navigate(path);
-    }, 200);
+    }, 180);
   };
 
   const handleLogout = () => {
@@ -78,12 +135,26 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
+
+      {/* ================= LOGO ================= */}
+
       <div className="sidebar-brand">
-        <img src={logo} alt="BarFest Mixology" className="sidebar-logo" />
-        <p className="admin-tag">ADMIN PANEL</p>
+        <img
+          src={logo}
+          alt="BarFest Mixology"
+          className="sidebar-logo"
+        />
+
+        <p className="admin-tag">
+          ADMIN PANEL
+        </p>
       </div>
 
-      <nav className="sidebar-menu" ref={menuRef}>
+      {/* ================= MENU ================= */}
+      <nav
+        className="sidebar-menu"
+        ref={menuRef}
+      >
         <div
           className="glass-slider-indicator"
           style={{
@@ -94,45 +165,81 @@ export default function Sidebar() {
         />
 
         {menuItems.map((item) => {
-          const isActive = location.pathname === item.path;
+          const isActive =
+            location.pathname === item.path;
 
           return (
             <button
               key={item.path}
               data-path={item.path}
-              className={`menu-item ${isActive ? "active" : ""}`}
-              onClick={() => handleMenuClick(item.path)}
+              className={`menu-item ${
+                isActive ? "active" : ""
+              }`}
+              onClick={() =>
+                handleMenuClick(item.path)
+              }
             >
-              {item.label}
+              <span className="menu-icon">
+                {item.icon}
+              </span>
+
+              <span className="menu-text">
+                {item.label}
+              </span>
             </button>
           );
         })}
       </nav>
 
+      {/* ================= FOOTER ================= */}
+
       <div className="sidebar-footer">
+
         <div className="user-profile">
+
           <div className="avatar-placeholder">
             {usuarioGuardado.usuario
-              ? usuarioGuardado.usuario.charAt(0).toUpperCase()
+              ? usuarioGuardado.usuario
+                  .charAt(0)
+                  .toUpperCase()
               : "A"}
           </div>
 
           <div className="user-info">
+
             <span className="user-name">
-              {usuarioGuardado.usuario || "Administrador"}
+              {usuarioGuardado.usuario ||
+                "Administrador"}
             </span>
 
             <span className="user-role">
-              {usuarioGuardado.rol || "Super Admin"}
+              {usuarioGuardado.rol ||
+                "Super Admin"}
             </span>
+
           </div>
+
+          <ChevronDown
+            size={18}
+            className="profile-arrow"
+          />
+
         </div>
 
-        <button className="logout-btn" onClick={handleLogout}>
-          <span className="logout-square"></span>
-          Cerrar sesión
+        <button
+          className="logout-btn"
+          onClick={handleLogout}
+        >
+          <LogOut size={18} />
+
+          <span>
+            Cerrar sesión
+          </span>
+
         </button>
+
       </div>
+
     </aside>
   );
 }
