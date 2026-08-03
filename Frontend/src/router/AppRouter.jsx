@@ -26,6 +26,8 @@ import MiEvento from "../pages/Panel_Cliente/MiEvento/MiEvento_pc.jsx";
 import ClientLayout from "../features/ClientLayout.jsx";
 import EncuestaClient from "../pages/Panel_Cliente/Encuesta/Encuesta_pc.jsx";
 import PagosClient from "../pages/Panel_Cliente/Pagos/Pagos_pc.jsx";
+import Mobiliario from "../pages/Panel_Cliente/Mobiliario/Mobiliario_pc.jsx";
+import CoctelesClient from "../pages/Panel_Cliente/Cocteles/Cocteles_pc.jsx";
 
 export default function AppRouter() {
     return (
@@ -55,6 +57,8 @@ export default function AppRouter() {
                 <Route element={<ClientLayout />}>
                     <Route path="/cliente/dashboard" element={<DashboardClient />} />
                     <Route path="/cliente/logistica" element={<Logistica />} />
+                    <Route path="/cliente/mobiliario" element={<Mobiliario />} />
+                    <Route path="/cliente/cocteles" element={<CoctelesClient />} />
                     <Route path="/cliente/encuesta" element={<EncuestaClient />} />
                     <Route path="/cliente/pagos" element={<PagosClient />} />
                 </Route>

@@ -59,250 +59,127 @@
 }
 
 /* 1. TARJETA ESTADO DE PAGOS (ÚNICA TARJETA HORIZONTAL) */
-.status-pago-card {
+/* 1. TARJETA ESTADO DE PAGOS (ÚNICA TARJETA HORIZONTAL) */
+.payment-status-card {
   background-color: var(--bg-card) !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 12px !important;
-  padding: 20px 24px !important;
+  padding: 24px 32px !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.015) !important;
   box-sizing: border-box !important;
   width: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 20px !important;
+  gap: 24px !important;
   text-align: left !important;
   height: auto !important;
   margin-top: 16px !important;
 }
 
-.status-grid {
+.payment-status-grid {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
-  gap: 20px !important;
+  gap: 24px !important;
   width: 100% !important;
 }
 
-.status-block {
+.payment-status-block {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 16px !important;
 }
 
-.block-icon-wrapper {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 50% !important;
+.payment-icon-wrapper {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 8px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0 !important;
 }
 
-.block-icon-wrapper.total {
-  background-color: var(--bg-card-highlight) !important;
-  color: #8C6A48 !important;
+.payment-icon-total {
+  background-color: #FAF3EC !important; /* Beige/rosa suave */
+  color: #B28B70 !important;
 }
 
-.block-icon-wrapper.pagado {
-  background-color: #DEF7EC !important;
-  color: #03543F !important;
+.payment-icon-pagado {
+  background-color: #E6F7F0 !important; /* Verde suave */
+  color: #2E7D32 !important;
 }
 
-.block-icon-wrapper.pendiente {
-  background-color: #FFF9F2 !important;
-  color: #D96B27 !important;
+.payment-icon-pendiente {
+  background-color: #FFF3E0 !important; /* Naranja/dorado suave */
+  color: #EF6C00 !important;
 }
 
-.block-info {
+.payment-block-info {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
 }
 
-.block-title {
+.payment-block-title {
   font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 9.5px !important;
-  font-weight: 700 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;
   color: var(--text-muted) !important;
 }
 
-.block-amount {
+.payment-block-amount {
   font-family: 'Georgia', serif !important;
-  font-size: 18px !important;
+  font-size: 20px !important;
   font-weight: bold !important;
   color: var(--text-dark) !important;
   margin-top: 2px !important;
 }
 
-.pagado-text {
-  color: #03543F !important;
+.payment-pagado-text {
+  color: #2E7D32 !important;
 }
 
-.pendiente-text {
-  color: #C25110 !important;
+.payment-pendiente-text {
+  color: #E65100 !important;
 }
 
 /* Barra de progreso */
-.progress-section {
+.payment-progress-section {
   display: flex !important;
   flex-direction: column !important;
-  gap: 6px !important;
+  gap: 8px !important;
   width: 100% !important;
+  margin-top: 8px !important;
 }
 
-.progress-label {
+.payment-progress-label {
   display: flex !important;
   justify-content: space-between !important;
   font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: var(--text-dark) !important;
 }
 
-.progress-bar-bg {
-  height: 6px !important;
-  background-color: #E2D7C7 !important;
-  border-radius: 3px !important;
+.payment-progress-bar-bg {
+  height: 8px !important;
+  background-color: #F5EFE6 !important;
+  border-radius: 4px !important;
   overflow: hidden !important;
   width: 100% !important;
 }
 
-.progress-bar-fill {
+.payment-progress-bar-fill {
   height: 100% !important;
   background-color: var(--accent-color) !important;
-  border-radius: 3px !important;
-  transition: width 0.4s ease !important;
+  border-radius: 4px !important;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-/* 2. HISTORIAL DE PAGOS (TARJETAS BEIGE CON PADDING AMPLIO) */
-.historial-container {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-  width: 100% !important;
-}
-
-.movement-card {
-  background-color: var(--bg-card-highlight) !important; /* Tarjeta Beige */
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important;
-  padding: 18px 24px !important; /* Padding amplio para no amontonar */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.015) !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  display: flex !important;
-  justify-content: space-between !important; /* Amplia separación entre columnas */
-  align-items: center !important;
-  text-align: left !important;
-  height: auto !important;
-}
-
-.movement-left {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  align-items: flex-start !important;
-}
-
-.movement-header-row {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-}
-
-.movement-concept {
-  font-family: 'Georgia', serif !important;
-  font-size: 14.5px !important;
-  font-weight: bold !important;
-  color: var(--text-dark) !important;
-}
-
-.badge {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 8.5px !important;
-  font-weight: 700 !important;
-  padding: 2px 6px !important;
-  border-radius: 10px !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-}
-
-.badge.paid {
-  background-color: #DEF7EC !important;
-  color: #03543F !important;
-}
-
-.badge.pending {
-  background-color: #FFF9F2 !important;
-  border: 1px solid #FFEEDD !important;
-  color: #D96B27 !important;
-}
-
-.movement-details {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-}
-
-.detail-item {
-  display: flex !important;
-  gap: 6px !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 11px !important;
-}
-
-.detail-label {
-  font-weight: 700 !important;
-  color: var(--text-muted) !important;
-}
-
-.detail-val {
-  color: var(--text-dark) !important;
-}
-
-.movement-right {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-end !important;
-  text-align: right !important;
-  gap: 4px !important;
-}
-
-.movement-amount-label {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 9px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  color: var(--text-muted) !important;
-}
-
-.movement-amount-val {
-  font-family: 'Georgia', serif !important;
-  font-size: 17px !important;
-  font-weight: bold !important;
-  color: var(--text-dark) !important;
-  margin-top: 1px !important;
-}
-
-.movement-payment-method {
-  display: flex !important;
-  gap: 4px !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 11px !important;
-  margin-top: 4px !important;
-}
-
-/* 3. ACCIONES DE PAGO (DOS TARJETAS EN FILA AL 50% CADA UNA) */
-.acciones-pago-grid {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important; /* Distribución 50% / 50% */
-  gap: 24px !important; /* Bastante separación entre ellas */
-  width: 100% !important;
-}
-
-.action-pago-card {
+/* 2. HISTORIAL DE PAGOS (TARJETA CONTENEDORA BLANCA Y TARJETAS BEIGE) */
+.payment-history-container {
   background-color: var(--bg-card) !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 12px !important;
@@ -312,138 +189,416 @@
   width: 100% !important;
   display: flex !important;
   flex-direction: column !important;
-  align-items: flex-start !important; /* Alineado hacia la izquierda */
+  gap: 20px !important;
   text-align: left !important;
-  height: auto !important;
+  margin-top: 24px !important;
 }
 
-/* Elemento 1: Título */
-.action-pago-card h3 {
+.payment-history-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  color: var(--text-dark) !important;
+  width: 100% !important;
+}
+
+.payment-history-header h2 {
+  font-family: 'Georgia', serif !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  color: var(--text-dark) !important;
+  margin: 0 !important;
+}
+
+.payment-history-icon {
+  color: var(--accent-color) !important;
+  flex-shrink: 0 !important;
+}
+
+.payment-history-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.payment-history-item {
+  background-color: #FAF8F5 !important; /* beige/arena muy suave */
+  border: 1px solid rgba(226, 215, 199, 0.5) !important;
+  border-radius: 10px !important;
+  padding: 16px 20px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+.payment-history-left {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  align-items: flex-start !important;
+}
+
+.payment-history-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.payment-history-concept {
+  font-family: 'Georgia', serif !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  color: var(--text-dark) !important;
+}
+
+.payment-history-badge {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 8.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  border-radius: 10px !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+}
+
+.payment-history-badge.paid {
+  background-color: #DEF7EC !important;
+  color: #03543F !important;
+}
+
+.payment-history-badge.pending {
+  background-color: #FFF9F2 !important;
+  border: 1px solid #FFEEDD !important;
+  color: #D96B27 !important;
+}
+
+.payment-history-badge.processing {
+  background-color: #FAF6F0 !important;
+  border: 1px solid #E2D7C7 !important;
+  color: var(--accent-color) !important;
+}
+
+.payment-history-badge.failed {
+  background-color: #FDE8E8 !important;
+  color: #9B1C1C !important;
+}
+
+.payment-history-date {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+}
+
+.payment-history-reference {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10.5px !important;
+  color: var(--text-muted) !important;
+}
+
+.payment-history-right {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  text-align: right !important;
+  gap: 2px !important;
+}
+
+.payment-history-amount {
   font-family: 'Georgia', serif !important;
   font-size: 16px !important;
   font-weight: bold !important;
   color: var(--text-dark) !important;
-  margin: 0 0 24px 0 !important; /* Separación de 24px */
-  width: auto !important;
 }
 
-/* Elemento 2: Descripción */
-.action-desc {
+.payment-history-method {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+}
+
+.payment-history-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px 0 !important;
+  color: var(--text-muted) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.payment-history-empty-icon {
+  color: var(--text-muted) !important;
+  opacity: 0.5 !important;
+}
+
+.payment-history-empty span {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+}
+
+/* ACCIONES DE PAGO - NUEVAS CLASES UNIFICADAS Y ALINEADAS */
+.acciones-pago-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important; /* Distribución 50% / 50% */
+  gap: 24px !important; /* Separación consistente entre tarjetas */
+  width: 100% !important;
+}
+
+.payment-action-card {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  padding: 24px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.015) !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important; /* Empuja el pie al fondo uniformemente */
+  align-items: stretch !important;
+  text-align: left !important;
+  height: 100% !important; /* Las tarjetas se estiran uniformemente en altura */
+}
+
+.payment-card-top-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  margin-bottom: 20px !important;
+}
+
+.payment-card-bottom-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  margin-top: auto !important; /* Alinea abajo */
+}
+
+.payment-card-header {
+  font-family: 'Georgia', serif !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+  color: var(--text-dark) !important;
+  margin: 0 !important;
+}
+
+.payment-card-description {
   font-family: system-ui, -apple-system, sans-serif !important;
   font-size: 12px !important;
   color: var(--text-muted) !important;
   line-height: 1.45 !important;
-  margin: 0 0 20px 0 !important; /* Separación de 20px */
+  margin: 0 !important;
+}
+
+.payment-card-amount-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
   width: 100% !important;
 }
 
-/* Elemento 3: Monto Pendiente */
-.action-monto {
+.payment-card-label {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  color: var(--text-muted) !important;
+}
+
+.payment-card-amount {
   font-family: 'Georgia', serif !important;
   font-size: 24px !important;
   font-weight: bold !important;
   color: var(--accent-color) !important;
-  margin: 0 0 20px 0 !important; /* Separación de 20px */
-  display: block !important;
 }
 
-/* Elemento 4: Subtexto */
-.action-subtext {
+.payment-card-image-wrapper {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.payment-card-img {
+  width: 100% !important;
+  max-width: 280px !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+  align-self: center !important;
+  transition: opacity 0.2s ease, filter 0.2s ease !important;
+}
+
+.payment-card-img.paid {
+  opacity: 0.35 !important;
+  filter: grayscale(100%) !important;
+}
+
+/* Link Seguro */
+.payment-card-security {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  text-align: left !important;
+  padding: 8px 0 !important;
+}
+
+.payment-card-security .security-icon {
+  color: var(--text-muted) !important;
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+}
+
+.payment-card-security .security-text-block {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+}
+
+.payment-card-security .security-title {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--text-dark) !important;
+}
+
+.payment-card-security .security-desc {
   font-family: system-ui, -apple-system, sans-serif !important;
   font-size: 11px !important;
   color: var(--text-muted) !important;
-  margin: 0 0 20px 0 !important; /* Separación de 20px */
-  display: block !important;
+  margin: 0 !important;
+  line-height: 1.4 !important;
 }
 
-/* Elemento 5: Imagen Mercado Pago (Div para reservar espacio sólido, sin bordes rotos) */
-.mercadopago-card-img-placeholder {
-  width: 220px !important;
-  height: 120px !important;
+/* Estado de bloqueo en Liquidación (Anticipo pendiente) */
+.payment-card-security-locked {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background-color: #FFF9F2 !important;
+  border: 1px solid #FFEEDD !important;
   border-radius: 8px !important;
-  background-color: var(--bg-card-highlight) !important; /* Fondo crema sólido sin bordes punteados ni texto */
-  margin: 0 0 18px 0 !important; /* Separación de 18px */
-  display: block !important;
+  padding: 10px 14px !important;
+  width: 100% !important;
   box-sizing: border-box !important;
-  user-select: none !important;
 }
 
-/* Elemento 6: Mensaje de seguridad */
-.footer-status-msg {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  margin: 0 0 20px 0 !important; /* Separación de 20px */
-  display: block !important;
-}
-
-.footer-status-msg.success-msg {
-  color: #03543F !important;
-}
-
-.footer-status-msg.warning-msg {
+.payment-card-security-locked .security-locked-icon {
   color: #C25110 !important;
+  flex-shrink: 0 !important;
 }
 
-/* Elemento 7: Botón (Ocupa casi todo el ancho) */
-.btn-pago {
+.payment-card-security-locked .payment-liquidation-locked {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11.5px !important;
+  color: #C25110 !important;
+  margin: 0 !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+/* Botón de pago unificado */
+.payment-action-btn {
+  width: 100% !important;
+  height: 48px !important; /* Altura generosa */
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  border: none !important;
+  background-color: #C19A82 !important; /* Café cobrizo de BarFest */
+  color: #FFFFFF !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 11.5px !important;
-  font-weight: 700 !important;
-  padding: 10px 24px !important;
-  border-radius: 8px !important;
-  cursor: pointer !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-  border: none !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  margin: 0 0 18px 0 !important; /* Separación de 18px */
-  transition: opacity 0.2s ease, background-color 0.2s ease !important;
+  gap: 8px !important;
+  box-shadow: 0 2px 6px rgba(193, 154, 130, 0.15) !important;
+  transition: all 0.2s ease !important;
 }
 
-.btn-pago.btn-mp {
-  background-color: var(--accent-color) !important;
-  color: #FFFFFF !important;
-  border: 1px solid var(--accent-color) !important;
-}
-
-.btn-pago.btn-mp:hover:not(:disabled) {
+.payment-action-btn:hover:not(:disabled) {
   opacity: 0.9 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 10px rgba(193, 154, 130, 0.25) !important;
 }
 
-.btn-pago:disabled {
+.payment-action-btn:disabled {
   background-color: #E5E7EB !important;
   color: #9CA3AF !important;
-  border: 1px solid #E5E7EB !important;
   cursor: not-allowed !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
-/* Elemento 8: Logo Mercado Pago */
-.mercadopago-logo-footer {
+.payment-action-btn.paid {
+  background-color: #E5E7EB !important;
+  color: #9CA3AF !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* Estado pagado texto e info */
+.payment-card-status {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  width: fit-content !important;
+}
+
+.payment-card-status.paid {
+  background-color: #DEF7EC !important;
+  color: #03543F !important;
+  border: 1px solid #BCF0DA !important;
+}
+
+.payment-card-details {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  width: 100% !important;
+  background-color: #FAF8F5 !important;
+  border: 1px solid rgba(226, 215, 199, 0.4) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  box-sizing: border-box !important;
+}
+
+.payment-card-details span {
   font-family: system-ui, -apple-system, sans-serif !important;
   font-size: 11px !important;
-  color: #009EE3 !important; /* Único azul permitido */
+  color: var(--text-muted) !important;
+}
+
+/* Aviso de Redirección */
+.payment-redirect-notice {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+  text-align: center !important;
   margin: 0 !important;
-  width: 100% !important;
-}
-
-.mercadopago-logo-footer .light {
-  font-weight: 300 !important;
-}
-
-.mp-footer-text {
-  font-weight: 800 !important;
-  letter-spacing: 0.5px !important;
-  text-transform: lowercase !important;
+  line-height: 1.4 !important;
+  padding-bottom: 8px !important; /* Espaciado inferior pequeño y elegante */
 }
 
 /* RESPONSIVE DESIGN */
 @media (max-width: 900px) {
-  .status-grid {
+  .payment-status-grid {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
   }
@@ -453,17 +608,18 @@
     gap: 20px !important;
   }
   
-  .movement-card {
+  .payment-history-item {
     flex-direction: column !important;
     align-items: flex-start !important;
-    gap: 10px !important;
+    gap: 12px !important;
   }
   
-  .movement-right {
+  .payment-history-right {
     align-items: flex-start !important;
     text-align: left !important;
-    border-top: 1px solid var(--border-color) !important;
+    border-top: 1px dashed var(--border-color) !important;
     width: 100% !important;
     padding-top: 8px !important;
+    margin-top: 4px !important;
   }
 }
