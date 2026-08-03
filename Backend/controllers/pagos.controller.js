@@ -66,9 +66,9 @@ export const getPagoById = async (req, res) => {
 
 
 // POST CREAR PAGO
-export const createPago = async (req,res)=>{
+export const createPago = async (req, res) => {
 
-    try{
+    try {
 
         const {
             id_evento,
@@ -80,6 +80,26 @@ export const createPago = async (req,res)=>{
         } = req.body;
 
 
+        // Verificar que exista el evento
+        const [evento] = await conexion.query(
+            `
+            SELECT id_evento
+            FROM eventos
+            WHERE id_evento = ?
+            `,
+            [id_evento]
+        );
+
+        if (evento.length === 0) {
+
+            return res.status(404).json({
+                mensaje: "El evento no existe"
+            });
+
+        }
+
+
+        // Registrar el pago
         const sql = `
             INSERT INTO pagos
             (
@@ -90,11 +110,10 @@ export const createPago = async (req,res)=>{
                 referencia_pago,
                 estado_pago
             )
-            VALUES (?,?,?,?,?,?)
+            VALUES (?, ?, ?, ?, ?, ?)
         `;
 
-
-        const [resultado] = await conexion.query(sql,[
+        const [resultado] = await conexion.query(sql, [
             id_evento,
             monto,
             metodo_pago,
@@ -104,18 +123,42 @@ export const createPago = async (req,res)=>{
         ]);
 
 
+        // Actualizar el anticipo acumulado del evento
+        await conexion.query(
+            `
+            UPDATE eventos
+            SET anticipo_pagado = IFNULL(anticipo_pagado, 0) + ?
+            WHERE id_evento = ?
+            `,
+            [
+                monto,
+                id_evento
+            ]
+        );
+
+
         return res.status(201).json({
-            mensaje:"Pago creado correctamente",
-            id:resultado.insertId
+
+            mensaje: "Pago registrado correctamente",
+
+            id_pago: resultado.insertId,
+
+            pago: {
+                id_evento,
+                monto,
+                metodo_pago,
+                concepto,
+                estado_pago
+            }
+
         });
 
-
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
         return res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }
