@@ -10,7 +10,7 @@ import {
   Download,
   ShieldCheck
 } from "lucide-react";
-import api from "../../api/axios.js";
+
 // Tarifas de transporte por ciudad (Local)
 const TARIFAS_TRANSPORTE = {
   "Puebla": 0,
@@ -629,48 +629,82 @@ export default function Cotizador() {
               <span>SUBTOTAL</span>
               <span className="subtotal-amount">${subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
             </div>
-            {/* TOTAL ESTIMADO Y BOTONES */}
-            <div className="summary-totals-block">
-              <div className="summary-flex-row">
-                <span>IVA (16%)</span>
-                <span>${iva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
-              </div>
-              <div className="summary-total-final">
-                <span className="summary-sublabel-bold">TOTAL ESTIMADO</span>
-                <h2 className="total-amount-left">${totalConTransporte.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</h2>
-              </div>
-              <p className="summary-disclaimer">
-                * El precio puede variar según disponibilidad, ubicación y servicios adicionales solicitados al momento de la reserva formal.
-              </p>
-              {/* BOTONES DE ACCIÓN */}
-              <div className="summary-actions-stack">
-                <button type="button" className="btn-continuar-reserva" onClick={handleContinuarReserva}>
-                  CONTINUAR RESERVA
-                </button>
-                <a 
-                  href={`https://wa.me/522221234567?text=Hola,%20me%20interesa%20una%20cotización%20para%20un%20evento%20de%20${invitados}%20personas.`} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="btn-whatsapp"
-                >
-                  <MessageCircle size={18} /> CONTACTAR POR WHATSAPP
-                </a>
-                <button type="button" className="btn-download-pdf" onClick={() => alert("Generando PDF...")}>
-                  <Download size={18} /> DESCARGAR PDF
-                </button>
-              </div>
-              {/* NOTA COTIZACIÓN SIN COMPROMISO */}
-              <div className="cotizacion-info-card">
-                <ShieldCheck size={20} className="info-icon" />
-                <div>
-                  <h4>Cotización sin compromiso</h4>
-                  <p>Este documento es informativo. No representa un cargo inmediato y tiene una validez de 15 días naturales.</p>
-                </div>
-              </div>
-            </div>
+
+            {/* IMPORTAR EN LA PARTE SUPERIOR DE Cotizador.jsx:
+   import { MessageCircle, Download, ShieldCheck } from "lucide-react";
+*/}
+
+{/* TOTAL ESTIMADO Y BOTONES */}
+<div className="summary-totals-block">
+  <div className="summary-flex-row">
+    <span>IVA (16%)</span>
+    <span>${iva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
+  </div>
+
+  <div className="summary-total-final">
+    <span className="summary-sublabel-bold">TOTAL ESTIMADO</span>
+    <h2 className="total-amount-left">${totalConTransporte.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</h2>
+  </div>
+
+  <p className="summary-disclaimer">
+    * El precio puede variar según disponibilidad, ubicación y servicios adicionales solicitados al momento de la reserva formal.
+  </p>
+
+  {/* BOTONES DE ACCIÓN */}
+  <div className="summary-actions-stack">
+    <button type="button" className="btn-continuar-reserva" onClick={handleContinuarReserva}>
+      CONTINUAR RESERVA
+    </button>
+
+    <a 
+      href={`https://wa.me/522221234567?text=Hola,%20me%20interesa%20una%20cotización%20para%20un%20evento%20de%20${invitados}%20personas.`} 
+      target="_blank" 
+      rel="noopener noreferrer" 
+      className="btn-whatsapp"
+    >
+      <MessageCircle size={18} /> CONTACTAR POR WHATSAPP
+    </a>
+
+    <button type="button" className="btn-download-pdf" onClick={() => alert("Generando PDF...")}>
+      <Download size={18} /> DESCARGAR PDF
+    </button>
+  </div>
+
+  {/* NOTA COTIZACIÓN SIN COMPROMISO */}
+  <div className="cotizacion-info-card">
+    <ShieldCheck size={20} className="info-icon" />
+    <div>
+      <h4>Cotización sin compromiso</h4>
+      <p>Este documento es informativo. No representa un cargo inmediato y tiene una validez de 15 días naturales.</p>
+    </div>
+  </div>
+</div>
+
+            <button type="button" className="btn-continuar-reserva" onClick={handleContinuarReserva}>
+              CONTINUAR RESERVA
+            </button> 
           </div>
         </div>
       </div> 
+      {/* PLANTILLA PDF OCULTA */}
+      <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+        <PresupuestoPDF 
+          datosCotizacion={{
+            cliente: typeof nombreCliente !== 'undefined' ? nombreCliente : '',
+            telefono: typeof telefono !== 'undefined' ? telefono : '',
+            fechaEvento: typeof fecha !== 'undefined' ? fecha : '',
+            ciudad: typeof ciudadSeleccionada !== 'undefined' ? ciudadSeleccionada : '',
+            invitados: typeof numeroInvitados !== 'undefined' ? numeroInvitados : (typeof invitados !== 'undefined' ? invitados : 100),
+            tipoEvento: typeof tipoEventoSeleccionado !== 'undefined' ? tipoEventoSeleccionado : (typeof tipoEvento !== 'undefined' ? tipoEvento : ''),
+            mobiliarioSeleccionado: typeof mobiliario !== 'undefined' ? mobiliario : '',
+            paqueteSeleccionado: typeof paquete !== 'undefined' ? paquete : 'MEDIUM',
+            horasElegidas: typeof horas !== 'undefined' ? horas : 5,
+            esBienvenida: typeof modalidad !== 'undefined' ? modalidad === 'bienvenida' : false
+          }} 
+        />
+      </div>
+      
+
     </div>
   );
 }
