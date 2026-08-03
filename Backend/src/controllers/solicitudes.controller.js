@@ -202,67 +202,76 @@ export const deleteSolicitud = async (req, res) => {
 export const aprobarSolicitud = async (req, res) => {
     try {
         const { id } = req.params;
+
         // 1. Obtener datos de la solicitud
         const [respuesta] = await conexion.query(
             "SELECT * FROM solicitudes WHERE id_solicitud = ?",
             [id]
         );
+
         if (respuesta.length === 0) {
             return res.status(404).json({
                 mensaje: "Solicitud no encontrada"
             });
         }
+
         const solicitud = respuesta[0];
-        let id_cliente = solicitud.id_cliente;
-        // 2. Buscar o crear el cliente
-        if (!id_cliente) {
-            const [clienteExiste] = await conexion.query(
-                "SELECT * FROM clientes WHERE correo = ?",
-                [solicitud.correo]
-            );
-            if (clienteExiste.length > 0) {
-                id_cliente = clienteExiste[0].id_cliente;
-            } else {
-                const usuario = (
-                    solicitud.nombre.toLowerCase().replace(/\s+/g, '') +
-                    "." +
-                    solicitud.apellidos.toLowerCase().replace(/\s+/g, '')
-                );
-                const contraseña = "barfest2026";
-                const passwordHash = await bcrypt.hash(contraseña, 10);
-                const [nuevoCliente] = await conexion.query(
-                    `
-                    INSERT INTO clientes (
-                        nombre,
-                        apellidos,
-                        correo,
-                        telefono,
-                        usuario,
-                        contraseña,
-                        rol
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                    `,
-                    [
-                        solicitud.nombre,
-                        solicitud.apellidos,
-                        solicitud.correo,
-                        solicitud.telefono,
-                        usuario,
-                        passwordHash,
-                        "cliente"
-                    ]
-                );
-                id_cliente = nuevoCliente.insertId;
-            }
+        let id_cliente = null;
+
+        // 2. Buscar cliente por correo o usuario generado
+        const usuario = (
+            solicitud.nombre.toLowerCase().replace(/\s+/g, '') +
+            "." +
+            solicitud.apellidos.toLowerCase().replace(/\s+/g, '')
+        );
+
+        const [clienteExiste] = await conexion.query(
+            "SELECT * FROM clientes WHERE correo = ? OR usuario = ?",
+            [
+                solicitud.correo,
+                usuario
+            ]
+        );
+
+        if (clienteExiste.length > 0) {
+            id_cliente = clienteExiste[0].id_cliente;
         }
-        // 3. Actualizar la solicitud a estado 'Aprobada' y asociar id_cliente
+
+        // 3. Si no existe en la tabla clientes, lo creamos de forma automática
+        if (!id_cliente) {
+            
+            const contraseña = "barfest2026";
+            const passwordHash = await bcrypt.hash(contraseña, 10);
+
+            const [nuevoCliente] = await conexion.query(
+                `
+                INSERT INTO clientes (
+                    nombre, apellidos, correo, telefono, usuario, contraseña, rol
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                `,
+                [
+                    solicitud.nombre,
+                    solicitud.apellidos,
+                    solicitud.correo,
+                    solicitud.telefono,
+                    usuario,
+                    passwordHash,
+                    "cliente"
+                ]
+            );
+            id_cliente = nuevoCliente.insertId;
+        }
+
+        // 4. Actualizar la solicitud a estado 'Aprobada' y asociar el id_cliente correcto
         await conexion.query(
             "UPDATE solicitudes SET estado = 'Aprobada', id_cliente = ? WHERE id_solicitud = ?",
             [id_cliente, id]
         );
-        // 4. Determinar id_paquete válido (Si es null en solicitud, asignar paquete predeterminado ID 12 Premium)
+
+        // 5. Determinar id_paquete válido
         const idPaqueteValido = solicitud.id_paquete || 12;
-        // 5. Crear el Evento en la tabla 'eventos'
+
+        // 6. Crear el Evento en la tabla 'eventos'
         const [nuevoEvento] = await conexion.query(
             `
             INSERT INTO eventos (
@@ -287,11 +296,13 @@ export const aprobarSolicitud = async (req, res) => {
                 0.00
             ]
         );
+
         return res.status(200).json({
-            mensaje: "Solicitud aprobada correctamente",
+            mensaje: "Solicitud aprobada y cuenta verificada/creada correctamente",
             id_cliente,
             id_evento: nuevoEvento.insertId
         });
+
     } catch (error) {
         console.error("Error al aprobar solicitud:", error);
         return res.status(500).json({
@@ -307,9 +318,6 @@ export const cambiarEstadoSolicitud = async (req, res) => {
         const { id } = req.params;
         const { estado } = req.body;
 
-        console.log("ID:", id);
-        console.log("ESTADO:", estado);
-
         const [resultado] = await conexion.query(
             `
             UPDATE solicitudes
@@ -319,7 +327,9 @@ export const cambiarEstadoSolicitud = async (req, res) => {
             [estado, id]
         );
 
-        console.log(resultado);
+        console.log("ID recibido:", id);
+        console.log("Estado recibido:", estado);
+        console.log("Resultado UPDATE:", resultado);
 
         res.json({
             mensaje: "Estado actualizado correctamente"
@@ -327,6 +337,7 @@ export const cambiarEstadoSolicitud = async (req, res) => {
 
     } catch (error) {
         console.error(error);
+
         res.status(500).json({
             mensaje: "Error al cambiar estado"
         });

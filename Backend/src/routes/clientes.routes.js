@@ -2,7 +2,7 @@ import express from "express";
 import {
     getClientes,
     getClienteById,
-    getClienteByCorreo, // <-- 1. Importar la función nueva
+    getClienteByCorreo, 
     createCliente,
     updateCliente,
     deleteCliente

@@ -14,8 +14,7 @@ import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-
-// Rutas específicas primero
+// 1. Rutas con sufijos específicos y protegidas
 router.put(
     "/:id/aprobar",
     verificarToken,
@@ -30,14 +29,15 @@ router.put(
     cambiarEstadoSolicitud
 );
 
-
-// Rutas generales después
+// 2. Rutas generales protegidas de colección y modificación directa
 router.get(
     "/",
     verificarToken,
     verificarRol("admin"),
     getSolicitudes
 );
+
+router.post("/", createSolicitud);
 
 router.put(
     "/:id",
@@ -53,10 +53,7 @@ router.delete(
     deleteSolicitud
 );
 
-
-// Públicas
+// 3. Ruta dinámica por ID al final para evitar que capture los sufijos de arriba
 router.get("/:id", getSolicitudesById);
-router.post("/", createSolicitud);
-
 
 export default router;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./Clientes.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
+
 import {
   Search,
   Mail,
@@ -14,43 +15,86 @@ import {
 } from "lucide-react";
 
 export default function Clientes() {
+  // Control del menú lateral del panel admin
   const [activarMenu, setActivarMenu] = useState("clientes");
+
+  // Lista de clientes obtenidos desde el backend
   const [clientes, setClientes] = useState([]);
+
+  // Estados de carga y errores
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Búsqueda de clientes
   const [searchTerm, setSearchTerm] = useState("");
+
+  // Menú de acciones por cliente
   const [activeMenuId, setActiveMenuId] = useState(null);
+
+  // Cliente seleccionado para ver detalles
   const [selectedCliente, setSelectedCliente] = useState(null);
+
+  // Vista secundaria (historial / pagos)
   const [activeSubView, setActiveSubView] = useState(null);
 
-  // Petición a la base de datos / backend
+  /*
+    Obtener clientes desde la API
+
+    Endpoint:
+    GET http://localhost:4000/clientes
+
+    Respuesta esperada:
+
+    [
+      {
+        id_cliente: 1,
+        nombre: "Juan",
+        apellidos: "Perez",
+        correo: "correo@gmail.com",
+        telefono: "222222222",
+        rol: "cliente"
+      }
+    ]
+
+  */
+
   useEffect(() => {
     const fetchClientes = async () => {
       try {
         setLoading(true);
-        // Sustituye esta URL por tu endpoint real (ej. 'http://localhost:5000/api/clientes')
+        setError(null);
+
         const token = localStorage.getItem("token");
 
         const response = await fetch("http://localhost:4000/clientes", {
+          method: "GET",
           headers: {
+            // Middleware verificarToken necesita este formato
             Authorization: `Bearer ${token}`,
+
+            "Content-Type": "application/json",
           },
         });
 
+        // Si el token expiró o no tiene permisos
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("No tienes permisos para ver clientes");
+        }
+
         if (!response.ok) {
-          throw new Error("No se pudieron obtener los clientes.");
+          throw new Error("Error al obtener clientes");
         }
 
         const data = await response.json();
-        setClientes(data);
-      } catch (err) {
-        console.warn(
-          "API en desarrollo. Inicializando con lista vacía:",
-          err.message,
-        );
-        setError(err.message);
-        setClientes([]); // Mantiene la lista vacía mientras se desarrolla la API
+
+        // Guardamos clientes recibidos del backend
+        setClientes(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Error cargando clientes:", error);
+
+        setError(error.message);
+
+        setClientes([]);
       } finally {
         setLoading(false);
       }
@@ -59,25 +103,57 @@ export default function Clientes() {
     fetchClientes();
   }, []);
 
+  /*
+    Filtrado por:
+
+    - Nombre
+    - Apellidos
+    - Correo
+
+    Coincide con columnas reales:
+    
+    clientes.nombre
+    clientes.apellidos
+    clientes.correo
+
+  */
+
   const clientesFiltrados = clientes.filter(
-    (c) =>
-      c.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.apellidos?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.correo?.toLowerCase().includes(searchTerm.toLowerCase()),
+    (cliente) =>
+      cliente.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      cliente.apellidos?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      cliente.correo?.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
-  const toggleMenu = (id) => {
-    setActiveMenuId(activeMenuId === id ? null : id);
+  // Abrir/cerrar menú de acciones del cliente
+
+  const toggleMenu = (id_cliente) => {
+    setActiveMenuId(activeMenuId === id_cliente ? null : id_cliente);
   };
+
+  /*
+    Abrir vista secundaria
+
+    Ejemplos:
+
+    historial
+    pagos
+
+  */
 
   const handleOpenSubView = (cliente, type) => {
     setSelectedCliente(cliente);
+
     setActiveSubView(type);
+
     setActiveMenuId(null);
   };
 
+  // Regresar a lista principal
+
   const handleRegresar = () => {
     setSelectedCliente(null);
+
     setActiveSubView(null);
   };
 

@@ -7,8 +7,6 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 
-import cotizacionesRoute from "./routes/cotizaciones.routes.js";
-
 import clientesRoute from "./routes/clientes.routes.js";
 import authRoute from "./routes/auth.routes.js";
 import solicitudesRoute from "./routes/solicitudes.routes.js";
@@ -22,9 +20,12 @@ import ciudadesRoutes from "./routes/ciudades.routes.js";
 import mobiliarioRoutes from "./routes/mobiliario.routes.js";
 import modalidadesRoutes from "./routes/modalidades.routes.js";
 import cotizadorRoutes from "./routes/cotizador.routes.js";
-import adminRoutes from "./routes/admin.routes.js"
+import adminRoutes from "./routes/admin.routes.js";
 
-import modaliRouter from "./routes/landing/modalities.routes.js"
+import cotizacionesRoute from "./routes/cotizaciones.routes.js";
+import cotizacionRoutes from "./routes/cotizacion.routes.js";
+
+import modaliRouter from "./routes/landing/modalities.routes.js";
 import serviciosRoutes from "./routes/landing/servicios.routes.js";
 import momentosRoutes from "./routes/landing/momentos.routes.js";
 import clientesRoutes from "./routes/landing/clientes.routes.js";
@@ -58,6 +59,7 @@ app.use("/api/modalidades", modalidadesRoutes);
 app.use("/cotizador", cotizadorRoutes);
 app.use("/categorias", categoriaRoutes);
 app.use("/admin", adminRoutes);
+app.use("/cotizaciones", cotizacionRoutes);
 
 app.use("/modalidad", modaliRouter);
 app.use("/api/landing/mobiliario", modaliRouter);
