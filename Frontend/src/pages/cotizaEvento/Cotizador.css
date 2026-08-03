@@ -195,44 +195,46 @@
    6. PASO 3: INVITADOS (SLIDER COMPACTO)
    =================================================== */
 .form-card:has(.slider-container) {
-  padding: 20px 24px;
+  padding: 16px 24px !important; /* Disminuye la altura del contenedor */
 }
 
 .slider-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   width: 100%;
 }
 
 .guests-indicator-bubble {
-  background: transparent;
-  text-align: center;
-  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px !important; /* Reducido espacio inferior */
 }
 
-.guests-indicator-bubble .count {
-  font-family: 'Playfair Display', serif;
-  font-size: 28px;
-  font-weight: 700;
-  color: #111;
-  display: block;
-  line-height: 1;
+.guests-indicator-bubble .count-value {
+  font-size: 26px !important; /* Tamaño compacto como en tu prototipo */
+  font-weight: 700 !important;
+  font-family: inherit !important; /* Utiliza la fuente del proyecto */
+  line-height: 1 !important;
+  color: #2b2b2b !important;
 }
 
-.guests-indicator-bubble .label {
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  color: #777;
-  font-weight: 700;
+.guests-indicator-bubble .count-label {
+  font-size: 10px !important;
+  letter-spacing: 1.5px !important;
+  font-weight: 600 !important;
+  color: #666666 !important;
+  margin-top: 1px !important;
 }
 
 .range-slider {
   width: 100%;
   accent-color: #4a4a4a;
   cursor: pointer;
-  margin: 8px 0;
+  margin: 4px 0 !important;
 }
 
 .slider-labels {
@@ -240,15 +242,21 @@
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  color: #888;
+  color: #888888;
 }
 
 .slider-note {
   font-size: 11px;
-  color: #888;
+  color: #888888;
   font-style: italic;
-  margin-top: 8px;
+  margin-top: 6px !important;
   text-align: center;
+}
+
+/* El texto aclaratorio final más pegado al slider */
+.guests-footnote {
+  margin-top: 0.5rem !important;
+  font-size: 0.8rem;
 }
 
 /* ===================================================
@@ -776,6 +784,13 @@
   line-height: 1.3;
 }
 
+/* FORZAR COMPACIDAD DEL PASO 3 */
+.form-card:has(input[type="range"]) {
+  min-height: unset !important;
+  height: auto !important;
+  padding: 16px 24px !important;
+}
+
 /* Botones de acción del resumen */
 .btn-continuar-reserva {
   background: #525252;
@@ -796,6 +811,206 @@
   background: #333;
 }
 
+/* Botón principal de cotizar al final del formulario */
+.submit-cotizacion-btn {
+  width: 100%;
+  max-width: 400px; /* Ancho máximo para que no ocupe toda la pantalla */
+  display: block;
+  margin: 2.5rem auto 1rem auto; /* Centrado */
+  padding: 1rem 2rem;
+  background-color: #2c2c2c; /* Gris oscuro elegante */
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.submit-cotizacion-btn:hover {
+  background-color: #1a1a1a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Contenedor en fila para los 3 botones */
+.summary-toggle-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 columnas de igual tamaño */
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+/* Estilo base de cada botón del resumen */
+.summary-btn {
+  background-color: #ffffff;
+  border: 1px solid #b5b5b5;
+  border-radius: 4px;
+  padding: 8px 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #4a4a4a;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Estado activo (seleccionado) */
+.summary-btn.active {
+  background-color: #595959; /* Gris prototipo */
+  color: #ffffff;
+  border-color: #595959;
+}
+
+.summary-btn:hover:not(.active) {
+  border-color: #595959;
+  background-color: #f9f9f9;
+}
+
+.summary-total-final {
+  margin-top: 10px;
+  text-align: left; /* Centrado/Alineado a la izquierda según prototipo */
+}
+
+.summary-sublabel-bold {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #888888;
+  display: block;
+}
+
+.total-amount-left {
+  font-size: 32px;
+  font-weight: 800;
+  font-family: serif;
+  color: #1a1a1a;
+  margin: 4px 0 12px 0;
+}
+
+/* --- ALINEACIÓN Y TIPOGRAFÍA DEL TOTAL ESTIMADO --- */
+.summary-total-final {
+  margin-top: 12px !important;
+  text-align: right !important; /* Lo fuerza totalmente a la derecha */
+}
+
+.summary-total-final .summary-section-title,
+.summary-total-final .summary-sublabel-bold {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  color: #888888 !important;
+  display: block !important;
+  font-family: inherit !important;
+  text-align: right !important;
+}
+
+.summary-total-final .total-amount,
+.summary-total-final h2 {
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  color: #1a1a1a !important;
+  margin: 4px 0 10px 0 !important;
+  font-family: inherit !important; /* Hereda la tipografía limpia del sitio */
+  text-align: right !important;
+}
+/* Apilado de Botones */
+.summary-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.btn-continuar-reserva {
+  width: 100%;
+  padding: 14px;
+  background-color: #555555;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.btn-whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background-color: #ffffff;
+  color: #25d366;
+  border: 1.5px solid #25d366;
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-decoration: none;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.btn-whatsapp:hover {
+  background-color: #f0fdf4;
+}
+
+.btn-download-pdf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background-color: #ffffff;
+  color: #555555;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* Tarjeta informativa final */
+.cotizacion-info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background-color: #f9f8f6;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.cotizacion-info-card .info-icon {
+  color: #554838;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cotizacion-info-card h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 2px 0;
+  color: #333333;
+}
+
+.cotizacion-info-card p {
+  font-size: 11px;
+  color: #777777;
+  margin: 0;
+  line-height: 1.3;
+}
 /* ===================================================
    12. RESPONSIVE / ADAPTACIONES A PANTALLAS PEQUEÑAS
    =================================================== */
@@ -817,4 +1032,23 @@
   .mobiliario-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.btn-cotizar-main {
+  width: 100%;
+  padding: 16px;
+  background-color: #4a4a4a; /* Gris oscuro elegante de la paleta */
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-top: 20px;
+}
+
+.btn-cotizar-main:hover {
+  background-color: #333333;
 }

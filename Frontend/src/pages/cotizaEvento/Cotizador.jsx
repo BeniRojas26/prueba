@@ -4,12 +4,11 @@ import {
   User,
   Phone,
   Calendar,
-  MapPin,
   Mail,
+  ArrowLeft,
   MessageCircle,
-  FileText,
-  ShieldAlert,
-  ArrowLeft
+  Download,
+  ShieldCheck
 } from "lucide-react";
 
 // Tarifas de transporte por ciudad (Local)
@@ -211,17 +210,14 @@ const MOBILIARIO_OPCIONES = [
 ];
 
 export default function Cotizador() {
-  const [packagesData, setPackagesData] = useState(PAQUETES);
-  const [citiesData, setCitiesData] = useState([]);
-  const [modalidadesData, setModalidadesData] = useState([]);
-  const [mobiliarioData, setMobiliarioData] = useState([]);
-  const [coctelesPaquete, setCoctelesPaquete] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const [modalidadTipo, setModalidadTipo] = useState('4_hrs');
+  // Estados de Configuración de Servicio
+  const [modalidadTipo, setModalidadTipo] = useState('4_hrs'); // 'bienvenida' | 'horas'
   const [horasSeleccionadas, setHorasSeleccionadas] = useState(4);
   const [piezasBienvenida, setPiezasBienvenida] = useState(50);
 
+  // Datos del Cliente y Evento
   const [nombre, setNombre] = useState("Juan Pérez");
   const [telefono, setTelefono] = useState("222 123 4567");
   const [email, setEmail] = useState("juan@perez.com");
@@ -230,73 +226,29 @@ export default function Cotizador() {
   const [invitados, setInvitados] = useState(55);
   const [ciudadSeleccionada, setCiudadSeleccionada] = useState("Puebla");
   const [paqueteSeleccionado, setPaqueteSeleccionado] = useState("Premium");
-  const [modalidad, setModalidad] = useState("");
-  const [horasExtra, setHorasExtra] = useState(0);
-  const [mobiliarioSeleccionado, setMobiliarioSeleccionado] = useState(null);
-  const [calidadSeleccionada, setCalidadSeleccionada] = useState('Medium');
-  const precioExperiencia = 0;
+  const [mobiliarioSeleccionado, setMobiliarioSeleccionado] = useState(MOBILIARIO_OPCIONES[0]);
 
-  useEffect(() => {
-    const cargarDatosAPI = async () => {
-      try {
-        const [resPaquetes, resCiudades, resModalidades, resMobiliario] = await Promise.all([
-          fetch("http://localhost:4000/api/paquetes"),
-          fetch("http://localhost:4000/api/ciudades"),
-          fetch("http://localhost:4000/api/modalidades"),
-          fetch("http://localhost:4000/api/mobiliario"),
-        ]);
+  // Selección de Modalidad Simplificada
+  const seleccionarModalidad = (tipo, horas = 4) => {
+    if (tipo === 'bienvenida') {
+      setModalidadTipo('bienvenida');
+    } else {
+      setModalidadTipo('horas');
+      setHorasSeleccionadas(horas);
+    }
+  };
 
-        const paquetes = await resPaquetes.json();
-        const ciudades = await resCiudades.json();
-        const modalidades = await resModalidades.json();
-        const mobiliario = await resMobiliario.json();
-
-        setPackagesData(paquetes);
-        setCitiesData(ciudades);
-        setModalidadesData(modalidades);
-        setMobiliarioData(mobiliario);
-
-        if (paquetes.length > 0) {
-          setPaqueteSeleccionado(paquetes[0].nombre);
-          fetchCoctelesPorPaquete(paquetes[0].id_paquete);
-        }
-        if (modalidades.length > 0) setModalidad(modalidades[0].nombre);
-        if (mobiliario.length > 0) setMobiliarioSeleccionado(mobiliario[0]);
-
-        setLoading(false);
-      } catch (error) {
-        console.error("Error al cargar datos:", error);
-        setLoading(false);
-      }
-    };
-
-    cargarDatosAPI();
-  }, []);
-
+  // Cálculo del subtotal base según paquete y modalidad
   const calcularSubtotal = () => {
     const pkgKey = paqueteSeleccionado ? paqueteSeleccionado.toLowerCase() : 'basic';
     const tarifas = TABLA_PRECIOS[pkgKey] || TABLA_PRECIOS.basic;
 
     if (modalidadTipo === 'bienvenida') {
-      return piezasBienvenida * tarifas.bienvenida;
+      const piezas = invitados < 50 ? 50 : invitados; // Garantiza mínimo 50 piezas
+      return piezas * tarifas.bienvenida;
     } else {
       const precioPersona = tarifas.horas[horasSeleccionadas] || tarifas.horas[4];
       return invitados * precioPersona;
-    }
-  };
-
-  const fetchCoctelesPorPaquete = async (idPaquete) => {
-    try {
-      const res = await fetch(`http://localhost:4000/api/paquetes/${idPaquete}/cocteles`);
-      if (res.ok) {
-        const data = await res.json();
-        setCoctelesPaquete(data);
-      } else {
-        setCoctelesPaquete([]);
-      }
-    } catch (err) {
-      console.error("Error cargando cócteles:", err);
-      setCoctelesPaquete([]);
     }
   };
 
@@ -304,15 +256,13 @@ export default function Cotizador() {
     return <div className="cotizador-loading">Cargando cotizador...</div>;
   }
 
-  // Cálculos de totales
+  // Cálculos dinámicos
   const subtotalBase = calcularSubtotal();
   const costoMobiliarioExtra = mobiliarioSeleccionado?.precioExtra || 0;
   
   const subtotal = subtotalBase + costoMobiliarioExtra;
   const iva = subtotal * 0.16;
   const transporteCosto = TARIFAS_TRANSPORTE[ciudadSeleccionada] || 0;
-  
-  
   const totalConTransporte = subtotal + iva + transporteCosto;
 
   const handleContinuarReserva = async () => {
@@ -419,31 +369,48 @@ export default function Cotizador() {
           </section>
 
           {/* 3. Número de invitados */}
-          <section className="form-card">
-            <h2><span className="step-num">3</span> Número de invitados</h2>
-            <div className="slider-container">
-              <div className="guests-indicator-bubble">
-                <span className="count">{invitados}</span>
-                <span className="label">INVITADOS</span>
-              </div>
-              <input
-                type="range"
-                min="20"
-                max="500"
-                value={invitados}
-                onChange={(e) => setInvitados(Number(e.target.value))}
-                className="range-slider"
-              />
-              <div className="slider-labels">
-                <span>20</span>
-                <span>125</span>
-                <span>250</span>
-                <span>375</span>
-                <span>500</span>
-              </div>
-              <p className="slider-note">¿Tu evento es para menos de 20 personas? Contáctanos para una cotización personalizada.</p>
-            </div>
-          </section>
+<section className="form-card" style={{ padding: '16px 20px', minHeight: 'auto' }}>
+  <h2><span className="step-num">3</span> Número de invitados</h2>
+  
+  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: '4px' }}>
+    
+    {/* Burbuja del número súper compacta */}
+    <div style={{ textAlign: 'center', marginBottom: '4px', lineHeight: '1' }}>
+      <span style={{ fontSize: '24px', fontWeight: '700', color: '#2b2b2b', display: 'block', lineHeight: '1' }}>
+        {invitados}
+      </span>
+      <span style={{ fontSize: '10px', fontWeight: '600', letterSpacing: '1.5px', color: '#777', display: 'block', marginTop: '2px' }}>
+        INVITADOS
+      </span>
+    </div>
+
+    {/* Slider de rango */}
+    <input
+      type="range"
+      min="20"
+      max="500"
+      value={invitados}
+      onChange={(e) => setInvitados(Number(e.target.value))}
+      className="range-slider"
+      style={{ width: '100%', margin: '4px 0', accentColor: '#4a4a4a', cursor: 'pointer' }}
+    />
+
+    {/* Etiquetas de valores */}
+    <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#888' }}>
+      <span>20</span>
+      <span>125</span>
+      <span>250</span>
+      <span>375</span>
+      <span>500</span>
+    </div>
+
+    {/* Nota al pie */}
+    <p style={{ fontSize: '11px', color: '#888', fontStyle: 'italic', marginTop: '6px', marginBottom: '0', textAlign: 'center' }}>
+      ¿Tu evento es para menos de 20 personas? Contáctanos para una cotización personalizada.
+    </p>
+
+  </div>
+</section>
 
           {/* 4. CIUDAD DEL EVENTO */}
           <div className="form-card">
@@ -477,12 +444,12 @@ export default function Cotizador() {
                   <circle cx="17" cy="19" r="2" />
                 </svg>
                 <div>
-                  {ciudadSeleccionada === "Otro" ? (
+                  {ciudadSeleccionada === 'Otro' ? (
                     <p><strong>Costo de transporte pendiente:</strong> Ponte en contacto con nosotros para cotizar la logística a tu ubicación.</p>
                   ) : TARIFAS_TRANSPORTE[ciudadSeleccionada] === 0 ? (
                     <p><strong>Transporte incluido:</strong> Tu evento está dentro de nuestra zona de cobertura sin costo adicional.</p>
                   ) : (
-                    <p><strong>Transporte considerado:</strong> +${TARIFAS_TRANSPORTE[ciudadSeleccionada].toLocaleString('es-MX')} MXN por viáticos de traslado a {ciudadSeleccionada}.</p>
+                    <p><strong>Transporte considerado:</strong> Se aplica cargo por viáticos de traslado a {ciudadSeleccionada}. </p>
                   )}
                 </div>
               </div>
@@ -522,7 +489,7 @@ export default function Cotizador() {
                   <h4>CÓCTELES INCLUIDOS EN {pkgActual.nombre.toUpperCase()} (EJEMPLOS)</h4>
                   
                   <div className="cocteles-grid">
-                    {pkgActual.cocteles.slice(0, 8).map((coctel, index) => (
+                    {pkgActual.cocteles.slice(0, 10).map((coctel, index) => (
                       <div key={coctel.id || index} className="coctel-card-item" title={coctel.nombre}>
                         <img src={coctel.imagen} alt={coctel.nombre} />
                       </div>
@@ -534,79 +501,79 @@ export default function Cotizador() {
           </div>
 
           {/* 6. MODALIDAD */}
-<section className="form-card">
-  <h2><span className="step-num">6</span> Modalidad</h2>
-  
-  <div className="modalidad-grid">
-    {/* CÓCTEL DE BIENVENIDA */}
-    <div 
-      className={`modalidad-card ${modalidad === 'bienvenida' ? 'selected' : ''}`}
-      onClick={() => setModalidad('bienvenida')}
-    >
-      <input 
-        type="radio" 
-        name="modalidad" 
-        checked={modalidad === 'bienvenida'} 
-        onChange={() => setModalidad('bienvenida')} 
-      />
-      <div className="modalidad-info">
-        <span className="modalidad-title">Cóctel de bienvenida</span>
-        <span className="modalidad-subtitle">Mínimo 50 piezas</span>
-      </div>
-    </div>
+          <section className="form-card">
+            <h2><span className="step-num">6</span> Modalidad</h2>
+            
+            <div className="modalidad-grid">
+              {/* CÓCTEL DE BIENVENIDA */}
+              <div 
+                className={`modalidad-card ${modalidadTipo === 'bienvenida' ? 'selected' : ''}`}
+                onClick={() => seleccionarModalidad('bienvenida')}
+              >
+                <input 
+                  type="radio" 
+                  name="modalidad" 
+                  checked={modalidadTipo === 'bienvenida'} 
+                  onChange={() => seleccionarModalidad('bienvenida')} 
+                />
+                <div className="modalidad-info">
+                  <span className="modalidad-title">Cóctel de bienvenida</span>
+                  <span className="modalidad-subtitle">Mínimo 50 piezas</span>
+                </div>
+              </div>
 
-    {/* COCTELERÍA 4 HRS */}
-    <div 
-      className={`modalidad-card ${modalidad === '4hrs' ? 'selected' : ''}`}
-      onClick={() => setModalidad('4hrs')}
-    >
-      <input 
-        type="radio" 
-        name="modalidad" 
-        checked={modalidad === '4hrs'} 
-        onChange={() => setModalidad('4hrs')} 
-      />
-      <div className="modalidad-info">
-        <span className="modalidad-title">Coctelería 4 hrs ilimitadas</span>
-      </div>
-    </div>
+              {/* COCTELERÍA 4 HRS */}
+              <div 
+                className={`modalidad-card ${modalidadTipo === 'horas' && horasSeleccionadas === 4 ? 'selected' : ''}`}
+                onClick={() => seleccionarModalidad('horas', 4)}
+              >
+                <input 
+                  type="radio" 
+                  name="modalidad" 
+                  checked={modalidadTipo === 'horas' && horasSeleccionadas === 4} 
+                  onChange={() => seleccionarModalidad('horas', 4)} 
+                />
+                <div className="modalidad-info">
+                  <span className="modalidad-title">Coctelería 4 hrs ilimitadas</span>
+                </div>
+              </div>
 
-    {/* COCTELERÍA 6 HRS */}
-    <div 
-      className={`modalidad-card ${modalidad === '6hrs' ? 'selected' : ''}`}
-      onClick={() => setModalidad('6hrs')}
-    >
-      <input 
-        type="radio" 
-        name="modalidad" 
-        checked={modalidad === '6hrs'} 
-        onChange={() => setModalidad('6hrs')} 
-      />
-      <div className="modalidad-info">
-        <span className="modalidad-title">Coctelería 6 hrs ilimitadas</span>
-      </div>
-    </div>
-  </div>
+              {/* COCTELERÍA 6 HRS */}
+              <div 
+                className={`modalidad-card ${modalidadTipo === 'horas' && horasSeleccionadas === 6 ? 'selected' : ''}`}
+                onClick={() => seleccionarModalidad('horas', 6)}
+              >
+                <input 
+                  type="radio" 
+                  name="modalidad" 
+                  checked={modalidadTipo === 'horas' && horasSeleccionadas === 6} 
+                  onChange={() => seleccionarModalidad('horas', 6)} 
+                />
+                <div className="modalidad-info">
+                  <span className="modalidad-title">Coctelería 6 hrs ilimitadas</span>
+                </div>
+              </div>
+            </div>
 
-  {/* SECCIÓN MÁS HORAS (SI APLICA) */}
-  {modalidad !== 'bienvenida' && (
-    <div className="mas-horas-container">
-      <h3><span>+</span> Más Horas</h3>
-      <div className="horas-pills">
-        {['3h', '5h', '7h', '8h', '9h', '10h'].map((h) => (
-          <button 
-            key={h} 
-            type="button" 
-            className={`pill-btn ${horasExtra === h ? 'active' : ''}`}
-            onClick={() => setHorasExtra(h)}
-          >
-            {h}
-          </button>
-        ))}
-      </div>
-    </div>
-  )}
-</section>
+            {/* SECCIÓN MÁS HORAS */}
+            {modalidadTipo !== 'bienvenida' && (
+              <div className="mas-horas-container">
+                <h3><span>+</span> Más Horas</h3>
+                <div className="horas-pills">
+                  {[3, 5, 7, 8, 9, 10].map((h) => (
+                    <button 
+                      key={h} 
+                      type="button" 
+                      className={`pill-btn ${horasSeleccionadas === h ? 'active' : ''}`}
+                      onClick={() => seleccionarModalidad('horas', h)}
+                    >
+                      {h}h
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
 
           {/* 7. MOBILIARIO */}
           <section className="form-card">
@@ -668,7 +635,7 @@ export default function Cotizador() {
             <div className="summary-block">
               <span className="summary-section-title">CIUDAD DEL EVENTO</span>
               <p className="summary-highlight">
-                {ciudadSeleccionada ? `${ciudadSeleccionada} (Transporte incluido)` : 'No seleccionada'}
+                {ciudadSeleccionada ? `${ciudadSeleccionada} ${transporteCosto === 0 ? '(Transporte incluido)' : `(+$${transporteCosto.toLocaleString()} MXN)`}` : 'No seleccionada'}
               </p>
             </div>
 
@@ -677,45 +644,44 @@ export default function Cotizador() {
               <span className="summary-section-title">EXPERIENCIA BARFEST</span>
               <p>• {invitados || 0} invitados</p>
 
-              {/* Selector de Calidad */}
+              {/* Selector de Calidad (Paquete) */}
               <div className="summary-selector-group">
                 <span className="summary-sublabel">Selecciona la calidad de tu experiencia</span>
                 <div className="summary-toggle-buttons">
-{['Premium', 'Medium', 'Basic'].map((c) => (
-  <button 
-    key={c}
-    className={calidadSeleccionada === c ? 'summary-btn active' : 'summary-btn'}
-    onClick={() => setCalidadSeleccionada(c)}
-  >
-    {c}
-  </button>
-  
-))}
+                  {['Premium', 'Medium', 'Basic', 'Diamante'].map((c) => (
+                    <button 
+                      key={c}
+                      className={paqueteSeleccionado === c ? 'summary-btn active' : 'summary-btn'}
+                      onClick={() => setPaqueteSeleccionado(c)}
+                    >
+                      {c}
+                    </button>
+                  ))}
                 </div>
               </div>
 
               {/* Selector de Modalidad */}
               <div className="summary-selector-group">  
-                <span className="summary-price">${(precioExperiencia || 0).toLocaleString()}</span>
+                <span className="summary-price">${subtotalBase.toLocaleString('es-MX')} MXN</span>
                 <div className="summary-toggle-buttons vertical">
                   <button
                     type="button"
-                    className={`summary-btn ${modalidad === 'bienvenida' ? 'active' : ''}`}
-                    onClick={() => setModalidad('bienvenida')}
+                    className={`summary-btn ${modalidadTipo === 'bienvenida' ? 'active' : ''}`}
+                    onClick={() => seleccionarModalidad('bienvenida')}
                   >
                     COCTEL DE BIENVENIDA
                   </button>
                   <button
                     type="button"
-                    className={`summary-btn ${modalidad === '4hrs' ? 'active' : ''}`}
-                    onClick={() => setModalidad('4hrs')}
+                    className={`summary-btn ${modalidadTipo === 'horas' && horasSeleccionadas === 4 ? 'active' : ''}`}
+                    onClick={() => seleccionarModalidad('horas', 4)}
                   >
                     COCTELERIA 4 HRS ILIMITADAS
                   </button>
                   <button
                     type="button"
-                    className={`summary-btn ${modalidad === '6hrs' ? 'active' : ''}`}
-                    onClick={() => setModalidad('6hrs')}
+                    className={`summary-btn ${modalidadTipo === 'horas' && horasSeleccionadas === 6 ? 'active' : ''}`}
+                    onClick={() => seleccionarModalidad('horas', 6)}
                   >
                     COCTELERIA 6 HRS ILIMITADAS
                   </button>
@@ -728,7 +694,7 @@ export default function Cotizador() {
               <span className="summary-section-title">MOBILIARIO</span>
               <div className="summary-flex-row">
                 <span>{mobiliarioSeleccionado?.nombre || 'Ninguno'}</span>
-                <strong>${(mobiliarioSeleccionado?.precioExtra || 0).toLocaleString()}</strong>
+                <strong>${costoMobiliarioExtra.toLocaleString('es-MX')}</strong>
               </div>
             </div>
 
@@ -738,26 +704,59 @@ export default function Cotizador() {
               <span className="subtotal-amount">${subtotal.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
             </div>
 
-            {/* IVA Y TOTAL */}
-            <div className="summary-totals-block">
-              <div className="summary-flex-row">
-                <span>IVA (16%)</span>
-                <span>${iva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
-              </div>
+            {/* IMPORTAR EN LA PARTE SUPERIOR DE Cotizador.jsx:
+   import { MessageCircle, Download, ShieldCheck } from "lucide-react";
+*/}
 
-              <div className="summary-total-final">
-                <span className="summary-section-title">TOTAL ESTIMADO</span>
-                <h2 className="total-amount">${totalConTransporte.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</h2>
-              </div>
+{/* TOTAL ESTIMADO Y BOTONES */}
+<div className="summary-totals-block">
+  <div className="summary-flex-row">
+    <span>IVA (16%)</span>
+    <span>${iva.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
+  </div>
 
-              <p className="summary-disclaimer">
-                * El precio puede variar según disponibilidad, ubicación y servicios adicionales solicitados al momento de la reserva formal.
-              </p>
-            </div>
+  <div className="summary-total-final">
+    <span className="summary-sublabel-bold">TOTAL ESTIMADO</span>
+    <h2 className="total-amount-left">${totalConTransporte.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</h2>
+  </div>
+
+  <p className="summary-disclaimer">
+    * El precio puede variar según disponibilidad, ubicación y servicios adicionales solicitados al momento de la reserva formal.
+  </p>
+
+  {/* BOTONES DE ACCIÓN */}
+  <div className="summary-actions-stack">
+    <button type="button" className="btn-continuar-reserva" onClick={handleContinuarReserva}>
+      CONTINUAR RESERVA
+    </button>
+
+    <a 
+      href={`https://wa.me/522221234567?text=Hola,%20me%20interesa%20una%20cotización%20para%20un%20evento%20de%20${invitados}%20personas.`} 
+      target="_blank" 
+      rel="noopener noreferrer" 
+      className="btn-whatsapp"
+    >
+      <MessageCircle size={18} /> CONTACTAR POR WHATSAPP
+    </a>
+
+    <button type="button" className="btn-download-pdf" onClick={() => alert("Generando PDF...")}>
+      <Download size={18} /> DESCARGAR PDF
+    </button>
+  </div>
+
+  {/* NOTA COTIZACIÓN SIN COMPROMISO */}
+  <div className="cotizacion-info-card">
+    <ShieldCheck size={20} className="info-icon" />
+    <div>
+      <h4>Cotización sin compromiso</h4>
+      <p>Este documento es informativo. No representa un cargo inmediato y tiene una validez de 15 días naturales.</p>
+    </div>
+  </div>
+</div>
 
             <button type="button" className="btn-continuar-reserva" onClick={handleContinuarReserva}>
               CONTINUAR RESERVA
-            </button>
+            </button> 
           </div>
         </div>
 
