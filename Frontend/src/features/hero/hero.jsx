@@ -87,7 +87,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   });
 
   useEffect(() => {
-    fetch("http://localhost:4000/api/landing/hero")
+    fetch("/api/landing/hero")
       .then((res) => res.json())
       .then((data) => {
         if (data) {

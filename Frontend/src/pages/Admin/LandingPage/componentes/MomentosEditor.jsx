@@ -1,37 +1,32 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "./MomentosEditor.css";
 import { Trash2, Upload, ArrowLeft } from "lucide-react";
+import api from "../../../../api/axios.js";
 
-export default function MomentosEditor({ onBack, momentosData = [], onSave }) {
-  const [items, setItems] = useState(
-    momentosData.length > 0
-      ? momentosData
-      : [
-          {
-            id: 1,
-            imagen: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=600&auto=format&fit=crop",
-            titulo: "Boda en Jardín",
-          },
-          {
-            id: 2,
-            imagen: "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=600&auto=format&fit=crop",
-            titulo: "Fiesta Privada",
-          },
-          {
-            id: 3,
-            imagen: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=600&auto=format&fit=crop",
-            titulo: "Coctelería Empresarial",
-          },
-          {
-            id: 4,
-            imagen: "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?q=80&w=600&auto=format&fit=crop",
-            titulo: "Celebración de Aniversario",
-          },
-        ]
-  );
-
+export default function MomentosEditor({ onBack, momentosData = [], onSave, apiBaseUrl = "/api" }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
   const [modalAbierto, setModalAbierto] = useState(false);
   const [nuevaImagen, setNuevaImagen] = useState("");
+
+  useEffect(() => {
+    fetchMomentos();
+  }, []);
+
+  const fetchMomentos = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`${apiBaseUrl}/landing/momentos`);
+      const data = Array.isArray(response?.data) ? response.data : [];
+      setItems(data);
+    } catch (error) {
+      console.error("Error al cargar momentos:", error);
+      setMessage("No se pudieron cargar los momentos.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Referencias para carga de archivos
   const fileInputRef = useRef(null);
@@ -55,20 +50,35 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave }) {
     );
   };
 
-  const handleDelete = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleDelete = async (id) => {
+    try {
+      await api.delete(`${apiBaseUrl}/landing/momentos/${id}`);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      setMessage("Momento eliminado.");
+    } catch (error) {
+      console.error("Error al eliminar momento:", error);
+      setMessage("No se pudo eliminar el momento.");
+    }
   };
 
-  const handleAgregarNuevo = () => {
+  const handleAgregarNuevo = async () => {
     if (!nuevaImagen) return;
-    const nuevo = {
-      id: Date.now(),
-      imagen: nuevaImagen,
-      titulo: `Momento #${items.length + 1}`,
-    };
-    setItems([...items, nuevo]);
-    setNuevaImagen("");
-    setModalAbierto(false);
+    try {
+      const response = await api.post(`${apiBaseUrl}/landing/momentos`, {
+        titulo: `Momento #${items.length + 1}`,
+        imagen: nuevaImagen,
+      });
+      const created = response?.data?.data ?? response?.data ?? null;
+      if (created) {
+        setItems((prev) => [created, ...prev]);
+      }
+      setNuevaImagen("");
+      setModalAbierto(false);
+      setMessage("Momento creado.");
+    } catch (error) {
+      console.error("Error al crear momento:", error);
+      setMessage("No se pudo crear el momento.");
+    }
   };
 
   return (
@@ -95,10 +105,16 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave }) {
         </div>
       </header>
 
+      {message && <div className="success-banner-msg">{message}</div>}
+
       {/* CONTENEDOR EN TARJETA BLANCA PARA EL GRID DE FOTOS */}
       <div className="momentos-card-wrapper">
         <div className="momentos-grid">
-          {items.map((item) => (
+          {loading ? (
+            <div className="empty-state-card">Cargando momentos...</div>
+          ) : items.length === 0 ? (
+            <div className="empty-state-card">No hay momentos registrados.</div>
+          ) : items.map((item) => (
             <div key={item.id} className="momento-item">
               <div
                 className="momento-img-preview"

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "../LandingPage/LandingPage.css";
-import Siderbar from "../../../components/Sidebar/Sidebar.jsx";
+import Siderbar from "../../../features/Sidebar/Sidebar.jsx";
 import BannerEditor from "./componentes/BannerEditor.jsx";
 import ModalidadesEditor from "./componentes/ModalidadesEditor.jsx";
 import ServiciosEditor from "./componentes/ServiciosEditor.jsx";

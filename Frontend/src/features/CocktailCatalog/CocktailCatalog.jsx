@@ -14,19 +14,33 @@ export default function CocktailCatalog() {
     const fetchData = async () => {
       try {
         const [resCat, resCocteles] = await Promise.all([
-          api.get("/categorias"),
-          api.get("/cocteles")
+          api.get("/categorias").catch(() => ({ data: [] })),
+          api.get("/cocteles").catch(() => ({ data: [] }))
         ]);
 
-        const cats = resCat.data.filter(c => !c.estado || c.estado === "Activo");
-        const coctels = resCocteles.data.filter(c => !c.estado || c.estado === "Activo");
+        const cats = Array.isArray(resCat.data)
+          ? resCat.data.filter((c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1")
+          : [];
+
+        const coctels = Array.isArray(resCocteles.data)
+          ? resCocteles.data
+              .filter((c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1")
+              .map((c) => ({
+                ...c,
+                id: c.id ?? c.id_coctel,
+                nombre: c.nombre ?? c.nombre_coctel ?? "Sin nombre",
+                descripcion: c.descripcion ?? "",
+                ingredientes: c.ingredientes ?? "",
+                categoria: c.categoria ?? c.categoria_nombre ?? "General",
+                imagen: c.imagen ?? "",
+              }))
+          : [];
 
         setCategories(cats);
         setCocktails(coctels);
 
-        // Establecer la primera categoría por defecto si existe
         if (cats.length > 0) {
-          setActiveCategory(cats[0].nombre);
+          setActiveCategory(cats[0].nombre ?? cats[0].nombre_categoria ?? "");
         }
       } catch (error) {
         console.error("Error al cargar el catálogo:", error);
@@ -97,15 +111,18 @@ export default function CocktailCatalog() {
 
       {/* Filtros de Categorías Dinámicos */}
       <div className="filters">
-        {categories.map((cat) => (
-          <button
-            key={cat.id || cat.id_categoria}
-            className={`filter-btn ${activeCategory === cat.nombre ? "active" : ""}`}
-            onClick={() => setActiveCategory(cat.nombre)}
-          >
-            {cat.nombre}
-          </button>
-        ))}
+        {categories.map((cat) => {
+          const categoryName = cat.nombre ?? cat.nombre_categoria ?? "General";
+          return (
+            <button
+              key={cat.id || cat.id_categoria || categoryName}
+              className={`filter-btn ${activeCategory === categoryName ? "active" : ""}`}
+              onClick={() => setActiveCategory(categoryName)}
+            >
+              {categoryName}
+            </button>
+          );
+        })}
       </div>
 
       {filteredCocktails.length === 0 ? (

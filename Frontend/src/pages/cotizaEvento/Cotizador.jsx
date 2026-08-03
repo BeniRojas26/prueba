@@ -1,16 +1,17 @@
-import{ useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Cotizador.css";
 import {
   User,
-  Phone,
+  Mail,
   Calendar,
   MapPin,
   MessageCircle,
   FileText,
   ShieldAlert,
+  ArrowLeft,
 } from "lucide-react";
 
-export default function Cotizador() {
+export default function Cotizador({ onBack = () => window.history.back() }) {
   // Estados para almacenar datos del backend
   const [packagesData, setPackagesData] = useState([]);
   const [citiesData, setCitiesData] = useState([]);
@@ -20,6 +21,7 @@ export default function Cotizador() {
 
   // Estado del formulario
   const [nombre, setNombre] = useState("Juan Pérez");
+  const [correo, setCorreo] = useState("");
   const [telefono, setTelefono] = useState("222 123 4567");
   const [fecha, setFecha] = useState("2025-08-15");
   const [tipoEvento, setTipoEvento] = useState("Boda");
@@ -34,32 +36,20 @@ export default function Cotizador() {
   useEffect(() => {
     const cargarDatosAPI = async () => {
       try {
-        const [resPaquetes, resCiudades, resModalidades, resMobiliario] = await Promise.all([
-          fetch("http://localhost:4000/api/paquetes"),
-          fetch("http://localhost:4000/api/ciudades"),
-          fetch("http://localhost:4000/api/modalidades"),
-          fetch("http://localhost:4000/api/mobiliario"),
-        ]);
+        const resPaquetes = await fetch(
+          "/cotizador/paquetes",
+        );
 
         const paquetes = await resPaquetes.json();
-        const ciudades = await resCiudades.json();
-        const modalidades = await resModalidades.json();
-        const mobiliario = await resMobiliario.json();
-
         setPackagesData(paquetes);
-        setCitiesData(ciudades);
-        setModalidadesData(modalidades);
-        setMobiliarioData(mobiliario);
 
-        // Seleccionar valores por defecto si existen
-        if (paquetes.length > 0) setPaqueteSeleccionado(paquetes[0]);
-        if (ciudades.length > 0) setCiudad(ciudades[0].nombre);
-        if (modalidades.length > 0) setModalidad(modalidades[0].nombre);
-        if (mobiliario.length > 0) setMobiliarioSeleccionado(mobiliario[0]);
+        if (paquetes.length > 0) {
+          setPaqueteSeleccionado(paquetes[0]);
+        }
 
         setLoading(false);
       } catch (error) {
-        console.error("Error al cargar datos del backend:", error);
+        console.error("Error al cargar paquetes:", error);
         setLoading(false);
       }
     };
@@ -67,19 +57,21 @@ export default function Cotizador() {
     cargarDatosAPI();
   }, []);
 
-  if (loading) {
-    return <div className="cotizador-page" style={{ textAlign: "center", padding: "100px" }}>Cargando cotizador...</div>;
-  }
-
   // Cálculos dinámicos
-  const precioBasePaquete = paqueteSeleccionado ? paqueteSeleccionado.precio_base : 0;
-  const precioHoraExtraUnitario = paqueteSeleccionado ? paqueteSeleccionado.precio_hora_extra : 0;
-  
+  const precioBasePaquete = paqueteSeleccionado
+    ? Number(paqueteSeleccionado.precio_base)
+    : 0;
+  const precioHoraExtraUnitario = paqueteSeleccionado
+    ? Number(paqueteSeleccionado.precio_hora_extra || 0)
+    : 0;
+
   const costoBasePaquete = precioBasePaquete * invitados;
   const costoHoraExtra = horasExtra * precioHoraExtraUnitario * invitados;
-  
-  const modalidadObj = modalidadesData.find(m => m.nombre === modalidad);
-  const costoModalidad = modalidadObj ? modalidadObj.precio_extra || 0 : 0;
+
+  const modalidadObj = modalidadesData.find((m) => m.nombre === modalidad);
+  const costoModalidad = modalidadObj
+    ? Number(modalidadObj.precio_extra || 0)
+    : 0;
 
   const subtotal = costoBasePaquete + costoHoraExtra + costoModalidad;
   const iva = subtotal * 0.16;
@@ -89,7 +81,7 @@ export default function Cotizador() {
   const transporteCosto = ciudadInfo ? Number(ciudadInfo.costo_transporte) : 0;
   const totalConTransporte = total + transporteCosto;
 
-  // Manejador para enviar la solicitud al backend conectada con createSolicitud
+  // Manejador para enviar la solicitud al backend
   const handleContinuarReserva = async () => {
     try {
       const partesNombre = nombre.trim().split(" ");
@@ -100,25 +92,27 @@ export default function Cotizador() {
         id_cliente: null,
         nombre: primerNombre,
         apellidos: apellidoPaterno,
-        correo: "cliente@barfest.com",
-        telefono: telefono,
-        id_paquete: paqueteSeleccionado ? paqueteSeleccionado.id_paquete : null,
-        cantidad_personas: invitados,
-        fecha_evento: fecha
+        correo: correo || "",
+        telefono: telefono || "",
+        id_paquete: paqueteSeleccionado ? paqueteSeleccionado.id_paquete ?? paqueteSeleccionado.id : null,
+        cantidad_personas: Number(invitados) || 0,
+        fecha_evento: fecha || null,
       };
 
-      const respuesta = await fetch("http://localhost:4000/api/solicitudes", {
+      const respuesta = await fetch("/solicitudes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(datosCotizador),
       });
 
-      const resultado = await respuesta.json();
+      const resultado = await respuesta.json().catch(() => ({}));
 
       if (respuesta.ok) {
-        alert(`¡Cotización enviada con éxito! Tu folio de solicitud es el #${resultado.id_solicitud}. Nos pondremos en contacto contigo.`);
+        alert(
+          `¡Cotización enviada con éxito! Tu folio de solicitud es el #${resultado.id_solicitud ?? "n/a"}. Nos pondremos en contacto contigo.`,
+        );
       } else {
-        alert("Error al enviar la solicitud: " + resultado.mensaje);
+        alert("Error al enviar la solicitud: " + (resultado.mensaje || "Respuesta inesperada del servidor"));
       }
     } catch (error) {
       console.error("Error de red:", error);
@@ -129,9 +123,29 @@ export default function Cotizador() {
   return (
     <div className="cotizador-page">
       <header className="cotizador-main-header">
+        <button
+          className="btn-regresar"
+          onClick={onBack}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            marginBottom: "15px",
+            background: "transparent",
+            border: "none",
+            color: "inherit",
+            cursor: "pointer",
+            fontSize: "1rem",
+          }}
+        >
+          <ArrowLeft size={20} /> Regresar
+        </button>
         <div className="brand-top">BARFEST MIXOLOGY</div>
         <h1>Cotiza tu evento</h1>
-        <p>Obtén un precio estimado al instante y personaliza tu experiencia Barfest.</p>
+        <p>
+          Obtén un precio estimado al instante y personaliza tu experiencia
+          Barfest.
+        </p>
       </header>
 
       <div className="cotizador-layout">
@@ -139,27 +153,41 @@ export default function Cotizador() {
         <div className="cotizador-form-section">
           {/* 1. Información del evento */}
           <section className="form-card">
-            <h2><span className="step-num">1</span> Información del evento</h2>
+            <h2>
+              <span className="step-num">1</span> Información del evento
+            </h2>
             <div className="inputs-grid">
               <div className="input-group">
                 <label>NOMBRE DEL CLIENTE</label>
                 <div className="input-with-icon">
                   <User size={16} />
-                  <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+                  <input
+                    type="text"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                  />
                 </div>
               </div>
               <div className="input-group">
-                <label>NÚMERO TELEFÓNICO</label>
+                <label>Correo electronico</label>
                 <div className="input-with-icon">
-                  <Phone size={16} />
-                  <input type="text" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+                  <Mail />
+                  <input
+                    type="email"
+                    value={correo}
+                    onChange={(e) => setCorreo(e.target.value)}
+                  />
                 </div>
               </div>
               <div className="input-group">
                 <label>FECHA DEL EVENTO</label>
                 <div className="input-with-icon">
                   <Calendar size={16} />
-                  <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+                  <input
+                    type="date"
+                    value={fecha}
+                    onChange={(e) => setFecha(e.target.value)}
+                  />
                 </div>
               </div>
             </div>
@@ -167,9 +195,18 @@ export default function Cotizador() {
 
           {/* 2. Tipo de evento */}
           <section className="form-card">
-            <h2><span className="step-num">2</span> Tipo de evento</h2>
+            <h2>
+              <span className="step-num">2</span> Tipo de evento
+            </h2>
             <div className="chips-row">
-              {["Boda", "Graduación", "XV Años", "Corporativo", "Fiesta Privada", "Otro"].map((tipo) => (
+              {[
+                "Boda",
+                "Graduación",
+                "XV Años",
+                "Corporativo",
+                "Fiesta Privada",
+                "Otro",
+              ].map((tipo) => (
                 <button
                   key={tipo}
                   className={`chip-btn ${tipoEvento === tipo ? "active" : ""}`}
@@ -183,9 +220,13 @@ export default function Cotizador() {
 
           {/* 3. Número de invitados */}
           <section className="form-card">
-            <h2><span className="step-num">3</span> Número de invitados</h2>
+            <h2>
+              <span className="step-num">3</span> Número de invitados
+            </h2>
             <div className="slider-container">
-              <div className="guests-indicator-bubble">{invitados} INVITADOS</div>
+              <div className="guests-indicator-bubble">
+                {invitados} INVITADOS
+              </div>
               <input
                 type="range"
                 min="20"
@@ -205,7 +246,9 @@ export default function Cotizador() {
 
           {/* 4. Ciudad del evento */}
           <section className="form-card">
-            <h2><span className="step-num">4</span> Ciudad del evento</h2>
+            <h2>
+              <span className="step-num">4</span> Ciudad del evento
+            </h2>
             <div className="cities-grid">
               {citiesData.map((c) => (
                 <button
@@ -220,14 +263,17 @@ export default function Cotizador() {
             </div>
             {transporteCosto === 0 && (
               <div className="transport-notice">
-                🚚 <strong>Transporte incluido:</strong> Tu evento está dentro de nuestra zona sin costo de transporte.
+                🚚 <strong>Transporte incluido:</strong> Tu evento está dentro
+                de nuestra zona sin costo de transporte.
               </div>
             )}
           </section>
 
           {/* 5. Selecciona tu paquete */}
           <section className="form-card">
-            <h2><span className="step-num">5</span> Selecciona tu paquete</h2>
+            <h2>
+              <span className="step-num">5</span> Selecciona tu paquete
+            </h2>
             <div className="packages-grid-selector">
               {packagesData.map((pkg, index) => (
                 <div
@@ -235,8 +281,14 @@ export default function Cotizador() {
                   className={`package-select-card ${paqueteSeleccionado?.id_paquete === pkg.id_paquete ? "selected" : ""}`}
                   onClick={() => setPaqueteSeleccionado(pkg)}
                 >
-                  {index === 2 && <span className="popular-badge-mini">MÁS POPULAR</span>}
-                  <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80" alt={pkg.nombre_paquete} className="pkg-thumb" />
+                  {index === 3 && (
+                    <span className="popular-badge-mini">MÁS POPULAR</span>
+                  )}
+                  <img
+                    src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80"
+                    alt={pkg.nombre_paquete}
+                    className="pkg-thumb"
+                  />
                   <h3>{pkg.nombre_paquete}</h3>
                   <div className="pkg-price-tag">
                     <small>DESDE</small>
@@ -251,7 +303,9 @@ export default function Cotizador() {
 
           {/* 6. Modalidad */}
           <section className="form-card">
-            <h2><span className="step-num">6</span> Modalidad</h2>
+            <h2>
+              <span className="step-num">6</span> Modalidad
+            </h2>
             <div className="chips-row">
               {modalidadesData.map((mod) => (
                 <button
@@ -267,7 +321,9 @@ export default function Cotizador() {
 
           {/* 7. Más Horas */}
           <section className="form-card">
-            <h2><span className="step-num">7</span> Más Horas</h2>
+            <h2>
+              <span className="step-num">7</span> Más Horas
+            </h2>
             <div className="chips-row">
               {[0, 1, 2, 3, 4, 5].map((hr) => (
                 <button
@@ -283,7 +339,9 @@ export default function Cotizador() {
 
           {/* 8. Mobiliario para tu evento */}
           <section className="form-card">
-            <h2><span className="step-num">8</span> Mobiliario para tu evento</h2>
+            <h2>
+              <span className="step-num">8</span> Mobiliario para tu evento
+            </h2>
             <div className="mobiliario-grid">
               {mobiliarioData.map((mob) => (
                 <div
@@ -291,7 +349,13 @@ export default function Cotizador() {
                   className={`mobiliario-card ${mobiliarioSeleccionado?.id_mobiliario === mob.id_mobiliario ? "selected" : ""}`}
                   onClick={() => setMobiliarioSeleccionado(mob)}
                 >
-                  <img src={mob.imagen || "https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=400&q=80"} alt={mob.nombre} />
+                  <img
+                    src={
+                      mob.imagen ||
+                      "https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=400&q=80"
+                    }
+                    alt={mob.nombre}
+                  />
                   <div className="mob-info">
                     <h4>{mob.nombre}</h4>
                     <p>{mob.descripcion}</p>
@@ -308,24 +372,46 @@ export default function Cotizador() {
             <h3>Resumen de tu cotización</h3>
 
             <div className="summary-block">
-              <span className="summary-section-title">INFORMACIÓN DEL EVENTO</span>
-              <p><strong>Cliente:</strong> {nombre}</p>
-              <p><strong>Tel:</strong> {telefono}</p>
-              <p><strong>Fecha:</strong> {fecha}</p>
-              <p><strong>Tipo de Evento:</strong> {tipoEvento}</p>
+              <span className="summary-section-title">
+                INFORMACIÓN DEL EVENTO
+              </span>
+              <p>
+                <strong>Cliente:</strong> {nombre}
+              </p>
+              <p>
+                <strong>Tel:</strong> {telefono}
+              </p>
+              <p>
+                <strong>Fecha:</strong> {fecha}
+              </p>
+              <p>
+                <strong>Tipo de Evento:</strong> {tipoEvento}
+              </p>
             </div>
 
             <div className="summary-block">
               <span className="summary-section-title">CIUDAD DEL EVENTO</span>
-              <p>{ciudad} {transporteCosto === 0 ? "(Transporte Incluido)" : `(Envío: $${transporteCosto})`}</p>
+              <p>
+                {ciudad}{" "}
+                {transporteCosto === 0
+                  ? "(Transporte Incluido)"
+                  : `(Envío: $${transporteCosto})`}
+              </p>
             </div>
 
             <div className="summary-block">
               <span className="summary-section-title">EXPERIENCIA BARFEST</span>
               <p>• {invitados} invitados</p>
-              <p>• Paquete: <strong>{paqueteSeleccionado?.nombre_paquete}</strong></p>
-              <p>• Modalidad: <strong>{modalidad}</strong></p>
-              <p>• Mobiliario: <strong>{mobiliarioSeleccionado?.nombre}</strong></p>
+              <p>
+                • Paquete:{" "}
+                <strong>{paqueteSeleccionado?.nombre_paquete}</strong>
+              </p>
+              <p>
+                • Modalidad: <strong>{modalidad}</strong>
+              </p>
+              <p>
+                • Mobiliario: <strong>{mobiliarioSeleccionado?.nombre}</strong>
+              </p>
             </div>
 
             <div className="summary-divider"></div>
@@ -344,12 +430,16 @@ export default function Cotizador() {
 
             <div className="subtotal-box">
               <span>SUBTOTAL</span>
-              <span className="subtotal-amount">${subtotal.toLocaleString()} MXN</span>
+              <span className="subtotal-amount">
+                ${subtotal.toLocaleString()} MXN
+              </span>
             </div>
 
             <div className="summary-line tax-line">
               <span>IVA (16%)</span>
-              <span>${iva.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+              <span>
+                ${iva.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+              </span>
             </div>
 
             {transporteCosto > 0 && (
@@ -362,14 +452,21 @@ export default function Cotizador() {
             <div className="total-box">
               <span>TOTAL (ESTIMADO)</span>
               <span className="total-amount">
-                ${(totalConTransporte).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                $
+                {totalConTransporte.toLocaleString(undefined, {
+                  maximumFractionDigits: 2,
+                })}
               </span>
             </div>
             <p className="total-disclaimer">
-              *El precio final está sujeto a disponibilidad, ubicación y servicios adicionales cotizados al momento de la reserva final.
+              *El precio final está sujeto a disponibilidad, ubicación y
+              servicios adicionales cotizados al momento de la reserva final.
             </p>
 
-            <button className="btn-continuar-reserva" onClick={handleContinuarReserva}>
+            <button
+              className="btn-continuar-reserva"
+              onClick={handleContinuarReserva}
+            >
               CONTINUAR RESERVA
             </button>
 
@@ -383,7 +480,10 @@ export default function Cotizador() {
 
             <div className="security-notice">
               <ShieldAlert size={16} />
-              <span>Cotización sin compromiso. Validez de 15 días sujetos a disponibilidad.</span>
+              <span>
+                Cotización sin compromiso. Validez de 15 días sujetos a
+                disponibilidad.
+              </span>
             </div>
           </div>
         </div>

@@ -75,14 +75,16 @@ export default function BannerEditor({ onBack }) {
         formData.append("bg_image_url", bannerData.bg_image_url || "");
       }
 
-      const response = await api.put("/api/landing/hero", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await api.put("/api/landing/hero", formData);
 
-      if (response.data && response.data.data) {
-        setBannerData(response.data.data);
+      const payload = response?.data?.data ?? response?.data ?? null;
+      if (payload) {
+        setBannerData((prev) => ({
+          ...prev,
+          ...payload,
+          highlights: payload.highlights ?? prev.highlights ?? [],
+          stats: payload.stats ?? prev.stats ?? [],
+        }));
       }
 
       setMessage("¡Cambios guardados exitosamente!");
@@ -96,7 +98,8 @@ export default function BannerEditor({ onBack }) {
       }, 1000);
     } catch (error) {
       console.error("Error al guardar:", error);
-      setMessage("Hubo un error al guardar los cambios.");
+      const backendMessage = error?.response?.data?.message || error?.response?.data?.mensaje;
+      setMessage(backendMessage || "Hubo un error al guardar los cambios.");
     } finally {
       setLoading(false);
     }

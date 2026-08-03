@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./FurnitureAndIncludes.css";
 
 // Datos de la sección "Qué incluye nuestro servicio"
@@ -115,17 +115,49 @@ const ChevronRightIcon = () => (
 );
 
 export default function FurnitureAndIncludes({ onSeeMore }) {
-  const [currentIndex, setCurrentIndex] = useState(1); // Muestra el segundo elemento (centro) de inicio
+  const [currentIndex, setCurrentIndex] = useState(1);
+  const [includesData, setIncludesData] = useState([]);
+  const [furnitureData, setFurnitureData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLandingContent = async () => {
+      try {
+        const [serviciosRes, mobiliarioRes] = await Promise.all([
+          fetch("/api/landing/servicios"),
+          fetch("/api/landing/mobiliario"),
+        ]);
+        const servicios = Array.isArray(await serviciosRes.json()) ? await serviciosRes.json() : [];
+        const mobiliario = Array.isArray(await mobiliarioRes.json()) ? await mobiliarioRes.json() : [];
+
+        setIncludesData(servicios.map((item) => ({ id: item.id, title: item.title || item.titulo, image: item.image_url || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300" })));
+        setFurnitureData(mobiliario.map((item) => ({
+          id: item.id,
+          name: item.titulo || item.nombre,
+          tag: item.disponibilidad || "SUJETO A DISPONIBILIDAD",
+          description: item.descripcion || "Experiencia de coctelería premium para tu evento.",
+          capacity: item.idealPara || "Ideal para eventos especiales",
+          image: item.imagen || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
+        })));
+      } catch (error) {
+        console.error("Error cargando contenido público de landing:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLandingContent();
+  }, []);
 
   const handlePrev = () => {
     setCurrentIndex((prev) =>
-      prev === 0 ? FURNITURE_DATA.length - 1 : prev - 1,
+      prev === 0 ? furnitureData.length - 1 : prev - 1,
     );
   };
 
   const handleNext = () => {
     setCurrentIndex((prev) =>
-      prev === FURNITURE_DATA.length - 1 ? 0 : prev + 1,
+      prev === furnitureData.length - 1 ? 0 : prev + 1,
     );
   };
 
@@ -142,16 +174,31 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
           </header>
 
           <div className="includes-grid">
-            {INCLUDES_DATA.map((item) => (
-              <div className="include-card" key={item.id}>
-                <div className="include-image-wrapper">
-                  <img src={item.image} alt={item.title} />
+            {loading ? (
+              <div className="empty-state-card">Cargando servicios...</div>
+            ) : includesData.length === 0 ? (
+              INCLUDES_DATA.map((item) => (
+                <div className="include-card" key={item.id}>
+                  <div className="include-image-wrapper">
+                    <img src={item.image} alt={item.title} />
+                  </div>
+                  <div className="include-info">
+                    <h3>{item.title}</h3>
+                  </div>
                 </div>
-                <div className="include-info">
-                  <h3>{item.title}</h3>
+              ))
+            ) : (
+              includesData.map((item) => (
+                <div className="include-card" key={item.id}>
+                  <div className="include-image-wrapper">
+                    <img src={item.image} alt={item.title} />
+                  </div>
+                  <div className="include-info">
+                    <h3>{item.title}</h3>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -171,7 +218,6 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             </div>
           </header>
 
-          {/* Carrusel */}
           <div className="carousel-wrapper">
             <button
               className="nav-arrow left"
@@ -182,7 +228,7 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             </button>
 
             <div className="carousel-cards-container">
-              {FURNITURE_DATA.map((item, index) => {
+              {(loading ? FURNITURE_DATA : furnitureData).map((item, index) => {
                 let positionClass = "side-card";
                 if (index === currentIndex) {
                   positionClass = "active-card";
@@ -221,9 +267,8 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             </button>
           </div>
 
-          {/* Indicadores / Puntos */}
           <div className="carousel-dots">
-            {FURNITURE_DATA.map((_, idx) => (
+            {(loading ? FURNITURE_DATA : furnitureData).map((_, idx) => (
               <button
                 key={idx}
                 className={`dot ${idx === currentIndex ? "active" : ""}`}
@@ -233,7 +278,6 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             ))}
           </div>
 
-          {/* Botón Ver Más */}
           <div className="furniture-action">
             <button className="btn-see-more" onClick={onSeeMore}>
               VER MÁS <span>→</span>

@@ -1,8 +1,21 @@
 import db from "../../config/database.js";
 
+const ensureLandingMobiliarioTable = async () => {
+    await db.query(`
+        CREATE TABLE IF NOT EXISTS landing_mobiliario (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            titulo VARCHAR(255) NOT NULL,
+            descripcion TEXT,
+            imagen VARCHAR(500),
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
+};
+
 // GET /api/landing/mobiliario
 export const getMobiliario = async (req, res) => {
     try {
+        await ensureLandingMobiliarioTable();
         const [rows] = await db.query("SELECT * FROM landing_mobiliario ORDER BY id DESC");
         res.status(200).json(rows);
     } catch (error) {
@@ -14,11 +27,12 @@ export const getMobiliario = async (req, res) => {
 // POST /api/landing/mobiliario
 export const createMobiliario = async (req, res) => {
     const { titulo, descripcion } = req.body;
-    
-    // Si se sube archivo por multer, se usa esa ruta; de lo contrario, una imagen por defecto
-    const imagen = req.file ? `/uploads/${req.file.filename}` : "https://via.placeholder.com/150";
 
     try {
+        await ensureLandingMobiliarioTable();
+
+        const imagen = req.file ? `/uploads/${req.file.filename}` : "https://via.placeholder.com/150";
+
         const [result] = await db.query(
             `INSERT INTO landing_mobiliario (titulo, descripcion, imagen) VALUES (?, ?, ?)`,
             [titulo, descripcion, imagen]
@@ -40,9 +54,10 @@ export const createMobiliario = async (req, res) => {
 export const updateMobiliario = async (req, res) => {
     const { id } = req.params;
     const { titulo, descripcion } = req.body;
-    
+
     try {
-        // Consultar la imagen actual por si no se envía una nueva archivo
+        await ensureLandingMobiliarioTable();
+
         const [existing] = await db.query("SELECT imagen FROM landing_mobiliario WHERE id = ?", [id]);
         if (existing.length === 0) {
             return res.status(404).json({ message: "Elemento de mobiliario no encontrado" });
@@ -76,6 +91,7 @@ export const deleteMobiliario = async (req, res) => {
     const { id } = req.params;
 
     try {
+        await ensureLandingMobiliarioTable();
         const [result] = await db.query("DELETE FROM landing_mobiliario WHERE id = ?", [id]);
 
         if (result.affectedRows === 0) {

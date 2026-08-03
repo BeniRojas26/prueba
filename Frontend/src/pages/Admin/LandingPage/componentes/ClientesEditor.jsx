@@ -1,34 +1,30 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import "./ClientesEditor.css";
 import { Trash2, Upload, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import api from "../../../../api/axios.js";
 
-export default function ClientesDestacadosEditor({ onBack, clientesData = [], onSave }) {
-  const [items, setItems] = useState(
-    clientesData.length > 0
-      ? clientesData
-      : [
-          {
-            id: 1,
-            titulo: "BMW",
-            imagen: "https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=600&auto=format&fit=crop",
-          },
-          {
-            id: 2,
-            titulo: "DOLCE & GABBANA",
-            imagen: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=600&auto=format&fit=crop",
-          },
-          {
-            id: 3,
-            titulo: "MONT BLANC",
-            imagen: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=600&auto=format&fit=crop",
-          },
-          {
-            id: 4,
-            titulo: "TOYOTA",
-            imagen: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=600&auto=format&fit=crop",
-          },
-        ]
-  );
+export default function ClientesDestacadosEditor({ onBack, clientesData = [], onSave, apiBaseUrl = "/api" }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetchClientes();
+  }, []);
+
+  const fetchClientes = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`${apiBaseUrl}/landing/clientes`);
+      const data = Array.isArray(response?.data) ? response.data : [];
+      setItems(data);
+    } catch (error) {
+      console.error("Error al cargar clientes:", error);
+      setMessage("No se pudieron cargar los clientes.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [nuevoCliente, setNuevoCliente] = useState({
@@ -64,22 +60,35 @@ export default function ClientesDestacadosEditor({ onBack, clientesData = [], on
     );
   };
 
-  const handleDelete = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleDelete = async (id) => {
+    try {
+      await api.delete(`${apiBaseUrl}/landing/clientes/${id}`);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      setMessage("Cliente eliminado.");
+    } catch (error) {
+      console.error("Error al eliminar cliente:", error);
+      setMessage("No se pudo eliminar el cliente.");
+    }
   };
 
-  const handleAgregarNuevo = () => {
+  const handleAgregarNuevo = async () => {
     if (!nuevoCliente.titulo) return;
-    const nuevo = {
-      id: Date.now(),
-      titulo: nuevoCliente.titulo.toUpperCase(),
-      imagen:
-        nuevoCliente.imagen ||
-        "https://images.unsplash.com/photo-1555215695-3004980ad54e?q=80&w=600&auto=format&fit=crop",
-    };
-    setItems([...items, nuevo]);
-    setNuevoCliente({ titulo: "", imagen: "" });
-    setModalAbierto(false);
+    try {
+      const response = await api.post(`${apiBaseUrl}/landing/clientes`, {
+        titulo: nuevoCliente.titulo.toUpperCase(),
+        imagen: nuevoCliente.imagen,
+      });
+      const created = response?.data?.data ?? response?.data ?? null;
+      if (created) {
+        setItems((prev) => [created, ...prev]);
+      }
+      setNuevoCliente({ titulo: "", imagen: "" });
+      setModalAbierto(false);
+      setMessage("Cliente creado.");
+    } catch (error) {
+      console.error("Error al crear cliente:", error);
+      setMessage("No se pudo guardar el cliente.");
+    }
   };
 
   return (
@@ -106,6 +115,8 @@ export default function ClientesDestacadosEditor({ onBack, clientesData = [], on
         </div>
       </header>
 
+      {message && <div className="success-banner-msg">{message}</div>}
+
       {/* CONTENEDOR TIPO TABLA / LISTA */}
       <div className="clientes-card-wrapper">
         <div className="clientes-table-header">
@@ -115,7 +126,11 @@ export default function ClientesDestacadosEditor({ onBack, clientesData = [], on
         </div>
 
         <div className="clientes-list">
-          {items.map((item) => (
+          {loading ? (
+            <div className="empty-state-card">Cargando clientes...</div>
+          ) : items.length === 0 ? (
+            <div className="empty-state-card">No hay clientes registrados.</div>
+          ) : items.map((item) => (
             <div key={item.id} className="cliente-row">
               {/* IMAGEN DEL CLIENTE */}
               <div className="col-img">

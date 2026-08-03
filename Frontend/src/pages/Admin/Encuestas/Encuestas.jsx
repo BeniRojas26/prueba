@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Encuestas.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
 
 // Componentes de iconos SVG
@@ -44,8 +44,9 @@ export default function Encuestas() {
   // Cargar encuestas desde el backend
   const obtenerEncuestas = async () => {
     try {
-      const response = await api.get("/encuestas");
-      setEncuestas(response.data);
+      const response = await api.get("/api/encuestas");
+      const data = Array.isArray(response.data) ? response.data : [];
+      setEncuestas(data);
     } catch (error) {
       console.error("Error al cargar encuestas:", error);
     } finally {

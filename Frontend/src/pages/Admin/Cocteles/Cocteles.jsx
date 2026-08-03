@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Cocteles.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
 import { 
   Wine, 
@@ -55,8 +55,15 @@ export default function Cocteles() {
         api.get("/cocteles"),
         api.get("/categorias")
       ]);
-      setCocteles(resCocteles.data);
-      setCategorias(resCategorias.data);
+
+      const normalizeList = (data) => {
+        if (Array.isArray(data)) return data;
+        if (Array.isArray(data?.data)) return data.data;
+        return [];
+      };
+
+      setCocteles(normalizeList(resCocteles.data));
+      setCategorias(normalizeList(resCategorias.data));
     } catch (error) {
       console.error("Error al cargar datos:", error);
     }

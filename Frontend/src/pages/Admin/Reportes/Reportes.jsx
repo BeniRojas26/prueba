@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Reportes.css";
-import Sidebar from "../../../components/Sidebar/Sidebar";
+import Sidebar from "../../../features/Sidebar/Sidebar";
 
 // Componentes de iconos SVG limpios
 const UsersIcon = () => (

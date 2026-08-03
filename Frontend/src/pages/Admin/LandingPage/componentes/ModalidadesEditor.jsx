@@ -1,36 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./ModalidadesEditor.css";
-import { ArrowLeft, Plus, Pencil, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Upload, X, Sparkles } from "lucide-react";
+import api from "../../../../api/axios.js";
 
-export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
-  const [modalidades, setModalidades] = useState(
-    modalidadesData || [
-      {
-        id: 1,
-        titulo: "Cóctel de bienvenida",
-        descripcion: "Sorprende a tus invitados desde su llegada con un exclusivo cóctel de bienvenida elaborado por nuestros bartenders.",
-        imagen: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400"
-      },
-      {
-        id: 2,
-        titulo: "Coctelería 4 hrs ilimitadas",
-        descripcion: "Disfruta de cuatro horas de servicio continuo con una amplia variedad de cócteles preparados al momento.",
-        imagen: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"
-      },
-      {
-        id: 3,
-        titulo: "Coctelería 6 hrs ilimitadas",
-        descripcion: "Mantén el ambiente de tu evento con 6 horas de servicio de coctelería ilimitada y una amplia selección de deliciosos cócteles.",
-        imagen: "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&q=80&w=400"
-      },
-      {
-        id: 4,
-        titulo: "Puedes personalizar tu servicio",
-        descripcion: "Diseñamos un servicio personalizado para que tu evento sea exactamente como lo imaginas, combinando calidad, atención y detalles únicos para sorprender a tus invitados.",
-        imagen: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=400"
-      }
-    ]
-  );
+export default function ModalidadesEditor({ onBack, apiBaseUrl = "/api", onSave }) {
+  const [modalidades, setModalidades] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetchModalidades();
+  }, []);
+
+  const fetchModalidades = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`${apiBaseUrl}/landing/mobiliario`);
+      const data = Array.isArray(response?.data) ? response.data : [];
+      setModalidades(data);
+    } catch (error) {
+      console.error("Error al cargar modalidades:", error);
+      setMessage("No se pudieron cargar las modalidades.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -52,27 +46,52 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
     setIsModalOpen(true);
   };
 
-  const handleDelete = (id) => {
-    setModalidades(modalidades.filter((item) => item.id !== id));
+  const handleDelete = async (id) => {
+    try {
+      await api.delete(`${apiBaseUrl}/landing/mobiliario/${id}`);
+      setModalidades((prev) => prev.filter((item) => item.id !== id));
+      setMessage("Modalidad eliminada.");
+    } catch (error) {
+      console.error("Error al eliminar modalidad:", error);
+      setMessage("No se pudo eliminar la modalidad.");
+    }
   };
 
-  const handleSaveModalidad = (e) => {
+  const handleSaveModalidad = async (e) => {
     e.preventDefault();
     if (!currentModalidad.titulo.trim()) return;
 
-    if (editingId !== null) {
-      setModalidades(
-        modalidades.map((item) => (item.id === editingId ? { ...item, ...currentModalidad } : item))
-      );
-    } else {
-      const nueva = {
-        id: Date.now(),
-        ...currentModalidad,
-        imagen: currentModalidad.imagen || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"
-      };
-      setModalidades([...modalidades, nueva]);
+    try {
+      setLoading(true);
+      if (editingId !== null) {
+        const response = await api.put(`${apiBaseUrl}/landing/mobiliario/${editingId}`, {
+          titulo: currentModalidad.titulo,
+          descripcion: currentModalidad.descripcion,
+        });
+        const updated = response?.data?.data ?? response?.data ?? null;
+        if (updated) {
+          setModalidades((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+        }
+        setMessage("Modalidad actualizada.");
+      } else {
+        const response = await api.post(`${apiBaseUrl}/landing/mobiliario`, {
+          titulo: currentModalidad.titulo,
+          descripcion: currentModalidad.descripcion,
+        });
+        const created = response?.data?.data ?? response?.data ?? null;
+        if (created) {
+          setModalidades((prev) => [created, ...prev]);
+        }
+        setMessage("Modalidad creada.");
+      }
+      setIsModalOpen(false);
+      if (onSave) onSave(modalidades);
+    } catch (error) {
+      console.error("Error al guardar modalidad:", error);
+      setMessage("No se pudo guardar la modalidad.");
+    } finally {
+      setLoading(false);
     }
-    setIsModalOpen(false);
   };
 
   const handleImageMockUpload = (e) => {
@@ -85,7 +104,6 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
 
   return (
     <div className="modalidades-editor-container">
-      {/* HEADER PRINCIPAL */}
       <header className="editor-header">
         <div className="header-left">
           <button className="btn-back" onClick={onBack}>
@@ -93,7 +111,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
           </button>
           <div>
             <h1>Modalidades de Coctelería</h1>
-            <p className="subtitle">Administra las modalidades que ofrece tu coctelería.</p>
+            <p className="subtitle">Administra las experiencias que aparecen en la landing page.</p>
           </div>
         </div>
 
@@ -107,31 +125,25 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
         </div>
       </header>
 
-      {/* TABLA DE MODALIDADES */}
+      {message && <div className="success-banner-msg">{message}</div>}
+
       <div className="modalidades-table-card">
-        <table className="modalidades-table">
-          <thead>
-            <tr>
-              <th>Imagen</th>
-              <th>Título</th>
-              <th>Descripción</th>
-              <th className="text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
+        {loading ? (
+          <div className="empty-state-card">Cargando modalidades...</div>
+        ) : modalidades.length === 0 ? (
+          <div className="empty-state-card">No hay modalidades registradas.</div>
+        ) : (
+          <div className="modalidades-grid">
             {modalidades.map((mod) => (
-              <tr key={mod.id}>
-                <td className="col-img">
-                  <img src={mod.imagen} alt={mod.titulo} className="table-img-preview" />
-                </td>
-                <td className="col-title">
-                  <strong>{mod.titulo}</strong>
-                </td>
-                <td className="col-desc">
+              <div key={mod.id} className="modalidad-card">
+                <img src={mod.imagen || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"} alt={mod.titulo} className="modalidad-image" />
+                <div className="modalidad-body">
+                  <div className="modalidad-badge">
+                    <Sparkles size={14} /> Servicio premium
+                  </div>
+                  <h3>{mod.titulo}</h3>
                   <p>{mod.descripcion}</p>
-                </td>
-                <td className="col-actions">
-                  <div className="actions-wrapper">
+                  <div className="modalidad-actions">
                     <button className="btn-icon" onClick={() => handleOpenEdit(mod)} title="Editar">
                       <Pencil size={18} />
                     </button>
@@ -139,11 +151,11 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave }) {
                       <Trash2 size={18} />
                     </button>
                   </div>
-                </td>
-              </tr>
+                </div>
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+        )}
 
         <div className="table-footer-action">
           <button className="btn-add-modalidad" onClick={handleOpenAdd}>

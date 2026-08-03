@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./ServiciosEditor.css";
 import { ArrowLeft, Trash2, Edit2, Upload, X, Eye } from "lucide-react";
+import api from "../../../../api/axios.js";
 
 // Modal emergente para agregar / editar servicio
 const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioActual }) => {
@@ -106,22 +107,32 @@ export default function ServiciosEditor({
   setServicios: setServiciosProp,
   onSaveAll,
   onBack,
+  apiBaseUrl = "/api",
 }) {
-  const [localServicios, setLocalServicios] = useState([
-    {
-      id: 1,
-      title: "Bartenders profesionales",
-      image_url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
-    },
-    {
-      id: 2,
-      title: "Barras móviles iluminadas",
-      image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300",
-    },
-  ]);
+  const [localServicios, setLocalServicios] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
   const servicios = serviciosProp || localServicios;
   const setServicios = setServiciosProp || setLocalServicios;
+
+  useEffect(() => {
+    fetchServicios();
+  }, []);
+
+  const fetchServicios = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`${apiBaseUrl}/landing/servicios`);
+      const data = Array.isArray(response?.data) ? response.data : [];
+      setServicios(data);
+    } catch (error) {
+      console.error("Error al cargar servicios:", error);
+      setMessage("No se pudieron cargar los servicios.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [servicioActual, setServicioActual] = useState({ title: "", image_url: "" });
@@ -141,23 +152,45 @@ export default function ServiciosEditor({
     setServicioActual({ title: "", image_url: "" });
   };
 
-  const handleSaveServicio = () => {
-    if (servicioActual.id) {
-      setServicios(
-        servicios.map((s) => (s.id === servicioActual.id ? servicioActual : s))
-      );
-    } else {
-      const nuevoServicio = {
-        ...servicioActual,
-        id: Date.now(),
-      };
-      setServicios([...servicios, nuevoServicio]);
+  const handleSaveServicio = async () => {
+    try {
+      if (servicioActual.id) {
+        const response = await api.put(`${apiBaseUrl}/landing/servicios/${servicioActual.id}`, {
+          title: servicioActual.title,
+          image_url: servicioActual.image_url,
+        });
+        const updated = response?.data?.data ?? response?.data ?? null;
+        if (updated) {
+          setServicios((prev) => prev.map((s) => (s.id === servicioActual.id ? updated : s)));
+        }
+        setMessage("Servicio actualizado.");
+      } else {
+        const response = await api.post(`${apiBaseUrl}/landing/servicios`, {
+          title: servicioActual.title,
+          image_url: servicioActual.image_url,
+        });
+        const created = response?.data?.data ?? response?.data ?? null;
+        if (created) {
+          setServicios((prev) => [created, ...prev]);
+        }
+        setMessage("Servicio creado.");
+      }
+      handleCloseModal();
+    } catch (error) {
+      console.error("Error al guardar servicio:", error);
+      setMessage("No se pudo guardar el servicio.");
     }
-    handleCloseModal();
   };
 
-  const handleDeleteServicio = (id) => {
-    setServicios(servicios.filter((s) => s.id !== id));
+  const handleDeleteServicio = async (id) => {
+    try {
+      await api.delete(`${apiBaseUrl}/landing/servicios/${id}`);
+      setServicios((prev) => prev.filter((s) => s.id !== id));
+      setMessage("Servicio eliminado.");
+    } catch (error) {
+      console.error("Error al eliminar servicio:", error);
+      setMessage("No se pudo eliminar el servicio.");
+    }
   };
 
   return (
@@ -186,6 +219,8 @@ export default function ServiciosEditor({
         </div>
       </div>
 
+      {message && <div className="success-banner-msg">{message}</div>}
+
       {/* CARD / TABLA SIN COLUMNA DE DESCRIPCIÓN */}
       <div className="servicios-card-table">
         <div className="table-header-grid">
@@ -195,10 +230,14 @@ export default function ServiciosEditor({
         </div>
 
         <div className="table-body">
-          {servicios.map((item) => (
+          {loading ? (
+            <div className="empty-state-card">Cargando servicios...</div>
+          ) : servicios.length === 0 ? (
+            <div className="empty-state-card">No hay servicios registrados.</div>
+          ) : servicios.map((item) => (
             <div key={item.id} className="table-row-grid">
               <div className="col-image">
-                <img src={item.image_url} alt={item.title} />
+                <img src={item.image_url || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300"} alt={item.title} />
               </div>
               <div className="col-titulo">
                 <h4>{item.title}</h4>

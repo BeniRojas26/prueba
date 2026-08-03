@@ -32,7 +32,7 @@ function Login() {
   const iniciarSesion = async (e) => {
     e.preventDefault();
     try {
-      const respuesta = await fetch("http://localhost:4000/auth/login", {
+      const respuesta = await fetch("/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

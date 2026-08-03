@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./ClientsAndFooter.css";
 
 // 1. Datos de Clientes Destacados
@@ -88,6 +88,32 @@ const ChevronRightIcon = () => (
 export default function ClientsAndFooter() {
   const [clientIndex, setClientIndex] = useState(2);
   const [galleryIndex, setGalleryIndex] = useState(2);
+  const [clientsData, setClientsData] = useState([]);
+  const [galleryData, setGalleryData] = useState([]);
+  const [contactInfo, setContactInfo] = useState({});
+
+  useEffect(() => {
+    const fetchLandingData = async () => {
+      try {
+        const [clientesRes, momentosRes, contactoRes] = await Promise.all([
+          fetch("/api/landing/clientes"),
+          fetch("/api/landing/momentos"),
+          fetch("/api/landing/contact"),
+        ]);
+        const clientes = Array.isArray(await clientesRes.json()) ? await clientesRes.json() : [];
+        const momentos = Array.isArray(await momentosRes.json()) ? await momentosRes.json() : [];
+        const contacto = await contactoRes.json();
+
+        setClientsData(clientes.map((item) => ({ id: item.id, name: item.titulo, image: item.imagen || "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=300" })));
+        setGalleryData(momentos.map((item) => ({ id: item.id, image: item.imagen || "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600" })));
+        setContactInfo(contacto || {});
+      } catch (error) {
+        console.error("Error cargando contenido del footer:", error);
+      }
+    };
+
+    fetchLandingData();
+  }, []);
 
   return (
     <div className="bottom-sections-wrapper">
@@ -112,7 +138,7 @@ export default function ClientsAndFooter() {
             </button>
 
             <div className="coverflow-track">
-              {CLIENTS_DATA.map((item, idx) => {
+              {(clientsData.length === 0 ? CLIENTS_DATA : clientsData).map((item, idx) => {
                 const isCenter = idx === clientIndex;
                 return (
                   <article
@@ -166,7 +192,7 @@ export default function ClientsAndFooter() {
             </button>
 
             <div className="coverflow-track">
-              {GALLERY_DATA.map((item, idx) => {
+              {(galleryData.length === 0 ? GALLERY_DATA : galleryData).map((item, idx) => {
                 const isCenter = idx === galleryIndex;
                 return (
                   <div
@@ -192,7 +218,7 @@ export default function ClientsAndFooter() {
           </div>
 
           <div className="carousel-dots">
-            {GALLERY_DATA.map((_, idx) => (
+            {(galleryData.length === 0 ? GALLERY_DATA : galleryData).map((_, idx) => (
               <span
                 key={idx}
                 className={`dot ${idx === galleryIndex ? "active" : ""}`}

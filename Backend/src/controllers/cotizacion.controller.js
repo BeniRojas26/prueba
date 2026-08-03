@@ -1,0 +1,111 @@
+import conexion from "../config/database.js";
+
+export const generarCotizacion = async (req, res) => {
+    try {
+
+        const { id } = req.params;
+
+
+        // Buscar solicitud
+        const sqlSolicitud = `
+            SELECT *
+            FROM solicitudes
+            WHERE id_solicitud = ?
+        `;
+
+
+        const [resultado] = await conexion.query(sqlSolicitud, [id]);
+
+
+        if (resultado.length === 0) {
+            return res.status(404).json({
+                mensaje: "Solicitud no encontrada"
+            });
+        }
+
+
+        const solicitud = resultado[0];
+
+
+        // Validar que la solicitud esté aprobada
+        if (solicitud.estado !== "Aprobada") {
+            return res.status(400).json({
+                mensaje: "La solicitud aún no ha sido aprobada"
+            });
+        }
+
+
+        // Verificar si ya existe una cotización
+        const [cotizacionExiste] = await conexion.query(
+            `
+            SELECT *
+            FROM cotizaciones
+            WHERE id_solicitud = ?
+            `,
+            [id]
+        );
+
+
+        if (cotizacionExiste.length > 0) {
+            return res.status(400).json({
+                mensaje: "Esta solicitud ya tiene una cotización"
+            });
+        }
+
+
+        // Valores iniciales de cotización
+        // Después los conectaremos con los cálculos del cotizador
+        const subtotal = 0;
+        const iva = 0;
+        const costo_transporte = 0;
+        const total = 0;
+
+
+        // Crear cotización
+        const sqlCotizacion = `
+            INSERT INTO cotizaciones
+            (
+                id_solicitud,
+                id_cliente,
+                id_paquete,
+                subtotal,
+                iva,
+                costo_transporte,
+                total,
+                estado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `;
+
+
+        const [nuevaCotizacion] = await conexion.query(
+            sqlCotizacion,
+            [
+                solicitud.id_solicitud,
+                solicitud.id_cliente,
+                solicitud.id_paquete,
+                subtotal,
+                iva,
+                costo_transporte,
+                total,
+                "Pendiente"
+            ]
+        );
+
+
+        return res.status(201).json({
+            mensaje: "Cotización generada correctamente",
+            id_cotizacion: nuevaCotizacion.insertId
+        });
+
+
+    } catch (error) {
+
+        console.error("Error al generar cotización:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno del servidor"
+        });
+
+    }
+};

@@ -1,7 +1,7 @@
-// src/components/AdminLayout.jsx
+// src/features/AdminLayout.jsx
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from './Sidebar/Sidebar'; // Ajusta la ruta a tu Sidebar
+import Sidebar from './Sidebar/Sidebar.jsx';
 import './AdminLayout.css';
 
 export default function AdminLayout() {
