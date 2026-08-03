@@ -254,10 +254,6 @@ export default function LandingPage() {
     </div>
   </div>
 )}
-<<<<<<< HEAD
-
-=======
->>>>>>> 1c2a6d4b6851e24584bb80bb625654e937270b59
        {/* VISTA BANNER PRINCIPAL */}
         {!loading && vistaActual === "banner" && (
           <BannerEditor 
