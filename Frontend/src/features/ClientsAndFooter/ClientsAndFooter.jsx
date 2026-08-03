@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./ClientsAndFooter.css";
+import { Phone, Mail, MessageCircle, Globe } from "lucide-react";
 
 // 1. Datos de Clientes Destacados
 const CLIENTS_DATA = [
@@ -235,22 +236,22 @@ export default function ClientsAndFooter() {
       </section>
 
       {/* SECCIÓN 3: FOOTER */}
-      <footer className="main-footer">
-        {/* Barra Social Superior */}
-        <div className="footer-social-bar">
-          <a href="#phone" aria-label="Teléfono">
-            📞
-          </a>
-          <a href="#email" aria-label="Email">
-            ✉️
-          </a>
-          <a href="#instagram" aria-label="Instagram">
-            📷
-          </a>
-          <a href="#tiktok" aria-label="TikTok">
-            🎵
-          </a>
-        </div>
+<footer className="main-footer">
+  {/* Barra Social Superior */}
+  <div className="footer-social-bar">
+    <a href="#phone" aria-label="Teléfono">
+      <Phone size={20} />
+    </a>
+    <a href="#email" aria-label="Email">
+      <Mail size={20} />
+    </a>
+    <a href="#instagram" aria-label="Instagram">
+      <MessageCircle size={20} />
+    </a>
+    <a href="#tiktok" aria-label="TikTok">
+      <Globe size={20} />
+    </a>
+  </div>
 
         <div className="footer-content">
           {/* Marca / Branding */}

@@ -1,10 +1,12 @@
 import express from "express";
 
+
 import {
     obtenerPaquetes,
     obtenerCiudades,
     obtenerModalidades,
-    obtenerMobiliario
+    obtenerMobiliario,
+    calcularCotizacion
 } from "../controllers/cotizador.controller.js";
 
 
@@ -19,5 +21,6 @@ router.get("/modalidades", obtenerModalidades);
 
 router.get("/mobiliario", obtenerMobiliario);
 
+router.post("/calcular", calcularCotizacion);
 
 export default router;

@@ -136,3 +136,31 @@ export const deleteCliente = async(req, res) => {
     
     }
 };
+
+
+// GET por Correo (Útil para verificar si ya existe antes de cotizar o aprobar)
+export const getClienteByCorreo = async (req, res) => {
+    try {
+        const { correo } = req.params;
+        const sql = "SELECT * FROM clientes WHERE correo = ?";
+
+        const [resultado] = await conexion.query(sql, [correo]);
+
+        if (resultado.length === 0) {
+            return res.status(404).json({
+                encontrado: false,
+                mensaje: "Cliente no encontrado con ese correo"
+            });
+        }
+
+        return res.status(200).json({
+            encontrado: true,
+            cliente: resultado[0]
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    }
+};
