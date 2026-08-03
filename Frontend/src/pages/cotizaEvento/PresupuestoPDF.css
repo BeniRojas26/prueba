@@ -1,0 +1,439 @@
+/* ===================================================
+   PLANTILLA DE PRESUPUESTO PDF - BARFEST MIXOLOGY
+   =================================================== */
+
+.pdf-container {
+  width: 800px;
+  background-color: #ffffff;
+  padding: 28px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #333333;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+/* ENCABEZADO */
+.pdf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.pdf-logo-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdf-logo-icon {
+  font-size: 30px;
+}
+
+.pdf-logo-text h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #2b2b2b;
+  font-weight: 800;
+}
+
+.pdf-logo-text span {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #777;
+  display: block;
+}
+
+.pdf-main-title {
+  text-align: center;
+}
+
+.pdf-main-title h1 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 24px;
+  letter-spacing: 3px;
+  color: #1a1a1a;
+}
+
+.pdf-main-title p {
+  margin: 2px 0 0 0;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #7a5c3e;
+  font-weight: bold;
+}
+
+.pdf-meta-info {
+  font-size: 11px;
+  color: #555;
+  text-align: right;
+  line-height: 1.5;
+}
+
+.pdf-meta-info p {
+  margin: 0;
+}
+
+/* CARDS GENERICS */
+.pdf-card {
+  border: 1px solid #e2ded8;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background-color: #faf9f8;
+}
+
+.pdf-card-title {
+  margin: 0 0 10px 0;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #6d543b;
+  font-weight: 700;
+}
+
+.pdf-divider {
+  border: none;
+  border-top: 1px solid #e8e4df;
+  margin-bottom: 12px;
+}
+
+/* BLOQUE 1: INFORMACIÓN DEL EVENTO */
+.pdf-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pdf-info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdf-info-icon {
+  font-size: 18px;
+}
+
+.pdf-info-item label {
+  display: block;
+  font-size: 9px;
+  color: #888888;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.pdf-info-item strong {
+  font-size: 13px;
+  color: #222222;
+}
+
+.pdf-info-item small {
+  font-size: 10px;
+  color: #888;
+  font-weight: normal;
+}
+
+/* BLOQUE 2: MOBILIARIO */
+.pdf-card-mobiliario {
+  display: flex;
+  gap: 20px;
+}
+
+.pdf-mob-left {
+  flex: 1;
+}
+
+.pdf-mob-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pdf-mob-title-row h3 {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #6d543b;
+}
+
+.pdf-mob-left p {
+  font-size: 11px;
+  color: #444;
+  line-height: 1.4;
+  margin: 4px 0;
+}
+
+.pdf-mob-subtext {
+  font-size: 10px;
+  color: #777;
+}
+
+.pdf-mob-right {
+  flex: 1;
+}
+
+.pdf-table-mob {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.pdf-table-mob th {
+  background-color: #6d4b2e;
+  color: #ffffff;
+  padding: 6px 10px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.pdf-table-mob td {
+  padding: 5px 10px;
+  border-bottom: 1px solid #e8e4df;
+}
+
+.pdf-table-mob tr.selected-row {
+  background-color: #f3ece4;
+  font-weight: bold;
+}
+
+.text-green { color: #2e7d32; font-weight: bold; }
+.text-gold { color: #8d6e63; font-weight: bold; }
+
+/* BLOQUE 3: EXPERIENCIA SELECCIONADA */
+.pdf-exp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.pdf-exp-box label {
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #777;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pdf-pills-row {
+  display: flex;
+  gap: 4px;
+}
+
+.pdf-pill {
+  font-size: 9px;
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  color: #666;
+}
+
+.pdf-pill.active {
+  background-color: #6d4b2e;
+  color: #fff;
+  border-color: #6d4b2e;
+  font-weight: bold;
+}
+
+.pdf-badge-dark {
+  background-color: #55483d;
+  color: #fff;
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 11px;
+  text-align: center;
+}
+
+.pdf-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.5;
+  color: #444;
+}
+
+/* BLOQUE 4: COMPARATIVA DE PAQUETES */
+.pdf-comp-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pdf-comp-header h3 {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #6d543b;
+}
+
+.pdf-table-comparativa {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  text-align: center;
+}
+
+.pdf-table-comparativa th {
+  background-color: #444444;
+  color: #ffffff;
+  padding: 6px;
+  position: relative;
+}
+
+.pdf-table-comparativa th.th-selected {
+  background-color: #7a5a3f !important;
+}
+
+.badge-selected {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #7a5a3f;
+  color: white;
+  font-size: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.tr-subheaders th {
+  background-color: #f0ebe5;
+  color: #555;
+  font-size: 8px;
+}
+
+.pdf-table-comparativa td {
+  padding: 7px 4px;
+  border-bottom: 1px solid #e8e4df;
+}
+
+.td-label {
+  text-align: left;
+  padding-left: 8px !important;
+}
+
+.td-label small {
+  display: block;
+  font-size: 8px;
+  color: #888;
+}
+
+.td-selected {
+  background-color: #fdf8f3;
+}
+
+.td-bold {
+  font-weight: bold;
+}
+
+/* RESALTADO INTERACTIVO FILA + COLUMNA */
+.pdf-table-comparativa tr.row-active-highlight {
+  background-color: #f7f3ee;
+}
+
+.pdf-table-comparativa td.cell-active {
+  color: #1a1a1a;
+}
+
+.pdf-table-comparativa td.td-selected.cell-active {
+  background-color: #ebdcd0 !important;
+  border-top: 1.5px solid #7a5a3f;
+  border-bottom: 1.5px solid #7a5a3f;
+  font-size: 11px;
+}
+
+.pdf-disclaimer {
+  font-size: 9px;
+  color: #888;
+  margin-top: 8px;
+  margin-bottom: 0;
+  font-style: italic;
+}
+
+/* BLOQUE 5: MARCAS DE ALCOHOL */
+.pdf-marcas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 10px;
+}
+
+.pdf-marca-col {
+  border: 1px solid #e2ded8;
+  border-radius: 8px;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+.pdf-marca-header {
+  padding: 6px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 10px;
+  text-align: center;
+}
+
+.dark-gray { background-color: #4a4a4a; }
+.brown { background-color: #7a5a3f; }
+
+.pdf-marca-col ul {
+  list-style: none;
+  padding: 8px;
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.6;
+  color: #444;
+}
+
+.pdf-diamante-subcols {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+}
+
+.sub-title {
+  font-size: 8px;
+  font-weight: bold;
+  color: #7a5a3f;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pdf-info-banner {
+  background-color: #f5f5f5;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 9px;
+  color: #666;
+  margin-top: 10px;
+}
+
+/* FOOTER BANNER */
+.pdf-footer-banner {
+  background-color: #1a1a1a;
+  color: #ffffff;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+.pdf-footer-banner h2 {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.pdf-footer-banner p {
+  margin: 2px 0 0 0;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: #bbb;
+}

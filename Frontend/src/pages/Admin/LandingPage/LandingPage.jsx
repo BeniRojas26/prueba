@@ -114,146 +114,154 @@ export default function LandingPage() {
         )}
 
         {/* VISTA 1: GRID PRINCIPAL DE TARJETAS */}
-        {!loading && vistaActual === "menu" && (
-          <div className="dashboard-sections">
-            <header className="content-header-main">
-              <h1>Landing Page</h1>
-            </header>
+{!loading && vistaActual === "menu" && (
+  <div className="dashboard-sections">
+    <header className="content-header-main">
+      <h1>Landing Page</h1>
+    </header>
 
-            {message && <p className="status-message">{message}</p>}
+    {message && <p className="status-message">{message}</p>}
 
-            <div className="sections-grid">
-              <div className="section-card">
-                <div className="card-header">
-                  <span className="card-icon"><Home /></span>
-                  <h3>Banner principal</h3>
-                </div>
-                <p className="card-desc">
-                  Edita la imagen principal, títulos, descripción y botones del
-                  inicio.
-                </p>
-                <div className="card-preview-thumb banner-thumb"></div>
-                <button
-                  className="btn-edit"
-                  onClick={() => {
-                    setMessage("");
-                    setVistaActual("banner");
-                  }}
-                >
-                  Editar
-                </button>
-              </div>
+    <div className="sections-grid">
+      <div className="section-card">
+        <div className="card-header">
+          <span className="card-icon"><Home /></span>
+          <h3>Banner principal</h3>
+        </div>
+        <p className="card-desc">
+          Edita la imagen principal, títulos, descripción y botones del inicio.
+        </p>
+        <div className="card-preview-thumb banner-thumb"></div>
+        <button
+          className="btn-edit"
+          onClick={() => {
+            setMessage("");
+            setVistaActual("banner");
+          }}
+        >
+          Editar
+        </button>
+      </div>
 
-              <div className="section-card">
-                <div className="card-header">
-                  <span className="card-icon"><Wine /></span>
-                  <h3>Modalidades de coctelería</h3>
-                </div>
-                <p className="card-desc">
-                  Administra las modalidades que ofrecemos de tu coctelería.
-                </p>
-                <div className="card-preview-thumb grid-4-thumb"></div>
-                <button
-                  className="btn-edit"
-                  onClick={() => setVistaActual("modalidades")}
-                >
-                  Editar
-                </button>
-              </div>
+      <div className="section-card">
+        <div className="card-header">
+          <span className="card-icon"><Wine /></span>
+          <h3>Modalidades de coctelería</h3>
+        </div>
+        <p className="card-desc">
+          Administra las modalidades que ofrecemos de tu coctelería.
+        </p>
+        <div className="card-preview-thumb grid-4-thumb"></div>
+        <button
+          className="btn-edit"
+          onClick={() => setVistaActual("modalidades")}
+        >
+          Editar
+        </button>
+      </div>
 
-              <div className="section-card">
-                <div className="card-header">
-                  <span className="card-icon"><GlassWater /></span>
-                  <h3>Servicios</h3>
-                </div>
-                <p className="card-desc">
-                  Administra los servicios que ofrecemos en tu landing page.
-                </p>
-                <div className="card-preview-thumb grid-4-thumb"></div>
-                <button
-                  className="btn-edit"
-                  onClick={() => setVistaActual("servicios")}
-                >
-                  Editar
-                </button>
-              </div>
+      <div className="section-card">
+        <div className="card-header">
+          <span className="card-icon"><GlassWater /></span>
+          <h3>Servicios</h3>
+        </div>
+        <p className="card-desc">
+          Administra los servicios que ofrecemos en tu landing page.
+        </p>
+        {/* 🛑 CAMBIO AQUÍ: Usamos services-thumb en lugar de grid-4-thumb */}
+        <div className="card-preview-thumb services-thumb"></div>
+        <button
+          className="btn-edit"
+          onClick={() => setVistaActual("servicios")}
+        >
+          Editar
+        </button>
+      </div>
 
-              <div className="section-card">
-                <div className="card-header">
-                  <span className="card-icon"><Building2 /></span>
-                  <h3>Catálogo de mobiliario</h3>
-                </div>
-                <p className="card-desc">
-                  Administra las barras y paquetes que se muestran.
-                </p>
-                <div className="card-preview-thumb furniture-thumb"></div>
-                <button
-                  className="btn-edit"
-                  onClick={() => setVistaActual("mobiliario")}
-                >
-                  Editar
-                </button>
-              </div>
+      <div className="section-card">
+        <div className="card-header">
+          <span className="card-icon"><Building2 /></span>
+          <h3>Catálogo de mobiliario</h3>
+        </div>
+        <p className="card-desc">
+          Administra las barras y paquetes que se muestran.
+        </p>
+        <div className="card-preview-thumb furniture-thumb"></div>
+        <button
+          className="btn-edit"
+          onClick={() => setVistaActual("mobiliario")}
+        >
+          Editar
+        </button>
+      </div>
 
-              <div className="section-card">
-                <div className="card-header">
-                  <span className="card-icon"><MessageCircle /></span>
-                  <h3>Momentos</h3>
-                </div>
-                <p className="card-desc">
-                  Edita las imágenes de tus momentos más memorables.
-                </p>
-                <div className="card-preview-thumb grid-2-thumb"></div>
-                <button
-                  className="btn-edit"
-                  onClick={() => setVistaActual("momentos")}
-                >
-                  Editar
-                </button>
-              </div>
+      <div className="section-card">
+        <div className="card-header">
+          <span className="card-icon"><MessageCircle /></span>
+          <h3>Momentos</h3>
+        </div>
+        <p className="card-desc">
+          Edita las imágenes de tus momentos más memorables.
+        </p>
+        <div className="card-preview-thumb grid-2-thumb"></div>
+        <button
+          className="btn-edit"
+          onClick={() => setVistaActual("momentos")}
+        >
+          Editar
+        </button>
+      </div>
 
-              <div className="section-card">
-                <div className="card-header">
-                  <span className="card-icon"><Mail /></span>
-                  <h3>Clientes destacados</h3>
-                </div>
-                <p className="card-desc">
-                  Edita las imágenes de tus clientes destacados.
-                </p>
-                <div className="card-preview-thumb client-thumb"></div>
-                <button
-                  className="btn-edit"
-                  onClick={() => setVistaActual("clientes")}
-                >
-                  Editar
-                </button>
-              </div>
+      <div className="section-card">
+        <div className="card-header">
+          <span className="card-icon"><Mail /></span>
+          <h3>Clientes destacados</h3>
+        </div>
+        <p className="card-desc">
+          Edita las imágenes de tus clientes destacados.
+        </p>
+        <div className="card-preview-thumb client-thumb"></div>
+        <button
+          className="btn-edit"
+          onClick={() => setVistaActual("clientes")}
+        >
+          Editar
+        </button>
+      </div>
 
-              <div className="section-card contact-card">
-                <div className="card-header">
-                  <span className="card-icon"><Mail /></span>
-                  <h3>Información de contacto</h3>
-                </div>
-                <p className="card-desc">
-                  Edita la información de contacto y redes sociales.
-                </p>
-                <ul className="contact-list-preview">
-                  <li><Phone /> WhatsApp</li>
-                  <li><Mail /> Correo electrónico</li>
-                  <li><MessageCircle /> Instagram</li>
-                  <li><Share2 /> Facebook</li>
-                  <li><Globe /> TikTok</li>
-                </ul>
-                <button
-                  className="btn-edit"
-                  onClick={() => setVistaActual("contacto")}
-                >
-                  Editar
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+      <div className="section-card contact-card">
+        <div className="card-header">
+          <span className="card-icon"><Mail /></span>
+          <h3>Información de contacto</h3>
+        </div>
+        <p className="card-desc">
+          Edita la información de contacto y redes sociales.
+        </p>
+        <ul className="contact-list-preview">
+          <li><Phone /> WhatsApp</li>
+          <li><Mail /> Correo electrónico</li>
+          <li><MessageCircle /> Instagram</li>
+          <li><Share2 /> Facebook</li>
+          <li><Globe /> TikTok</li>
+        </ul>
+        <button
+          className="btn-edit"
+          onClick={() => setVistaActual("contacto")}
+        >
+          Editar
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+{/* VISTA BANNER PRINCIPAL */}
+{!loading && vistaActual === "banner" && (
+  <BannerEditor 
+    onBack={() => setVistaActual("menu")} 
+    apiBaseUrl={API_BASE_URL} 
+  />
+)}
 
        {/* VISTA BANNER PRINCIPAL */}
         {!loading && vistaActual === "banner" && (

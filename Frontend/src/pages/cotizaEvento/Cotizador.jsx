@@ -11,6 +11,22 @@ import {
   ShieldCheck
 } from "lucide-react";
 
+import html2pdf from 'html2pdf.js';
+import PresupuestoPDF from './PresupuestoPDF';
+const handleDescargarPDF = () => {
+  const element = document.getElementById('presupuesto-pdf-template');
+  
+  const opt = {
+    margin:       [10, 10, 10, 10], // márgenes en mm
+    filename:     `Presupuesto_Barfest_${datosCliente.nombre || 'Evento'}.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2, useCORS: true },
+    jsPDF:        { unit: 'mm', format: 'letter', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(element).save();
+};
+
 // Tarifas de transporte por ciudad (Local)
 const TARIFAS_TRANSPORTE = {
   "Puebla": 0,
@@ -705,8 +721,8 @@ export default function Cotizador() {
             </div>
 
             {/* IMPORTAR EN LA PARTE SUPERIOR DE Cotizador.jsx:
-   import { MessageCircle, Download, ShieldCheck } from "lucide-react";
-*/}
+              import { MessageCircle, Download, ShieldCheck } from "lucide-react";
+          */}
 
 {/* TOTAL ESTIMADO Y BOTONES */}
 <div className="summary-totals-block">
@@ -739,9 +755,10 @@ export default function Cotizador() {
       <MessageCircle size={18} /> CONTACTAR POR WHATSAPP
     </a>
 
-    <button type="button" className="btn-download-pdf" onClick={() => alert("Generando PDF...")}>
-      <Download size={18} /> DESCARGAR PDF
-    </button>
+    <button type="button" className="btn-download-pdf" onClick={handleDescargarPDF}>
+  <Download size={18} /> DESCARGAR PDF
+</button>
+
   </div>
 
   {/* NOTA COTIZACIÓN SIN COMPROMISO */}
@@ -759,8 +776,26 @@ export default function Cotizador() {
             </button> 
           </div>
         </div>
-
       </div> 
+      {/* PLANTILLA PDF OCULTA */}
+      <div style={{ position: 'absolute', left: '-9999px', top: '-9999px' }}>
+        <PresupuestoPDF 
+          datosCotizacion={{
+            cliente: typeof nombreCliente !== 'undefined' ? nombreCliente : '',
+            telefono: typeof telefono !== 'undefined' ? telefono : '',
+            fechaEvento: typeof fecha !== 'undefined' ? fecha : '',
+            ciudad: typeof ciudadSeleccionada !== 'undefined' ? ciudadSeleccionada : '',
+            invitados: typeof numeroInvitados !== 'undefined' ? numeroInvitados : (typeof invitados !== 'undefined' ? invitados : 100),
+            tipoEvento: typeof tipoEventoSeleccionado !== 'undefined' ? tipoEventoSeleccionado : (typeof tipoEvento !== 'undefined' ? tipoEvento : ''),
+            mobiliarioSeleccionado: typeof mobiliario !== 'undefined' ? mobiliario : '',
+            paqueteSeleccionado: typeof paquete !== 'undefined' ? paquete : 'MEDIUM',
+            horasElegidas: typeof horas !== 'undefined' ? horas : 5,
+            esBienvenida: typeof modalidad !== 'undefined' ? modalidad === 'bienvenida' : false
+          }} 
+        />
+      </div>
+      
+
     </div>
   );
 }
