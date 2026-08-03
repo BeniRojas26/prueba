@@ -19,6 +19,7 @@ import mobiliarioRoutes from "../routes/mobiliario.routes.js";
 import modalidadesRoutes from "../routes/modalidades.routes.js";
 import cotizadorRoutes from "../routes/cotizador.routes.js";
 import adminRoutes from "../routes/admin.routes.js"
+import cotizacionRoutes from "../routes/cotizacion.routes.js";
 
 import modaliRouter from "../routes/landing/modalities.routes.js"
 
@@ -46,6 +47,7 @@ app.use("/api/modalidades", modalidadesRoutes);
 app.use("/cotizador", cotizadorRoutes);
 app.use("/categorias", categoriaRoutes);
 app.use("/admin", adminRoutes);
+app.use("/cotizaciones", cotizacionRoutes);
 
 app.use("/modalidad", modaliRouter);
 
