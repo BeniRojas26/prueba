@@ -325,45 +325,95 @@ export default function Paquetes() {
         </div>
 
         {/* TABLA DE TARIFAS (REFLEJO DE LA HOJA DE EXCEL) */}
-        <div className="tarifas-panel-container">
-          <h2 className="tarifas-title">Tabla de Tarifas</h2>
-          {paquetes.length === 0 ? (
-            <p className="tarifas-empty-msg">Registra paquetes para visualizar sus tarifas desglosadas.</p>
-          ) : (
-            <div className="tarifas-tables-grid">
-              {paquetes.map((paquete) => (
-                <div key={paquete.id_paquete} className="tarifa-block">
-                  <div className="tarifa-header-cat">
-                    COCTELERÍA {paquete.nombre_paquete.toUpperCase()}
-                  </div>
-                  <table className="tarifa-table">
-                    <tbody>
-                      <tr className="row-highlight">
-                        <td>Bienvenida (PIEZAS)</td>
-                        <td className="col-price">${Number(paquete.precio_bienvenida || 0).toFixed(2)}</td>
-                      </tr>
-                      <tr className="row-subheader">
-                        <td colSpan="2">Servicio por Horas</td>
-                      </tr>
-                      <tr className="row-highlight">
-                        <td>4 Horas</td>
-                        <td className="col-price">${Number(paquete.precio_4_horas || 0).toFixed(2)}</td>
-                      </tr>
-                      <tr className="row-highlight">
-                        <td>6 Horas</td>
-                        <td className="col-price">${Number(paquete.precio_6_horas || 0).toFixed(2)}</td>
-                      </tr>
-                      <tr>
-                        <td>Hora Extra</td>
-                        <td className="col-price">${Number(paquete.precio_hora_extra || 0).toFixed(2)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              ))}
+        {/* TABLA DE TARIFAS UNIFICADA */}
+<div className="tarifas-card-container">
+  <div className="tarifas-header-text">
+    <h2>Tabla de Tarifas</h2>
+    <p>Consulta los precios de cada paquete según las horas de servicio.</p>
+  </div>
+
+  <div className="tarifas-table-wrapper">
+    <table className="tarifas-table-modern">
+      <thead>
+        <tr>
+          <th>
+            <div className="th-content">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              HORAS DE SERVICIO
             </div>
-          )}
-        </div>
+          </th>
+          {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
+            const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
+            return (
+              <th key={catName}>
+                <div className="th-content">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  COCTELERÍA {catName.toUpperCase()}
+                </div>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody>
+        {/* Fila Bienvenida */}
+        <tr>
+          <td className="col-hora">Bienvenida (PIEZAS)</td>
+          {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
+            const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
+            return <td key={catName}>${Number(pkg?.precio_bienvenida || 0).toFixed(2)}</td>;
+          })}
+        </tr>
+
+        {/* Filas de 1 a 10 Horas */}
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
+          const esDestacada = hora === 4 || hora === 6;
+          return (
+            <tr key={hora} className={esDestacada ? "row-destacada" : ""}>
+              <td className="col-hora">{hora} {hora === 1 ? "Hora" : "Horas"}</td>
+              {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
+                const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
+                if (!pkg) return <td key={catName}>$0.00</td>;
+
+                const p4 = Number(pkg.precio_4_horas || 0);
+                const p6 = Number(pkg.precio_6_horas || 0);
+                const pExtra = Number(pkg.precio_hora_extra || 0);
+
+                let valorCalculado = 0;
+                if (hora <= 4) {
+                  valorCalculado = (p4 / 4) * hora;
+                } else if (hora === 5) {
+                  valorCalculado = p4 + (p6 - p4) / 2;
+                } else if (hora === 6) {
+                  valorCalculado = p6;
+                } else {
+                  valorCalculado = p6 + (hora - 6) * pExtra;
+                }
+
+                return <td key={catName}>${valorCalculado.toFixed(2)}</td>;
+              })}
+            </tr>
+          );
+        })}
+      </tbody>
+      {/* Pie de tabla: Hora Extra */}
+      <tfoot>
+        <tr className="row-footer-extra">
+          <td className="col-hora">
+            <div className="th-content" style={{ justifyContent: "flex-start" }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              HORA EXTRA
+            </div>
+          </td>
+          {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
+            const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
+            return <td key={catName}>${Number(pkg?.precio_hora_extra || 0).toFixed(2)}</td>;
+          })}
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
       </main>
 
       {/* MODAL NUEVO / EDITAR PAQUETE */}

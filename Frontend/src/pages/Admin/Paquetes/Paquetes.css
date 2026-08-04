@@ -356,76 +356,99 @@
   margin: 0;
 }
 
-/* Panel contenedor de Tabla de Tarifas */
-.tarifas-panel-container {
+/* Contenedor tipo Tarjeta de Tarifas */
+.tarifas-card-container {
   background-color: #ffffff;
   border-radius: 16px;
-  padding: 24px;
+  padding: 28px;
   margin-top: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
-.tarifas-title {
-  font-size: 20px;
-  color: #1e293b;
+.tarifas-header-text h2 {
+  font-size: 22px;
   font-weight: 700;
-  margin-bottom: 16px;
+  color: #1e293b;
+  margin: 0 0 4px 0;
 }
 
-.tarifas-empty-msg {
-  color: #64748b;
+.tarifas-header-text p {
   font-size: 14px;
+  color: #64748b;
+  margin: 0 0 20px 0;
 }
 
-.tarifas-tables-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
+.tarifas-table-wrapper {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
 }
 
-.tarifa-block {
-  border: 2px solid #000000;
-  border-radius: 4px;
-  overflow: hidden;
-  background-color: #ffffff;
-}
-
-.tarifa-header-cat {
-  background-color: #ffffff;
-  font-weight: 800;
-  text-align: center;
-  padding: 8px;
-  font-size: 15px;
-  border-bottom: 2px solid #000000;
-  color: #000000;
-}
-
-.tarifa-table {
+/* Estilos de la Tabla */
+.tarifas-table-modern {
   width: 100%;
   border-collapse: collapse;
-}
-
-.tarifa-table td {
-  padding: 6px 12px;
-  border: 1px solid #d1d5db;
-  font-size: 14px;
-  color: #000000;
-}
-
-.tarifa-table tr.row-highlight {
-  background-color: #ffff00; /* Resaltado amarillo tipo Excel */
-  font-weight: 600;
-}
-
-.tarifa-table tr.row-subheader td {
   text-align: center;
-  font-weight: 700;
-  background-color: #ffffff;
-  border-top: 1px solid #000000;
-  border-bottom: 1px solid #000000;
+  font-size: 14px;
 }
 
-.col-price {
-  text-align: right;
-  font-weight: 600;
+/* Encabezados Oscuros */
+.tarifas-table-modern thead tr {
+  background-color: #1e2530;
+  color: #ffffff;
+}
+
+.tarifas-table-modern th {
+  padding: 14px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-right: 1px solid #2d3748;
+}
+
+.tarifas-table-modern th:last-child {
+  border-right: none;
+}
+
+.th-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Filas Estándar */
+.tarifas-table-modern td {
+  padding: 12px;
+  color: #334155;
+  border-bottom: 1px solid #f1f5f9;
+  border-right: 1px solid #f1f5f9;
+}
+
+.tarifas-table-modern td.col-hora {
+  text-align: left;
+  font-weight: 500;
+  padding-left: 20px;
+  color: #1e293b;
+}
+
+/* Resaltado de Filas 4h y 6h */
+.tarifas-table-modern tr.row-destacada td {
+  background-color: #fefce8;
+  color: #d97706;
+  font-weight: 700;
+}
+
+/* Footer Hora Extra */
+.tarifas-table-modern tfoot tr.row-footer-extra td {
+  background-color: #fefce8;
+  color: #d97706;
+  font-weight: 700;
+  border-top: 2px solid #fef08a;
+  padding: 14px 12px;
+}
+
+.tarifas-table-modern tfoot td.col-hora {
+  color: #1e293b;
+  font-weight: 800;
 }
