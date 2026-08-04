@@ -192,6 +192,7 @@ textarea[rows="3"] {
 
 input[type="text"]:focus,
 input[type="url"]:focus,
+select:focus,
 textarea:focus {
   outline: none !important;
   border-color: var(--accent-color) !important;
@@ -247,6 +248,24 @@ input[readonly] {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
+  background: transparent !important; /* Anular filtración de Cotizador.css */
+  border: none !important; /* Anular filtración de Cotizador.css */
+  padding: 0 !important; /* Anular filtración de Cotizador.css */
+  border-radius: 0 !important; /* Anular filtración de Cotizador.css */
+  box-shadow: none !important;
+}
+
+.input-with-icon select,
+.input-with-icon input {
+  border: 1px solid var(--input-border) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.input-with-icon select:focus,
+.input-with-icon input:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(193, 154, 130, 0.15) !important;
 }
 
 .field-icon {

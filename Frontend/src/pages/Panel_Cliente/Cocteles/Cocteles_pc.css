@@ -1,0 +1,987 @@
+/* VARIABLES COMPARTIDAS DE BARFEST */
+.cocteles-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+/* HEADER DE LA PÁGINA */
+.page-header {
+  display: flex !important;
+  flex-direction: column !important;
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: auto !important;
+}
+
+.page-header h1 {
+  font-family: 'Georgia', serif !important;
+  font-size: 26px !important;
+  margin: 0 !important;
+  font-weight: bold !important;
+  text-align: left !important;
+  color: #222222 !important;
+}
+
+.page-header p {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10px !important;
+  letter-spacing: 1.2px !important;
+  color: #888888 !important;
+  margin-top: 3px !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  text-transform: uppercase !important;
+}
+
+/* SELECTED COUNTER CARD */
+.selected-counter-card {
+  display: flex;
+  background-color: #FFFFFF;
+  border: 1px solid #E2D7C7;
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 110px;
+}
+
+.counter-info-col {
+  flex: 0 0 25%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: left;
+}
+
+.counter-info-col h3 {
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  font-weight: normal;
+  color: #222222;
+  margin: 0;
+}
+
+.counter-value {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  color: #C19A82;
+}
+
+.counter-space-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-left: 1px solid rgba(226, 215, 199, 0.4);
+  padding-left: 24px;
+  box-sizing: border-box;
+}
+
+.mini-cards-wrapper {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+/* MINI TARJETA DE CÓCTEL SELECCIONADO (120PX X 160PX) */
+.selected-mini-card {
+  width: 120px !important;
+  height: 160px !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  overflow: hidden !important;
+  animation: scaleIn 200ms ease-out !important;
+  box-sizing: border-box !important;
+}
+
+.selected-mini-photo-container {
+  width: 100% !important;
+  height: 70px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: #FFFFFF !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.selected-mini-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.selected-mini-image-fallback {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: #FFFFFF !important;
+}
+
+.selected-mini-fallback-icon {
+  color: #C19A82 !important;
+}
+
+.selected-mini-card-divider {
+  display: none !important;
+}
+
+.selected-mini-info-container {
+  padding: 4px 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important; /* Centrado vertical del bloque */
+  align-items: center !important; /* Centrado horizontal del texto */
+  gap: 2px !important;
+  height: 90px !important;
+  box-sizing: border-box !important;
+}
+
+/* 2. Base / tipo en mayúsculas mini */
+.selected-mini-tipo-desc {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 6.5px !important;
+  font-weight: 700 !important;
+  color: #C19A82 !important;
+  letter-spacing: 0.4px !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100% !important;
+}
+
+/* 3. Nombre en Serif mini */
+.selected-mini-title-serif {
+  font-family: 'Georgia', serif !important;
+  font-size: 9.5px !important;
+  font-weight: bold !important;
+  color: #222222 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100% !important;
+}
+
+/* 4. Descripción mini */
+.selected-mini-desc-centered {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 8px !important;
+  color: #777777 !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  height: 20px !important;
+}
+
+/* 5. Sabor mini badge */
+.selected-mini-flavor-badge {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 7px !important;
+  color: #C19A82 !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  background-color: #FAF6F0 !important;
+  border: 0.5px solid #E2D7C7 !important;
+  padding: 1px 4px !important;
+  border-radius: 6px !important;
+  margin-top: 1px !important;
+  max-width: 90% !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 6. Adicional mini badge */
+.selected-mini-additional-badge {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 1px !important;
+  margin-top: 1px !important;
+}
+
+.mini-badge-label {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 6px !important;
+  font-weight: bold !important;
+  color: #E65100 !important;
+  background-color: #FFF3E0 !important;
+  padding: 1px 3px !important;
+  border-radius: 3px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.3px !important;
+}
+
+.mini-badge-price {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 7px !important;
+  color: #E65100 !important;
+  font-weight: 700 !important;
+}
+
+/* 7. Estado de aprobación mini */
+.selected-mini-status-badge {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 6.5px !important;
+  font-weight: bold !important;
+  padding: 1px 4px !important;
+  border-radius: 4px !important;
+  text-transform: uppercase !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-top: 2px !important;
+}
+
+.selected-mini-status-badge.pending {
+  background-color: #FFF9E6 !important;
+  color: #F1C40F !important;
+  border: 0.5px solid #F1C40F !important;
+}
+
+.selected-mini-status-badge.approved {
+  background-color: #E8F8F5 !important;
+  color: #1ABC9C !important;
+  border: 0.5px solid #1ABC9C !important;
+}
+
+/* Botón X superior derecho circular */
+.selected-mini-card-remove {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid #E2D7C7 !important;
+  color: #888888 !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 10 !important;
+  transition: all 200ms !important;
+  padding: 0 !important;
+}
+
+.selected-mini-card-remove:hover {
+  background-color: rgba(231, 76, 60, 0.1) !important;
+  color: #E74C3C !important;
+  border-color: #E74C3C !important;
+}
+
+/* SLOTS DISPONIBLES DE LA MISMA PROPORCIÓN */
+.mini-cocktail-card-empty {
+  width: 120px !important;
+  height: 160px !important;
+  background-color: #FFFFFF !important;
+  border: 1.5px dashed #E2D7C7 !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  transition: all 200ms !important;
+}
+
+.mini-cocktail-card-empty:hover {
+  background-color: #FAF8F5 !important;
+  border-color: #C19A82 !important;
+}
+
+.empty-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 2px !important;
+  color: #C19A82 !important;
+}
+
+.empty-plus {
+  font-size: 24px !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+}
+
+.empty-label {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* SLOT DE REEMPLAZO PENDIENTE DE REVISIÓN */
+.mini-cocktail-card-replace {
+  width: 120px !important;
+  height: 160px !important;
+  background-color: #FFF5F5 !important;
+  border: 1.5px dashed #E53E3E !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  animation: pulseBorder 2s infinite !important;
+}
+
+.replace-content {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 2px !important;
+  color: #E53E3E !important;
+}
+
+.replace-plus {
+  font-size: 24px !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+}
+
+.replace-label {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  text-align: center !important;
+  letter-spacing: 0.5px !important;
+}
+
+@keyframes pulseBorder {
+  0% { border-color: #E53E3E; }
+  50% { border-color: #FEB2B2; }
+  100% { border-color: #E53E3E; }
+}
+
+/* SECCIÓN DEL CATÁLOGO */
+.catalogo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+}
+
+.catalogo-title {
+  font-family: 'Georgia', serif !important;
+  font-size: 20px !important;
+  font-weight: normal !important;
+  color: #222222 !important;
+  margin: 0 !important;
+}
+
+.catalogo-subtitle {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 12.5px !important;
+  color: #666666 !important;
+  margin: 0 0 8px 0 !important;
+  text-align: left !important;
+}
+
+/* CAROUSEL CONTENEDOR 3D */
+.carousel-3d-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 4px 0;
+}
+
+.carousel-3d-track {
+  position: relative;
+  width: 100%;
+  height: 360px; /* Reducido para acoplar la altura de tarjeta de 320px + escala */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* NAVEGACIÓN MEDIANTE FLECHAS */
+.carousel-nav-btn {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #C19A82 !important;
+  color: #C19A82 !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05) !important;
+  transition: all 250ms ease-out !important;
+  outline: none !important;
+  z-index: 10 !important;
+}
+
+.prev-btn {
+  left: max(16px, calc(50% - 190px)) !important; /* Centrado y alineado con tarjetas de 240px de ancho */
+}
+
+.next-btn {
+  right: max(16px, calc(50% - 190px)) !important; /* Centrado y alineado con tarjetas de 240px de ancho */
+}
+
+.carousel-nav-btn:hover {
+  background-color: #C19A82 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-50%) translateY(-2px) !important;
+  box-shadow: 0 6px 14px rgba(193, 154, 130, 0.25) !important;
+}
+
+.carousel-nav-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(193, 154, 130, 0.5) !important;
+}
+
+.carousel-nav-icon {
+  flex-shrink: 0 !important;
+}
+
+/* INDICADORES DEL CARRUSEL */
+.carousel-3d-indicators {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.indicator-dot-3d {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #E2D7C7;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s ease;
+}
+
+.indicator-dot-3d.active {
+  background-color: #C19A82;
+  transform: scale(1.15);
+}
+
+.indicator-dot-3d:hover {
+  background-color: #C19A82;
+  opacity: 0.8;
+}
+
+/* BOTÓN GUARDAR CAMBIOS */
+.catalogo-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.btn-save-3d {
+  background-color: #C19A82 !important;
+  color: #FFFFFF !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.8px !important;
+  text-transform: uppercase !important;
+  border: none !important;
+  border-radius: 20px !important;
+  padding: 12px 28px !important;
+  box-shadow: 0 4px 12px rgba(193, 154, 130, 0.25) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  transition: all 250ms ease-out !important;
+}
+
+.btn-save-3d:not(:disabled) {
+  cursor: pointer !important;
+  opacity: 1 !important;
+}
+
+.btn-save-3d:not(:disabled):hover {
+  background-color: #B28B73 !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 16px rgba(193, 154, 130, 0.4) !important;
+}
+
+/* TOAST NOTIFICATION */
+.toast-notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  background-color: #FFFFFF;
+  border-left: 4px solid #C19A82;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  padding: 14px 20px;
+  border-radius: 8px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: #222222;
+  animation: slideInRight 300ms cubic-bezier(0.25, 1, 0.5, 1);
+  box-sizing: border-box;
+  max-width: 380px;
+}
+
+.toast-success { border-left-color: #2ECC71; }
+.toast-warning { border-left-color: #F1C40F; }
+.toast-error { border-left-color: #E74C3C; }
+.toast-info { border-left-color: #3498DB; }
+
+/* ESTRUCTURA DE LA TARJETA DE CÓCTEL VERTICAL COMPACTA (240PX X 320PX) */
+.cocktail-card-container {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 240px !important; /* Ancho premium vertical */
+  height: 320px !important; /* Alto premium vertical compactado a 320px */
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2D7C7 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1) !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+/* ESTADOS DE ESCALA E INTERACTIVIDAD DEL COVERFLOW VERTICAL */
+.cocktail-card-container.active-card {
+  transform: translate(-50%, -50%) scale(1.04) translateX(0) !important;
+  opacity: 1 !important;
+  z-index: 5 !important;
+  pointer-events: auto !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.12), 0 0 0 1px #E2D7C7 !important;
+}
+
+.cocktail-card-container.selected-card {
+  box-shadow: 0 20px 48px rgba(193, 154, 130, 0.25), 0 0 0 4px #C19A82 !important;
+}
+
+.cocktail-card-container.prev-card {
+  transform: translate(-50%, -50%) scale(0.8) translateX(-58%) !important; /* Ajuste Coverflow vertical */
+  opacity: 0.65 !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+}
+
+.cocktail-card-container.next-card {
+  transform: translate(-50%, -50%) scale(0.8) translateX(58%) !important; /* Ajuste Coverflow vertical */
+  opacity: 0.65 !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+}
+
+.cocktail-card-container.hidden-card {
+  transform: translate(-50%, -50%) scale(0.65) translateX(0) !important;
+  opacity: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+/* Distribución ~46.8% para la imagen (150px de 320px) - Fondo blanco puro */
+.cocktail-photo-container {
+  width: 100% !important;
+  height: 150px !important;
+  background: #FFFFFF !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.cocktail-emoji-illustration {
+  font-size: 64px !important; /* Emoji destacado */
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1)) !important;
+}
+
+.card-divider {
+  display: none !important; /* Línea divisoria eliminada */
+}
+
+/* Distribución ~53.2% de información (170px de 320px) - Centrado vertical del bloque */
+.cocktail-info-container {
+  padding: 6px 10px !important; /* Reducido para compactar espaciados */
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important; /* Centrado vertical del bloque completo */
+  align-items: center !important; /* Centrado horizontal del texto */
+  gap: 3px !important; /* Reducido para mayor compactación */
+  height: 170px !important; /* Altura de la sección inferior de la tarjeta */
+  box-sizing: border-box !important;
+}
+
+/* 2. Base / tipo en mayúsculas pequeñas (Se muestra COMPLETO, sin elipsis ni nowrap) */
+.cocktail-tipo-desc {
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 8px !important;
+  font-weight: 700 !important;
+  color: #C19A82 !important;
+  letter-spacing: 0.8px !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+  line-height: 1.35 !important;
+  width: 100% !important;
+  word-wrap: break-word !important;
+  white-space: normal !important;
+}
+
+/* 3. Nombre del cóctel con tipografía Serif elegante */
+.cocktail-title-serif {
+  font-family: 'Georgia', serif !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  color: #222222 !important;
+  margin: 4px 0 0 0 !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  width: 100% !important;
+  word-wrap: break-word !important;
+  white-space: normal !important;
+}
+
+/* 4. Descripción centrada (Se muestra COMPLETA, sin line-clamp ni elipsis agresiva) */
+.cocktail-desc-centered {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10.5px !important;
+  color: #666666 !important;
+  line-height: 1.35 !important;
+  margin: 4px 0 0 0 !important;
+  text-align: center !important;
+  width: 100% !important;
+  white-space: normal !important;
+}
+
+/* 5. Paquetes incluidos a la base (Cápsulas) - Flujo natural sin empuje artificial */
+.card-packages-row {
+  display: flex !important;
+  gap: 4px !important;
+  justify-content: center !important;
+  margin-top: 4px !important; /* Flujo natural */
+  width: 100% !important;
+}
+
+.pkg-badge {
+  font-family: 'Georgia', serif !important;
+  font-size: 7.5px !important;
+  font-weight: bold !important;
+  letter-spacing: 0.3px !important;
+  text-transform: uppercase !important;
+  padding: 2px 6px !important;
+  border-radius: 12px !important;
+  border: 1px solid #E2D7C7 !important;
+  color: #888888 !important;
+  background-color: #FAF8F5 !important;
+  white-space: nowrap !important;
+}
+
+.pkg-badge.pkg-basico {
+  border-color: #E2D7C7 !important;
+  color: #888888 !important;
+}
+
+.pkg-badge.pkg-medium {
+  border-color: #C19A82 !important;
+  color: #C19A82 !important;
+  background-color: #FAF6F0 !important;
+}
+
+.pkg-badge.pkg-premium {
+  border-color: #D4AF37 !important;
+  color: #B8860B !important;
+  background-color: #FFFDF0 !important;
+}
+
+.pkg-badge.pkg-diamante {
+  border-color: #4A90E2 !important;
+  color: #2F60A3 !important;
+  background-color: #F0F6FF !important;
+}
+
+/* Palomita de seleccionado superior derecha interna */
+.check-badge-active {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+  transition: all 200ms ease !important;
+}
+
+.check-badge-active.checked {
+  background-color: #C19A82 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+}
+
+.check-badge-active.unchecked {
+  background-color: transparent !important;
+  border: 1.5px solid #C19A82 !important;
+  box-shadow: none !important;
+}
+
+/* Asegurar escalado correcto de imágenes transparentes */
+.cocktail-photo-container img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.cocktail-image-fallback {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: #FFFFFF !important; /* Mantenemos fondo blanco puro */
+}
+
+.fallback-icon {
+  color: #C19A82 !important;
+}
+
+/* ANIMACIONES */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Badges Adicionales en mini tarjetas */
+.mini-card-additional-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.badge-adicional {
+  background-color: #FFF3E0 !important;
+  color: #E65100 !important;
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 8px !important;
+  font-weight: 700 !important;
+  padding: 1px 4px !important;
+  border-radius: 3px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  line-height: 1 !important;
+}
+
+.price-adicional {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 8.5px !important;
+  font-weight: 700 !important;
+  color: #E65100 !important;
+}
+
+.mini-card-status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 7px !important;
+  font-weight: 700 !important;
+  padding: 1px 4px !important;
+  border-radius: 3px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin-top: 2px !important;
+  line-height: 1 !important;
+  width: fit-content;
+}
+
+.mini-card-status-badge.pending {
+  background-color: #FFFDF0 !important;
+  color: #C19A82 !important;
+  border: 0.5px solid #E2D7C7 !important;
+}
+
+.mini-card-status-badge.approved {
+  background-color: #F0FFF4 !important;
+  color: #38A169 !important;
+  border: 0.5px solid #C6F6D5 !important;
+}
+
+/* Simulador de Paquete */
+.package-selector-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  background-color: #FAF6F0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #E2D7C7;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #C19A82;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.package-selector-wrapper select {
+  border: 1px solid #E2D7C7;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background-color: #FFFFFF;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  color: #222222;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Botón de Filtros */
+.filter-actions-row {
+  display: flex;
+  justify-content: flex-start;
+  margin: 8px 0;
+  width: 100%;
+}
+
+.btn-filter-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #FFFFFF;
+  border: 1px solid #C19A82;
+  color: #C19A82;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+  box-shadow: 0 2px 8px rgba(193, 154, 130, 0.05);
+}
+
+.btn-filter-trigger:hover {
+  background-color: #C19A82;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(193, 154, 130, 0.2);
+}
+
+/* RESPONSIVIDAD GENERAL */
+@media (max-width: 768px) {
+  .cocteles-container {
+    padding: 16px;
+    gap: 16px;
+  }
+  
+  .selected-counter-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px;
+  }
+  
+  .counter-info-col {
+    flex: 1;
+    width: 100%;
+  }
+  
+  .counter-space-col {
+    border-left: none;
+    border-top: 1px solid rgba(226, 215, 199, 0.4);
+    padding-left: 0;
+    padding-top: 16px;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .cocktail-card-container {
+    width: 90vw !important;
+    height: 380px !important;
+  }
+
+  .cocktail-card-container.active-card {
+    transform: translate(-50%, -50%) scale(1) translateX(0) !important;
+  }
+
+  .cocktail-photo-container {
+    height: 250px;
+  }
+
+  .cocktail-info-container {
+    height: 130px;
+  }
+  
+  .carousel-nav-btn {
+    position: absolute !important;
+    top: auto !important;
+    bottom: 4px !important;
+    transform: none !important;
+  }
+  
+  .prev-btn {
+    left: 32px !important;
+  }
+  
+  .next-btn {
+    right: 32px !important;
+  }
+
+  .carousel-nav-btn:hover {
+    transform: translateY(-2px) !important;
+  }
+}

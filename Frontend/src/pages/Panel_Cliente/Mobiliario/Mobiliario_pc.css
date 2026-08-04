@@ -1,0 +1,639 @@
+/* VARIABLES COMPARTIDAS DE BARFEST */
+.mobiliario-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* BANNER INFORMATIVO */
+.info-banner {
+  background-color: #FFFDF9 !important;
+  border: 1px solid #F3E3D3 !important;
+  color: #8C6A48 !important;
+  padding: 12px 16px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  text-align: left;
+}
+
+.info-banner-icon {
+  color: #B28359 !important;
+  flex-shrink: 0 !important;
+}
+
+.info-banner p {
+  margin: 0 !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+}
+
+/* SECCIÓN DEL CATÁLOGO */
+.catalogo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+}
+
+.catalogo-title {
+  font-family: 'Georgia', serif !important;
+  font-size: 36px !important;
+  font-weight: normal !important;
+  color: var(--text-dark, #222222) !important;
+  margin: 0 0 10px 0 !important;
+}
+
+/* WRAPPER DEL CARRUSEL 3D */
+.carousel-3d-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: 10px 0;
+}
+
+/* PISTA DE DESPLAZAMIENTO DEL CARRUSEL */
+.carousel-3d-track {
+  position: relative;
+  width: 100%;
+  height: 360px; /* Suficiente para las tarjetas y escalas */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* TARJETAS DEL CARRUSEL */
+.carousel-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 650px;
+  height: 310px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color, #E2D7C7);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+  display: flex;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Estados de posicionamiento y escala del carrusel */
+.active-card {
+  transform: translate(-50%, -50%) scale(1) translateX(0);
+  opacity: 1;
+  z-index: 5;
+  pointer-events: auto;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+}
+
+.prev-card {
+  transform: translate(-50%, -50%) scale(0.85) translateX(-85%);
+  opacity: 0.55;
+  z-index: 3;
+}
+
+.next-card {
+  transform: translate(-50%, -50%) scale(0.85) translateX(85%);
+  opacity: 0.55;
+  z-index: 3;
+}
+
+.hidden-card {
+  transform: translate(-50%, -50%) scale(0.7) translateX(0);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Hover en las tarjetas vecinas para indicar interactividad */
+.prev-card:hover, .next-card:hover {
+  opacity: 0.8;
+}
+
+/* SECCIÓN DE LA IMAGEN (IZQUIERDA) */
+.card-image-section {
+  width: 48%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-furniture-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* SECCIÓN DE INFORMACIÓN (DERECHA) */
+.card-info-section {
+  width: 52%;
+  height: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background-color: #FFFFFF;
+}
+
+/* Cabecera interna de la tarjeta */
+.card-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.furniture-title {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--text-dark, #222222) !important;
+  margin: 0 !important;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+
+.color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Estado de disponibilidad */
+.furniture-status {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  color: #C85C5C !important; /* Rojo/café sutil de la referencia */
+  letter-spacing: 0.5px;
+  display: inline-block;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+/* Descripción */
+.furniture-desc {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+  color: var(--text-muted, #777777) !important;
+  margin: 0 0 12px 0 !important;
+  font-weight: 300;
+  text-align: left;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+/* Footer de la tarjeta */
+.card-info-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted, #777777);
+  margin-top: auto;
+  border-top: 1px solid rgba(226, 215, 199, 0.4);
+  padding-top: 10px;
+  width: 100%;
+}
+
+.footer-icon {
+  color: var(--accent-color, #C19A82);
+  flex-shrink: 0;
+}
+
+.furniture-spec {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+}
+
+/* INDICADORES DEL CARRUSEL */
+.carousel-3d-indicators {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.indicator-dot-3d {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #E2D7C7;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s ease;
+}
+
+.indicator-dot-3d.active {
+  background-color: #C19A82;
+  transform: scale(1.15);
+}
+
+.indicator-dot-3d:hover {
+  background-color: #C19A82;
+  opacity: 0.8;
+}
+
+/* BOTÓN GUARDAR CAMBIOS (Estilo referencia) */
+.catalogo-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.btn-save-3d {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background-color: #CBB9A6 !important; /* Tono beige/arena de la referencia */
+  color: #FFFFFF !important;
+  border: none !important;
+  padding: 10px 24px !important;
+  border-radius: 8px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: opacity 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-save-3d:hover {
+  background-color: #B5A18C !important;
+}
+
+/* ==========================================
+   RESPONSIVIDAD Y ADAPTACIÓN A PANTALLAS
+   ========================================== */
+
+@media (max-width: 1024px) {
+  .carousel-card {
+    width: 580px;
+    height: 280px;
+  }
+  
+  .prev-card {
+    transform: translate(-50%, -50%) scale(0.85) translateX(-50%);
+  }
+
+  .next-card {
+    transform: translate(-50%, -50%) scale(0.85) translateX(50%);
+  }
+}
+
+@media (max-width: 768px) {
+  .carousel-3d-track {
+    height: 330px;
+  }
+
+  .carousel-card {
+    width: 480px;
+    height: 260px;
+  }
+
+  .card-info-section {
+    padding: 16px;
+  }
+
+  .furniture-title {
+    font-size: 12.5px !important;
+  }
+
+  .furniture-desc {
+    font-size: 10.5px !important;
+    margin-bottom: 8px !important;
+    -webkit-line-clamp: 3;
+  }
+
+  .prev-card {
+    transform: translate(-50%, -50%) scale(0.85) translateX(-42%);
+  }
+
+  .next-card {
+    transform: translate(-50%, -50%) scale(0.85) translateX(42%);
+  }
+}
+
+/* Ajustes para móviles */
+@media (max-width: 600px) {
+  .carousel-3d-track {
+    height: 420px;
+    width: 100%;
+  }
+
+  .carousel-card {
+    width: 82%;
+    height: 390px;
+    flex-direction: column; /* Cambia a diseño vertical */
+  }
+
+  .card-image-section {
+    width: 100%;
+    height: 45%;
+  }
+
+  .card-info-section {
+    width: 100%;
+    height: 55%;
+    padding: 16px;
+  }
+
+  .furniture-title {
+    font-size: 12px !important;
+  }
+
+  .furniture-desc {
+    margin-bottom: 6px !important;
+    -webkit-line-clamp: 3;
+  }
+
+  /* Translation reducida en móvil para lograr ver bordes de vecinos */
+  .prev-card {
+    transform: translate(-50%, -50%) scale(0.8) translateX(-48%);
+    opacity: 0.35;
+  }
+
+  .next-card {
+    transform: translate(-50%, -50%) scale(0.8) translateX(48%);
+    opacity: 0.35;
+  }
+
+  .catalogo-title {
+    font-size: 28px !important;
+  }
+
+  .btn-save-3d {
+    width: 100% !important;
+    max-width: none !important;
+    justify-content: center !important;
+  }
+}
+
+/* ==========================================================================
+   ESTADO DE LA SOLICITUD (FASE 4)
+   ========================================================================== */
+.request-status-section {
+  width: 100%;
+  max-width: 850px;
+  margin: 40px auto 20px auto;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.status-section-title {
+  font-family: 'Georgia', serif;
+  font-size: 18px;
+  font-weight: normal;
+  color: #222222;
+  margin: 0 0 16px 0;
+  letter-spacing: 0.2px;
+}
+
+.request-status-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color, #E2D7C7);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.status-card-image-wrapper {
+  width: 120px;
+  height: 90px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(226, 215, 199, 0.5);
+  flex-shrink: 0;
+}
+
+.status-card-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.status-card-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.status-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.status-furniture-name {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222222;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.status-badge-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-card-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.meta-field-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #888888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.meta-field-value {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #222222;
+}
+
+/* Caja de mensaje informativo adaptada al estado */
+.status-card-message {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.btn-history-trigger {
+  background-color: #FFFFFF;
+  color: #222222;
+  border: 1px solid #E2D7C7;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.btn-history-trigger:hover {
+  background-color: #F9F6F0;
+}
+
+/* Responsividad para la tarjeta de estado */
+@media (max-width: 768px) {
+  .request-status-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .status-card-image-wrapper {
+    width: 100%;
+    height: 150px;
+  }
+
+  .btn-history-trigger {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+/* NAVEGACIÓN MEDIANTE FLECHAS DEL CARRUSEL */
+.carousel-nav-btn {
+  position: absolute !important;
+  top: 180px !important; /* Centrado vertical respecto a la pista del carrusel de 360px */
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 50% !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #C19A82 !important;
+  color: #C19A82 !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05) !important;
+  transition: all 250ms ease-out !important;
+  outline: none !important;
+  z-index: 10 !important;
+}
+
+.prev-btn {
+  left: max(16px, calc(50% - 325px - 95px)) !important;
+}
+
+.next-btn {
+  right: max(16px, calc(50% - 325px - 95px)) !important;
+}
+
+.carousel-nav-btn:hover {
+  background-color: #C19A82 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-50%) translateY(-2px) !important; /* Mantiene centrado vertical y eleva ligeramente */
+  box-shadow: 0 6px 14px rgba(193, 154, 130, 0.25) !important;
+}
+
+.carousel-nav-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(193, 154, 130, 0.5) !important;
+}
+
+.carousel-nav-icon {
+  flex-shrink: 0 !important;
+}
+
+/* RESPONSIVIDAD PARA BOTONES DE NAVEGACIÓN */
+@media (max-width: 1024px) {
+  .carousel-nav-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .carousel-nav-icon {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .carousel-nav-btn {
+    position: absolute !important;
+    top: auto !important;
+    bottom: 4px !important; /* Alineado horizontalmente con los dots */
+    transform: none !important;
+  }
+  
+  .prev-btn {
+    left: 32px !important;
+  }
+  
+  .next-btn {
+    right: 32px !important;
+  }
+
+  .carousel-nav-btn:hover {
+    transform: translateY(-2px) !important;
+  }
+}
+

@@ -28,7 +28,7 @@ export default function ClientLayout() {
   const menuItems = [
     { label: "DASHBOARD", path: "/cliente/dashboard", icon: <LayoutDashboard size={18} /> },
     { label: "MI EVENTO", path: "/cliente/mi-evento", icon: <Calendar size={18} /> },
-    { label: "LOGÍSTICA", path: "/logistica", icon: <Truck size={18} /> },
+    { label: "LOGÍSTICA", path: "/cliente/logistica", icon: <Truck size={18} /> },
     { label: "MOBILIARIO", path: "/cliente/mobiliario", icon: <Armchair size={18} /> },
     { label: "CÓCTELES", path: "/cliente/cocteles", icon: <Wine size={18} /> },
     { label: "PAGOS", path: "/cliente/pagos", icon: <CreditCard size={18} /> },
@@ -44,8 +44,21 @@ export default function ClientLayout() {
 
   // Safe navigation mapping
   const handleNavigation = (path) => {
-    if (path === "/logistica" || path === "/cliente/dashboard" || path === "/cliente/mi-evento" || path === "/cliente/encuesta") {
+    console.log("[ClientLayout] handleNavigation input path:", path);
+    if (
+      path === "/cliente/logistica" ||
+      path === "/cliente/dashboard" ||
+      path === "/cliente/mi-evento" ||
+      path === "/cliente/encuesta" ||
+      path === "/cliente/pagos" ||
+      path === "/cliente/mobiliario" ||
+      path === "/cliente/cocteles"
+    ) {
       navigate(path);
+      console.log("[ClientLayout] navigate() executed with path:", path);
+      setTimeout(() => {
+        console.log("[ClientLayout] After navigate() check, location.pathname:", window.location.pathname);
+      }, 0);
     }
   };
 
@@ -66,11 +79,15 @@ export default function ClientLayout() {
         <nav className="nav-menu">
           {menuItems.map((item) => {
             const isActive = location.pathname === item.path;
+            console.log(`[ClientLayout] Rendering item: ${item.label}, path: ${item.path}`);
             return (
               <button
                 key={item.label}
                 className={`nav-item ${isActive ? "active" : ""}`}
-                onClick={() => handleNavigation(item.path)}
+                onClick={() => {
+                  console.log(`[ClientLayout] Click event triggered for: ${item.label}, item.path: ${item.path}`);
+                  handleNavigation(item.path);
+                }}
               >
                 {item.icon}
                 <span>{item.label}</span>

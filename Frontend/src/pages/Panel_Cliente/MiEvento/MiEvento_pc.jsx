@@ -32,7 +32,7 @@ export default function MiEvento() {
   const menuItems = [
     { label: "DASHBOARD", path: "/cliente/dashboard", icon: <LayoutDashboard size={18} />, active: false },
     { label: "MI EVENTO", path: "/cliente/mi-evento", icon: <Calendar size={18} />, active: true },
-    { label: "LOGÍSTICA", path: "/logistica", icon: <Truck size={18} />, active: false },
+    { label: "LOGÍSTICA", path: "/cliente/logistica", icon: <Truck size={18} />, active: false },
     { label: "MOBILIARIO", path: "/cliente/mobiliario", icon: <Armchair size={18} />, active: false },
     { label: "CÓCTELES", path: "/cliente/cocteles", icon: <Wine size={18} />, active: false },
     { label: "PAGOS", path: "/cliente/pagos", icon: <CreditCard size={18} />, active: false },
@@ -48,8 +48,20 @@ export default function MiEvento() {
 
   // Safe navigation mapping
   const handleNavigation = (path) => {
-    if (path === "/logistica" || path === "/cliente/dashboard" || path === "/cliente/mi-evento" || path === "/cliente/encuesta" || path === "/cliente/pagos") {
+    console.log("[MiEvento] handleNavigation input path:", path);
+    if (
+      path === "/cliente/logistica" ||
+      path === "/cliente/dashboard" ||
+      path === "/cliente/mi-evento" ||
+      path === "/cliente/encuesta" ||
+      path === "/cliente/pagos" ||
+      path === "/cliente/cocteles"
+    ) {
       navigate(path);
+      console.log("[MiEvento] navigate() executed with path:", path);
+      setTimeout(() => {
+        console.log("[MiEvento] After navigate() check, location.pathname:", window.location.pathname);
+      }, 0);
     }
   };
 
@@ -68,16 +80,22 @@ export default function MiEvento() {
         </div>
 
         <nav className="nav-menu">
-          {menuItems.map((item) => (
-            <button
-              key={item.label}
-              className={`nav-item ${item.active ? "active" : ""}`}
-              onClick={() => handleNavigation(item.path)}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
+          {menuItems.map((item) => {
+            console.log(`[MiEvento] Rendering item: ${item.label}, path: ${item.path}`);
+            return (
+              <button
+                key={item.label}
+                className={`nav-item ${item.active ? "active" : ""}`}
+                onClick={() => {
+                  console.log(`[MiEvento] Click event triggered for: ${item.label}, item.path: ${item.path}`);
+                  handleNavigation(item.path);
+                }}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
         </nav>
 
         {/* Sidebar Footer with user info & logout */}
