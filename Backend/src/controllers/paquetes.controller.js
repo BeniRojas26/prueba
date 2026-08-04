@@ -1,202 +1,207 @@
 import conexion from "../config/database.js";
+import multer from "multer";
+import path from "path";
 
+// Configuración de Multer para guardar imágenes en la carpeta /uploads
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, "uploads/"); // Asegúrate de tener esta carpeta creada en tu backend
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + path.extname(file.originalname));
+    }
+});
+
+export const upload = multer({ storage });
+
+// =======================
 // GET
+// =======================
 export const getPaquetes = async (req, res) => {
     try {
-        const sql = "SELECT * FROM paquetes";
-
-        const [resultado] = await conexion.query(sql);
-
+        const [resultado] = await conexion.query(
+            "SELECT * FROM paquetes ORDER BY id_paquete ASC"
+        );
         return res.status(200).json(resultado);
-
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
-        });
+        console.error("Error en getPaquetes:", error);
+        return res.status(500).json({ mensaje: "Error interno en el servidor" });
     }
 };
 
+// =======================
 // GET POR ID
+// =======================
 export const getPaqueteById = async (req, res) => {
-
     try {
-
         const { id } = req.params;
-
-        const sql = `
-            SELECT *
-            FROM paquetes
-            WHERE id_paquete = ?
-        `;
-
-        const [resultado] = await conexion.query(sql, [id]);
+        const [resultado] = await conexion.query(
+            "SELECT * FROM paquetes WHERE id_paquete = ?",
+            [id]
+        );
 
         if (resultado.length === 0) {
-            return res.status(404).json({
-                mensaje: "Paquete no encontrado"
-            });
+            return res.status(404).json({ mensaje: "Paquete no encontrado" });
         }
 
         return res.status(200).json(resultado[0]);
-
     } catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
-        });
-
+        console.error("Error en getPaqueteById:", error);
+        return res.status(500).json({ mensaje: "Error interno en el servidor" });
     }
-
 };
 
+// =======================
 // POST
+// =======================
 export const createPaquete = async (req, res) => {
-
     try {
-
         const {
             nombre_paquete,
             descripcion,
-            precio_base,
+            precio_bienvenida,
+            precio_4_horas,
+            precio_6_horas,
+            precio_hora_extra,
             cantidad_bebidas,
-            horas_incluidas,
-            precio_hora_extra
+            popular,
+            estado
         } = req.body;
+        const imagen = req.file ? `/uploads/${req.file.filename}` : null;
 
-        const sql = `
-            INSERT INTO paquetes
-            (
-                nombre_paquete,
-                descripcion,
-                precio_base,
-                cantidad_bebidas,
-                horas_incluidas,
-                precio_hora_extra
-            )
-            VALUES (?, ?, ?, ?, ?, ?)
-        `;
-
-        const [resultado] = await conexion.query(sql, [
-            nombre_paquete,
-            descripcion,
-            precio_base,
-            cantidad_bebidas,
-            horas_incluidas,
-            precio_hora_extra
-        ]);
+        const [resultado] = await conexion.query(
+            `INSERT INTO paquetes
+    (
+        nombre_paquete,
+        descripcion,
+        precio_bienvenida,
+        precio_4_horas,
+        precio_6_horas,
+        precio_hora_extra,
+        cantidad_bebidas,
+        imagen,
+        popular,
+        estado
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                nombre_paquete || "Básico",
+                descripcion || "",
+                precio_bienvenida !== "" && precio_bienvenida !== undefined
+                    ? Number(precio_bienvenida)
+                    : 0,
+                precio_4_horas !== "" && precio_4_horas !== undefined
+                    ? Number(precio_4_horas)
+                    : 0,
+                precio_6_horas !== "" && precio_6_horas !== undefined
+                    ? Number(precio_6_horas)
+                    : 0,
+                precio_hora_extra !== "" && precio_hora_extra !== undefined
+                    ? Number(precio_hora_extra)
+                    : 0,
+                cantidad_bebidas !== "" && cantidad_bebidas !== undefined
+                    ? Number(cantidad_bebidas)
+                    : 0,
+                imagen,
+                popular !== undefined ? Number(popular) : 0,
+                estado || "Activo"
+            ]
+        );
 
         return res.status(201).json({
             mensaje: "Paquete creado correctamente",
             id: resultado.insertId
         });
-
     } catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
-        });
-
+        console.error("Error al crear paquete:", error);
+        return res.status(500).json({ mensaje: "Error interno en el servidor" });
     }
-
 };
 
+// =======================
 // PUT
+// =======================
 export const updatePaquete = async (req, res) => {
-
     try {
-
         const { id } = req.params;
-
         const {
             nombre_paquete,
             descripcion,
-            precio_base,
+            precio_bienvenida,
+            precio_4_horas,
+            precio_6_horas,
+            precio_hora_extra,
             cantidad_bebidas,
-            horas_incluidas,
-            precio_hora_extra
+            popular,
+            estado
         } = req.body;
 
-        const sql = `
-            UPDATE paquetes
+        let queryParams = [
+            nombre_paquete || "Básico",
+            descripcion || "",
+            precio_bienvenida !== "" && precio_bienvenida !== undefined ? Number(precio_bienvenida) : 0,
+            precio_4_horas !== "" && precio_4_horas !== undefined ? Number(precio_4_horas) : 0,
+            precio_6_horas !== "" && precio_6_horas !== undefined ? Number(precio_6_horas) : 0,
+            precio_hora_extra !== "" && precio_hora_extra !== undefined ? Number(precio_hora_extra) : 0,
+            cantidad_bebidas !== "" && cantidad_bebidas !== undefined ? Number(cantidad_bebidas) : 0,
+            popular !== undefined ? Number(popular) : 0,
+            estado || "Activo"
+        ];
+
+        let imagenSql = "";
+        if (req.file) {
+            imagenSql = ", imagen = ?";
+            queryParams.push(`/uploads/${req.file.filename}`);
+        }
+
+        queryParams.push(id);
+
+        const [resultado] = await conexion.query(
+            `UPDATE paquetes
             SET
                 nombre_paquete = ?,
                 descripcion = ?,
-                precio_base = ?,
+                precio_bienvenida = ?,
+                precio_4_horas = ?,
+                precio_6_horas = ?,
+                precio_hora_extra = ?,
                 cantidad_bebidas = ?,
-                horas_incluidas = ?,
-                precio_hora_extra = ?
-            WHERE id_paquete = ?
-        `;
-
-        const [resultado] = await conexion.query(sql, [
-            nombre_paquete,
-            descripcion,
-            precio_base,
-            cantidad_bebidas,
-            horas_incluidas,
-            precio_hora_extra,
-            id
-        ]);
+                popular = ?,
+                estado = ?
+                ${imagenSql}
+            WHERE id_paquete = ?`,
+            queryParams
+        );
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({
-                mensaje: "Paquete no encontrado"
-            });
+            return res.status(404).json({ mensaje: "Paquete no encontrado" });
         }
 
-        return res.status(200).json({
-            mensaje: "Paquete actualizado correctamente"
-        });
-
+        return res.status(200).json({ mensaje: "Paquete actualizado correctamente" });
     } catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
-        });
-
+        console.error("Error al actualizar paquete:", error);
+        return res.status(500).json({ mensaje: "Error interno en el servidor" });
     }
-
 };
 
+// =======================
 // DELETE
+// =======================
 export const deletePaquete = async (req, res) => {
-
     try {
-
         const { id } = req.params;
-
-        const sql = `
-            DELETE FROM paquetes
-            WHERE id_paquete = ?
-        `;
-
-        const [resultado] = await conexion.query(sql, [id]);
+        const [resultado] = await conexion.query(
+            "DELETE FROM paquetes WHERE id_paquete = ?",
+            [id]
+        );
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({
-                mensaje: "Paquete no encontrado"
-            });
+            return res.status(404).json({ mensaje: "Paquete no encontrado" });
         }
 
-        return res.status(200).json({
-            mensaje: "Paquete eliminado correctamente"
-        });
-
+        return res.status(200).json({ mensaje: "Paquete eliminado correctamente" });
     } catch (error) {
-
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
-        });
-
+        console.error("Error al eliminar paquete:", error);
+        return res.status(500).json({ mensaje: "Error interno en el servidor" });
     }
-
 };

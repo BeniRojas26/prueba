@@ -40,8 +40,7 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 app.use("/cotizaciones", cotizacionesRoute);
 
 app.use("/api/landing/hero", heroRoutes);

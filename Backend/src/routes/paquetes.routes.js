@@ -5,7 +5,8 @@ import {
     getPaqueteById,
     createPaquete,
     updatePaquete,
-    deletePaquete
+    deletePaquete,
+    upload
 } from "../controllers/paquetes.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
@@ -17,9 +18,21 @@ router.get("/", getPaquetes);
 
 router.get("/:id", verificarToken, verificarRol("admin"), getPaqueteById);
 
-router.post("/", verificarToken, verificarRol("admin"), createPaquete);
+router.post(
+    "/",
+    verificarToken,
+    verificarRol("admin"),
+    upload.single("imagen"),
+    createPaquete
+);
 
-router.put("/:id", verificarToken, verificarRol("admin"), updatePaquete);
+router.put(
+    "/:id",
+    verificarToken,
+    verificarRol("admin"),
+    upload.single("imagen"),
+    updatePaquete
+);
 
 router.delete("/:id", verificarToken, verificarRol("admin"), deletePaquete);
 

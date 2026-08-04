@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ServiciosEditor.css";
 import { ArrowLeft, Trash2, Edit2, Upload, X, Eye } from "lucide-react";
@@ -117,21 +117,32 @@ export default function ServiciosEditor({
     }
   };
 
-  const [localServicios, setLocalServicios] = useState([
-    {
-      id: 1,
-      title: "Bartenders profesionales",
-      image_url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
-    },
-    {
-      id: 2,
-      title: "Barras móviles iluminadas",
-      image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=300",
-    },
-  ]);
+
+  const [localServicios, setLocalServicios] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
   const servicios = serviciosProp || localServicios;
   const setServicios = setServiciosProp || setLocalServicios;
+
+
+  useEffect(() => {
+    fetchServicios();
+  }, []);
+  
+  const fetchServicios = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get(`${apiBaseUrl}/landing/servicios`);
+      const data = Array.isArray(response?.data) ? response.data : [];
+      setServicios(data);
+    } catch (error) {
+      console.error("Error al cargar servicios:", error);
+      setMessage("No se pudieron cargar los servicios.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [servicioActual, setServicioActual] = useState({ title: "", image_url: "" });
@@ -193,6 +204,11 @@ export default function ServiciosEditor({
         </div>
       </div>
 
+
+
+      {message && <div className="success-banner-msg">{message}</div>}
+
+      {/* CARD / TABLA SIN COLUMNA DE DESCRIPCIÓN */}
       <div className="servicios-card-table">
         <div className="table-header-grid">
           <span>Imagen</span>

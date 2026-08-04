@@ -13,10 +13,10 @@ const PAQUETE_COLORES = {
 
 // Orden de jerarquía deseado
 const ORDEN_JERARQUIA = {
-  "Básico": 1,
-  "Medium": 2,
-  "Premium": 3,
-  "Diamante": 4
+  Básico: 1,
+  Medium: 2,
+  Premium: 3,
+  Diamante: 4,
 };
 
 // Íconos SVG alineados al diseño de Cocteles (Gris)
@@ -95,17 +95,19 @@ export default function Paquetes() {
   const [nuevoPaquete, setNuevoPaquete] = useState({
     nombre_paquete: "Básico",
     descripcion: "",
-    precio_base: "",
-    cantidad_bebidas: "",
-    horas_incluidas: "",
+    precio_bienvenida: "",
+    precio_4_horas: "",
+    precio_6_horas: "",
     precio_hora_extra: "",
-    imagen: null, // Agregado para manejar el archivo de imagen
+    imagen: null,
+    popular: 0,
+    estado: "Activo", 
   });
 
   const cargarPaquetes = async () => {
     try {
       const response = await api.get("/paquetes");
-      
+
       const paquetesOrdenados = response.data.sort((a, b) => {
         const ordenA = ORDEN_JERARQUIA[a.nombre_paquete] || 99;
         const ordenB = ORDEN_JERARQUIA[b.nombre_paquete] || 99;
@@ -121,18 +123,24 @@ export default function Paquetes() {
   const guardarPaquete = async (e) => {
     e.preventDefault();
 
-    const colorAsignado = PAQUETE_COLORES[nuevoPaquete.nombre_paquete] || PAQUETE_COLORES.default;
-
-    // Usamos FormData para enviar tanto los textos como el archivo de imagen al backend
+    // Creamos FormData solo con columnas existentes en MySQL
     const formData = new FormData();
     formData.append("nombre_paquete", nuevoPaquete.nombre_paquete);
     formData.append("descripcion", nuevoPaquete.descripcion);
-    formData.append("precio_base", nuevoPaquete.precio_base ? Number(nuevoPaquete.precio_base) : 0);
-    formData.append("cantidad_bebidas", nuevoPaquete.cantidad_bebidas ? Number(nuevoPaquete.cantidad_bebidas) : 0);
-    formData.append("horas_incluidas", nuevoPaquete.horas_incluidas ? Number(nuevoPaquete.horas_incluidas) : 0);
-    formData.append("precio_hora_extra", nuevoPaquete.precio_hora_extra ? Number(nuevoPaquete.precio_hora_extra) : 0);
-    formData.append("color_tarjeta", colorAsignado);
-    
+    formData.append(
+      "precio_bienvenida",
+      Number(nuevoPaquete.precio_bienvenida) || 0,
+    );
+    formData.append("precio_4_horas", Number(nuevoPaquete.precio_4_horas) || 0);
+    formData.append("precio_6_horas", Number(nuevoPaquete.precio_6_horas) || 0);
+    formData.append(
+      "precio_hora_extra",
+      Number(nuevoPaquete.precio_hora_extra) || 0,
+    );
+
+    formData.append("popular", Number(nuevoPaquete.popular) || 0);
+    formData.append("estado", nuevoPaquete.estado);
+
     if (nuevoPaquete.imagen) {
       formData.append("imagen", nuevoPaquete.imagen);
     }
@@ -156,7 +164,7 @@ export default function Paquetes() {
     } catch (error) {
       console.error("Error al guardar paquete:", error.response?.data || error);
       alert(
-        editandoId ? "Error al actualizar paquete" : "Error al crear paquete"
+        editandoId ? "Error al actualizar paquete" : "Error al crear paquete",
       );
     }
   };
@@ -172,11 +180,13 @@ export default function Paquetes() {
     setNuevoPaquete({
       nombre_paquete: paquete.nombre_paquete,
       descripcion: paquete.descripcion || "",
-      precio_base: paquete.precio_base,
-      cantidad_bebidas: paquete.cantidad_bebidas,
-      horas_incluidas: paquete.horas_incluidas,
+      precio_bienvenida: paquete.precio_bienvenida,
+      precio_4_horas: paquete.precio_4_horas,
+      precio_6_horas: paquete.precio_6_horas,
       precio_hora_extra: paquete.precio_hora_extra,
-      imagen: null, // La imagen se deja en null por si no se desea cambiar
+      imagen: null,
+      popular: paquete.popular,
+      estado: paquete.estado,
     });
     setMostrarModal(true);
   };
@@ -185,11 +195,13 @@ export default function Paquetes() {
     setNuevoPaquete({
       nombre_paquete: "Básico",
       descripcion: "",
-      precio_base: "",
-      cantidad_bebidas: "",
-      horas_incluidas: "",
+      precio_bienvenida: "",
+      precio_4_horas: "",
+      precio_6_horas: "",
       precio_hora_extra: "",
       imagen: null,
+      popular: 0,
+      estado: "Activo",
     });
     setEditandoId(null);
   };
@@ -228,7 +240,7 @@ export default function Paquetes() {
   return (
     <div className="admin-container">
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
-      
+
       <main className="paquetes-container">
         {/* HEADER */}
         <header className="paquetes-header-flex">
@@ -276,55 +288,84 @@ export default function Paquetes() {
 
         {/* GRID DE TARJETAS DE PAQUETES */}
         <div className="paquetes-grid">
-          {paquetes.map((paquete) => (
-            <div
-              key={paquete.id_paquete}
-              className={`paquete-card ${obtenerClaseColor(paquete.nombre_paquete)}`}
-              style={{ backgroundColor: paquete.color_tarjeta }}
-            >
-              {/* Imagen del paquete */}
-              <div className="paquete-img-container" style={{ width: "100%", height: "140px", overflow: "hidden", display: "flex", justifyContent: "center", alignItems: "center" }}>
-                {paquete.imagen ? (
-                  <img 
-                    src={`http://localhost:4000${paquete.imagen}`} 
-                    alt={paquete.nombre_paquete} 
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
-                  <span style={{ fontSize: "12px", color: "#888" }}>Sin imagen</span>
-                )}
-              </div>
+          {paquetes.map((paquete) => {
+            const colorFondo =
+              PAQUETE_COLORES[paquete.nombre_paquete] ||
+              PAQUETE_COLORES.default;
+            return (
+              <div
+                key={paquete.id_paquete}
+                className={`paquete-card ${obtenerClaseColor(paquete.nombre_paquete)}`}
+                style={{ backgroundColor: colorFondo }}
+              >
+                {/* Imagen del paquete */}
+                <div
+                  className="paquete-img-container"
+                  style={{
+                    width: "100%",
+                    height: "140px",
+                    overflow: "hidden",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  {paquete.imagen ? (
+                    <img
+                      src={`http://localhost:4000${paquete.imagen}`}
+                      alt={paquete.nombre_paquete}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  ) : (
+                    <span style={{ fontSize: "12px", color: "#888" }}>
+                      Sin imagen
+                    </span>
+                  )}
+                </div>
 
-              <div className="paquete-content">
-                <h2 className="paquete-title">{paquete.nombre_paquete}</h2>
-                <p className="paquete-description">{paquete.descripcion}</p>
+                <div className="paquete-content">
+                  <h2 className="paquete-title">{paquete.nombre_paquete}</h2>
+                  <p className="paquete-description">{paquete.descripcion}</p>
 
-                <div className="paquete-price-block">
-                  <p><strong>Precio:</strong> ${paquete.precio_base}</p>
-                  <p><strong>Bebidas:</strong> {paquete.cantidad_bebidas}</p>
-                  <p><strong>Horas:</strong> {paquete.horas_incluidas}</p>
-                  <p><strong>Hora extra:</strong> ${paquete.precio_hora_extra}</p>
+                  <div className="paquete-price-block">
+                    <p>
+                      <strong>Bienvenida:</strong> ${paquete.precio_bienvenida}
+                    </p>
+                    <p>
+                      <strong>4 Horas:</strong> ${paquete.precio_4_horas}
+                    </p>
+                    <p>
+                      <strong>6 Horas:</strong> ${paquete.precio_6_horas}
+                    </p>
+                    <p>
+                      <strong>Hora extra:</strong> ${paquete.precio_hora_extra}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="paquete-actions">
+                  <button
+                    className="icon-action-btn"
+                    title="Editar"
+                    onClick={() => abrirModalEditar(paquete)}
+                  >
+                    <EditIcon />
+                  </button>
+                  <button
+                    className="icon-action-btn delete"
+                    title="Eliminar"
+                    onClick={() => handleDelete(paquete.id_paquete)}
+                  >
+                    <TrashIcon />
+                  </button>
                 </div>
               </div>
-
-              <div className="paquete-actions">
-                <button
-                  className="icon-action-btn"
-                  title="Editar"
-                  onClick={() => abrirModalEditar(paquete)}
-                >
-                  <EditIcon />
-                </button>
-                <button
-                  className="icon-action-btn delete"
-                  title="Eliminar"
-                  onClick={() => handleDelete(paquete.id_paquete)}
-                >
-                  <TrashIcon />
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </main>
 
@@ -366,7 +407,7 @@ export default function Paquetes() {
               <div className="form-group-p">
                 <label>Descripción</label>
                 <textarea
-                  placeholder="Escribe una breve description del servicio..."
+                  placeholder="Escribe una breve descripción del servicio..."
                   rows="3"
                   value={nuevoPaquete.descripcion}
                   onChange={(e) =>
@@ -377,7 +418,6 @@ export default function Paquetes() {
                   }
                 />
               </div>
-
               {/* Input para seleccionar la imagen */}
               <div className="form-group-p">
                 <label>Imagen del Paquete</label>
@@ -395,58 +435,50 @@ export default function Paquetes() {
 
               <div className="form-row-grid">
                 <div className="form-group-p">
-                  <label>Precio Base ($)</label>
+                  <label>Precio Bienvenida</label>
                   <input
                     type="number"
-                    placeholder="Ej. 1500"
-                    value={nuevoPaquete.precio_base}
+                    value={nuevoPaquete.precio_bienvenida}
                     onChange={(e) =>
                       setNuevoPaquete({
                         ...nuevoPaquete,
-                        precio_base: e.target.value,
-                      })
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="form-group-p">
-                  <label>Cantidad de Bebidas</label>
-                  <input
-                    type="number"
-                    placeholder="Ej. 50"
-                    value={nuevoPaquete.cantidad_bebidas}
-                    onChange={(e) =>
-                      setNuevoPaquete({
-                        ...nuevoPaquete,
-                        cantidad_bebidas: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="form-row-grid">
-                <div className="form-group-p">
-                  <label>Horas Incluidas</label>
-                  <input
-                    type="number"
-                    placeholder="Ej. 4"
-                    value={nuevoPaquete.horas_incluidas}
-                    onChange={(e) =>
-                      setNuevoPaquete({
-                        ...nuevoPaquete,
-                        horas_incluidas: e.target.value,
+                        precio_bienvenida: e.target.value,
                       })
                     }
                   />
                 </div>
 
                 <div className="form-group-p">
-                  <label>Precio Hora Extra ($)</label>
+                  <label>Precio 4 Horas</label>
                   <input
                     type="number"
-                    placeholder="Ej. 300"
+                    value={nuevoPaquete.precio_4_horas}
+                    onChange={(e) =>
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        precio_4_horas: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+
+                <div className="form-group-p">
+                  <label>Precio 6 Horas</label>
+                  <input
+                    type="number"
+                    value={nuevoPaquete.precio_6_horas}
+                    onChange={(e) =>
+                      setNuevoPaquete({
+                        ...nuevoPaquete,
+                        precio_6_horas: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="form-group-p">
+                  <label>Precio Hora Extra</label>
+                  <input
+                    type="number"
                     value={nuevoPaquete.precio_hora_extra}
                     onChange={(e) =>
                       setNuevoPaquete({
