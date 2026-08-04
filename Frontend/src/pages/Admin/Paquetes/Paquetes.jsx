@@ -11,7 +11,6 @@ const PAQUETE_COLORES = {
   default: "#ffffff",
 };
 
-// Orden de jerarquía deseado
 const ORDEN_JERARQUIA = {
   Básico: 1,
   Medium: 2,
@@ -19,18 +18,18 @@ const ORDEN_JERARQUIA = {
   Diamante: 4,
 };
 
-// Íconos SVG alineados al diseño de Cocteles (Gris)
+// Íconos SVG
 const PackageIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#475569"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m7.5 4.27 9 5.15" />
+    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+    <path d="m3.3 7 8.7 5 8.7-5" />
+    <path d="M12 22V12" />
+  </svg>
+);
+
+const EmptyPackageIcon = () => (
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="m7.5 4.27 9 5.15" />
     <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
     <path d="m3.3 7 8.7 5 8.7-5" />
@@ -39,47 +38,20 @@ const PackageIcon = () => (
 );
 
 const CrownIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="#475569"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.3 8.87l5.487.8a.5.5 0 0 1 .277.852l-3.97 3.87 1.05 5.463a.5.5 0 0 1-.726.527L12 18.802l-4.918 2.58a.5.5 0 0 1-.726-.527l1.05-5.463-3.97-3.87a.5.5 0 0 1 .277-.852l5.487-.8 2.862-5.604z" />
   </svg>
 );
 
 const EditIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 20h9" />
     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
   </svg>
 );
 
 const TrashIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M3 6h18" />
     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -99,21 +71,20 @@ export default function Paquetes() {
     precio_4_horas: "",
     precio_6_horas: "",
     precio_hora_extra: "",
+    porcentaje_copeo: "20",
     imagen: null,
     popular: 0,
-    estado: "Activo", 
+    estado: "Activo",
   });
 
   const cargarPaquetes = async () => {
     try {
       const response = await api.get("/paquetes");
-
       const paquetesOrdenados = response.data.sort((a, b) => {
         const ordenA = ORDEN_JERARQUIA[a.nombre_paquete] || 99;
         const ordenB = ORDEN_JERARQUIA[b.nombre_paquete] || 99;
         return ordenA - ordenB;
       });
-
       setPaquetes(paquetesOrdenados);
     } catch (error) {
       console.error("Error al cargar paquetes:", error);
@@ -123,21 +94,14 @@ export default function Paquetes() {
   const guardarPaquete = async (e) => {
     e.preventDefault();
 
-    // Creamos FormData solo con columnas existentes en MySQL
     const formData = new FormData();
     formData.append("nombre_paquete", nuevoPaquete.nombre_paquete);
     formData.append("descripcion", nuevoPaquete.descripcion);
-    formData.append(
-      "precio_bienvenida",
-      Number(nuevoPaquete.precio_bienvenida) || 0,
-    );
+    formData.append("precio_bienvenida", Number(nuevoPaquete.precio_bienvenida) || 0);
     formData.append("precio_4_horas", Number(nuevoPaquete.precio_4_horas) || 0);
     formData.append("precio_6_horas", Number(nuevoPaquete.precio_6_horas) || 0);
-    formData.append(
-      "precio_hora_extra",
-      Number(nuevoPaquete.precio_hora_extra) || 0,
-    );
-
+    formData.append("precio_hora_extra", Number(nuevoPaquete.precio_hora_extra) || 0);
+    formData.append("porcentaje_copeo", Number(nuevoPaquete.porcentaje_copeo) || 0);
     formData.append("popular", Number(nuevoPaquete.popular) || 0);
     formData.append("estado", nuevoPaquete.estado);
 
@@ -163,9 +127,7 @@ export default function Paquetes() {
       cargarPaquetes();
     } catch (error) {
       console.error("Error al guardar paquete:", error.response?.data || error);
-      alert(
-        editandoId ? "Error al actualizar paquete" : "Error al crear paquete",
-      );
+      alert(editandoId ? "Error al actualizar paquete" : "Error al crear paquete");
     }
   };
 
@@ -180,13 +142,14 @@ export default function Paquetes() {
     setNuevoPaquete({
       nombre_paquete: paquete.nombre_paquete,
       descripcion: paquete.descripcion || "",
-      precio_bienvenida: paquete.precio_bienvenida,
-      precio_4_horas: paquete.precio_4_horas,
-      precio_6_horas: paquete.precio_6_horas,
-      precio_hora_extra: paquete.precio_hora_extra,
+      precio_bienvenida: paquete.precio_bienvenida || "",
+      precio_4_horas: paquete.precio_4_horas || "",
+      precio_6_horas: paquete.precio_6_horas || "",
+      precio_hora_extra: paquete.precio_hora_extra || "",
+      porcentaje_copeo: paquete.porcentaje_copeo || "20",
       imagen: null,
-      popular: paquete.popular,
-      estado: paquete.estado,
+      popular: paquete.popular || 0,
+      estado: paquete.estado || "Activo",
     });
     setMostrarModal(true);
   };
@@ -199,6 +162,7 @@ export default function Paquetes() {
       precio_4_horas: "",
       precio_6_horas: "",
       precio_hora_extra: "",
+      porcentaje_copeo: "20",
       imagen: null,
       popular: 0,
       estado: "Activo",
@@ -242,7 +206,7 @@ export default function Paquetes() {
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
 
       <main className="paquetes-container">
-        {/* HEADER */}
+        {/* HEADER SUPERIOR */}
         <header className="paquetes-header-flex">
           <div>
             <h1 className="paquetes-main-title">Paquetes</h1>
@@ -253,7 +217,7 @@ export default function Paquetes() {
           </button>
         </header>
 
-        {/* KPIS */}
+        {/* KPIS SUPERIORES */}
         <div className="paquetes-kpis-grid">
           <div className="kpi-card-p">
             <div className="kpi-icon-wrapper">
@@ -286,86 +250,119 @@ export default function Paquetes() {
           </div>
         </div>
 
-        {/* GRID DE TARJETAS DE PAQUETES */}
-        <div className="paquetes-grid">
-          {paquetes.map((paquete) => {
-            const colorFondo =
-              PAQUETE_COLORES[paquete.nombre_paquete] ||
-              PAQUETE_COLORES.default;
-            return (
-              <div
-                key={paquete.id_paquete}
-                className={`paquete-card ${obtenerClaseColor(paquete.nombre_paquete)}`}
-                style={{ backgroundColor: colorFondo }}
-              >
-                {/* Imagen del paquete */}
-                <div
-                  className="paquete-img-container"
-                  style={{
-                    width: "100%",
-                    height: "140px",
-                    overflow: "hidden",
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  {paquete.imagen ? (
-                    <img
-                      src={`http://localhost:4000${paquete.imagen}`}
-                      alt={paquete.nombre_paquete}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "cover",
-                      }}
-                    />
-                  ) : (
-                    <span style={{ fontSize: "12px", color: "#888" }}>
-                      Sin imagen
-                    </span>
-                  )}
-                </div>
+        {/* CONTENEDOR PRINCIPAL TIPO EVENTOS */}
+        <div className="panel-listado-container">
+          <div className="panel-listado-header">
+            <h2>Lista de Paquetes</h2>
+          </div>
 
-                <div className="paquete-content">
-                  <h2 className="paquete-title">{paquete.nombre_paquete}</h2>
-                  <p className="paquete-description">{paquete.descripcion}</p>
+          {/* RENDERIZADO CONDICIONAL: ESTADO VACÍO VS GRID DE TARJETAS */}
+          {paquetes.length === 0 ? (
+            <div className="empty-state-container">
+              <EmptyPackageIcon />
+              <h3>No hay paquetes registrados</h3>
+              <p>Los paquetes registrados en la base de datos aparecerán aquí.</p>
+            </div>
+          ) : (
+            <div className="paquetes-grid">
+              {paquetes.map((paquete) => {
+                const colorFondo = PAQUETE_COLORES[paquete.nombre_paquete] || PAQUETE_COLORES.default;
+                return (
+                  <div
+                    key={paquete.id_paquete}
+                    className={`paquete-card ${obtenerClaseColor(paquete.nombre_paquete)}`}
+                    style={{ backgroundColor: colorFondo }}
+                  >
+                    <div className="paquete-img-container">
+                      {paquete.imagen ? (
+                        <img
+                          src={`http://localhost:4000${paquete.imagen}`}
+                          alt={paquete.nombre_paquete}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: "12px", color: "#888" }}>Sin imagen</span>
+                      )}
+                    </div>
 
-                  <div className="paquete-price-block">
-                    <p>
-                      <strong>Bienvenida:</strong> ${paquete.precio_bienvenida}
-                    </p>
-                    <p>
-                      <strong>4 Horas:</strong> ${paquete.precio_4_horas}
-                    </p>
-                    <p>
-                      <strong>6 Horas:</strong> ${paquete.precio_6_horas}
-                    </p>
-                    <p>
-                      <strong>Hora extra:</strong> ${paquete.precio_hora_extra}
-                    </p>
+                    <div className="paquete-content">
+                      <h2 className="paquete-title">{paquete.nombre_paquete}</h2>
+                      <p className="paquete-description">{paquete.descripcion}</p>
+
+                      <div className="paquete-price-block">
+                        <p><strong>Bienvenida:</strong> ${paquete.precio_bienvenida || 0}</p>
+                        <p><strong>4 Horas:</strong> ${paquete.precio_4_horas || 0}</p>
+                        <p><strong>6 Horas:</strong> ${paquete.precio_6_horas || 0}</p>
+                        <p><strong>Hora extra:</strong> ${paquete.precio_hora_extra || 0}</p>
+                      </div>
+                    </div>
+
+                    <div className="paquete-actions">
+                      <button
+                        className="icon-action-btn"
+                        title="Editar"
+                        onClick={() => abrirModalEditar(paquete)}
+                      >
+                        <EditIcon />
+                      </button>
+                      <button
+                        className="icon-action-btn delete"
+                        title="Eliminar"
+                        onClick={() => handleDelete(paquete.id_paquete)}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
                   </div>
-                </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-                <div className="paquete-actions">
-                  <button
-                    className="icon-action-btn"
-                    title="Editar"
-                    onClick={() => abrirModalEditar(paquete)}
-                  >
-                    <EditIcon />
-                  </button>
-                  <button
-                    className="icon-action-btn delete"
-                    title="Eliminar"
-                    onClick={() => handleDelete(paquete.id_paquete)}
-                  >
-                    <TrashIcon />
-                  </button>
+        {/* TABLA DE TARIFAS (REFLEJO DE LA HOJA DE EXCEL) */}
+        <div className="tarifas-panel-container">
+          <h2 className="tarifas-title">Tabla de Tarifas</h2>
+          {paquetes.length === 0 ? (
+            <p className="tarifas-empty-msg">Registra paquetes para visualizar sus tarifas desglosadas.</p>
+          ) : (
+            <div className="tarifas-tables-grid">
+              {paquetes.map((paquete) => (
+                <div key={paquete.id_paquete} className="tarifa-block">
+                  <div className="tarifa-header-cat">
+                    COCTELERÍA {paquete.nombre_paquete.toUpperCase()}
+                  </div>
+                  <table className="tarifa-table">
+                    <tbody>
+                      <tr className="row-highlight">
+                        <td>Bienvenida (PIEZAS)</td>
+                        <td className="col-price">${Number(paquete.precio_bienvenida || 0).toFixed(2)}</td>
+                      </tr>
+                      <tr className="row-subheader">
+                        <td colSpan="2">Servicio por Horas</td>
+                      </tr>
+                      <tr className="row-highlight">
+                        <td>4 Horas</td>
+                        <td className="col-price">${Number(paquete.precio_4_horas || 0).toFixed(2)}</td>
+                      </tr>
+                      <tr className="row-highlight">
+                        <td>6 Horas</td>
+                        <td className="col-price">${Number(paquete.precio_6_horas || 0).toFixed(2)}</td>
+                      </tr>
+                      <tr>
+                        <td>Hora Extra</td>
+                        <td className="col-price">${Number(paquete.precio_hora_extra || 0).toFixed(2)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-              </div>
-            );
-          })}
+              ))}
+            </div>
+          )}
         </div>
       </main>
 
@@ -375,10 +372,7 @@ export default function Paquetes() {
           <div className="modal-content-p">
             <div className="modal-header-p">
               <h2>{editandoId ? "Editar Paquete" : "Nuevo Paquete"}</h2>
-              <button
-                className="close-btn"
-                onClick={() => setMostrarModal(false)}
-              >
+              <button className="close-btn" onClick={() => setMostrarModal(false)}>
                 ×
               </button>
             </div>
@@ -418,7 +412,7 @@ export default function Paquetes() {
                   }
                 />
               </div>
-              {/* Input para seleccionar la imagen */}
+
               <div className="form-group-p">
                 <label>Imagen del Paquete</label>
                 <input
@@ -475,6 +469,7 @@ export default function Paquetes() {
                     }
                   />
                 </div>
+
                 <div className="form-group-p">
                   <label>Precio Hora Extra</label>
                   <input

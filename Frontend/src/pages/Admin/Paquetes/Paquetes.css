@@ -306,3 +306,126 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Panel contenedor tipo Eventos */
+.panel-listado-container {
+  background-color: #ebebeb;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 24px;
+}
+
+.panel-listado-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panel-listado-header h2 {
+  font-size: 20px;
+  color: #1e293b;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Estado vacío (Sin elementos) */
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.empty-state-container svg {
+  margin-bottom: 12px;
+}
+
+.empty-state-container h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px 0;
+}
+
+.empty-state-container p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Panel contenedor de Tabla de Tarifas */
+.tarifas-panel-container {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.tarifas-title {
+  font-size: 20px;
+  color: #1e293b;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.tarifas-empty-msg {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.tarifas-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.tarifa-block {
+  border: 2px solid #000000;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.tarifa-header-cat {
+  background-color: #ffffff;
+  font-weight: 800;
+  text-align: center;
+  padding: 8px;
+  font-size: 15px;
+  border-bottom: 2px solid #000000;
+  color: #000000;
+}
+
+.tarifa-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tarifa-table td {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  color: #000000;
+}
+
+.tarifa-table tr.row-highlight {
+  background-color: #ffff00; /* Resaltado amarillo tipo Excel */
+  font-weight: 600;
+}
+
+.tarifa-table tr.row-subheader td {
+  text-align: center;
+  font-weight: 700;
+  background-color: #ffffff;
+  border-top: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+}
+
+.col-price {
+  text-align: right;
+  font-weight: 600;
+}

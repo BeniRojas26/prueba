@@ -669,24 +669,3 @@ button.btn-save:hover,
   }
 }
 
-.kpi-icon-wrapper{
-    width:60px;
-    height:60px;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    border-radius:18px;
-
-    background:linear-gradient(
-        135deg,
-        #E8C46A,
-        #D6B35A
-    );
-
-    color:white;
-
-    box-shadow:
-        0 10px 20px rgba(232,196,106,.35);
-}
