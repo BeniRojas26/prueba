@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "./Cotizador.css";
-import PresupuestoPDF from "./PresupuestoPDF"; 
+import PresupuestoPDF from "./PresupuestoPDF";
 
 import {
   User,
@@ -12,7 +12,6 @@ import {
   Download,
   ShieldCheck,
 } from "lucide-react";
-
 
 // Tarifas de transporte por ciudad (Local)
 const TARIFAS_TRANSPORTE = {
@@ -132,41 +131,6 @@ const COCTELES_PREMIUM = [
   COCTELES_BASE.BERRY_FUSION,
   COCTELES_BASE.MARACUZCAL,
   COCTELES_BASE.WHITE_CHERRY,
-];
-
-const PAQUETES = [
-  {
-    id: "basic",
-    nombre: "Basic",
-    popular: false,
-    imagen:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80",
-    cocteles: COCTELES_BASIC,
-  },
-  {
-    id: "medium",
-    nombre: "Medium",
-    popular: false,
-    imagen:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80",
-    cocteles: COCTELES_MEDIUM,
-  },
-  {
-    id: "premium",
-    nombre: "Premium",
-    popular: true,
-    imagen:
-      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=400&q=80",
-    cocteles: COCTELES_PREMIUM,
-  },
-  {
-    id: "diamante",
-    nombre: "Diamante",
-    popular: false,
-    imagen:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80",
-    cocteles: COCTELES_PREMIUM,
-  },
 ];
 
 const TABLA_PRECIOS = {
@@ -303,7 +267,7 @@ export default function Cotizador() {
   const [paquetes, setPaquetes] = useState([]);
 
   // Estados de Configuración de Servicio
-  const [modalidadTipo, setModalidadTipo] = useState("4_hrs"); // 'bienvenida' | 'horas'
+  const [modalidadTipo, setModalidadTipo] = useState("horas"); // 'bienvenida' | 'horas'
   const [horasSeleccionadas, setHorasSeleccionadas] = useState(4);
 
   // Datos del Cliente y Evento
@@ -326,10 +290,11 @@ export default function Cotizador() {
   const obtenerPaquetes = async () => {
     try {
       const respuesta = await fetch("http://localhost:4000/paquetes");
-
       const datos = await respuesta.json();
-
       setPaquetes(datos);
+      if (datos && datos.length > 0 && !paqueteSeleccionado) {
+        setPaqueteSeleccionado(datos[0]);
+      }
     } catch (error) {
       console.error("Error cargando paquetes:", error);
     }
@@ -347,18 +312,26 @@ export default function Cotizador() {
 
   // Cálculo del subtotal base según paquete y modalidad
   const calcularSubtotal = () => {
-    const pkgKey = paqueteSeleccionado
-      ? paqueteSeleccionado.toLowerCase()
-      : "basic";
+    const nombrePkg = paqueteSeleccionado?.nombre_paquete
+      ?.toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    let pkgKey = "basic";
+    if (nombrePkg?.includes("medium")) pkgKey = "medium";
+    else if (nombrePkg?.includes("premium")) pkgKey = "premium";
+    else if (nombrePkg?.includes("diamante")) pkgKey = "diamante";
+
     const tarifas = TABLA_PRECIOS[pkgKey] || TABLA_PRECIOS.basic;
+
     if (modalidadTipo === "bienvenida") {
       const piezas = invitados < 50 ? 50 : invitados;
       return piezas * tarifas.bienvenida;
-    } else {
-      const precioPersona =
-        tarifas.horas[horasSeleccionadas] || tarifas.horas[4];
-      return invitados * precioPersona;
     }
+
+    const precioPersona = tarifas.horas[horasSeleccionadas] || tarifas.horas[4];
+
+    return invitados * precioPersona;
   };
 
   if (loading) {
@@ -380,20 +353,13 @@ export default function Cotizador() {
       const primerNombre = partesNombre[0] || "Cliente";
       const apellidoPaterno = partesNombre.slice(1).join(" ") || "Por definir";
 
-      const MAPA_PAQUETES_ID = {
-        Basic: 10,
-        Medium: 11,
-        Premium: 12,
-        Diamante: 9,
-      };
-
       const datosCotizador = {
         id_cliente: null,
         nombre: primerNombre,
         apellidos: apellidoPaterno,
         correo: email || "cliente@barfest.com",
         telefono: telefono,
-        id_paquete: MAPA_PAQUETES_ID[paqueteSeleccionado] || 12,
+        id_paquete: paqueteSeleccionado?.id_paquete,
         cantidad_personas: invitados,
         fecha_evento: fecha,
         horas_extra: horasSeleccionadas > 4 ? horasSeleccionadas - 4 : 0,
@@ -426,6 +392,20 @@ export default function Cotizador() {
       );
     }
   };
+
+  const nombrePaquete = paqueteSeleccionado?.nombre_paquete
+    ?.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const cocteles =
+    nombrePaquete?.includes("medium")
+      ? COCTELES_MEDIUM
+      : nombrePaquete?.includes("premium")
+        ? COCTELES_PREMIUM
+        : nombrePaquete?.includes("diamante")
+          ? COCTELES_PREMIUM
+          : COCTELES_BASIC;
 
   return (
     <div className="cotizador-page">
@@ -697,11 +677,15 @@ export default function Cotizador() {
               <span className="step-num">5</span> Selecciona tu paquete
             </h2>
             <div className="packages-grid-selector">
-              {PAQUETES.map((pkg) => (
+              {paquetes.map((pkg) => (
                 <div
-                  key={pkg.id}
-                  className={`package-select-card ${paqueteSeleccionado === pkg.nombre ? "selected" : ""}`}
-                  onClick={() => setPaqueteSeleccionado(pkg.nombre)}
+                  key={pkg.id_paquete}
+                  className={`package-select-card ${
+                    paqueteSeleccionado?.id_paquete === pkg.id_paquete
+                      ? "selected"
+                      : ""
+                  }`}
+                  onClick={() => setPaqueteSeleccionado(pkg)}
                 >
                   {pkg.popular && (
                     <span className="popular-badge-mini">MÁS POPULAR</span>
@@ -710,31 +694,31 @@ export default function Cotizador() {
                   <div className="pkg-img-wrapper">
                     <img
                       src={pkg.imagen}
-                      alt={pkg.nombre}
+                      alt={pkg.nombre_paquete}
                       className="pkg-thumb"
                     />
+
+                    <h3>{pkg.nombre_paquete}</h3>
                   </div>
                   <div className="pkg-info">
-                    <h3>{pkg.nombre}</h3>
+                    <h3>{pkg.nombre_paquete}</h3>
                   </div>
                 </div>
               ))}
             </div>
             {(() => {
-              const pkgActual =
-                PAQUETES.find((p) => p.nombre === paqueteSeleccionado) ||
-                PAQUETES[0];
+              const pkgActual = paqueteSeleccionado || paquetes[0];
               return (
                 <div className="cocteles-preview-section">
                   <h4>
-                    CÓCTELES INCLUIDOS EN {pkgActual.nombre.toUpperCase()}{" "}
-                    (EJEMPLOS)
+                    CÓCTELES INCLUIDOS EN{" "}
+                    {pkgActual?.nombre_paquete?.toUpperCase()} (EJEMPLOS)
                   </h4>
 
                   <div className="cocteles-grid">
-                    {pkgActual.cocteles.slice(0, 10).map((coctel, index) => (
+                    {cocteles.slice(0, 10).map((coctel) => (
                       <div
-                        key={coctel.id || index}
+                        key={coctel.id}
                         className="coctel-card-item"
                         title={coctel.nombre}
                       >
@@ -931,20 +915,20 @@ export default function Cotizador() {
                   Selecciona la calidad de tu experiencia
                 </span>
                 <div className="summary-toggle-buttons">
-                  {["Premium", "Medium", "Basic", "Diamante"].map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      className={
-                        paqueteSeleccionado === c
-                          ? "summary-btn active"
-                          : "summary-btn"
-                      }
-                      onClick={() => setPaqueteSeleccionado(c)}
-                    >
-                      {c}
-                    </button>
-                  ))}
+                  {paquetes.map((pkg) => {
+                    const active =
+                      paqueteSeleccionado?.id_paquete === pkg.id_paquete;
+                    return (
+                      <button
+                        key={pkg.id_paquete}
+                        type="button"
+                        className={active ? "summary-btn active" : "summary-btn"}
+                        onClick={() => setPaqueteSeleccionado(pkg)}
+                      >
+                        {pkg.nombre_paquete}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1077,7 +1061,9 @@ export default function Cotizador() {
             invitados: invitados,
             tipoEvento: tipoEvento,
             mobiliarioSeleccionado: mobiliarioSeleccionado?.nombre || "",
-paqueteSeleccionado: paqueteSeleccionado || "Sin paquete",              horasElegidas: horasSeleccionadas,
+            paqueteSeleccionado:
+              paqueteSeleccionado?.nombre_paquete || "Sin paquete",
+            horasElegidas: horasSeleccionadas,
             esBienvenida: modalidadTipo === "bienvenida",
           }}
         />

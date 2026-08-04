@@ -58,22 +58,40 @@
 /* GRID DE PAQUETES */
 .packages-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 1.5rem;
-    align-items: stretch;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
 }
-
 /* TARJETAS */
 .package-card {
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-card);
-    border-radius: 12px;
-    padding: 2rem 1.5rem;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: transform 0.25 ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    border: none;
+    padding: 0;
+    box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    transition: all .35s ease;
+}
+
+.package-card:hover{
+    transform: translateY(-10px);
+    box-shadow: 0 20px 45px rgba(0,0,0,.15);
+}
+
+.package-image{
+    width:100%;
+    height:520px;
+    overflow:hidden;
+}
+
+.package-image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:transform .6s ease;
+}
+
+.package-card:hover .package-image img{
+    transform:scale(1.08);
 }
 
 .package-card:hover {
@@ -107,110 +125,25 @@
 }
 
 /* CUERPO DE TARJETA */
-.card-body {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
+.card-body{
+    padding:1.8rem;
+    text-align:center;
 }
 
-.package-name {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: var(--text-dark);
-    margin: 0.5rem 0 1.5rem 0;
+.package-name{
+    font-family:var(--font-serif);
+    font-size:2rem;
+    font-weight:700;
+    margin-bottom:.8rem;
+    color:#222;
 }
 
-/* PRECIOS */
-.price-container {
-    margin-bottom: 2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.price-prefix {
-    font-size: 0.6rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-}
-
-.price-value {
-    display: flex;
-    align-items: flex-start;
-    color: var(--text-dark);
-    line-height: 1;
-    margin: 0.3rem 0;
-}
-
-.currency {
-    font-size: 1.2rem;
-    font-weight: 700;
-    margin-top: 0.2rem;
-}
-
-.amount {
-    font-family: var(--font-serif);
-    font-size: 2.8rem;
-    font-weight: 700;
-}
-
-.price-suffix {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-}
-
-.custom-price {
-    justify-content: center;
-    min-height: 80px;
-}
-
-.custom-text {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-dark);
-    line-height: 1.4;
-    margin: 0;
-}
-
-/* BOTONES */
-.btn-package {
-    width: 100%;
-    background-color: transparent;
-    border: 1px solid var(--text-dark);
-    color: var(--text-dark);
-    padding: 0.75rem 1rem;
-    border-radius: 6px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition: all 0.2s ease;
-}
-
-.btn-package:hover {
-    background-color: var(--text-dark);
-    color: #FFFFFF;
-}
-
-.btn-popular {
-    background-color: var(--text-dark);
-    color: #FFFFFF;
-    border-color: var(--text-dark);
-}
-
-.btn-popular:hover {
-    background-color: #000000;
+.package-card-desc{
+    color:#666;
+    line-height:1.8;
+    font-size:.95rem;
+    max-width:90%;
+    margin:auto;
 }
 
 /* RESPONSIVE */
@@ -225,5 +158,17 @@
 
     .packages-grid {
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+}
+
+@media (max-width: 1100px) {
+    .packages-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .packages-grid {
+        grid-template-columns: 1fr;
     }
 }
