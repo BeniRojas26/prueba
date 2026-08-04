@@ -20,6 +20,7 @@ export default function Cocteles() {
   // ESTADOS DINÁMICOS
   const [cocteles, setCocteles] = useState([]);
   const [categorias, setCategorias] = useState([]);
+  const [paquetes, setPaquetes] = useState([]); // <-- NUEVO: Lista de paquetes
 
   // Búsqueda y Filtro
   const [searchTerm, setSearchTerm] = useState("");
@@ -31,7 +32,7 @@ export default function Cocteles() {
   const [showCatModal, setShowCatModal] = useState(false);
   const [editingCoctel, setEditingCoctel] = useState(null);
 
-  // Formulario Coctel State
+  // Formulario Coctel State (Añadidos sabores y paquetes_ids)
   const initialFormState = {
     nombre: "",
     categoria: "",
@@ -39,6 +40,8 @@ export default function Cocteles() {
     descripcion: "",
     ingredientes: "",
     imagen: "",
+    sabores: "",         // <-- NUEVO
+    paquetes_ids: [],    // <-- NUEVO (Guarda array de IDs ej: [1, 3])
   };
   const [formData, setFormData] = useState(initialFormState);
 
@@ -51,9 +54,10 @@ export default function Cocteles() {
   // CARGAR DATOS DESDE EL BACKEND
   const cargarDatos = async () => {
     try {
-      const [resCocteles, resCategorias] = await Promise.all([
+      const [resCocteles, resCategorias, resPaquetes] = await Promise.all([
         api.get("/cocteles"),
-        api.get("/categorias")
+        api.get("/categorias"),
+        api.get("/paquetes") // <-- Carga de paquetes dinámicos
       ]);
 
       const normalizeList = (data) => {
@@ -64,6 +68,7 @@ export default function Cocteles() {
 
       setCocteles(normalizeList(resCocteles.data));
       setCategorias(normalizeList(resCategorias.data));
+      setPaquetes(normalizeList(resPaquetes.data));
     } catch (error) {
       console.error("Error al cargar datos:", error);
     }
@@ -72,6 +77,19 @@ export default function Cocteles() {
   useEffect(() => {
     cargarDatos();
   }, []);
+
+  // MANEJADORES DE CHECKBOX DE PAQUETES
+  const handlePaqueteCheck = (paqueteId) => {
+    setFormData((prev) => {
+      const yaExiste = prev.paquetes_ids.includes(paqueteId);
+      return {
+        ...prev,
+        paquetes_ids: yaExiste
+          ? prev.paquetes_ids.filter((id) => id !== paqueteId)
+          : [...prev.paquetes_ids, paqueteId],
+      };
+    });
+  };
 
   // MANEJADORES DE IMAGEN
   const handleImageUpload = (e) => {
@@ -92,6 +110,8 @@ export default function Cocteles() {
       descripcion: coctel.descripcion || "",
       ingredientes: coctel.ingredientes || "",
       imagen: coctel.imagen || "",
+      sabores: coctel.sabores || "",
+      paquetes_ids: coctel.paquetes_ids || coctel.paquetes?.map(p => p.id) || [],
     });
     setShowEditModal(true);
   };
@@ -103,15 +123,16 @@ export default function Cocteles() {
       alert("Por favor ingresa el nombre del cóctel");
       return;
     }
-
     try {
       const nuevoCoctelPayload = {
-        nombre: formData.nombre,
+        nombre: formData.nombre.toUpperCase(),
         descripcion: formData.descripcion,
         ingredientes: formData.ingredientes,
         categoria: formData.categoria || (categorias[0]?.nombre || "General"),
         imagen: formData.imagen,
         estado: formData.estado,
+        sabores: formData.sabores,           // <-- Se envía al backend
+        paquetes_ids: formData.paquetes_ids, // <-- Se envía al backend
       };
 
       await api.post("/cocteles", nuevoCoctelPayload);
@@ -129,12 +150,14 @@ export default function Cocteles() {
     e.preventDefault();
     try {
       const editPayload = {
-        nombre: formData.nombre,
+        nombre: formData.nombre.toUpperCase(),
         descripcion: formData.descripcion,
         ingredientes: formData.ingredientes,
         categoria: formData.categoria,
         imagen: formData.imagen,
         estado: formData.estado,
+        sabores: formData.sabores,           // <-- Se envía al backend
+        paquetes_ids: formData.paquetes_ids, // <-- Se envía al backend
       };
 
       await api.put(`/cocteles/${editingCoctel.id}`, editPayload);
@@ -316,6 +339,11 @@ export default function Cocteles() {
                   <p className="coctel-ingredients-text">{coctel.ingredientes}</p>
                   <h2 className="coctel-title">{coctel.nombre}</h2>
                   <p className="coctel-description">{coctel.descripcion}</p>
+                  {coctel.sabores && (
+                    <p style={{ fontSize: "11px", color: "#d97706", marginTop: "4px" }}>
+                      <strong>Sabores:</strong> {coctel.sabores}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
@@ -346,7 +374,7 @@ export default function Cocteles() {
                     placeholder="Ej. BERRY FUSSION"
                     value={formData.nombre}
                     onChange={(e) =>
-                      setFormData({ ...formData, nombre: e.target.value })
+                      setFormData({ ...formData, nombre: e.target.value.toUpperCase() })
                     }
                   />
                 </div>
@@ -428,9 +456,48 @@ export default function Cocteles() {
                   placeholder="Ej. GINEBRA, FRUTOS ROJOS, AGUA TÓNICA"
                   value={formData.ingredientes}
                   onChange={(e) =>
-                    setFormData({ ...formData, ingredientes: e.target.value })
+                    setFormData({ ...formData, ingredientes: e.target.value.toUpperCase() })
                   }
                 />
+              </div>
+
+              {/* NUEVO CAMPO: SABORES */}
+              <div className="f-group">
+                <label>Sabores (Opcional - Separados por comas)</label>
+                <input
+                  type="text"
+                  placeholder="Ej. MANGO, FRESA, TAMARINDO, MARACUYÁ"
+                  value={formData.sabores}
+                  onChange={(e) =>
+                    setFormData({ ...formData, sabores: e.target.value.toUpperCase() })
+                  }
+                />
+              </div>
+
+              {/* NUEVA SECCIÓN: CHECKBOXES DE PAQUETES */}
+              <div className="f-group">
+                <label>Disponible en los siguientes paquetes:</label>
+                {paquetes.length === 0 ? (
+                  <p style={{ fontSize: "12px", color: "#a1a1aa" }}>
+                    No hay paquetes creados aún.
+                  </p>
+                ) : (
+                  <div style={{ display: "flex", gap: "15px", flexWrap: "wrap", marginTop: "6px" }}>
+                    {paquetes.map((pkg) => (
+                      <label 
+                        key={pkg.id} 
+                        style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px" }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.paquetes_ids.includes(pkg.id)}
+                          onChange={() => handlePaqueteCheck(pkg.id)}
+                        />
+                        {pkg.nombre.toUpperCase()}
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="modal-buttons">
@@ -472,7 +539,7 @@ export default function Cocteles() {
                     type="text"
                     value={formData.nombre}
                     onChange={(e) =>
-                      setFormData({ ...formData, nombre: e.target.value })
+                      setFormData({ ...formData, nombre: e.target.value.toUpperCase() })
                     }
                   />
                 </div>
@@ -548,9 +615,48 @@ export default function Cocteles() {
                   type="text"
                   value={formData.ingredientes}
                   onChange={(e) =>
-                    setFormData({ ...formData, ingredientes: e.target.value })
+                    setFormData({ ...formData, ingredientes: e.target.value.toUpperCase() })
                   }
                 />
+              </div>
+
+              {/* NUEVO CAMPO: SABORES */}
+              <div className="f-group">
+                <label>Sabores (Opcional - Separados por comas)</label>
+                <input
+                  type="text"
+                  placeholder="Ej. MANGO, FRESA, TAMARINDO, MARACUYÁ"
+                  value={formData.sabores}
+                  onChange={(e) =>
+                    setFormData({ ...formData, sabores: e.target.value.toUpperCase() })
+                  }
+                />
+              </div>
+
+              {/* NUEVA SECCIÓN: CHECKBOXES DE PAQUETES */}
+              <div className="f-group">
+                <label>Disponible en los siguientes paquetes:</label>
+                {paquetes.length === 0 ? (
+                  <p style={{ fontSize: "12px", color: "#a1a1aa" }}>
+                    No hay paquetes creados aún.
+                  </p>
+                ) : (
+                  <div style={{ display: "flex", gap: "15px", flexWrap: "wrap", marginTop: "6px" }}>
+                    {paquetes.map((pkg) => (
+                      <label 
+                        key={pkg.id} 
+                        style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px" }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.paquetes_ids.includes(pkg.id)}
+                          onChange={() => handlePaqueteCheck(pkg.id)}
+                        />
+                        {pkg.nombre.toUpperCase()}
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="modal-buttons">
