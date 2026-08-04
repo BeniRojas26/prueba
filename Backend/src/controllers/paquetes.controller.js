@@ -20,15 +20,21 @@ export const upload = multer({ storage });
 export const getPaquetes = async (req, res) => {
     try {
         const [resultado] = await conexion.query(
-            "SELECT * FROM paquetes ORDER BY id_paquete ASC"
+            `SELECT * 
+             FROM paquetes 
+             WHERE estado = 'Activo'
+             ORDER BY id_paquete ASC`
         );
+
         return res.status(200).json(resultado);
+
     } catch (error) {
         console.error("Error en getPaquetes:", error);
-        return res.status(500).json({ mensaje: "Error interno en el servidor" });
+        return res.status(500).json({ 
+            mensaje: "Error interno en el servidor" 
+        });
     }
 };
-
 // =======================
 // GET POR ID
 // =======================
@@ -190,18 +196,26 @@ export const updatePaquete = async (req, res) => {
 export const deletePaquete = async (req, res) => {
     try {
         const { id } = req.params;
+
         const [resultado] = await conexion.query(
-            "DELETE FROM paquetes WHERE id_paquete = ?",
+            "UPDATE paquetes SET estado = 'Inactivo' WHERE id_paquete = ?",
             [id]
         );
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensaje: "Paquete no encontrado" });
+            return res.status(404).json({
+                mensaje: "Paquete no encontrado"
+            });
         }
 
-        return res.status(200).json({ mensaje: "Paquete eliminado correctamente" });
+        return res.status(200).json({
+            mensaje: "Paquete desactivado correctamente"
+        });
+
     } catch (error) {
-        console.error("Error al eliminar paquete:", error);
-        return res.status(500).json({ mensaje: "Error interno en el servidor" });
+        console.error("Error al desactivar paquete:", error);
+        return res.status(500).json({
+            mensaje: error.message
+        });
     }
 };
