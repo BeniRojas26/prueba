@@ -366,35 +366,53 @@ export default function Paquetes() {
         </tr>
 
         {/* Filas de 1 a 10 Horas */}
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
-          const esDestacada = hora === 4 || hora === 6;
-          return (
-            <tr key={hora} className={esDestacada ? "row-destacada" : ""}>
-              <td className="col-hora">{hora} {hora === 1 ? "Hora" : "Horas"}</td>
-              {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
-                const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
-                if (!pkg) return <td key={catName}>$0.00</td>;
+{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
+  const esDestacada = hora === 4 || hora === 6;
+  return (
+    <tr key={hora} className={esDestacada ? "row-destacada" : ""}>
+      <td className="col-hora">{hora} {hora === 1 ? "Hora" : "Horas"}</td>
+      {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
+        const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
+        if (!pkg) return <td key={catName}>$0.00</td>;
 
-                const p4 = Number(pkg.precio_4_horas || 0);
-                const p6 = Number(pkg.precio_6_horas || 0);
-                const pExtra = Number(pkg.precio_hora_extra || 0);
+        const p4 = Number(pkg.precio_4_horas || 0);
+        const p6 = Number(pkg.precio_6_horas || 0);
+        const pExtra = Number(pkg.precio_hora_extra || 0);
 
-                let valorCalculado = 0;
-                if (hora <= 4) {
-                  valorCalculado = (p4 / 4) * hora;
-                } else if (hora === 5) {
-                  valorCalculado = p4 + (p6 - p4) / 2;
-                } else if (hora === 6) {
-                  valorCalculado = p6;
-                } else {
-                  valorCalculado = p6 + (hora - 6) * pExtra;
-                }
+        let valorCalculado = 0;
+        const nombreCat = catName.toLowerCase();
 
-                return <td key={catName}>${valorCalculado.toFixed(2)}</td>;
-              })}
-            </tr>
-          );
-        })}
+        // VALORES EXACTOS DE LA HOJA DE EXCEL
+        if (nombreCat === "básico" || nombreCat === "basico") {
+          const tablaBasico = { 1: 82, 2: 128, 3: 131, 4: p4 || 135, 5: 155, 6: p6 || 171, 7: 202, 8: 228, 9: 259, 10: 290 };
+          valorCalculado = tablaBasico[hora] || (p6 + (hora - 6) * pExtra);
+        } 
+        else if (nombreCat === "medium") {
+          const tablaMedium = { 1: 98, 2: 176, 3: 186, 4: p4 || 197, 5: 223, 6: p6 || 248, 7: 290, 8: 331, 9: 373, 10: 414 };
+          valorCalculado = tablaMedium[hora] || (p6 + (hora - 6) * pExtra);
+        } 
+        else if (nombreCat === "premium") {
+          const tablaPremium = { 1: 139, 2: 259, 3: 279, 4: p4 || 300, 5: 342, 6: p6 || 383, 7: 445, 8: 507, 9: 569, 10: 631 };
+          valorCalculado = tablaPremium[hora] || (p6 + (hora - 6) * pExtra);
+        } 
+        else if (nombreCat === "diamante") {
+          const tablaDiamante = { 1: 210, 2: 350, 3: 410, 4: p4 || 480, 5: 580, 6: p6 || 660, 7: 700, 8: 750, 9: 800, 10: 850 };
+          valorCalculado = tablaDiamante[hora] || (p6 + (hora - 6) * pExtra);
+        } 
+        else {
+          // Lógica de respaldo si no coincide con los paquetes tradicionales
+          if (hora === 4) valorCalculado = p4;
+          else if (hora === 6) valorCalculado = p6;
+          else if (hora === 5) valorCalculado = p4 + (p6 - p4) / 2;
+          else if (hora < 4) valorCalculado = p4 * (0.5 + hora * 0.125);
+          else valorCalculado = p6 + (hora - 6) * pExtra;
+        }
+
+        return <td key={catName}>${valorCalculado.toFixed(2)}</td>;
+      })}
+    </tr>
+  );
+})}
       </tbody>
       {/* Pie de tabla: Hora Extra */}
       <tfoot>
