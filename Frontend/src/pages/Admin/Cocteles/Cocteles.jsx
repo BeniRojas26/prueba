@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./Cocteles.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
@@ -51,6 +51,9 @@ export default function Cocteles() {
     estado: "Activo",
   });
 
+  const addModalRef = useRef(null);
+  const catModalRef = useRef(null);
+
   // CARGAR DATOS DESDE EL BACKEND
   const cargarDatos = async () => {
     try {
@@ -77,6 +80,31 @@ export default function Cocteles() {
   useEffect(() => {
     cargarDatos();
   }, []);
+
+  useEffect(() => {
+    if (showAddModal && addModalRef.current) {
+      addModalRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [showAddModal]);
+
+  useEffect(() => {
+    if (showCatModal && catModalRef.current) {
+      catModalRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [showCatModal]);
+
+  const handleOpenAddModal = () => {
+    setFormData({
+      ...initialFormState,
+      categoria: categorias[0]?.nombre || "",
+    });
+    setShowAddModal(true);
+  };
+
+  const handleOpenCatModal = () => {
+    setCatData({ nombre: "", estado: "Activo" });
+    setShowCatModal(true);
+  };
 
   // MANEJADORES DE CHECKBOX DE PAQUETES
   const handlePaqueteCheck = (paqueteId) => {
@@ -230,16 +258,10 @@ export default function Cocteles() {
             <p className="subtitle">Gestión del catálogo de cocteles</p>
           </div>
           <div className="top-actions">
-            <button className="btn-dark" onClick={() => {
-              setFormData({
-                ...initialFormState,
-                categoria: categorias[0]?.nombre || "",
-              });
-              setShowAddModal(true);
-            }}>
+            <button className="btn-dark" onClick={handleOpenAddModal}>
               <Plus size={15} /> Agregar Coctel
             </button>
-            <button className="btn-dark" onClick={() => setShowCatModal(true)}>
+            <button className="btn-dark" onClick={handleOpenCatModal}>
               <FolderPlus size={15} /> Agregar Categoria
             </button>
           </div>
@@ -353,7 +375,7 @@ export default function Cocteles() {
         {/* MODAL: AGREGAR COCTEL */}
         {showAddModal && (
           <div className="modal-backdrop" onClick={() => setShowAddModal(false)}>
-            <div className="modal-content coctel-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content coctel-modal" ref={addModalRef} onClick={(e) => e.stopPropagation()}>
               <div className="modal-header-flex">
                 <div>
                   <h2>Agregar Coctel</h2>
@@ -678,7 +700,7 @@ export default function Cocteles() {
         {/* MODAL: AGREGAR CATEGORÍA */}
         {showCatModal && (
           <div className="modal-backdrop" onClick={() => setShowCatModal(false)}>
-            <div className="modal-content categoria-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content categoria-modal" ref={catModalRef} onClick={(e) => e.stopPropagation()}>
               <div className="modal-header-flex">
                 <div>
                   <h2>Agregar Categoria</h2>

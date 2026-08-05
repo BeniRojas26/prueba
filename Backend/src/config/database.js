@@ -5,6 +5,7 @@ const conexion = await mysql.createConnection({
     user: "root",
     password: "",
     database: "barfest",
+    
 });
 
 console.log("Conectado a la base de datos MySQL");
