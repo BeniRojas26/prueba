@@ -101,12 +101,29 @@ export default function Configuracion() {
   // Manejar creación o actualización de admin
   const handleSaveAdmin = async (e) => {
     e.preventDefault();
+    console.log("Guardando admin", nuevoAdmin, "editar", editandoId);
+
+    const usuarioDuplicado = admins.some(
+      (adm) => adm.usuario === nuevoAdmin.usuario && adm.id_admin !== editandoId
+    );
+    const correoDuplicado = admins.some(
+      (adm) => adm.correo === nuevoAdmin.correo && adm.id_admin !== editandoId
+    );
+
+    if (usuarioDuplicado || correoDuplicado) {
+      const mensajes = [];
+      if (usuarioDuplicado) mensajes.push("usuario");
+      if (correoDuplicado) mensajes.push("correo");
+      alert(`No se puede guardar. Ya existe un administrador con ese ${mensajes.join(" y ")}.`);
+      return;
+    }
+
     try {
       if (editandoId) {
-        await api.put(`/administradores/${editandoId}`, nuevoAdmin);
+        await api.put(`/admin/${editandoId}`, nuevoAdmin);
         alert("Administrador actualizado correctamente");
       } else {
-        await api.post("/administradores", nuevoAdmin);
+        await api.post("/admin", nuevoAdmin);
         alert("Administrador registrado con éxito");
       }
 
@@ -115,7 +132,10 @@ export default function Configuracion() {
       cargarAdmins();
     } catch (error) {
       console.error("Error al guardar administrador:", error);
-      alert("Error al procesar la solicitud");
+      console.error("Error response data:", error.response?.data);
+      console.error("Error response status:", error.response?.status);
+      const backendError = error.response?.data?.message || error.response?.data || error.message;
+      alert(`Error al procesar la solicitud: ${backendError}`);
     }
   };
 
@@ -133,7 +153,7 @@ export default function Configuracion() {
   const handleDeleteAdmin = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar este administrador?")) {
       try {
-        await api.delete(`/administradores/${id}`);
+        await api.delete(`/admin/${id}`);
         cargarAdmins();
       } catch (error) {
         console.error("Error al eliminar administrador:", error);

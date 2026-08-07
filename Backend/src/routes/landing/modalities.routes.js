@@ -1,22 +1,22 @@
 import { Router } from "express";
 import { 
-    getMobiliario, 
-    createMobiliario, 
-    updateMobiliario, 
-    deleteMobiliario 
+    getModalidades, 
+    createModalidad, 
+    updateModalidad, 
+    deleteModalidad 
 } from "../../controllers/landing/modalities.controller.js"; // Corregido el nombre del controlador
 const router = Router();
 
-// GET /api/landing/mobiliario
-router.get("/", getMobiliario);
+// GET /api/landing/modalities
+router.get("/", getModalidades);
 
-// POST /api/landing/mobiliario
-router.post("/", createMobiliario);
+// POST /api/landing/modalities
+router.post("/", createModalidad);
 
-// PUT /api/landing/mobiliario/:id
-router.put("/:id", updateMobiliario);
+// PUT /api/landing/modalities/:id
+router.put("/:id", updateModalidad);
 
-// DELETE /api/landing/mobiliario/:id
-router.delete("/:id", deleteMobiliario);
+// DELETE /api/landing/modalities/:id
+router.delete("/:id", deleteModalidad);
 
 export default router;

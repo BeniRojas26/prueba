@@ -1,95 +1,162 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./MobiliarioEditor.css";
+import api from "../../../../api/axios";
 import { Trash2, Upload, ArrowLeft } from "lucide-react";
 
-export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave }) {
-  const [items, setItems] = useState(
-    mobiliariosData.length > 0
-      ? mobiliariosData
-      : [
-          {
-            id: 1,
-            nombre: "Barra Oasis",
-            disponibilidad: "SUJETO A DISPONIBILIDAD",
-            descripcion:
-              "Elegante barra modular de diseño vanguardista, ideal para elevar la experiencia de tu evento con estilo y funcionalidad.",
-            idealPara: "100 personas",
-            precioExtra: "$800",
-            imagen: "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?q=80&w=600&auto=format&fit=crop",
-          },
-          {
-            id: 2,
-            nombre: 'BARRA "WHITE MOMENT"',
-            disponibilidad: "SUJETO A DISPONIBILIDAD",
-            descripcion:
-              "Majestuosa estación de coctelería en un pulcro acabado blanco de alta gama, perfecta para añadir máxima distinción, luminosidad y elegancia.",
-            idealPara: "100 personas",
-            precioExtra: "$0",
-            imagen: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=600&auto=format&fit=crop",
-          },
-        ]
-  );
+const FALLBACK_IMAGE = "https://via.placeholder.com/300x200?text=Sin+Imagen";
 
+export default function MobiliarioEditor({ onBack }) {
+  const [items, setItems] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
+
   const [nuevoMobiliario, setNuevoMobiliario] = useState({
     nombre: "",
-    disponibilidad: "SUJETO A DISPONIBILIDAD",
     descripcion: "",
-    idealPara: "",
-    precioExtra: "",
     imagen: "",
+    disponibilidad: "SUJETO A DISPONIBILIDAD",
+    capacidad_personas: "",
+    precio_extra: ""
   });
 
-  // Referencias para cargar archivos
+  const cargarMobiliario = async () => {
+    try {
+      const response = await api.get("/api/mobiliario");
+      if (Array.isArray(response.data)) {
+        setItems(response.data);
+      } else {
+        setItems([]);
+      }
+    } catch (error) {
+      console.error("Error al cargar mobiliario:", error);
+      setItems([]);
+    }
+  };
+
+  useEffect(() => {
+    cargarMobiliario();
+  }, []);
+
   const fileInputRef = useRef(null);
   const editFileInputRef = useRef({});
 
-  // Manejador para subir imagen local
+  // C. REDIMENSIONAR Y COMPRIMIR IMAGEN (Evita Error 413 Payload Too Large)
   const handleImageUpload = (e, callback) => {
     const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        callback(reader.result); // Convierte a URL en Base64 para vista previa
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("La imagen excede los 5MB permitidos.");
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 800; // Ancho máximo
+        const scaleFactor = MAX_WIDTH / img.width;
+
+        if (scaleFactor < 1) {
+          canvas.width = MAX_WIDTH;
+          canvas.height = img.height * scaleFactor;
+        } else {
+          canvas.width = img.width;
+          canvas.height = img.height;
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Se convierte a Base64 comprimido (calidad 0.7)
+        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
+        callback(compressedBase64);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleChange = (id, field, value) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item))
+      prev.map((item) =>
+        item.id_mobiliario === id ? { ...item, [field]: value } : item
+      )
     );
   };
 
-  const handleDelete = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleDelete = async (id) => {
+    if (!window.confirm("¿Eliminar este mobiliario?")) return;
+    try {
+      await api.delete(`/api/mobiliario/${id}`);
+      cargarMobiliario();
+    } catch (error) {
+      console.error(error);
+      alert("Error al eliminar");
+    }
   };
 
-  const handleAgregarNuevo = () => {
-    if (!nuevoMobiliario.nombre) return;
-    const nuevo = {
-      ...nuevoMobiliario,
-      id: Date.now(),
-      imagen:
-        nuevoMobiliario.imagen ||
-        "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=600&auto=format&fit=crop",
-    };
-    setItems([...items, nuevo]);
-    setNuevoMobiliario({
-      nombre: "",
-      disponibilidad: "SUJETO A DISPONIBILIDAD",
-      descripcion: "",
-      idealPara: "",
-      precioExtra: "",
-      imagen: "",
-    });
-    setModalAbierto(false);
+  // A. BOTÓN AGREGAR CORREGIDO
+  const handleAgregarNuevo = async () => {
+    if (!nuevoMobiliario.nombre) {
+      alert("El nombre es obligatorio");
+      return;
+    }
+
+    try {
+      console.log("Enviando nuevo mobiliario:", nuevoMobiliario);
+      const response = await api.post("/api/mobiliario", nuevoMobiliario);
+      console.log("RESPUESTA:", response.data);
+
+      setModalAbierto(false);
+      setNuevoMobiliario({
+        nombre: "",
+        descripcion: "",
+        imagen: "",
+        disponibilidad: "SUJETO A DISPONIBILIDAD",
+        capacidad_personas: "",
+        precio_extra: "",
+      });
+      cargarMobiliario();
+    } catch (error) {
+      console.log("========== ERROR EN POST ==========");
+      console.log(error);
+      console.log("STATUS:", error.response?.status);
+      console.log("DATA:", error.response?.data);
+      console.log("===================================");
+      alert("Error al guardar el mobiliario");
+    }
+  };
+
+  // B. BOTÓN GUARDAR CAMBIOS CORREGIDO
+  const handleGuardarCambios = async () => {
+    try {
+      console.log("Verificando datos a enviar antes de actualizar:", items);
+
+      const peticiones = items.map((item) => {
+        const payload = {
+          nombre: item.nombre || "",
+          descripcion: item.descripcion || "",
+          imagen: item.imagen || "",
+          disponibilidad: item.disponibilidad || "SUJETO A DISPONIBILIDAD",
+          capacidad_personas: item.capacidad_personas || "",
+          precio_extra: item.precio_extra || ""
+        };
+        console.log(`Payload PUT [id: ${item.id_mobiliario}]:`, payload);
+        return api.put(`/api/mobiliario/${item.id_mobiliario}`, payload);
+      });
+
+      await Promise.all(peticiones);
+      alert("Cambios guardados correctamente");
+      cargarMobiliario();
+    } catch (error) {
+      console.error("Error en PUT masivo:", error);
+      alert("Error al guardar cambios");
+    }
   };
 
   return (
     <div className="mobiliario-editor-container">
-      {/* HEADER DE NAVEGACIÓN */}
       <header className="editor-header">
         <div className="header-left">
           <button className="btn-back" onClick={onBack}>
@@ -102,22 +169,17 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
         </div>
 
         <div className="header-actions">
-          <button className="btn-cancel" onClick={onBack}>
-            Cancelar
-          </button>
-          <button className="btn-save-main" onClick={() => onSave && onSave(items)}>
-            Guardar cambios
-          </button>
+          <button className="btn-cancel" onClick={onBack}>Cancelar</button>
+          <button className="btn-save-main" onClick={handleGuardarCambios}>Guardar cambios</button>
         </div>
       </header>
 
-      {/* GRID DE MOBILIARIO */}
       <div className="mobiliario-grid">
-        {items.map((item) => (
-          <div key={item.id} className="mobiliario-card">
+        {items?.map((item) => (
+          <div key={item.id_mobiliario} className="mobiliario-card">
             <div
               className="card-image-preview"
-              style={{ backgroundImage: `url(${item.imagen})` }}
+              style={{ backgroundImage: `url(${item.imagen || FALLBACK_IMAGE})` }}
             ></div>
 
             <div className="card-form">
@@ -125,16 +187,16 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                 <label>Nombre:</label>
                 <input
                   type="text"
-                  value={item.nombre}
-                  onChange={(e) => handleChange(item.id, "nombre", e.target.value)}
+                  value={item.nombre || ""}
+                  onChange={(e) => handleChange(item.id_mobiliario, "nombre", e.target.value)}
                 />
               </div>
 
               <div className="form-group">
                 <label>Disponibilidad:</label>
                 <select
-                  value={item.disponibilidad}
-                  onChange={(e) => handleChange(item.id, "disponibilidad", e.target.value)}
+                  value={item.disponibilidad || "SUJETO A DISPONIBILIDAD"}
+                  onChange={(e) => handleChange(item.id_mobiliario, "disponibilidad", e.target.value)}
                 >
                   <option value="SUJETO A DISPONIBILIDAD">SUJETO A DISPONIBILIDAD</option>
                   <option value="DISPONIBLE">DISPONIBLE</option>
@@ -146,8 +208,8 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                 <label>Descripción:</label>
                 <textarea
                   rows="3"
-                  value={item.descripcion}
-                  onChange={(e) => handleChange(item.id, "descripcion", e.target.value)}
+                  value={item.descripcion || ""}
+                  onChange={(e) => handleChange(item.id_mobiliario, "descripcion", e.target.value)}
                 />
               </div>
 
@@ -156,8 +218,8 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   <label>Ideal para:</label>
                   <input
                     type="text"
-                    value={item.idealPara}
-                    onChange={(e) => handleChange(item.id, "idealPara", e.target.value)}
+                    value={item.capacidad_personas || ""}
+                    onChange={(e) => handleChange(item.id_mobiliario, "capacidad_personas", e.target.value)}
                   />
                 </div>
 
@@ -165,31 +227,30 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   <label>Precio extra</label>
                   <input
                     type="text"
-                    value={item.precioExtra}
-                    onChange={(e) => handleChange(item.id, "precioExtra", e.target.value)}
+                    value={item.precio_extra || ""}
+                    onChange={(e) => handleChange(item.id_mobiliario, "precio_extra", e.target.value)}
                   />
                 </div>
               </div>
 
-              {/* CAMBIAR IMAGEN DE TARJETA EXISTENTE */}
               <input
                 type="file"
                 accept="image/*"
                 style={{ display: "none" }}
-                ref={(el) => (editFileInputRef.current[item.id] = el)}
+                ref={(el) => (editFileInputRef.current[item.id_mobiliario] = el)}
                 onChange={(e) =>
-                  handleImageUpload(e, (url) => handleChange(item.id, "imagen", url))
+                  handleImageUpload(e, (url) => handleChange(item.id_mobiliario, "imagen", url))
                 }
               />
 
               <div className="card-actions">
                 <button
                   className="btn-change-img"
-                  onClick={() => editFileInputRef.current[item.id]?.click()}
+                  onClick={() => editFileInputRef.current[item.id_mobiliario]?.click()}
                 >
                   Cambiar Imagen
                 </button>
-                <button className="btn-delete-item" onClick={() => handleDelete(item.id)}>
+                <button className="btn-delete-item" onClick={() => handleDelete(item.id_mobiliario)}>
                   <Trash2 size={20} />
                 </button>
               </div>
@@ -198,14 +259,12 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
         ))}
       </div>
 
-      {/* BOTÓN PARA ABRIR MODAL AGREGAR */}
       <div className="add-button-container">
         <button className="btn-add-mobiliario" onClick={() => setModalAbierto(true)}>
           + Agregar mobiliario
         </button>
       </div>
 
-      {/* MODAL DE AGREGAR NUEVO MOBILIARIO */}
       {modalAbierto && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -220,9 +279,7 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   type="text"
                   placeholder="Ej. Barra Oasis"
                   value={nuevoMobiliario.nombre}
-                  onChange={(e) =>
-                    setNuevoMobiliario({ ...nuevoMobiliario, nombre: e.target.value })
-                  }
+                  onChange={(e) => setNuevoMobiliario({ ...nuevoMobiliario, nombre: e.target.value })}
                 />
               </div>
 
@@ -230,9 +287,7 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                 <label>Disponibilidad:</label>
                 <select
                   value={nuevoMobiliario.disponibilidad}
-                  onChange={(e) =>
-                    setNuevoMobiliario({ ...nuevoMobiliario, disponibilidad: e.target.value })
-                  }
+                  onChange={(e) => setNuevoMobiliario({ ...nuevoMobiliario, disponibilidad: e.target.value })}
                 >
                   <option value="SUJETO A DISPONIBILIDAD">SUJETO A DISPONIBILIDAD</option>
                   <option value="DISPONIBLE">DISPONIBLE</option>
@@ -246,9 +301,7 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   rows="2"
                   placeholder="Elegante barra modular..."
                   value={nuevoMobiliario.descripcion}
-                  onChange={(e) =>
-                    setNuevoMobiliario({ ...nuevoMobiliario, descripcion: e.target.value })
-                  }
+                  onChange={(e) => setNuevoMobiliario({ ...nuevoMobiliario, descripcion: e.target.value })}
                 />
               </div>
 
@@ -258,10 +311,8 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   <input
                     type="text"
                     placeholder="Ej. 100 personas"
-                    value={nuevoMobiliario.idealPara}
-                    onChange={(e) =>
-                      setNuevoMobiliario({ ...nuevoMobiliario, idealPara: e.target.value })
-                    }
+                    value={nuevoMobiliario.capacidad_personas}
+                    onChange={(e) => setNuevoMobiliario({ ...nuevoMobiliario, capacidad_personas: e.target.value })}
                   />
                 </div>
 
@@ -270,35 +321,27 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   <input
                     type="text"
                     placeholder="Ej. $800"
-                    value={nuevoMobiliario.precioExtra}
-                    onChange={(e) =>
-                      setNuevoMobiliario({ ...nuevoMobiliario, precioExtra: e.target.value })
-                    }
+                    value={nuevoMobiliario.precio_extra}
+                    onChange={(e) => setNuevoMobiliario({ ...nuevoMobiliario, precio_extra: e.target.value })}
                   />
                 </div>
               </div>
 
-              {/* INPUT OCULTO PARA SUBIR IMAGEN */}
               <input
                 type="file"
                 accept="image/*"
                 ref={fileInputRef}
                 style={{ display: "none" }}
                 onChange={(e) =>
-                  handleImageUpload(e, (url) =>
-                    setNuevoMobiliario((prev) => ({ ...prev, imagen: url }))
-                  )
+                  handleImageUpload(e, (url) => setNuevoMobiliario((prev) => ({ ...prev, imagen: url })))
                 }
               />
 
               <div className="upload-section">
-                <div
-                  className="upload-box"
-                  onClick={() => fileInputRef.current && fileInputRef.current.click()}
-                >
+                <div className="upload-box" onClick={() => fileInputRef.current?.click()}>
                   <Upload size={22} color="#64748b" />
                   <span>Subir imagen</span>
-                  <small>png, jpg (max 5MB)</small>
+                  <small>png, jpg (compresión automática)</small>
                 </div>
 
                 <div className="upload-preview-box">
@@ -306,28 +349,19 @@ export default function MobiliarioEditor({ onBack, mobiliariosData = [], onSave 
                   <div
                     className="modal-preview-img"
                     style={{
-                      backgroundImage: nuevoMobiliario.imagen
-                        ? `url(${nuevoMobiliario.imagen})`
-                        : "none",
-                      backgroundColor: nuevoMobiliario.imagen ? "transparent" : "#f1f5f9",
+                      backgroundImage: nuevoMobiliario.imagen ? `url(${nuevoMobiliario.imagen})` : "none",
+                      backgroundColor: nuevoMobiliario.imagen ? "transparent" : "#f1f5f9"
                     }}
                   >
-                    {!nuevoMobiliario.imagen && (
-                      <span className="no-img-text">Sin imagen</span>
-                    )}
+                    {!nuevoMobiliario.imagen && <span className="no-img-text">Sin imagen</span>}
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="modal-footer">
-              <button className="btn-modal-cancel" onClick={() => setModalAbierto(false)}>
-                Cancelar
-              </button>
-
-              <button className="btn-modal-submit" onClick={handleAgregarNuevo}>
-                Agregar mobiliario
-              </button>
+              <button className="btn-modal-cancel" onClick={() => setModalAbierto(false)}>Cancelar</button>
+              <button className="btn-modal-submit" onClick={handleAgregarNuevo}>Agregar mobiliario</button>
             </div>
           </div>
         </div>

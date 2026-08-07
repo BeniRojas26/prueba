@@ -3,152 +3,172 @@ import { useNavigate } from "react-router-dom";
 import "./ModalidadesEditor.css";
 import { ArrowLeft, Pencil, Trash2, Upload, X } from "lucide-react";
 import api from "../../../../api/axios.js";
+
 const DEFAULT_MODALIDADES = [
   {
     id: 1,
-    titulo: "Cóctel de bienvenida",
-    descripcion:
-      "Sorprende a tus invitados desde su llegada con un exclusivo cóctel de bienvenida elaborado por nuestros bartenders.",
-    imagen:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400",
+    title: "Cóctel de bienvenida",
+    description: "Sorprende a tus invitados desde su llegada con un exclusivo cóctel de bienvenida elaborado por nuestros bartenders.",
+    image_url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400",
   },
   {
     id: 2,
-    titulo: "Coctelería 4 hrs ilimitadas",
-    descripcion:
-      "Disfruta de cuatro horas de servicio continuo con una amplia variedad de cócteles preparados al momento.",
-    imagen:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
+    title: "Coctelería 4 hrs ilimitadas",
+    description: "Disfruta de cuatro horas de servicio continuo con una amplia variedad de cócteles preparados al momento.",
+    image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
   },
   {
     id: 3,
-    titulo: "Coctelería 6 hrs ilimitadas",
-    descripcion:
-      "Mantén el ambiente de tu evento con 6 horas de servicio de coctelería ilimitada y una amplia selección de deliciosos cócteles.",
-    imagen:
-      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&q=80&w=400",
+    title: "Coctelería 6 hrs ilimitadas",
+    description: "Mantén el ambiente de tu evento con 6 horas de servicio de coctelería ilimitada y una amplia selección de deliciosos cócteles.",
+    image_url: "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&q=80&w=400",
   },
   {
     id: 4,
-    titulo: "Puedes personalizar tu servicio",
-    descripcion:
-      "Diseñamos un servicio personalizado para que tu evento sea exactamente como lo imaginas, combinando calidad, atención y detalles únicos para sorprender a tus invitados.",
-    imagen:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=400",
+    title: "Puedes personalizar tu servicio",
+    description: "Diseñamos un servicio personalizado para que tu evento sea exactamente como lo imaginas, combinando calidad, atención y detalles únicos para sorprender a tus invitados.",
+    image_url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=400",
   },
 ];
-export default function ModalidadesEditor({ onBack, modalidadesData, onSave, apiBaseUrl = "/api" }) {
+
+export default function ModalidadesEditor({
+  onBack,
+  modalidadesData,
+  onSave,
+  apiBaseUrl = "/api/landing/modalities"
+}) {
   const navigate = useNavigate();
+
+  console.log("apiBaseUrl:", apiBaseUrl);
+
   const handleGoBack = () => {
     if (onBack) {
-  onBack();
-} else {
-  navigate("/admin");
-}
+      onBack();
+    } else {
+      navigate("/admin");
+    }
   };
+
   const [modalidades, setModalidades] = useState(modalidadesData || DEFAULT_MODALIDADES);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [currentModalidad, setCurrentModalidad] = useState({
-    titulo: "",
-    descripcion: "",
-    imagen: "",
+    title: "",
+    description: "",
+    image_url: "",
   });
+
   useEffect(() => {
     if (!modalidadesData) {
       fetchModalidades();
     }
   }, []);
+
   const fetchModalidades = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get(`${apiBaseUrl}/modalidades`);
-      const data = Array.isArray(response?.data) ? response.data : [];
-      if (data.length > 0) {
-        setModalidades(data);
-      }
-    } catch (error) {
-      console.error("Error al cargar modalidades del servidor:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    setLoading(true);
+
+    const response = await fetch("/api/landing/modalities");
+
+    const data = await response.json();
+
+    console.log("DATOS:", data);
+
+    setModalidades(data);
+
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
+  }
+};
+
   const handleOpenAdd = () => {
     setEditingId(null);
-    setCurrentModalidad({ titulo: "", descripcion: "", imagen: "" });
+    setCurrentModalidad({ title: "", description: "", image_url: "" });
     setIsModalOpen(true);
   };
+
   const handleOpenEdit = (mod) => {
     setEditingId(mod.id);
     setCurrentModalidad({
-      titulo: mod.titulo || "",
-      descripcion: mod.descripcion || "",
-      imagen: mod.imagen || "",
+      title: mod.title || mod.titulo || "",
+      description: mod.description || mod.descripcion || "",
+      image_url: mod.image_url || mod.imagen || "",
     });
     setIsModalOpen(true);
   };
+
   const handleDelete = async (id) => {
     try {
-      await api.delete(`${apiBaseUrl}/modalidades/${id}`);
+      await api.delete(`${apiBaseUrl}/${id}`);
       setMessage("Modalidad eliminada.");
     } catch (error) {
-      console.warn("No se pudo eliminar en backend, eliminando en vista local:", error);
+      console.warn("Error al eliminar en el servidor:", error);
     } finally {
       setModalidades((prev) => prev.filter((item) => item.id !== id));
     }
   };
+
   const handleSaveModalidad = async (e) => {
     e.preventDefault();
-    if (!currentModalidad.titulo.trim()) return;
+    if (!currentModalidad.title.trim()) return;
+
     try {
       setLoading(true);
       if (editingId !== null) {
+        let updatedData = { ...currentModalidad };
         try {
-          await api.put(`${apiBaseUrl}/modalidades/${editingId}`, currentModalidad);
+          const res = await api.put(`${apiBaseUrl}/${editingId}`, currentModalidad);
+          if (res?.data?.data) updatedData = res.data.data;
         } catch (err) {
           console.warn("No se actualizó en backend, actualizando local:", err);
         }
+
         setModalidades((prev) =>
-          prev.map((item) =>
-            item.id === editingId ? { ...item, ...currentModalidad } : item
-          )
+          prev.map((item) => (item.id === editingId ? { ...item, ...updatedData } : item))
         );
-        setMessage("Modalidad actualizada.");
+        setMessage("Modalidad actualizada correctamente.");
       } else {
-        const nuevaLocal = {
+        let nuevaLocal = {
           id: Date.now(),
           ...currentModalidad,
-          imagen:
-            currentModalidad.imagen ||
-            "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
+          image_url: currentModalidad.image_url || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
         };
+
         try {
-          const res = await api.post(`${apiBaseUrl}/modalidades`, currentModalidad);
-          if (res?.data?.id) nuevaLocal.id = res.data.id;
+          const res = await api.post(`${apiBaseUrl}`, currentModalidad);
+          if (res?.data?.data) nuevaLocal = res.data.data;
         } catch (err) {
-          console.warn("No se guardó en backend, agregando local:", err);
+          console.error(err.response?.data);
+          console.error(err.response?.status);
+          console.error(err);
+          console.log("URL:", `${apiBaseUrl}`);
         }
+
         setModalidades((prev) => [...prev, nuevaLocal]);
-        setMessage("Modalidad creada.");
+        setMessage("Modalidad creada correctamente.");
       }
+
       setIsModalOpen(false);
       if (onSave) onSave(modalidades);
     } finally {
       setLoading(false);
     }
   };
+
   const handleImageMockUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file);
-      setCurrentModalidad((prev) => ({ ...prev, imagen: imageUrl }));
+      setCurrentModalidad((prev) => ({ ...prev, image_url: imageUrl }));
     }
   };
+
   return (
     <div className="modalidades-container">
-      {/* HEADER PRINCIPAL */}
       <header className="modalidades-header">
         <div className="header-left">
           <button className="btn-back" type="button" onClick={handleGoBack}>
@@ -160,9 +180,9 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
           </div>
         </div>
         <div className="header-actions">
-  <button className="btn-cancel" type="button" onClick={handleGoBack}>
-    Cancelar
-  </button>
+          <button className="btn-cancel" type="button" onClick={handleGoBack}>
+            Cancelar
+          </button>
           <button
             className="btn-save-main"
             type="button"
@@ -175,8 +195,13 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
           </button>
         </div>
       </header>
-      {message && <div className="success-banner-msg" style={{ margin: "1rem 0", padding: "0.75rem", background: "#d1fae5", color: "#065f46", borderRadius: "8px" }}>{message}</div>}
-      {/* TABLA PRINCIPAL / CARD EN BLANCO */}
+
+      {message && (
+        <div className="success-banner-msg" style={{ margin: "1rem 0", padding: "0.75rem", background: "#d1fae5", color: "#065f46", borderRadius: "8px" }}>
+          {message}
+        </div>
+      )}
+
       <div className="modalidades-card-table">
         <div className="table-header-grid">
           <div>Imagen</div>
@@ -194,31 +219,21 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
               <div className="table-row-grid" key={mod.id}>
                 <div className="col-image">
                   <img
-                    src={mod.imagen || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"}
-                    alt={mod.titulo}
+                    src={mod.image_url || mod.imagen || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"}
+                    alt={mod.title || mod.titulo}
                   />
                 </div>
                 <div className="col-titulo">
-                  <h4>{mod.titulo}</h4>
+                  <h4>{mod.title || mod.titulo}</h4>
                 </div>
                 <div className="col-desc">
-                  <p>{mod.descripcion}</p>
+                  <p>{mod.description || mod.descripcion}</p>
                 </div>
                 <div className="col-acciones">
-                  <button
-                    className="action-btn"
-                    onClick={() => handleOpenEdit(mod)}
-                    title="Editar"
-                    type="button"
-                  >
+                  <button className="action-btn" onClick={() => handleOpenEdit(mod)} title="Editar" type="button">
                     <Pencil size={18} />
                   </button>
-                  <button
-                    className="action-btn"
-                    onClick={() => handleDelete(mod.id)}
-                    title="Eliminar"
-                    type="button"
-                  >
+                  <button className="action-btn" onClick={() => handleDelete(mod.id)} title="Eliminar" type="button">
                     <Trash2 size={18} />
                   </button>
                 </div>
@@ -227,25 +242,19 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
           )}
         </div>
       </div>
-      {/* BOTÓN INFERIOR AGREGAR MODALIDAD */}
+
       <button className="btn-add-modalidad-bottom" onClick={handleOpenAdd} type="button">
         + Agregar modalidad
       </button>
-      {/* MODAL / POPUP DE AGREGAR / EDITAR */}
+
       {isModalOpen && (
         <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-header">
               <div className="modal-title-group">
-                <h3>
-                  {editingId !== null ? "Editar modalidad" : "Agregar modalidad"}
-                </h3>
+                <h3>{editingId !== null ? "Editar modalidad" : "Agregar modalidad"}</h3>
               </div>
-              <button
-                className="modal-close-x"
-                onClick={() => setIsModalOpen(false)}
-                type="button"
-              >
+              <button className="modal-close-x" onClick={() => setIsModalOpen(false)} type="button">
                 <X size={20} />
               </button>
             </div>
@@ -254,13 +263,8 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
                 <label>Título</label>
                 <input
                   type="text"
-                  value={currentModalidad.titulo}
-                  onChange={(e) =>
-                    setCurrentModalidad({
-                      ...currentModalidad,
-                      titulo: e.target.value,
-                    })
-                  }
+                  value={currentModalidad.title}
+                  onChange={(e) => setCurrentModalidad({ ...currentModalidad, title: e.target.value })}
                   placeholder="Ej. Cóctel de bienvenida"
                   required
                 />
@@ -269,26 +273,15 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
                 <label>Descripción</label>
                 <textarea
                   rows="3"
-                  value={currentModalidad.descripcion}
-                  onChange={(e) =>
-                    setCurrentModalidad({
-                      ...currentModalidad,
-                      descripcion: e.target.value,
-                    })
-                  }
+                  value={currentModalidad.description}
+                  onChange={(e) => setCurrentModalidad({ ...currentModalidad, description: e.target.value })}
                   placeholder="Ej. Sorprende a tus invitados desde su llegada..."
                 />
               </div>
               <div className="image-upload-grid">
                 <div>
                   <label>Imagen</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    id="file-upload"
-                    onChange={handleImageMockUpload}
-                    style={{ display: "none" }}
-                  />
+                  <input type="file" accept="image/*" id="file-upload" onChange={handleImageMockUpload} style={{ display: "none" }} />
                   <label htmlFor="file-upload" className="upload-dropzone">
                     <Upload size={20} className="upload-icon" />
                     <span>Subir imagen</span>
@@ -298,8 +291,8 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
                 <div>
                   <label>Vista previa</label>
                   <div className="preview-image-container">
-                    {currentModalidad.imagen ? (
-                      <img src={currentModalidad.imagen} alt="Vista previa" />
+                    {currentModalidad.image_url ? (
+                      <img src={currentModalidad.image_url} alt="Vista previa" />
                     ) : (
                       <span className="no-preview">Sin imagen</span>
                     )}
@@ -307,11 +300,7 @@ export default function ModalidadesEditor({ onBack, modalidadesData, onSave, api
                 </div>
               </div>
               <div className="modal-actions">
-                <button
-                  type="button"
-                  className="btn-modal-cancel"
-                  onClick={() => setIsModalOpen(false)}
-                >
+                <button type="button" className="btn-modal-cancel" onClick={() => setIsModalOpen(false)}>
                   Cancelar
                 </button>
                 <button type="submit" className="btn-modal-submit">

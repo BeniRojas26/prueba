@@ -20,7 +20,8 @@ const __dirname = path.dirname(__filename);
 // MIDDLEWARES
 // ==============================
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "20mb" }));
+app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 app.use(morgan("dev"));
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
@@ -102,15 +103,16 @@ import heroRoutes from "./routes/landing/hero.routes.js";
 import modaliRouter from "./routes/landing/modalities.routes.js";
 import serviciosRoutes from "./routes/landing/servicios.routes.js";
 import momentosRoutes from "./routes/landing/momentos.routes.js";
-import clientesRoutes from "./routes/landing/clientes.routes.js";
+import clientesLandingRoutes from "./routes/landing/clientes.routes.js";
 import contactoRoutes from "./routes/landing/contacto.routes.js";
+import landingMobiliarioRoutes from "./routes/landing/mobiliario.routes.js";
 
 app.use("/api/landing/hero", heroRoutes);
-app.use("/modalidad", modaliRouter);
-app.use("/api/landing/mobiliario", modaliRouter);
+app.use("/api/landing/modalities", modaliRouter);
+app.use("/api/landing/mobiliario", landingMobiliarioRoutes);
 app.use("/api/landing/servicios", serviciosRoutes);
 app.use("/api/landing/momentos", momentosRoutes);
-app.use("/api/landing/clientes", clientesRoutes);
+app.use("/api/landing/clientes", clientesLandingRoutes);
 app.use("/api/landing/contact", contactoRoutes);
 
 // ==============================

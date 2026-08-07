@@ -47,7 +47,7 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
-      '/administradores': {
+      '/admin': {
         target: 'http://localhost:4000',
         changeOrigin: true,
       },

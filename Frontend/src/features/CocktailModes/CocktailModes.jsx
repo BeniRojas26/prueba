@@ -9,23 +9,34 @@ export default function CocktailModes({ onSelectMode }) {
   useEffect(() => {
     const fetchModes = async () => {
       try {
-        const response = await fetch("/api/landing/mobiliario");
+        const response = await fetch("/api/landing/modalities");
         const data = await response.json();
         const normalized = Array.isArray(data)
-          ? data.map((item, index) => ({
-              id: item.id ?? index + 1,
-              title: item.titulo || "Modalidad",
-              subtitle: item.descripcion ? item.descripcion.slice(0, 60) : "Servicio premium",
-              description: item.descripcion || "Experiencia personalizada para tu evento.",
-              duration: "Servicio a medida",
-              includes: [
-                "Diseño personalizado según tu evento",
-                "Atención premium y propuesta exclusiva",
-                "Detalle y estilo únicos para tu celebración",
-              ],
-              image: item.imagen || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800",
-            }))
-          : [];
+  ? data.map((item, index) => ({
+      id: item.id ?? index + 1,
+
+      title: item.title || "Modalidad",
+
+      subtitle: item.description
+        ? item.description.slice(0, 60)
+        : "Servicio premium",
+
+      description:
+        item.description || "Experiencia personalizada para tu evento.",
+
+      duration: "Servicio a medida",
+
+      includes: [
+        "Diseño personalizado según tu evento",
+        "Atención premium",
+        "Servicio exclusivo",
+      ],
+
+      image:
+        item.image_url ||
+        "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+    }))
+  : [];
         setModesData(normalized);
       } catch (error) {
         console.error("Error cargando modalidades:", error);
