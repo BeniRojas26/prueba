@@ -20,7 +20,7 @@ export const crearAdmin = async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const passwordHash = await bcrypt.hash(contrasena, salt);
 
-        const query = "INSERT INTO administradores (nombre, correo, usuario, contrasena, rol) VALUES (?, ?, ?, ?, ?)";
+        const query = "INSERT INTO administradores (`nombre`, `correo`, `usuario`, `contraseña`, `rol`) VALUES (?, ?, ?, ?, ?)";
         const [result] = await pool.query(query, [nombre, correo, usuario, passwordHash, rol || 'admin']);
 
         res.status(201).json({ message: "Administrador creado con éxito", id: result.insertId });
