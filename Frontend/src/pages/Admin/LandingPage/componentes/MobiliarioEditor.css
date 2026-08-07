@@ -15,6 +15,8 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .header-left {
@@ -34,6 +36,11 @@
   justify-content: center;
   cursor: pointer;
   color: #1e293b;
+  transition: background 0.2s;
+}
+
+.btn-back:hover {
+  background: #f8fafc;
 }
 
 .header-left h1 {
@@ -62,6 +69,11 @@
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #cbd5e1;
 }
 
 .btn-save-main {
@@ -72,16 +84,17 @@
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .btn-save-main:hover {
   background: #334155;
 }
 
-/* GRID DE MOBILIARIO (3 COLUMNAS) */
+/* GRID RESPONSIVE (Mínimo 300px por tarjeta) */
 .mobiliario-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 24px;
   width: 100%;
   box-sizing: border-box;
@@ -103,6 +116,7 @@
   border-radius: 14px;
   background-size: cover;
   background-position: center;
+  background-color: #f1f5f9;
   margin-bottom: 20px;
 }
 
@@ -138,6 +152,15 @@
   box-sizing: border-box;
   font-family: inherit;
   outline: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+/* Estado de Foco */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #475569;
+  background: #ffffff;
 }
 
 .form-group textarea {
@@ -171,6 +194,11 @@
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-change-img:hover {
+  background: #334155;
 }
 
 .btn-delete-item {
@@ -179,13 +207,16 @@
   color: #64748b;
   cursor: pointer;
   padding: 8px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.2s, background 0.2s;
 }
 
 .btn-delete-item:hover {
   color: #ef4444;
+  background: #fef2f2;
 }
 
 /* BOTÓN INFERIOR DE AGREGAR */
@@ -201,10 +232,15 @@
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-add-mobiliario:hover {
+  background: #334155;
 }
 
 /* ==========================================
-   MODAL FLOTANTE (CON SCROLL GARANTIZADO)
+   MODAL FLOTANTE
    ========================================== */
 .modal-overlay {
   position: fixed;
@@ -220,8 +256,6 @@
   z-index: 1000;
   padding: 20px;
   box-sizing: border-box;
-  /* PERMITE EL SCROLL SI EL MODAL SOBREPASA LA PANTALLA */
-  overflow-y: auto !important; 
 }
 
 .modal-content {
@@ -229,18 +263,15 @@
   border-radius: 20px;
   width: 100%;
   max-width: 480px;
-  /* ALTURA MÁXIMA PARA FORZAR SCROLL INTERNO */
-  max-height: 85vh !important;
-  overflow-y: auto !important; 
+  max-height: 90vh;
+  overflow-y: auto; 
   padding: 24px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  margin: auto; /* Mantiene centrado vertical/horizontal */
 }
 
-/* Personalizar barra de scroll interna para que se vea elegante */
 .modal-content::-webkit-scrollbar {
   width: 6px;
 }
@@ -285,11 +316,12 @@
   justify-content: center;
   cursor: pointer;
   text-align: center;
-  transition: background 0.2s;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .upload-box:hover {
   background: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 .upload-box span {
@@ -351,6 +383,11 @@
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-modal-cancel:hover {
+  background: #cbd5e1;
 }
 
 .btn-modal-submit {
@@ -363,4 +400,9 @@
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-modal-submit:hover {
+  background: #334155;
 }

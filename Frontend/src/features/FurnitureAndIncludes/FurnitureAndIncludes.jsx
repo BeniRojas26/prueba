@@ -6,7 +6,7 @@ const INCLUDES_DATA = [
   {
     id: 1,
     title: "Bartenders profesionales"
-    },
+  },
   {
     id: 2,
     title: "Garnituras y frescos",
@@ -14,7 +14,6 @@ const INCLUDES_DATA = [
   {
     id: 3,
     title: "Cristalería premium",
-
   },
   {
     id: 4,
@@ -123,22 +122,37 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
   useEffect(() => {
     const fetchLandingContent = async () => {
       try {
-        const [serviciosRes, mobiliarioRes] = await Promise.all([
+        const [serviciosRes, modalidadesRes] = await Promise.all([
           fetch("/api/landing/servicios"),
-          fetch("/api/landing/mobiliario"),
+          fetch("/api/landing/modalities"),
         ]);
-        const servicios = Array.isArray(await serviciosRes.json()) ? await serviciosRes.json() : [];
-        const mobiliario = Array.isArray(await mobiliarioRes.json()) ? await mobiliarioRes.json() : [];
+        
+        const serviciosData = await serviciosRes.json();
+        const modalidadesData = await modalidadesRes.json();
+        console.log("Modalidades:", modalidadesData);
+        console.log("Status:", modalidadesRes.status);
 
-        setIncludesData(servicios.map((item) => ({ id: item.id, title: item.title || item.titulo, image: item.image_url || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300" })));
-        setFurnitureData(mobiliario.map((item) => ({
-          id: item.id,
-          name: item.titulo || item.nombre,
-          tag: item.disponibilidad || "SUJETO A DISPONIBILIDAD",
-          description: item.descripcion || "Experiencia de coctelería premium para tu evento.",
-          capacity: item.idealPara || "Ideal para eventos especiales",
-          image: item.imagen || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
-        })));
+        const servicios = Array.isArray(serviciosData) ? serviciosData : [];
+        const modalidades = Array.isArray(modalidadesData) ? modalidadesData : [];
+
+        setIncludesData(
+          servicios.map((item) => ({ 
+            id: item.id, 
+            title: item.title || item.titulo, 
+            image: item.image_url || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300" 
+          }))
+        );
+
+        setFurnitureData(
+          modalidades.map((item) => ({
+            id: item.id,
+            name: item.title,
+            tag: "",
+            description: item.description,
+            capacity: "",
+            image: item.image_url,
+          }))
+        );
       } catch (error) {
         console.error("Error cargando contenido público de landing:", error);
       } finally {
@@ -245,13 +259,15 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
                     </div>
                     <div className="card-content-col">
                       <h3>{item.name}</h3>
-                      <span className="availability-tag">{item.tag}</span>
+                      {item.tag && <span className="availability-tag">{item.tag}</span>}
                       <p className="description">{item.description}</p>
 
-                      <div className="capacity-info">
-                        <UsersIcon />
-                        <span>{item.capacity}</span>
-                      </div>
+                      {item.capacity && (
+                        <div className="capacity-info">
+                          <UsersIcon />
+                          <span>{item.capacity}</span>
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
