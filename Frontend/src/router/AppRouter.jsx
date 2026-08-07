@@ -18,6 +18,9 @@ import Encuestas from "../pages/Admin/Encuestas/Encuestas.jsx";
 import Reportes from "../pages/Admin/Reportes/Reportes.jsx";
 import Configuracion from "../pages/Admin/Configuracion/Configuracion.jsx";
 
+//vista admin al cliente
+import AdminView from "../pages/Panel_Cliente/view/AdminView.jsx"
+
 // Vistas Públicas y de Cliente
 import Cotizador from "../pages/cotizaEvento/Cotizador.jsx";
 import Logistica from "../pages/Panel_Cliente/Logistica/Logistica_pc.jsx";
@@ -50,12 +53,29 @@ export default function AppRouter() {
                 <Route path="/admin/reportes" element={<ProtectedRoute rol="admin"><Reportes /></ProtectedRoute>} />
                 <Route path="/admin/configuracion" element={<ProtectedRoute rol="admin"><Configuracion /></ProtectedRoute>} />
 
+                {/* vista del administrador al cliente */}
+                <Route 
+    path="/admin/cliente/:id_cliente"
+    element={
+        <ProtectedRoute rol="admin">
+            <AdminView />
+        </ProtectedRoute>
+    }
+>
+    <Route path="dashboard" element={<DashboardClient />} />
+    <Route path="mi-evento" element={<MiEvento />} />
+    <Route path="logistica" element={<Logistica />} />
+    <Route path="mobiliario" element={<Mobiliario />} />
+    <Route path="cocteles" element={<CoctelesClient />} />
+    <Route path="pagos" element={<PagosClient />} />
+    <Route path="encuesta" element={<EncuestaClient />} />
+</Route>
                 {/* ----------------- Rutas Protegidas (Cliente) ----------------- */}
-                <Route path="/cliente/mi-evento" element={<MiEvento />} />
 
                 {/* Layout con barra de navegación del cliente */}
                 <Route element={<ClientLayout />}>
                     <Route path="/cliente/dashboard" element={<DashboardClient />} />
+                    <Route path="/cliente/mi-evento" element={<MiEvento />} />
                     <Route path="/cliente/logistica" element={<Logistica />} />
                     <Route path="/cliente/mobiliario" element={<Mobiliario />} />
                     <Route path="/cliente/cocteles" element={<CoctelesClient />} />

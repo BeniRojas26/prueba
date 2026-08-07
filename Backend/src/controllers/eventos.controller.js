@@ -3,7 +3,34 @@ import conexion from "../config/database.js";
 // GET
 export const getEventos = async (req, res) => {
     try {
-        const sql = "SELECT * FROM eventos";
+        const sql = `
+SELECT 
+    e.id_evento,
+    e.fecha_evento,
+    e.ubicacion,
+    e.numero_personas,
+    e.horas_servicio,
+    e.estado_evento,
+    e.anticipo_pagado,
+
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    c.telefono,
+    c.correo,
+
+    p.nombre_paquete
+
+FROM eventos e
+
+INNER JOIN clientes c 
+ON e.id_cliente = c.id_cliente
+
+LEFT JOIN paquetes p
+ON e.id_paquete = p.id_paquete
+
+ORDER BY e.fecha_evento ASC
+`;
 
         const [resultado] = await conexion.query(sql);
 
@@ -15,6 +42,105 @@ export const getEventos = async (req, res) => {
         res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
+    }
+};
+
+// GET EVENTOS PARA ADMIN CON DETALLES
+export const getEventosAdmin = async (req, res) => {
+    try {
+
+        const sql = `
+            SELECT
+                e.id_evento,
+                e.id_cliente,
+                e.id_paquete,
+
+                e.fecha_evento,
+                e.ubicacion,
+                e.numero_personas,
+                e.horas_servicio,
+                e.estado_evento,
+                e.fecha_registro,
+                e.anticipo_pagado,
+
+                c.nombre,
+                c.apellidos,
+                c.correo,
+                c.telefono,
+
+                p.nombre_paquete
+
+            FROM eventos e
+
+            INNER JOIN clientes c
+            ON e.id_cliente = c.id_cliente
+
+            INNER JOIN paquetes p
+            ON e.id_paquete = p.id_paquete
+
+            ORDER BY e.id_evento DESC
+        `;
+
+
+        const [resultado] = await conexion.query(sql);
+
+
+        return res.status(200).json(resultado);
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje: "Error al obtener eventos del admin"
+        });
+
+    }
+};
+
+// GET EVENTOS POR CLIENTE
+export const getEventosByCliente = async (req, res) => {
+    try {
+
+        const { id } = req.params;
+
+        const sql = `
+            SELECT
+                e.id_evento,
+                e.fecha_evento,
+                e.ubicacion,
+                e.numero_personas,
+                e.estado_evento,
+                e.anticipo_pagado,
+
+                p.nombre_paquete
+
+            FROM eventos e
+
+            LEFT JOIN paquetes p
+            ON e.id_paquete = p.id_paquete
+
+            WHERE e.id_cliente = ?
+
+            ORDER BY e.fecha_evento DESC
+        `;
+
+
+        const [resultado] = await conexion.query(sql, [id]);
+
+
+        return res.status(200).json(resultado);
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje: "Error al obtener eventos del cliente"
+        });
+
     }
 };
 
@@ -31,24 +157,24 @@ export const getEventoById = async (req, res) => {
             WHERE id_evento = ?
         `;
 
-        const [resultado] = await conexion.query(sql,[id]);
+        const [resultado] = await conexion.query(sql, [id]);
 
-        if(resultado.length === 0){
+        if (resultado.length === 0) {
 
             return res.status(404).json({
-                mensaje:"Evento no encontrado"
+                mensaje: "Evento no encontrado"
             });
 
         }
 
         return res.status(200).json(resultado[0]);
 
-    } catch(error){
+    } catch (error) {
 
         console.error(error);
 
         res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }
@@ -56,11 +182,11 @@ export const getEventoById = async (req, res) => {
 };
 
 // POST
-export const createEvento = async (req,res)=>{
+export const createEvento = async (req, res) => {
 
-    try{
+    try {
 
-        const{
+        const {
             id_cliente,
             id_paquete,
             fecha_evento,
@@ -69,9 +195,9 @@ export const createEvento = async (req,res)=>{
             horas_servicio,
             estado_evento,
             anticipo_pagado
-        }=req.body;
+        } = req.body;
 
-        const sql=`
+        const sql = `
         INSERT INTO eventos
         (
             id_cliente,
@@ -86,7 +212,7 @@ export const createEvento = async (req,res)=>{
         VALUES (?,?,?,?,?,?,?,?)
         `;
 
-        const [resultado]=await conexion.query(sql,[
+        const [resultado] = await conexion.query(sql, [
             id_cliente,
             id_paquete,
             fecha_evento,
@@ -98,16 +224,16 @@ export const createEvento = async (req,res)=>{
         ]);
 
         return res.status(201).json({
-            mensaje:"Evento creado correctamente",
-            id:resultado.insertId
+            mensaje: "Evento creado correctamente",
+            id: resultado.insertId
         });
 
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
         res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }
@@ -115,13 +241,13 @@ export const createEvento = async (req,res)=>{
 };
 
 // PUT
-export const updateEvento = async(req,res)=>{
+export const updateEvento = async (req, res) => {
 
-    try{
+    try {
 
-        const{id}=req.params;
+        const { id } = req.params;
 
-        const{
+        const {
             id_cliente,
             id_paquete,
             fecha_evento,
@@ -130,9 +256,9 @@ export const updateEvento = async(req,res)=>{
             horas_servicio,
             estado_evento,
             anticipo_pagado
-        }=req.body;
+        } = req.body;
 
-        const sql=`
+        const sql = `
         UPDATE eventos
         SET
             id_cliente=?,
@@ -146,7 +272,7 @@ export const updateEvento = async(req,res)=>{
         WHERE id_evento=?
         `;
 
-        const[resultado]=await conexion.query(sql,[
+        const [resultado] = await conexion.query(sql, [
             id_cliente,
             id_paquete,
             fecha_evento,
@@ -158,24 +284,24 @@ export const updateEvento = async(req,res)=>{
             id
         ]);
 
-        if(resultado.affectedRows===0){
+        if (resultado.affectedRows === 0) {
 
             return res.status(404).json({
-                mensaje:"Evento no encontrado"
+                mensaje: "Evento no encontrado"
             });
 
         }
 
         return res.status(200).json({
-            mensaje:"Evento actualizado correctamente"
+            mensaje: "Evento actualizado correctamente"
         });
 
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
         res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }
@@ -183,37 +309,37 @@ export const updateEvento = async(req,res)=>{
 };
 
 // DELETE
-export const deleteEvento = async(req,res)=>{
+export const deleteEvento = async (req, res) => {
 
-    try{
+    try {
 
-        const{id}=req.params;
+        const { id } = req.params;
 
-        const sql=`
+        const sql = `
         DELETE FROM eventos
         WHERE id_evento=?
         `;
 
-        const[resultado]=await conexion.query(sql,[id]);
+        const [resultado] = await conexion.query(sql, [id]);
 
-        if(resultado.affectedRows===0){
+        if (resultado.affectedRows === 0) {
 
             return res.status(404).json({
-                mensaje:"Evento no encontrado"
+                mensaje: "Evento no encontrado"
             });
 
         }
 
         return res.status(200).json({
-            mensaje:"Evento eliminado correctamente"
+            mensaje: "Evento eliminado correctamente"
         });
 
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
         res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }

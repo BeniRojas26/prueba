@@ -28,7 +28,7 @@
 .paquetes-main-title {
   font-size: 32px !important;
   font-weight: 700 !important;
-  color: #1e242d !important; 
+  color: #1e242d !important;
   margin: 0 !important;
   padding: 0 !important;
   letter-spacing: -0.3px;
@@ -44,14 +44,17 @@
 
 /* BOTÓN IDÉNTICO AL DE COCTELES */
 .btn-agregar-paquete {
-  background-color: #525252 !important; /* Gris carbón exacto */
+  background-color: #525252 !important;
+  /* Gris carbón exacto */
   color: #ffffff !important;
   border: none !important;
   padding: 8px 20px !important;
-  border-radius: 50px !important; /* Forma de píldora/cápsula completa */
+  border-radius: 50px !important;
+  /* Forma de píldora/cápsula completa */
   cursor: pointer;
   font-size: 14px !important;
-  font-weight: 500 !important; /* Letra estilizada y no tan gruesa */
+  font-weight: 500 !important;
+  /* Letra estilizada y no tan gruesa */
   letter-spacing: 0.2px;
   display: inline-flex;
   align-items: center;
@@ -64,6 +67,7 @@
 .btn-agregar-paquete:hover {
   background-color: #3f3f3f !important;
 }
+
 /* KPIS CALCADOS A COCTELES */
 .paquetes-kpis-grid {
   display: grid;
@@ -97,7 +101,8 @@
 .kpi-content-p h2 {
   margin: 0 !important;
   font-size: 26px !important;
-  font-weight: 700 !important; /* Mismo peso visual que el "0" de Cocteles */
+  font-weight: 700 !important;
+  /* Mismo peso visual que el "0" de Cocteles */
   color: #1e242d !important;
   line-height: 1.1;
 }
@@ -106,7 +111,8 @@
   margin: 4px 0 0 0 !important;
   font-size: 13px !important;
   color: #64748b !important;
-  font-weight: 400 !important; /* Texto normal en gris */
+  font-weight: 400 !important;
+  /* Texto normal en gris */
 }
 
 /* GRID DE TARJETAS DE PAQUETES */
@@ -133,10 +139,25 @@
 }
 
 /* COLORES PASTEL PARA TARJETAS */
-.card-basico { background-color: #eaf4e8; color: #1e3a1e; }
-.card-medium { background-color: #fdf5e2; color: #42320b; }
-.card-premium { background-color: #fbe5e5; color: #421818; }
-.card-diamante { background-color: #e3f4f6; color: #0d383a; }
+.card-basico {
+  background-color: #eaf4e8;
+  color: #1e3a1e;
+}
+
+.card-medium {
+  background-color: #fdf5e2;
+  color: #42320b;
+}
+
+.card-premium {
+  background-color: #fbe5e5;
+  color: #421818;
+}
+
+.card-diamante {
+  background-color: #e3f4f6;
+  color: #0d383a;
+}
 
 .paquete-title {
   font-size: 19px;
@@ -451,4 +472,194 @@
 .tarifas-table-modern tfoot td.col-hora {
   color: #1e293b;
   font-weight: 800;
+}
+
+.guardar-tarifas-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.btn-guardar-tarifas {
+  background: #4a4e54;
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-guardar-tarifas:hover {
+  background: #383c41;
+}
+
+/* ============================
+   MODO EDICIÓN TABLA TARIFAS
+============================ */
+
+.tarifas-table-modern input {
+  width: 90px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #d8dee8;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  transition: all .2s ease;
+}
+
+
+/* efecto al seleccionar precio */
+.tarifas-table-modern input:focus {
+  border-color: #4a4e54;
+  box-shadow: 0 0 0 3px rgba(74, 78, 84, .15);
+  transform: scale(1.05);
+}
+
+
+/* filas que están en edición */
+.tarifas-table-modern tr:has(input) td {
+  background-color: #fafafa;
+}
+
+
+/* quitar flechas del input number */
+.tarifas-table-modern input::-webkit-inner-spin-button,
+.tarifas-table-modern input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* BOTÓN EDITAR TARIFAS - estilo macOS */
+.btn-editar-tarifas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: linear-gradient(
+    180deg,
+    #666666 0%,
+    #4a4a4a 100%
+  );
+
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,.18);
+
+  padding: 10px 22px;
+  border-radius: 50px;
+
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.25),
+    0 6px 15px rgba(0,0,0,.18);
+
+  transition: .25s ease;
+}
+
+
+.btn-editar-tarifas:hover {
+  background: linear-gradient(
+    180deg,
+    #707070 0%,
+    #555555 100%
+  );
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.3),
+    0 10px 20px rgba(0,0,0,.22);
+}
+
+
+/* BOTÓN GUARDAR */
+.btn-guardar-tarifas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: linear-gradient(
+    180deg,
+    #2f3540 0%,
+    #161a20 100%
+  );
+
+  color: white;
+
+  border: 1px solid rgba(255,255,255,.15);
+
+  padding: 10px 22px;
+  border-radius: 50px;
+
+  cursor: pointer;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 8px 18px rgba(0,0,0,.25);
+
+  transition: .25s ease;
+}
+
+
+.btn-guardar-tarifas:hover {
+  background: linear-gradient(
+    180deg,
+    #414956 0%,
+    #20252d 100%
+  );
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.25),
+    0 12px 25px rgba(0,0,0,.3);
+}
+
+
+/* CANCELAR */
+.btn-cancelar-tarifas {
+  background: #ffffff;
+
+  color: #475569;
+
+  border: 1px solid #d8dee8;
+
+  padding: 10px 22px;
+  border-radius: 50px;
+
+  cursor: pointer;
+
+  font-weight: 600;
+
+  box-shadow:
+    0 5px 12px rgba(0,0,0,.08);
+
+  transition: .25s ease;
+}
+
+
+.btn-cancelar-tarifas:hover {
+  background: #f8fafc;
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 18px rgba(0,0,0,.12);
+}
+
+
+.tarifas-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
 }
