@@ -25,6 +25,15 @@ export const crearAdmin = async (req, res) => {
 
         res.status(201).json({ message: "Administrador creado con éxito", id: result.insertId });
     } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            let duplicateField = 'usuario o correo';
+            if (error.sqlMessage?.includes('usuario')) duplicateField = 'usuario';
+            if (error.sqlMessage?.includes('correo')) duplicateField = 'correo';
+            return res.status(409).json({
+                message: `Ya existe un administrador con ese ${duplicateField}.`,
+                error,
+            });
+        }
         res.status(500).json({ message: "Error al crear administrador", error });
     }
 };

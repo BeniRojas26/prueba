@@ -102,6 +102,22 @@ export default function Configuracion() {
   const handleSaveAdmin = async (e) => {
     e.preventDefault();
     console.log("Guardando admin", nuevoAdmin, "editar", editandoId);
+
+    const usuarioDuplicado = admins.some(
+      (adm) => adm.usuario === nuevoAdmin.usuario && adm.id_admin !== editandoId
+    );
+    const correoDuplicado = admins.some(
+      (adm) => adm.correo === nuevoAdmin.correo && adm.id_admin !== editandoId
+    );
+
+    if (usuarioDuplicado || correoDuplicado) {
+      const mensajes = [];
+      if (usuarioDuplicado) mensajes.push("usuario");
+      if (correoDuplicado) mensajes.push("correo");
+      alert(`No se puede guardar. Ya existe un administrador con ese ${mensajes.join(" y ")}.`);
+      return;
+    }
+
     try {
       if (editandoId) {
         await api.put(`/admin/${editandoId}`, nuevoAdmin);
