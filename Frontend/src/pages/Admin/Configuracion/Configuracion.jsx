@@ -101,12 +101,13 @@ export default function Configuracion() {
   // Manejar creación o actualización de admin
   const handleSaveAdmin = async (e) => {
     e.preventDefault();
+    console.log("Guardando admin", nuevoAdmin, "editar", editandoId);
     try {
       if (editandoId) {
-        await api.put(`/administradores/${editandoId}`, nuevoAdmin);
+        await api.put(`/admin/${editandoId}`, nuevoAdmin);
         alert("Administrador actualizado correctamente");
       } else {
-        await api.post("/administradores", nuevoAdmin);
+        await api.post("/admin", nuevoAdmin);
         alert("Administrador registrado con éxito");
       }
 
@@ -115,7 +116,10 @@ export default function Configuracion() {
       cargarAdmins();
     } catch (error) {
       console.error("Error al guardar administrador:", error);
-      alert("Error al procesar la solicitud");
+      console.error("Error response data:", error.response?.data);
+      console.error("Error response status:", error.response?.status);
+      const backendError = error.response?.data?.message || error.response?.data || error.message;
+      alert(`Error al procesar la solicitud: ${backendError}`);
     }
   };
 
@@ -133,7 +137,7 @@ export default function Configuracion() {
   const handleDeleteAdmin = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar este administrador?")) {
       try {
-        await api.delete(`/administradores/${id}`);
+        await api.delete(`/admin/${id}`);
         cargarAdmins();
       } catch (error) {
         console.error("Error al eliminar administrador:", error);
