@@ -10,8 +10,14 @@ export const obtenerPaquetes = async (req, res) => {
             id_paquete,
             nombre_paquete,
             descripcion,
-            cantidad_bebidas
+            precio_bienvenida,
+            precio_4_horas,
+            precio_6_horas,
+            precio_hora_extra,
+            imagen,
+            popular
         FROM paquetes
+        WHERE estado = 'Activo'
     `;
 
     try {
@@ -217,7 +223,7 @@ export const calcularCotizacion = async (req, res) => {
         if (modalidad.length === 0) {
 
             return res.status(404).json({
-                  mensaje: "Modalidad no encontrada."
+                mensaje: "Modalidad no encontrada."
             });
 
         }
@@ -268,7 +274,7 @@ export const calcularCotizacion = async (req, res) => {
         `;
 
 
-         const [mobiliario] = await db.query(sqlMobiliario, [id_mobiliario]);
+        const [mobiliario] = await db.query(sqlMobiliario, [id_mobiliario]);
 
 
         if (mobiliario.length === 0) {
@@ -280,7 +286,7 @@ export const calcularCotizacion = async (req, res) => {
         }
 
 
-         const costoMobiliario = Number(mobiliario[0].precio_extra);
+        const costoMobiliario = Number(mobiliario[0].precio_extra);
 
 
 
@@ -306,7 +312,7 @@ export const calcularCotizacion = async (req, res) => {
 
         //IVA
         const iva = subtotal * 0.16;
-        
+
         //Total con IVA
 
         const total = subtotal + iva;
@@ -334,14 +340,14 @@ export const calcularCotizacion = async (req, res) => {
 
                 precio_persona: precioPersona
 
-            },      
+            },
 
 
             extras: {
 
-                 transporte: {
+                transporte: {
 
-            
+
 
                     mensaje: mensajeTransporte
 
@@ -361,14 +367,14 @@ export const calcularCotizacion = async (req, res) => {
 
             totales: {
 
-                 subtotal: subtotal,
+                subtotal: subtotal,
 
-                 iva: iva,
+                iva: iva,
 
-                 total: total
+                total: total
 
             }
- 
+
 
         });
 

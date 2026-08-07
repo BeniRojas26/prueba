@@ -1,24 +1,40 @@
 import conexion from "../config/database.js";
 
-// GET: Ver todos los cocteles (Mapeado de campos para React)
+// GET: Ver todos los cocteles
 export const getCocteles = async (req, res) => {
     try {
         const sql = `
-      SELECT 
-        id_coctel AS id,
-        nombre_coctel AS nombre,
-        descripcion,
-        ingredientes,
-        categoria,
-        imagen,
-        disponibilidad AS estado
-      FROM cocteles
-    `;
+        SELECT 
+            c.id_coctel AS id,
+            c.nombre_coctel AS nombre,
+            c.descripcion,
+            c.ingredientes,
+            c.categoria,
+            c.imagen,
+            c.disponibilidad AS estado,
+            c.sabores,
+            GROUP_CONCAT(cp.id_paquete) AS paquetes_ids
+        FROM cocteles c
+        LEFT JOIN cocteles_paquetes cp 
+            ON c.id_coctel = cp.id_coctel
+        GROUP BY c.id_coctel
+        `;
+
         const [resultado] = await conexion.query(sql);
-        return res.status(200).json(resultado);
+
+        const cocteles = resultado.map(c => ({
+            ...c,
+            paquetes_ids: c.paquetes_ids
+                ? c.paquetes_ids.split(",").map(Number)
+                : []
+        }));
+
+        return res.status(200).json(cocteles);
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ mensaje: "Error interno del sistema" });
+        return res.status(500).json({
+            mensaje: "Error interno del sistema"
+        });
     }
 };
 
@@ -26,55 +42,102 @@ export const getCocteles = async (req, res) => {
 export const getCoctelesById = async (req, res) => {
     try {
         const { id } = req.params;
-        // CORREGIDO: Se agregó '= ?' que faltaba
+
         const sql = `
-      SELECT 
-        id_coctel AS id,
-        nombre_coctel AS nombre,
-        descripcion,
-        ingredientes,
-        categoria,
-        imagen,
-        disponibilidad AS estado
-      FROM cocteles 
-      WHERE id_coctel = ?
-    `;
+        SELECT 
+            c.id_coctel AS id,
+            c.nombre_coctel AS nombre,
+            c.descripcion,
+            c.ingredientes,
+            c.categoria,
+            c.imagen,
+            c.disponibilidad AS estado,
+            c.sabores,
+            GROUP_CONCAT(cp.id_paquete) AS paquetes_ids
+        FROM cocteles c
+        LEFT JOIN cocteles_paquetes cp
+        ON c.id_coctel = cp.id_coctel
+        WHERE c.id_coctel = ?
+        GROUP BY c.id_coctel
+        `;
+
         const [resultado] = await conexion.query(sql, [id]);
 
         if (resultado.length === 0) {
-            return res.status(404).json({ mensaje: "Coctel no encontrado" });
+            return res.status(404).json({
+                mensaje: "Coctel no encontrado"
+            });
         }
 
-        return res.status(200).json(resultado[0]);
+        const coctel = {
+            ...resultado[0],
+            paquetes_ids: resultado[0].paquetes_ids
+                ? resultado[0].paquetes_ids.split(",").map(Number)
+                : []
+        };
+
+        return res.status(200).json(coctel);
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ mensaje: "Error interno del sistema" });
+        return res.status(500).json({
+            mensaje: "Error interno del sistema"
+        });
     }
 };
 
 // POST: Crear coctel
 export const createCocteles = async (req, res) => {
     try {
-        // Extraer propiedades directamente como las envía React
-        const { nombre, descripcion, ingredientes, categoria, imagen, estado } = req.body;
+        const {
+            nombre,
+            descripcion,
+            ingredientes,
+            categoria,
+            estado,
+            sabores
+        } = req.body;
+
+        let { paquetes_ids } = req.body;
+        if (typeof paquetes_ids === "string") {
+            try {
+                paquetes_ids = JSON.parse(paquetes_ids);
+            } catch (e) {
+                paquetes_ids = [];
+            }
+        }
+
+        const imagen = req.file
+            ? `/uploads/${req.file.filename}`
+            : "";
 
         const sql = `
-      INSERT INTO cocteles
-      (nombre_coctel, descripcion, ingredientes, categoria, imagen, disponibilidad)
-      VALUES (?, ?, ?, ?, ?, ?)`;
-
+            INSERT INTO cocteles
+            (nombre_coctel, descripcion, ingredientes, categoria, imagen, disponibilidad, sabores)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `;
         const [resultado] = await conexion.query(sql, [
             nombre,
             descripcion || "",
             ingredientes || "",
             categoria || "General",
             imagen || "",
-            estado || "Activo"
+            estado || "Activo",
+            sabores || ""
         ]);
+        const idCoctel = resultado.insertId;
+
+        if (Array.isArray(paquetes_ids) && paquetes_ids.length > 0) {
+            for (const idPaquete of paquetes_ids) {
+                await conexion.query(
+                    "INSERT INTO cocteles_paquetes (id_coctel, id_paquete) VALUES (?, ?)",
+                    [idCoctel, idPaquete]
+                );
+            }
+        }
 
         return res.status(201).json({
             mensaje: "Coctel creado correctamente",
-            id: resultado.insertId
+            id: idCoctel
         });
     } catch (error) {
         console.error(error);
@@ -86,19 +149,41 @@ export const createCocteles = async (req, res) => {
 export const updateCocteles = async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, descripcion, ingredientes, categoria, imagen, estado } = req.body;
+
+        const {
+            nombre,
+            descripcion,
+            ingredientes,
+            categoria,
+            estado,
+            sabores
+        } = req.body;
+
+        let { paquetes_ids } = req.body;
+        if (typeof paquetes_ids === "string") {
+            try {
+                paquetes_ids = JSON.parse(paquetes_ids);
+            } catch (e) {
+                paquetes_ids = [];
+            }
+        }
+
+        const imagen = req.file
+            ? `/uploads/${req.file.filename}`
+            : req.body.imagen || "";
 
         const sql = `
-      UPDATE cocteles
-      SET 
-        nombre_coctel = ?,
-        descripcion = ?,
-        ingredientes = ?,
-        categoria = ?,
-        imagen = ?,
-        disponibilidad = ?
-      WHERE id_coctel = ?
-    `;
+            UPDATE cocteles
+            SET
+                nombre_coctel = ?,
+                descripcion = ?,
+                ingredientes = ?,
+                categoria = ?,
+                imagen = ?,
+                disponibilidad = ?,
+                sabores = ?
+            WHERE id_coctel = ?
+        `;
 
         const [resultado] = await conexion.query(sql, [
             nombre,
@@ -107,17 +192,41 @@ export const updateCocteles = async (req, res) => {
             categoria,
             imagen,
             estado,
+            sabores || "",
             id
         ]);
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensaje: "Coctel no encontrado" });
+            return res.status(404).json({
+                mensaje: "Coctel no encontrado"
+            });
         }
 
-        return res.status(200).json({ mensaje: "Coctel actualizado correctamente" });
+        await conexion.query(
+            "DELETE FROM cocteles_paquetes WHERE id_coctel = ?",
+            [id]
+        );
+
+        if (Array.isArray(paquetes_ids) && paquetes_ids.length > 0) {
+            const valores = paquetes_ids.map(idPaquete => [
+                id,
+                idPaquete
+            ]);
+
+            await conexion.query(
+                `INSERT INTO cocteles_paquetes (id_coctel, id_paquete) VALUES ?`,
+                [valores]
+            );
+        }
+
+        return res.status(200).json({
+            mensaje: "Coctel actualizado correctamente"
+        });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ mensaje: "Error interno del sistema" });
+        return res.status(500).json({
+            mensaje: "Error interno del sistema"
+        });
     }
 };
 
@@ -125,16 +234,28 @@ export const updateCocteles = async (req, res) => {
 export const deleteCocteles = async (req, res) => {
     try {
         const { id } = req.params;
+
+        await conexion.query(
+            "DELETE FROM cocteles_paquetes WHERE id_coctel = ?",
+            [id]
+        );
+
         const sql = `DELETE FROM cocteles WHERE id_coctel = ?`;
         const [resultado] = await conexion.query(sql, [id]);
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensaje: "Coctel no encontrado" });
+            return res.status(404).json({
+                mensaje: "Coctel no encontrado"
+            });
         }
 
-        return res.status(200).json({ mensaje: "Coctel eliminado correctamente" });
+        return res.status(200).json({
+            mensaje: "Coctel eliminado correctamente"
+        });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ mensaje: "Error interno del sistema" });
+        return res.status(500).json({
+            mensaje: "Error interno del sistema"
+        });
     }
 };

@@ -3,19 +3,64 @@ import bcrypt from "bcrypt";
 
 
 //GET
+//GET CLIENTES PARA ADMIN
 export const getClientes = async (req, res) => {
     try {
-        const sql = "SELECT * FROM clientes";
+
+        const sql = `
+SELECT
+    c.id_cliente,
+    c.nombre,
+    c.apellidos,
+    c.correo,
+    c.telefono,
+    c.usuario,
+    c.fecha_registro,
+    c.estado_cliente,
+    c.rol,
+
+    COUNT(DISTINCT e.id_evento) AS total_eventos,
+
+    IFNULL(SUM(p.monto),0) AS pagoActual,
+
+    IFNULL(MAX(co.total),0) AS pagoTotal
+
+
+FROM clientes c
+
+LEFT JOIN eventos e
+ON c.id_cliente = e.id_cliente
+
+LEFT JOIN pagos p
+ON e.id_evento = p.id_evento
+
+
+LEFT JOIN cotizaciones co
+ON e.id_evento = co.id_evento
+
+
+WHERE c.rol = 'cliente'
+
+
+GROUP BY c.id_cliente
+
+
+ORDER BY c.id_cliente DESC
+`;
 
         const [resultado] = await conexion.query(sql);
 
         return res.status(200).json(resultado);
 
+
     } catch (error) {
+
         console.error(error);
+
         res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
+
     }
 };
 
@@ -208,6 +253,44 @@ export const getClienteByCorreo = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    }
+};
+
+// PATCH - Cambiar estado del cliente
+export const cambiarEstadoCliente = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { estado_cliente } = req.body;
+
+        if (!["Activo", "Inactivo"].includes(estado_cliente)) {
+            return res.status(400).json({
+                mensaje: "Estado no válido"
+            });
+        }
+
+        const [resultado] = await conexion.query(
+            `UPDATE clientes
+             SET estado_cliente = ?
+             WHERE id_cliente = ?`,
+            [estado_cliente, id]
+        );
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensaje: "Cliente no encontrado"
+            });
+        }
+
+        return res.status(200).json({
+            mensaje: `Cliente ${estado_cliente.toLowerCase()} correctamente`
+        });
+
+    } catch (error) {
+        console.error(error);
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });

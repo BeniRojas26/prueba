@@ -5,7 +5,8 @@ import {
     getClienteByCorreo, 
     createCliente,
     updateCliente,
-    deleteCliente
+    deleteCliente,
+    cambiarEstadoCliente
 } from "../controllers/clientes.controller.js";
 import { verificarToken } from "../middlewares/auth.middleware.js";
 import { verificarRol } from "../middlewares/role.middlewre.js";
@@ -21,5 +22,6 @@ router.get("/:id", verificarToken, verificarRol("admin"), getClienteById);
 router.post("/", verificarToken, verificarRol("admin"), createCliente);
 router.put("/:id", verificarToken, verificarRol("admin"), updateCliente);
 router.delete("/:id", verificarToken, verificarRol("admin"), deleteCliente);
+router.patch("/:id/estado", verificarToken, verificarRol("admin"), cambiarEstadoCliente);
 
 export default router;

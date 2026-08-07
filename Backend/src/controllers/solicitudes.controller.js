@@ -1,5 +1,14 @@
 import conexion from "../config/database.js";
 import bcrypt from "bcrypt";
+import {
+    enviarCredenciales,
+    enviarCuentaActivada
+} from "../utils/enviarCorreo.js";
+import {
+    mensajeCredencialesWhatsapp,
+    mensajeClienteExistenteWhatsapp
+} from "../utils/enviarWats.js";
+
 // Muestra todas las solicitudes
 export const getSolicitudes = async (req, res) => {
     try {
@@ -200,7 +209,9 @@ export const deleteSolicitud = async (req, res) => {
 };
 // Aprobar solicitud, crear cliente y evento (Ajustado exactamente a tus tablas reales 'clientes' y 'eventos')
 export const aprobarSolicitud = async (req, res) => {
+    console.log("=== aprobarSolicitud ejecutándose ===");
     try {
+        const { enviarCorreo, enviarWhatsapp } = req.body;
         const { id } = req.params;
 
         // 1. Obtener datos de la solicitud
@@ -217,6 +228,8 @@ export const aprobarSolicitud = async (req, res) => {
 
         const solicitud = respuesta[0];
         let id_cliente = null;
+        let contraseña = null;
+        let mensajeWhatsapp = null;
 
         // 2. Buscar cliente por correo o usuario generado
         const usuario = (
@@ -226,28 +239,60 @@ export const aprobarSolicitud = async (req, res) => {
         );
 
         const [clienteExiste] = await conexion.query(
-            "SELECT * FROM clientes WHERE correo = ? OR usuario = ?",
+            `
+    SELECT * 
+    FROM clientes 
+    WHERE correo = ?
+    OR telefono = ?
+    OR usuario = ?
+    `,
             [
                 solicitud.correo,
+                solicitud.telefono,
                 usuario
             ]
         );
 
         if (clienteExiste.length > 0) {
+
+            console.log("Cliente ya existe");
+
             id_cliente = clienteExiste[0].id_cliente;
+
+            console.log("Cliente encontrado:", clienteExiste[0]);
+
+            if (enviarCorreo) {
+                await enviarCuentaActivada({
+                    correo: clienteExiste[0].correo,
+                    nombre: clienteExiste[0].nombre,
+                    usuario: clienteExiste[0].usuario
+                });
+            }
+
+            if (enviarWhatsapp) {
+                mensajeWhatsapp = mensajeClienteExistenteWhatsapp({
+                    nombre: clienteExiste[0].nombre,
+                    usuario: clienteExiste[0].usuario
+                });
+            }
         }
 
+        console.log("id_cliente:", id_cliente);
+        console.log("clienteExiste:", clienteExiste);
+        console.log("clienteExiste.length:", clienteExiste.length);
         // 3. Si no existe en la tabla clientes, lo creamos de forma automática
-        if (!id_cliente) {
-            
-            const contraseña = "barfest2026";
+        if (!id_cliente && clienteExiste.length === 0) {
+            console.log("Entró al if porque id_cliente vale:", id_cliente);
+
+            const numero = Math.floor(1000 + Math.random() * 9000);
+            contraseña = `Barfest${numero}`;
             const passwordHash = await bcrypt.hash(contraseña, 10);
 
             const [nuevoCliente] = await conexion.query(
                 `
                 INSERT INTO clientes (
-                    nombre, apellidos, correo, telefono, usuario, contraseña, rol
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    nombre, apellidos, correo, telefono, usuario, contraseña, estado_cliente, rol
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 `,
                 [
                     solicitud.nombre,
@@ -256,10 +301,23 @@ export const aprobarSolicitud = async (req, res) => {
                     solicitud.telefono,
                     usuario,
                     passwordHash,
+                    "Activo",
                     "cliente"
                 ]
             );
             id_cliente = nuevoCliente.insertId;
+
+            await enviarCredenciales({
+                correo: solicitud.correo,
+                nombre: solicitud.nombre,
+                usuario,
+                password: contraseña
+            });
+            mensajeWhatsapp = mensajeCredencialesWhatsapp({
+                nombre: solicitud.nombre,
+                usuario,
+                password: contraseña
+            });
         }
 
         // 4. Actualizar la solicitud a estado 'Aprobada' y asociar el id_cliente correcto
@@ -296,13 +354,42 @@ export const aprobarSolicitud = async (req, res) => {
                 0.00
             ]
         );
+        // 7. Crear cotización aprobada
+        await conexion.query(
+            `
+    INSERT INTO cotizaciones (
+        id_solicitud,
+        id_cliente,
+        id_paquete,
+        id_evento,
+        subtotal,
+        costo_transporte,
+        total,
+        fecha_cotizacion,
+        iva,
+        estado
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?)
+    `,
+            [
+                id,
+                id_cliente,
+                idPaqueteValido,
+                nuevoEvento.insertId,
+                solicitud.total_estimado / 1.16,
+                0,
+                solicitud.total_estimado,
+                solicitud.total_estimado - (solicitud.total_estimado / 1.16),
+                "Aprobada"
+            ]
+        );
 
         return res.status(200).json({
-            mensaje: "Solicitud aprobada y cuenta verificada/creada correctamente",
+            mensaje: "Solicitud aprobada y cuenta creada correctamente",
             id_cliente,
-            id_evento: nuevoEvento.insertId
+            id_evento: nuevoEvento.insertId,
+            whatsapp: mensajeWhatsapp
         });
-
     } catch (error) {
         console.error("Error al aprobar solicitud:", error);
         return res.status(500).json({

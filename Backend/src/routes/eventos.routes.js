@@ -5,7 +5,9 @@ import {
     getEventoById,
     createEvento,
     updateEvento,
-    deleteEvento
+    deleteEvento,
+    getEventosAdmin,
+    getEventosByCliente
 } from "../controllers/eventos.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
@@ -15,6 +17,9 @@ const router = express.Router();
 
 // Obtener todos los eventos
 router.get("/", verificarToken, verificarRol("admin"), getEventos);
+
+router.get("/admin", verificarToken, verificarRol("admin"), getEventosAdmin);
+router.get("/cliente/:id", verificarToken, verificarRol("admin"), getEventosByCliente);
 
 // Obtener un evento por ID
 router.get("/:id", verificarToken, verificarRol("admin"), getEventoById);
