@@ -305,8 +305,8 @@ export default function LandingPage() {
         {/* VISTA CONTACTO */}
         {!loading && vistaActual === "contacto" && (
           <ContactoEditor
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={`${API_BASE_URL}/landing/contact`} 
+          onBack={() => setVistaActual("menu")}
+          apiBaseUrl={API_BASE_URL}
           />
         )}
       

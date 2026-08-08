@@ -238,18 +238,47 @@ export default function ClientsAndFooter() {
       <footer className="main-footer">
         {/* Barra Social Superior */}
         <div className="footer-social-bar">
-          <a href="#phone" aria-label="Teléfono">
-            <Phone size={20} />
-          </a>
-          <a href="#email" aria-label="Email">
-            <Mail size={20} />
-          </a>
-          <a href="#instagram" aria-label="Instagram">
-            <MessageCircle size={20} />
-          </a>
-          <a href="#tiktok" aria-label="TikTok">
-            <Globe size={20} />
-          </a>
+          {contactInfo.whatsapp && (
+            <a
+              href={`https://wa.me/${contactInfo.whatsapp.replace(/\D/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+            >
+              <MessageCircle size={20} />
+            </a>
+          )}
+
+          {contactInfo.email && (
+            <a
+              href={`mailto:${contactInfo.email}`}
+              aria-label="Email"
+            >
+              <Mail size={20} />
+            </a>
+          )}
+
+          {contactInfo.instagram_url && (
+            <a
+              href={contactInfo.instagram_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
+              <span>IG</span>
+            </a>
+          )}
+
+          {contactInfo.tiktok_url && (
+            <a
+              href={contactInfo.tiktok_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="TikTok"
+            >
+              <span>TK</span>
+            </a>
+          )}
         </div>
 
         <div className="footer-content">
@@ -320,27 +349,68 @@ export default function ClientsAndFooter() {
           {/* Contacto & Horarios */}
           <div className="footer-col contact-col">
             <ul className="social-list">
-              <li>
-                <a href="#wa">WhatsApp</a>
-              </li>
-              <li>
-                <a href="#mail">Correo electrónico</a>
-              </li>
-              <li>
-                <a href="#ig">Instagram</a>
-              </li>
-              <li>
-                <a href="#fb">Facebook</a>
-              </li>
-              <li>
-                <a href="#tk">TikTok</a>
-              </li>
+              {contactInfo.whatsapp && (
+                <li>
+                  <a
+                    href={`https://wa.me/${contactInfo.whatsapp.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                </li>
+              )}
+
+              {contactInfo.email && (
+                <li>
+                  <a href={`mailto:${contactInfo.email}`}>
+                    Correo electrónico
+                  </a>
+                </li>
+              )}
+
+              {contactInfo.instagram_url && (
+                <li>
+                  <a
+                    href={contactInfo.instagram_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Instagram
+                  </a>
+                </li>
+              )}
+
+              {contactInfo.facebook_url && (
+                <li>
+                  <a
+                    href={contactInfo.facebook_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Facebook
+                  </a>
+                </li>
+              )}
+
+              {contactInfo.tiktok_url && (
+                <li>
+                  <a
+                    href={contactInfo.tiktok_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    TikTok
+                  </a>
+                </li>
+              )}
             </ul>
-            <p className="schedule-text">
-              Lunes a Domingo:
-              <br />
-              10:00 AM - 10:00 PM
-            </p>
+
+            {contactInfo.schedule && (
+              <p className="schedule-text">
+                {contactInfo.schedule}
+              </p>
+            )}
           </div>
         </div>
 
