@@ -2,62 +2,58 @@ import React, { useState } from 'react';
 import { Calendar, ChevronDown, Heart, Sparkles, Pencil } from 'lucide-react';
 import './EventSelector.css';
 
-export default function EventSelector() {
+export default function EventSelector({ eventos = [], selectedEventId = null, onSelectEvent }) {
   const [isOpen, setIsOpen] = useState(false);
-  
-  // TODO: Obtener lista de eventos del cliente desde backend.
-  const [eventos, setEventos] = useState([
-    {
-      id: 1,
-      tipo: "BODA",
-      descripcion: "Nuestra boda soñada",
-      fecha: "24 MAY 2025",
-      icon: <Heart size={16} />
-    },
-    {
-      id: 2,
-      tipo: "ANIVERSARIO",
-      descripcion: "Celebrando juntos",
-      fecha: "15 AGO 2025",
-      icon: <Sparkles size={16} />
-    }
-  ]);
 
-  // TODO: Manejar la selección del evento activo.
-  const [selectedEvent, setSelectedEvent] = useState(null);
+  // Mapear eventos reales del backend al formato del dropdown
+  const formattedEventos = eventos.map((ev, index) => {
+    const formattedDate = ev.fecha_evento 
+      ? new Date(ev.fecha_evento).toLocaleDateString("es-ES", { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase()
+      : "POR DEFINIR";
 
-  // Estados para la edición inline de la descripción
+    return {
+      id: ev.id_evento,
+      tipo: `EVENTO #${ev.id_evento}`,
+      descripcion: `${ev.paquete} • ${ev.ubicacion}`,
+      fecha: formattedDate,
+      icon: index % 2 === 0 ? <Heart size={16} /> : <Sparkles size={16} />
+    };
+  });
+
+  const selectedEvent = formattedEventos.find(e => e.id === selectedEventId) || formattedEventos[0];
+
   const [editingId, setEditingId] = useState(null);
   const [editValue, setEditValue] = useState("");
+  // Estado local para descripciones personalizadas en el dropdown
+  const [customDescriptions, setCustomDescriptions] = useState({});
 
   const toggleDropdown = () => {
+    // Si hay un solo evento o ninguno, no permitir abrir el dropdown
+    if (eventos.length <= 1) return;
     setIsOpen(!isOpen);
-    // Cancelar cualquier edición activa al cerrar/abrir
     setEditingId(null);
   };
 
   const handleSelectEvent = (evento) => {
-    // Solo seleccionar si no se está editando en este momento
     if (editingId === null) {
-      setSelectedEvent(evento);
+      if (onSelectEvent) {
+        onSelectEvent(evento.id);
+      }
       setIsOpen(false);
     }
   };
 
   const handleStartEdit = (e, evento) => {
-    e.stopPropagation(); // Evitar la selección del evento y cierre del menú
+    e.stopPropagation();
     setEditingId(evento.id);
-    setEditValue(evento.descripcion);
+    setEditValue(customDescriptions[evento.id] || evento.descripcion);
   };
 
   const handleSaveDescription = (id) => {
-    // TODO: Enviar la nueva descripción personalizada al backend para actualizarla.
     if (editValue.trim() !== "") {
-      setEventos(prev => prev.map(evt => {
-        if (evt.id === id) {
-          return { ...evt, descripcion: editValue.trim() };
-        }
-        return evt;
+      setCustomDescriptions(prev => ({
+        ...prev,
+        [id]: editValue.trim()
       }));
     }
     setEditingId(null);
@@ -65,22 +61,28 @@ export default function EventSelector() {
 
   return (
     <div className="event-selector-container">
-      {/* Botón Selector */}
-      <button className="event-selector-btn" onClick={toggleDropdown}>
+      {/* Botón Selector - Si hay 1 solo evento actúa como badge informativo estático */}
+      <button 
+        className="event-selector-btn" 
+        onClick={toggleDropdown}
+        style={{ cursor: eventos.length > 1 ? 'pointer' : 'default' }}
+      >
         <Calendar size={16} className="btn-icon-left" />
         <span className="btn-text">
           {selectedEvent ? selectedEvent.tipo : "MIS EVENTOS"}
         </span>
-        <ChevronDown size={16} className={`btn-icon-right ${isOpen ? 'open' : ''}`} />
+        {eventos.length > 1 && (
+          <ChevronDown size={16} className={`btn-icon-right ${isOpen ? 'open' : ''}`} />
+        )}
       </button>
 
-      {/* Menú Desplegable */}
-      {isOpen && (
+      {/* Menú Desplegable - Sólo si hay más de 1 evento */}
+      {isOpen && eventos.length > 1 && (
         <div className="event-dropdown-menu">
-          {eventos.map((evento) => (
+          {formattedEventos.map((evento) => (
             <div 
               key={evento.id} 
-              className="event-dropdown-item"
+              className={`event-dropdown-item ${evento.id === selectedEventId ? 'active-event' : ''}`}
               onClick={() => handleSelectEvent(evento)}
             >
               <div className="event-item-icon-wrapper">
@@ -107,7 +109,9 @@ export default function EventSelector() {
                   />
                 ) : (
                   <div className="event-desc-row">
-                    <span className="event-item-desc">{evento.descripcion}</span>
+                    <span className="event-item-desc">
+                      {customDescriptions[evento.id] || evento.descripcion}
+                    </span>
                     <button 
                       className="event-desc-edit-btn"
                       onClick={(e) => handleStartEdit(e, evento)}

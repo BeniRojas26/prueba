@@ -187,3 +187,239 @@ ORDER BY meses.numero_mes
     }
 
 };
+
+// GET /api/dashboard/cliente?id_evento=
+export const getDashboardCliente = async (req, res) => {
+    try {
+        const id_cliente = req.usuario.id;
+        const requestedEventId = req.query.id_evento ? parseInt(req.query.id_evento, 10) : null;
+
+        // 1. Obtener información básica del cliente
+        const [clienteRows] = await conexion.query(
+            "SELECT id_cliente, nombre, apellidos, correo, telefono, usuario, rol FROM clientes WHERE id_cliente = ?",
+            [id_cliente]
+        );
+
+        if (clienteRows.length === 0) {
+            return res.status(404).json({
+                mensaje: "Cliente no encontrado"
+            });
+        }
+
+        const clienteDb = clienteRows[0];
+        const cliente = {
+            id: clienteDb.id_cliente,
+            nombre: clienteDb.nombre,
+            apellidos: clienteDb.apellidos,
+            usuario: clienteDb.usuario,
+            correo: clienteDb.correo,
+            telefono: clienteDb.telefono,
+            rol: clienteDb.rol
+        };
+
+        // 2. Obtener TODOS los eventos activos del cliente (excluyendo cancelados)
+        const [eventosRows] = await conexion.query(
+            `SELECT e.*, p.nombre_paquete AS paquete_nombre 
+             FROM eventos e
+             LEFT JOIN paquetes p ON e.id_paquete = p.id_paquete
+             WHERE e.id_cliente = ? AND e.estado_evento != 'Cancelado'
+             ORDER BY e.id_evento DESC`,
+            [id_cliente]
+        );
+
+        const totalEventos = eventosRows.length;
+        const eventos = eventosRows.map(ev => ({
+            id_evento: ev.id_evento,
+            paquete: ev.paquete_nombre || "Especial",
+            fecha_evento: ev.fecha_evento,
+            ubicacion: ev.ubicacion || "Por definir"
+        }));
+
+        // 3. Determinar el evento seleccionado (el solicitado, o el más reciente por defecto)
+        let ev = null;
+        if (totalEventos > 0) {
+            if (requestedEventId) {
+                ev = eventosRows.find(e => e.id_evento === requestedEventId) || eventosRows[0];
+            } else {
+                ev = eventosRows[0];
+            }
+        }
+
+        let eventoSeleccionado = null;
+        let pagos = {
+            totalEvento: 98500,
+            pagado: 0,
+            pendiente: 98500,
+            porcentaje: 0,
+            historial: [],
+            pagos: {
+                anticipo: { pagado: false, monto: 49250, descripcion: "50% del total contratado para confirmar la fecha del evento.", nota: "Pago pendiente." },
+                liquidacion: { pagado: false, monto: 49250, descripcion: "50% restante a liquidar antes de la fecha del evento.", nota: "Pago pendiente." }
+            }
+        };
+
+        // Estados del Timeline desacoplados. Estructura y estados permitidos: pending, current, completed
+        let timeline = {
+            cotizacion: "completed", // Cotización completada ya que el evento existe
+            anticipo: "pending",     // A integrar con Pagos
+            planeacion: "pending",   // A integrar con Logística/Planeación
+            logistica: "pending",    // A integrar con Logística
+            montaje: "pending",
+            evento: "pending"
+        };
+
+        // Estados del Resumen desacoplados. Estados permitidos: pending, completed
+        let eventSummaryState = {
+            detallesEvento: "completed",
+            contactoPrincipal: "completed",
+            mobiliario: "pending",
+            cocteles: "pending",
+            logistica: "pending",
+            pagos: "pending",
+            encuesta: "pending"
+        };
+
+        let ubicacion = {
+            direccion: "Por definir",
+            referencias: "Sin referencias registradas",
+            linkMaps: "",
+            coordenadas: null
+        };
+
+        // Estado del estado de módulos para futuras fases
+        let modules = {
+            logistica: false,
+            pagos: false,
+            cocteles: false,
+            mobiliario: false,
+            encuesta: false
+        };
+
+        // 4. Si el cliente tiene un evento activo, realizar los cálculos y consultas basados en el id_evento
+        if (ev) {
+            const id_evento = ev.id_evento;
+
+            // Buscar la cotización aprobada relacionada para obtener el total estimado del presupuesto
+            const [solicitudRows] = await conexion.query(
+                `SELECT total_estimado FROM solicitudes 
+                 WHERE id_cliente = ? AND estado = 'Aprobada' AND fecha_evento = ? AND id_paquete = ? 
+                 ORDER BY id_solicitud DESC LIMIT 1`,
+                [id_cliente, ev.fecha_evento, ev.id_paquete]
+            );
+
+            let totalEvento = 98500;
+            if (solicitudRows.length > 0) {
+                totalEvento = parseFloat(solicitudRows[0].total_estimado);
+            } else {
+                const [fallbackSolicitud] = await conexion.query(
+                    "SELECT total_estimado FROM solicitudes WHERE id_cliente = ? AND estado = 'Aprobada' ORDER BY id_solicitud DESC LIMIT 1",
+                    [id_cliente]
+                );
+                if (fallbackSolicitud.length > 0) {
+                    totalEvento = parseFloat(fallbackSolicitud[0].total_estimado);
+                }
+            }
+
+            const pagado = ev.anticipo_pagado ? parseFloat(ev.anticipo_pagado) : 0;
+            const pendiente = Math.max(0, totalEvento - pagado);
+            const porcentaje = totalEvento > 0 ? Math.round((pagado / totalEvento) * 100) : 0;
+
+            const anticipoMonto = totalEvento * 0.5;
+            const liquidacionMonto = totalEvento * 0.5;
+            const anticipoPagado = pagado >= anticipoMonto;
+            const liquidacionPagada = pagado >= totalEvento;
+
+            // Obtener el historial de pagos asociados al id_evento
+            const [pagosDb] = await conexion.query(
+                "SELECT * FROM pagos WHERE id_evento = ? ORDER BY id_pago DESC",
+                [id_evento]
+            );
+
+            const historial = pagosDb.map(p => ({
+                id: p.id_pago,
+                concepto: p.concepto || "Abono / Pago realizado",
+                estado: p.estado_pago || "approved",
+                fecha: p.fecha_pago ? new Date(p.fecha_pago).toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' }) : "Reciente",
+                referencia: p.referencia_pago || `REF-${p.id_pago}`,
+                metodo: p.metodo_pago || "Transferencia",
+                monto: parseFloat(p.monto)
+            }));
+
+            pagos = {
+                totalEvento,
+                pagado,
+                pendiente,
+                porcentaje,
+                historial: historial.length > 0 ? historial : [
+                    {
+                        id: 1,
+                        concepto: "Anticipo (50%)",
+                        estado: anticipoPagado ? "paid" : "pending",
+                        fecha: ev.anticipo_pagado ? "Reciente" : "Por definir",
+                        referencia: "REF-001",
+                        metodo: "Mercado Pago",
+                        monto: anticipoMonto
+                    },
+                    {
+                        id: 2,
+                        concepto: "Liquidación (50%)",
+                        estado: liquidacionPagada ? "paid" : "pending",
+                        fecha: "Por definir",
+                        referencia: "REF-002",
+                        metodo: "Por definir",
+                        monto: liquidacionMonto
+                    }
+                ],
+                pagos: {
+                    anticipo: {
+                        pagado: anticipoPagado,
+                        monto: anticipoMonto,
+                        descripcion: "50% del total contratado para confirmar la fecha del evento.",
+                        nota: anticipoPagado ? "Pago acreditado exitosamente." : "Pago pendiente."
+                    },
+                    liquidacion: {
+                        pagado: liquidacionPagada,
+                        monto: liquidacionMonto,
+                        descripcion: "50% restante a liquidar antes de la fecha del evento.",
+                        nota: liquidacionPagada ? "Pago acreditado exitosamente." : "Plazo límite: 10 días antes del evento."
+                    }
+                }
+            };
+
+            eventoSeleccionado = {
+                id_evento: ev.id_evento,
+                fecha_evento: ev.fecha_evento,
+                ubicacion: ev.ubicacion || "Por definir",
+                numero_personas: ev.numero_personas || 0,
+                horas_servicio: ev.horas_servicio || 0,
+                paquete: ev.paquete_nombre || "Especial",
+                estado_evento: ev.estado_evento
+            };
+
+            ubicacion = {
+                direccion: ev.ubicacion || "Por definir",
+                referencias: "Frente al lugar del evento principal.",
+                linkMaps: "",
+                coordenadas: null
+            };
+        }
+
+        return res.status(200).json({
+            cliente,
+            totalEventos,
+            eventos,
+            eventoSeleccionado,
+            pagos,
+            timeline,
+            eventSummaryState,
+            ubicacion,
+            modules
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    }
+};
