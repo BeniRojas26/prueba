@@ -70,15 +70,39 @@ export default function ClientesDestacadosEditor({
   };
 
   const handleDelete = async (id) => {
-    try {
-      await api.delete(`/api/landing/clientes/${id}`);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      setMessage("Cliente eliminado.");
-    } catch (error) {
-      console.error("Error al eliminar cliente:", error);
-      setMessage("No se pudo eliminar el cliente.");
-    }
-  };
+  try {
+    await api.delete(`/api/landing/clientes/${id}`);
+
+    setItems((prev) => prev.filter((item) => item.id !== id));
+
+    setMessage("Cliente eliminado.");
+  } catch (error) {
+    console.error("Error al eliminar cliente:", error);
+    setMessage("No se pudo eliminar el cliente.");
+  }
+};
+
+const handleGuardarCambios = async () => {
+  try {
+    setLoading(true);
+
+    await Promise.all(
+      items.map((item) =>
+        api.put(`/api/landing/clientes/${item.id}`, {
+          titulo: item.titulo,
+          imagen: item.imagen || null,
+        })
+      )
+    );
+
+    setMessage("Cambios guardados correctamente.");
+  } catch (error) {
+    console.error("Error al guardar cambios:", error);
+    setMessage("No se pudieron guardar los cambios.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleAgregarNuevo = async () => {
   if (!nuevoCliente.titulo.trim()) {
@@ -129,7 +153,7 @@ export default function ClientesDestacadosEditor({
           <button className="btn-cancel" onClick={onBack}>
             Cancelar
           </button>
-          <button className="btn-save-main" onClick={() => onSave && onSave(items)}>
+          <button className="btn-save-main" onClick={handleGuardarCambios}>
             Guardar cambios
           </button>
         </div>
