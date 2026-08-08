@@ -30,8 +30,8 @@ export const getPaquetes = async (req, res) => {
 
     } catch (error) {
         console.error("Error en getPaquetes:", error);
-        return res.status(500).json({ 
-            mensaje: "Error interno en el servidor" 
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
         });
     }
 };
@@ -62,6 +62,18 @@ export const getPaqueteById = async (req, res) => {
 // =======================
 export const createPaquete = async (req, res) => {
     try {
+
+        // Validar máximo de paquetes permitidos
+        const [cantidad] = await conexion.query(
+            "SELECT COUNT(*) AS total FROM paquetes"
+        );
+
+        if (cantidad[0].total >= 4) {
+            return res.status(400).json({
+                mensaje: "Solo se permiten 4 paquetes registrados"
+            });
+        }
+        
         const {
             nombre_paquete,
             descripcion,
@@ -69,58 +81,104 @@ export const createPaquete = async (req, res) => {
             precio_4_horas,
             precio_6_horas,
             precio_hora_extra,
-            cantidad_bebidas,
             popular,
             estado
         } = req.body;
+
         const imagen = req.file ? `/uploads/${req.file.filename}` : null;
 
+
+        const precioBienvenida = Number(precio_bienvenida) || 0;
+        const precio4 = Number(precio_4_horas) || 0;
+        const precio6 = Number(precio_6_horas) || 0;
+        const precioExtra = Number(precio_hora_extra) || 0;
+
+
+        // Crear paquete
         const [resultado] = await conexion.query(
-            `INSERT INTO paquetes
-    (
-        nombre_paquete,
-        descripcion,
-        precio_bienvenida,
-        precio_4_horas,
-        precio_6_horas,
-        precio_hora_extra,
-        cantidad_bebidas,
-        imagen,
-        popular,
-        estado
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `
+            INSERT INTO paquetes
+            (
+                nombre_paquete,
+                descripcion,
+                precio_bienvenida,
+                precio_4_horas,
+                precio_6_horas,
+                precio_hora_extra,
+                imagen,
+                popular,
+                estado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `,
             [
                 nombre_paquete || "Básico",
                 descripcion || "",
-                precio_bienvenida !== "" && precio_bienvenida !== undefined
-                    ? Number(precio_bienvenida)
-                    : 0,
-                precio_4_horas !== "" && precio_4_horas !== undefined
-                    ? Number(precio_4_horas)
-                    : 0,
-                precio_6_horas !== "" && precio_6_horas !== undefined
-                    ? Number(precio_6_horas)
-                    : 0,
-                precio_hora_extra !== "" && precio_hora_extra !== undefined
-                    ? Number(precio_hora_extra)
-                    : 0,
-                cantidad_bebidas !== "" && cantidad_bebidas !== undefined
-                    ? Number(cantidad_bebidas)
-                    : 0,
+                precioBienvenida,
+                precio4,
+                precio6,
+                precioExtra,
                 imagen,
                 popular !== undefined ? Number(popular) : 0,
                 estado || "Activo"
             ]
         );
 
+
+        const id_paquete = resultado.insertId;
+
+
+        // Crear tarifas automáticas 1 - 10 horas
+        const tarifas = [];
+
+        for (let hora = 1; hora <= 10; hora++) {
+
+            let precio = 0;
+
+            if (hora === 4) {
+                precio = precio4;
+            }
+
+            if (hora === 6) {
+                precio = precio6;
+            }
+
+            tarifas.push([
+                id_paquete,
+                hora,
+                precio
+            ]);
+        }
+
+
+        await conexion.query(
+            `
+            INSERT INTO tarifas_paquetes
+            (
+                id_paquete,
+                horas,
+                precio
+            )
+            VALUES ?
+            `,
+            [tarifas]
+        );
+
+
         return res.status(201).json({
             mensaje: "Paquete creado correctamente",
-            id: resultado.insertId
+            id: id_paquete
         });
+
+
     } catch (error) {
+
         console.error("Error al crear paquete:", error);
-        return res.status(500).json({ mensaje: "Error interno en el servidor" });
+
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+
     }
 };
 
@@ -137,7 +195,6 @@ export const updatePaquete = async (req, res) => {
             precio_4_horas,
             precio_6_horas,
             precio_hora_extra,
-            cantidad_bebidas,
             popular,
             estado
         } = req.body;
@@ -149,7 +206,6 @@ export const updatePaquete = async (req, res) => {
             precio_4_horas !== "" && precio_4_horas !== undefined ? Number(precio_4_horas) : 0,
             precio_6_horas !== "" && precio_6_horas !== undefined ? Number(precio_6_horas) : 0,
             precio_hora_extra !== "" && precio_hora_extra !== undefined ? Number(precio_hora_extra) : 0,
-            cantidad_bebidas !== "" && cantidad_bebidas !== undefined ? Number(cantidad_bebidas) : 0,
             popular !== undefined ? Number(popular) : 0,
             estado || "Activo"
         ];
@@ -171,7 +227,6 @@ export const updatePaquete = async (req, res) => {
                 precio_4_horas = ?,
                 precio_6_horas = ?,
                 precio_hora_extra = ?,
-                cantidad_bebidas = ?,
                 popular = ?,
                 estado = ?
                 ${imagenSql}

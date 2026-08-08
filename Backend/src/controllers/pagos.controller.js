@@ -11,7 +11,7 @@ export const getPagos = async (req, res) => {
 
         return res.status(200).json(resultado);
 
-    } catch(error) {
+    } catch (error) {
 
         console.error(error);
 
@@ -37,13 +37,13 @@ export const getPagoById = async (req, res) => {
             WHERE id_pago = ?
         `;
 
-        const [resultado] = await conexion.query(sql,[id]);
+        const [resultado] = await conexion.query(sql, [id]);
 
 
-        if(resultado.length === 0){
+        if (resultado.length === 0) {
 
             return res.status(404).json({
-                mensaje:"Pago no encontrado"
+                mensaje: "Pago no encontrado"
             });
 
         }
@@ -52,12 +52,89 @@ export const getPagoById = async (req, res) => {
         return res.status(200).json(resultado[0]);
 
 
-    } catch(error){
+    } catch (error) {
 
         console.error(error);
 
         return res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
+        });
+
+    }
+
+};
+
+// GET PAGOS POR EVENTO
+export const getPagosByEvento = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        const sql = `
+            SELECT *
+            FROM pagos
+            WHERE id_evento = ?
+            ORDER BY fecha_pago DESC
+        `;
+
+        const [resultado] = await conexion.query(sql, [id]);
+
+        return res.status(200).json(resultado);
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+
+    }
+
+};
+// GET PAGOS POR CLIENTE
+export const getPagosByCliente = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+
+        const sql = `
+            SELECT 
+                p.id_pago,
+                p.id_evento,
+                p.monto,
+                p.metodo_pago,
+                p.concepto,
+                p.referencia_pago,
+                p.fecha_pago,
+                p.estado_pago
+
+            FROM pagos p
+
+            INNER JOIN eventos e
+            ON p.id_evento = e.id_evento
+
+            WHERE e.id_cliente = ?
+
+            ORDER BY p.fecha_pago DESC
+        `;
+
+
+        const [resultado] = await conexion.query(sql, [id]);
+
+
+        return res.status(200).json(resultado);
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
         });
 
     }
@@ -167,11 +244,11 @@ export const createPago = async (req, res) => {
 
 
 // PUT ACTUALIZAR PAGO
-export const updatePago = async(req,res)=>{
+export const updatePago = async (req, res) => {
 
-    try{
+    try {
 
-        const {id}=req.params;
+        const { id } = req.params;
 
 
         const {
@@ -180,10 +257,10 @@ export const updatePago = async(req,res)=>{
             concepto,
             referencia_pago,
             estado_pago
-        }=req.body;
+        } = req.body;
 
 
-        const sql=`
+        const sql = `
             UPDATE pagos
             SET
                 monto=?,
@@ -195,7 +272,7 @@ export const updatePago = async(req,res)=>{
         `;
 
 
-        const [resultado]=await conexion.query(sql,[
+        const [resultado] = await conexion.query(sql, [
             monto,
             metodo_pago,
             concepto,
@@ -205,26 +282,26 @@ export const updatePago = async(req,res)=>{
         ]);
 
 
-        if(resultado.affectedRows===0){
+        if (resultado.affectedRows === 0) {
 
             return res.status(404).json({
-                mensaje:"Pago no encontrado"
+                mensaje: "Pago no encontrado"
             });
 
         }
 
 
         return res.status(200).json({
-            mensaje:"Pago actualizado correctamente"
+            mensaje: "Pago actualizado correctamente"
         });
 
 
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
         return res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }
@@ -233,42 +310,42 @@ export const updatePago = async(req,res)=>{
 
 
 // DELETE ELIMINAR PAGO
-export const deletePago = async(req,res)=>{
+export const deletePago = async (req, res) => {
 
-    try{
+    try {
 
-        const {id}=req.params;
+        const { id } = req.params;
 
 
-        const sql=`
+        const sql = `
             DELETE FROM pagos
             WHERE id_pago=?
         `;
 
 
-        const [resultado]=await conexion.query(sql,[id]);
+        const [resultado] = await conexion.query(sql, [id]);
 
 
-        if(resultado.affectedRows===0){
+        if (resultado.affectedRows === 0) {
 
             return res.status(404).json({
-                mensaje:"Pago no encontrado"
+                mensaje: "Pago no encontrado"
             });
 
         }
 
 
         return res.status(200).json({
-            mensaje:"Pago eliminado correctamente"
+            mensaje: "Pago eliminado correctamente"
         });
 
 
-    }catch(error){
+    } catch (error) {
 
         console.error(error);
 
         return res.status(500).json({
-            mensaje:"Error interno en el servidor"
+            mensaje: "Error interno en el servidor"
         });
 
     }

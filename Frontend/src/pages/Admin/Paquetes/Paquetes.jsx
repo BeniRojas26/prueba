@@ -20,7 +20,16 @@ const ORDEN_JERARQUIA = {
 
 // Íconos SVG
 const PackageIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#475569"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="m7.5 4.27 9 5.15" />
     <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
     <path d="m3.3 7 8.7 5 8.7-5" />
@@ -29,7 +38,16 @@ const PackageIcon = () => (
 );
 
 const EmptyPackageIcon = () => (
-  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="48"
+    height="48"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#94a3b8"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="m7.5 4.27 9 5.15" />
     <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
     <path d="m3.3 7 8.7 5 8.7-5" />
@@ -38,20 +56,47 @@ const EmptyPackageIcon = () => (
 );
 
 const CrownIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#475569"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.3 8.87l5.487.8a.5.5 0 0 1 .277.852l-3.97 3.87 1.05 5.463a.5.5 0 0 1-.726.527L12 18.802l-4.918 2.58a.5.5 0 0 1-.726-.527l1.05-5.463-3.97-3.87a.5.5 0 0 1 .277-.852l5.487-.8 2.862-5.604z" />
   </svg>
 );
 
 const EditIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M12 20h9" />
     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
   </svg>
 );
 
 const TrashIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M3 6h18" />
     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -61,7 +106,10 @@ const TrashIcon = () => (
 export default function Paquetes() {
   const [activarMenu, setActivarMenu] = useState("paquetes");
   const [paquetes, setPaquetes] = useState([]);
+  const [tarifas, setTarifas] = useState({});
+  const [tarifasEditadas, setTarifasEditadas] = useState({});
   const [mostrarModal, setMostrarModal] = useState(false);
+  const [editandoTarifas, setEditandoTarifas] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
 
   const [nuevoPaquete, setNuevoPaquete] = useState({
@@ -80,15 +128,89 @@ export default function Paquetes() {
   const cargarPaquetes = async () => {
     try {
       const response = await api.get("/paquetes");
+
       const paquetesOrdenados = response.data.sort((a, b) => {
         const ordenA = ORDEN_JERARQUIA[a.nombre_paquete] || 99;
         const ordenB = ORDEN_JERARQUIA[b.nombre_paquete] || 99;
         return ordenA - ordenB;
       });
+
       setPaquetes(paquetesOrdenados);
+
+      // cargar tarifas después de cargar paquetes
+      cargarTarifas(paquetesOrdenados);
     } catch (error) {
       console.error("Error al cargar paquetes:", error);
     }
+  };
+
+  const crearTarifasIniciales = async (id_paquete) => {
+    try {
+      const tarifasIniciales = [
+        { id_paquete, horas: 1, precio: 0 },
+        { id_paquete, horas: 2, precio: 0 },
+        { id_paquete, horas: 3, precio: 0 },
+        { id_paquete, horas: 5, precio: 0 },
+        { id_paquete, horas: 7, precio: 0 },
+        { id_paquete, horas: 8, precio: 0 },
+        { id_paquete, horas: 9, precio: 0 },
+        { id_paquete, horas: 10, precio: 0 },
+      ];
+
+      await api.post("/tarifas", tarifasIniciales);
+    } catch (error) {
+      console.error("Error creando tarifas:", error);
+    }
+  };
+
+  const cargarTarifas = async (listaPaquetes) => {
+    try {
+      const tarifasTemp = {};
+
+      for (const paquete of listaPaquetes) {
+        const response = await api.get(`/tarifas/${paquete.id_paquete}`);
+
+        tarifasTemp[paquete.id_paquete] = Array.isArray(response.data)
+          ? response.data
+          : [];
+      }
+
+      setTarifas(tarifasTemp);
+    } catch (error) {
+      console.error("Error al cargar tarifas:", error);
+      setTarifas({});
+    }
+  };
+
+  const cambiarTarifa = (id_paquete, horas, precio) => {
+    setTarifasEditadas((prev) => ({
+      ...prev,
+      [id_paquete]: {
+        ...(prev[id_paquete] || {}),
+        [horas]: precio,
+      },
+    }));
+  };
+  const guardarTarifas = async (id_paquete) => {
+    try {
+      const datos = Object.entries(tarifasEditadas[id_paquete] || {}).map(
+        ([horas, precio]) => ({
+          horas: Number(horas),
+          precio: Number(precio),
+        }),
+      );
+
+      if (datos.length > 0) {
+        await api.put(`/tarifas/${id_paquete}`, datos);
+      }
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  };
+  const cancelarEdicionTarifas = () => {
+    setTarifasEditadas({});
+    setEditandoTarifas(false);
   };
 
   const guardarPaquete = async (e) => {
@@ -97,11 +219,20 @@ export default function Paquetes() {
     const formData = new FormData();
     formData.append("nombre_paquete", nuevoPaquete.nombre_paquete);
     formData.append("descripcion", nuevoPaquete.descripcion);
-    formData.append("precio_bienvenida", Number(nuevoPaquete.precio_bienvenida) || 0);
+    formData.append(
+      "precio_bienvenida",
+      Number(nuevoPaquete.precio_bienvenida) || 0,
+    );
     formData.append("precio_4_horas", Number(nuevoPaquete.precio_4_horas) || 0);
     formData.append("precio_6_horas", Number(nuevoPaquete.precio_6_horas) || 0);
-    formData.append("precio_hora_extra", Number(nuevoPaquete.precio_hora_extra) || 0);
-    formData.append("porcentaje_copeo", Number(nuevoPaquete.porcentaje_copeo) || 0);
+    formData.append(
+      "precio_hora_extra",
+      Number(nuevoPaquete.precio_hora_extra) || 0,
+    );
+    formData.append(
+      "porcentaje_copeo",
+      Number(nuevoPaquete.porcentaje_copeo) || 0,
+    );
     formData.append("popular", Number(nuevoPaquete.popular) || 0);
     formData.append("estado", nuevoPaquete.estado);
 
@@ -119,7 +250,11 @@ export default function Paquetes() {
       if (editandoId) {
         await api.put(`/paquetes/${editandoId}`, formData, config);
       } else {
-        await api.post("/paquetes", formData, config);
+        const response = await api.post("/paquetes", formData, config);
+
+        const nuevoIdPaquete = response.data.id_paquete;
+
+        await crearTarifasIniciales(nuevoIdPaquete);
       }
 
       setMostrarModal(false);
@@ -127,7 +262,9 @@ export default function Paquetes() {
       cargarPaquetes();
     } catch (error) {
       console.error("Error al guardar paquete:", error.response?.data || error);
-      alert(editandoId ? "Error al actualizar paquete" : "Error al crear paquete");
+      alert(
+        editandoId ? "Error al actualizar paquete" : "Error al crear paquete",
+      );
     }
   };
 
@@ -261,12 +398,16 @@ export default function Paquetes() {
             <div className="empty-state-container">
               <EmptyPackageIcon />
               <h3>No hay paquetes registrados</h3>
-              <p>Los paquetes registrados en la base de datos aparecerán aquí.</p>
+              <p>
+                Los paquetes registrados en la base de datos aparecerán aquí.
+              </p>
             </div>
           ) : (
             <div className="paquetes-grid">
               {paquetes.map((paquete) => {
-                const colorFondo = PAQUETE_COLORES[paquete.nombre_paquete] || PAQUETE_COLORES.default;
+                const colorFondo =
+                  PAQUETE_COLORES[paquete.nombre_paquete] ||
+                  PAQUETE_COLORES.default;
                 return (
                   <div
                     key={paquete.id_paquete}
@@ -285,19 +426,37 @@ export default function Paquetes() {
                           }}
                         />
                       ) : (
-                        <span style={{ fontSize: "12px", color: "#888" }}>Sin imagen</span>
+                        <span style={{ fontSize: "12px", color: "#888" }}>
+                          Sin imagen
+                        </span>
                       )}
                     </div>
 
                     <div className="paquete-content">
-                      <h2 className="paquete-title">{paquete.nombre_paquete}</h2>
-                      <p className="paquete-description">{paquete.descripcion}</p>
+                      <h2 className="paquete-title">
+                        {paquete.nombre_paquete}
+                      </h2>
+                      <p className="paquete-description">
+                        {paquete.descripcion}
+                      </p>
 
                       <div className="paquete-price-block">
-                        <p><strong>Bienvenida:</strong> ${paquete.precio_bienvenida || 0}</p>
-                        <p><strong>4 Horas:</strong> ${paquete.precio_4_horas || 0}</p>
-                        <p><strong>6 Horas:</strong> ${paquete.precio_6_horas || 0}</p>
-                        <p><strong>Hora extra:</strong> ${paquete.precio_hora_extra || 0}</p>
+                        <p>
+                          <strong>Bienvenida:</strong> $
+                          {paquete.precio_bienvenida || 0}
+                        </p>
+                        <p>
+                          <strong>4 Horas:</strong> $
+                          {paquete.precio_4_horas || 0}
+                        </p>
+                        <p>
+                          <strong>6 Horas:</strong> $
+                          {paquete.precio_6_horas || 0}
+                        </p>
+                        <p>
+                          <strong>Hora extra:</strong> $
+                          {paquete.precio_hora_extra || 0}
+                        </p>
                       </div>
                     </div>
 
@@ -326,112 +485,227 @@ export default function Paquetes() {
 
         {/* TABLA DE TARIFAS (REFLEJO DE LA HOJA DE EXCEL) */}
         {/* TABLA DE TARIFAS UNIFICADA */}
-<div className="tarifas-card-container">
-  <div className="tarifas-header-text">
-    <h2>Tabla de Tarifas</h2>
-    <p>Consulta los precios de cada paquete según las horas de servicio.</p>
-  </div>
+        <div className="tarifas-card-container">
+          <div className="tarifas-header-text">
+            <h2>Tabla de Tarifas</h2>
+            <p>
+              Consulta los precios de cada paquete según las horas de servicio.
+            </p>
+          </div>
 
-  <div className="tarifas-table-wrapper">
-    <table className="tarifas-table-modern">
-      <thead>
-        <tr>
-          <th>
-            <div className="th-content">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              HORAS DE SERVICIO
-            </div>
-          </th>
-          {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
-            const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
-            return (
-              <th key={catName}>
-                <div className="th-content">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  COCTELERÍA {catName.toUpperCase()}
-                </div>
-              </th>
-            );
-          })}
-        </tr>
-      </thead>
-      <tbody>
-        {/* Fila Bienvenida */}
-        <tr>
-          <td className="col-hora">Bienvenida (PIEZAS)</td>
-          {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
-            const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
-            return <td key={catName}>${Number(pkg?.precio_bienvenida || 0).toFixed(2)}</td>;
-          })}
-        </tr>
+          <div className="tarifas-table-wrapper">
+            <table className="tarifas-table-modern">
+              <thead>
+                <tr>
+                  <th>
+                    <div className="th-content">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      HORAS DE SERVICIO
+                    </div>
+                  </th>
+                  {["Básico", "Medium", "Premium", "Diamante"].map(
+                    (catName) => {
+                      const pkg = paquetes.find(
+                        (p) =>
+                          p.nombre_paquete.toLowerCase() ===
+                          catName.toLowerCase(),
+                      );
+                      return (
+                        <th key={catName}>
+                          <div className="th-content">
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            >
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            COCTELERÍA {catName.toUpperCase()}
+                          </div>
+                        </th>
+                      );
+                    },
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {/* Fila Bienvenida */}
+                <tr>
+                  <td className="col-hora">Bienvenida (PIEZAS)</td>
+                  {["Básico", "Medium", "Premium", "Diamante"].map(
+                    (catName) => {
+                      const pkg = paquetes.find(
+                        (p) =>
+                          p.nombre_paquete.toLowerCase() ===
+                          catName.toLowerCase(),
+                      );
+                      return (
+                        <td key={catName}>
+                          ${Number(pkg?.precio_bienvenida || 0).toFixed(2)}
+                        </td>
+                      );
+                    },
+                  )}
+                </tr>
 
-        {/* Filas de 1 a 10 Horas */}
-{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
-  const esDestacada = hora === 4 || hora === 6;
-  return (
-    <tr key={hora} className={esDestacada ? "row-destacada" : ""}>
-      <td className="col-hora">{hora} {hora === 1 ? "Hora" : "Horas"}</td>
-      {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
-        const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
-        if (!pkg) return <td key={catName}>$0.00</td>;
+                {/* Filas de 1 a 10 Horas */}
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
+                  const esDestacada = hora === 4 || hora === 6;
+                  return (
+                    <tr
+                      key={hora}
+                      className={esDestacada ? "row-destacada" : ""}
+                    >
+                      <td className="col-hora">
+                        {hora} {hora === 1 ? "Hora" : "Horas"}
+                      </td>
+                      {["Básico", "Medium", "Premium", "Diamante"].map(
+                        (catName) => {
+                          const pkg = paquetes.find(
+                            (p) =>
+                              p.nombre_paquete.toLowerCase() ===
+                              catName.toLowerCase(),
+                          );
+                          if (!pkg) return <td key={catName}>$0.00</td>;
 
-        const p4 = Number(pkg.precio_4_horas || 0);
-        const p6 = Number(pkg.precio_6_horas || 0);
-        const pExtra = Number(pkg.precio_hora_extra || 0);
+                          const p4 = Number(pkg.precio_4_horas || 0);
+                          const p6 = Number(pkg.precio_6_horas || 0);
 
-        let valorCalculado = 0;
-        const nombreCat = catName.toLowerCase();
+                          let valorCalculado = 0;
 
-        // VALORES EXACTOS DE LA HOJA DE EXCEL
-        if (nombreCat === "básico" || nombreCat === "basico") {
-          const tablaBasico = { 1: 82, 2: 128, 3: 131, 4: p4 || 135, 5: 155, 6: p6 || 171, 7: 202, 8: 228, 9: 259, 10: 290 };
-          valorCalculado = tablaBasico[hora] || (p6 + (hora - 6) * pExtra);
-        } 
-        else if (nombreCat === "medium") {
-          const tablaMedium = { 1: 98, 2: 176, 3: 186, 4: p4 || 197, 5: 223, 6: p6 || 248, 7: 290, 8: 331, 9: 373, 10: 414 };
-          valorCalculado = tablaMedium[hora] || (p6 + (hora - 6) * pExtra);
-        } 
-        else if (nombreCat === "premium") {
-          const tablaPremium = { 1: 139, 2: 259, 3: 279, 4: p4 || 300, 5: 342, 6: p6 || 383, 7: 445, 8: 507, 9: 569, 10: 631 };
-          valorCalculado = tablaPremium[hora] || (p6 + (hora - 6) * pExtra);
-        } 
-        else if (nombreCat === "diamante") {
-          const tablaDiamante = { 1: 210, 2: 350, 3: 410, 4: p4 || 480, 5: 580, 6: p6 || 660, 7: 700, 8: 750, 9: 800, 10: 850 };
-          valorCalculado = tablaDiamante[hora] || (p6 + (hora - 6) * pExtra);
-        } 
-        else {
-          // Lógica de respaldo si no coincide con los paquetes tradicionales
-          if (hora === 4) valorCalculado = p4;
-          else if (hora === 6) valorCalculado = p6;
-          else if (hora === 5) valorCalculado = p4 + (p6 - p4) / 2;
-          else if (hora < 4) valorCalculado = p4 * (0.5 + hora * 0.125);
-          else valorCalculado = p6 + (hora - 6) * pExtra;
-        }
+                          if (hora === 4) {
+                            valorCalculado = p4;
+                          } else if (hora === 6) {
+                            valorCalculado = p6;
+                          } else {
+                            const tarifa = tarifas[pkg.id_paquete]?.find(
+                              (t) => Number(t.horas) === Number(hora),
+                            );
 
-        return <td key={catName}>${valorCalculado.toFixed(2)}</td>;
-      })}
-    </tr>
-  );
-})}
-      </tbody>
-      {/* Pie de tabla: Hora Extra */}
-      <tfoot>
-        <tr className="row-footer-extra">
-          <td className="col-hora">
-            <div className="th-content" style={{ justifyContent: "flex-start" }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              HORA EXTRA
-            </div>
-          </td>
-          {["Básico", "Medium", "Premium", "Diamante"].map((catName) => {
-            const pkg = paquetes.find((p) => p.nombre_paquete.toLowerCase() === catName.toLowerCase());
-            return <td key={catName}>${Number(pkg?.precio_hora_extra || 0).toFixed(2)}</td>;
-          })}
-        </tr>
-      </tfoot>
-    </table>
-  </div>
-</div>
+                            valorCalculado = Number(tarifa?.precio || 0);
+                          }
+
+                          return (
+                            <td key={catName}>
+                              {editandoTarifas && hora !== 4 && hora !== 6 ? (
+                                <input
+                                  type="number"
+                                  value={
+                                    tarifasEditadas[pkg.id_paquete]?.[hora] ??
+                                    valorCalculado
+                                  }
+                                  onChange={(e) =>
+                                    cambiarTarifa(
+                                      pkg.id_paquete,
+                                      hora,
+                                      e.target.value,
+                                    )
+                                  }
+                                />
+                              ) : (
+                                `$${valorCalculado.toFixed(2)}`
+                              )}
+                            </td>
+                          );
+                        },
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+              {/* Pie de tabla: Hora Extra */}
+              <tfoot>
+                <tr className="row-footer-extra">
+                  <td className="col-hora">
+                    <div
+                      className="th-content"
+                      style={{ justifyContent: "flex-start" }}
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      HORA EXTRA
+                    </div>
+                  </td>
+                  {["Básico", "Medium", "Premium", "Diamante"].map(
+                    (catName) => {
+                      const pkg = paquetes.find(
+                        (p) =>
+                          p.nombre_paquete.toLowerCase() ===
+                          catName.toLowerCase(),
+                      );
+                      return (
+                        <td key={catName}>
+                          ${Number(pkg?.precio_hora_extra || 0).toFixed(2)}
+                        </td>
+                      );
+                    },
+                  )}
+                </tr>
+              </tfoot>
+            </table>
+            {!editandoTarifas ? (
+              <button
+                onClick={() => setEditandoTarifas(true)}
+                className="btn-editar-tarifas"
+              >
+                <EditIcon />
+                Editar tarifas
+              </button>
+            ) : (
+              <div className="tarifas-actions">
+                <button
+                  onClick={cancelarEdicionTarifas}
+                  className="btn-cancelar-tarifas"
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  className="btn-guardar-tarifas"
+                  onClick={async () => {
+                    try {
+                      for (const pkg of paquetes) {
+                        await guardarTarifas(pkg.id_paquete);
+                      }
+
+                      alert("Tarifas actualizadas correctamente");
+
+                      setEditandoTarifas(false);
+                      setTarifasEditadas({});
+                      cargarPaquetes();
+                    } catch (error) {
+                      alert("Error al actualizar tarifas");
+                    }
+                  }}
+                >
+                  Guardar cambios
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </main>
 
       {/* MODAL NUEVO / EDITAR PAQUETE */}
@@ -440,7 +714,10 @@ export default function Paquetes() {
           <div className="modal-content-p">
             <div className="modal-header-p">
               <h2>{editandoId ? "Editar Paquete" : "Nuevo Paquete"}</h2>
-              <button className="close-btn" onClick={() => setMostrarModal(false)}>
+              <button
+                className="close-btn"
+                onClick={() => setMostrarModal(false)}
+              >
                 ×
               </button>
             </div>

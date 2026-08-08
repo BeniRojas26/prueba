@@ -66,9 +66,9 @@ export const createCiudad = async (req, res) => {
     try {
 
         const {
-            nombre,
+            nombre_ciudad,
             costo_transporte,
-            disponible
+            estado
         } = req.body;
 
         const sql = `

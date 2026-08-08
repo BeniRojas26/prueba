@@ -3,7 +3,11 @@ import "./MomentosEditor.css";
 import { Trash2, Upload, ArrowLeft } from "lucide-react";
 import api from "../../../../api/axios.js";
 
-export default function MomentosEditor({ onBack, momentosData = [], onSave, apiBaseUrl = "/api" }) {
+export default function MomentosEditor({
+  onBack,
+  momentosData = [],
+  onSave
+}) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -17,7 +21,7 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave, apiB
   const fetchMomentos = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`${apiBaseUrl}/landing/momentos`);
+      const response = await api.get("/api/landing/momentos");
       const data = Array.isArray(response?.data) ? response.data : [];
       setItems(data);
     } catch (error) {
@@ -44,15 +48,28 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave, apiB
     }
   };
 
-  const handleCambiarImagen = (id, nuevaUrl) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, imagen: nuevaUrl } : item))
-    );
+  const handleCambiarImagen = async (id, nuevaUrl) => {
+    try {
+      await api.put(`/api/landing/momentos/${id}`, {
+        imagen: nuevaUrl,
+      });
+
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, imagen: nuevaUrl } : item
+        )
+      );
+
+      setMessage("Imagen actualizada correctamente.");
+    } catch (error) {
+      console.error("Error al actualizar imagen:", error);
+      setMessage("No se pudo actualizar la imagen.");
+    }
   };
 
   const handleDelete = async (id) => {
     try {
-      await api.delete(`${apiBaseUrl}/landing/momentos/${id}`);
+      await api.delete(`/api/landing/momentos/${id}`);
       setItems((prev) => prev.filter((item) => item.id !== id));
       setMessage("Momento eliminado.");
     } catch (error) {
@@ -64,7 +81,7 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave, apiB
   const handleAgregarNuevo = async () => {
     if (!nuevaImagen) return;
     try {
-      const response = await api.post(`${apiBaseUrl}/landing/momentos`, {
+      const response = await api.post("/api/landing/momentos", {
         titulo: `Momento #${items.length + 1}`,
         imagen: nuevaImagen,
       });
@@ -78,6 +95,28 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave, apiB
     } catch (error) {
       console.error("Error al crear momento:", error);
       setMessage("No se pudo crear el momento.");
+    }
+  };
+
+  const handleGuardarCambios = async () => {
+    try {
+      setLoading(true);
+
+      await Promise.all(
+        items.map((item) =>
+          api.put(`/api/landing/momentos/${item.id}`, {
+            titulo: item.titulo || null,
+            imagen: item.imagen || null,
+          })
+        )
+      );
+
+      setMessage("Cambios guardados correctamente.");
+    } catch (error) {
+      console.error("Error al guardar cambios:", error);
+      setMessage("No se pudieron guardar los cambios.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -99,8 +138,12 @@ export default function MomentosEditor({ onBack, momentosData = [], onSave, apiB
           <button className="btn-cancel" onClick={onBack}>
             Cancelar
           </button>
-          <button className="btn-save-main" onClick={() => onSave && onSave(items)}>
-            Guardar cambios
+          <button
+            className="btn-save-main"
+            onClick={handleGuardarCambios}
+            disabled={loading}
+          >
+            {loading ? "Guardando..." : "Guardar cambios"}
           </button>
         </div>
       </header>

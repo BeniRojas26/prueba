@@ -4,45 +4,20 @@ import { Phone, Mail, MessageCircle, Globe } from "lucide-react";
 
 // 1. Datos de Clientes Destacados
 const CLIENTS_DATA = [
-  {
-    id: 1,
-    name: "LAND ROVER",
-  },
-  {
-    id: 2,
-    name: "BMW",
-  },
-  {
-    id: 3,
-    name: "TOYOTA",
-  },
-  {
-    id: 4,
-    name: "MONT BLANC",
-  },
-  {
-    id: 5,
-    name: "DOLCE & GABBANA",
-  },
+  { id: 1, name: "LAND ROVER" },
+  { id: 2, name: "BMW" },
+  { id: 3, name: "TOYOTA" },
+  { id: 4, name: "MONT BLANC" },
+  { id: 5, name: "DOLCE & GABBANA" },
 ];
 
 // 2. Datos de Galería de Momentos
 const GALLERY_DATA = [
-  {
-    id: 1,
-  },
-  {
-    id: 2,
-  },
-  {
-    id: 3,
-  },
-  {
-    id: 4,
-  },
-  {
-    id: 5,
-  },
+  { id: 1 },
+  { id: 2 },
+  { id: 3 },
+  { id: 4 },
+  { id: 5 },
 ];
 
 // SVG Icons
@@ -87,8 +62,9 @@ const ChevronRightIcon = () => (
 );
 
 export default function ClientsAndFooter() {
-  const [clientIndex, setClientIndex] = useState(2);
-  const [galleryIndex, setGalleryIndex] = useState(2);
+  // Ajuste a 0 para prevenir desbordamientos si hay menos de 3 ítems en la BD
+  const [clientIndex, setClientIndex] = useState(0);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [clientsData, setClientsData] = useState([]);
   const [galleryData, setGalleryData] = useState([]);
   const [contactInfo, setContactInfo] = useState({});
@@ -101,13 +77,30 @@ export default function ClientsAndFooter() {
           fetch("/api/landing/momentos"),
           fetch("/api/landing/contact"),
         ]);
-        const clientes = Array.isArray(await clientesRes.json()) ? await clientesRes.json() : [];
-        const momentos = Array.isArray(await momentosRes.json()) ? await momentosRes.json() : [];
-        const contacto = await contactoRes.json();
 
-        setClientsData(clientes.map((item) => ({ id: item.id, name: item.titulo, image: item.imagen || "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=300" })));
-        setGalleryData(momentos.map((item) => ({ id: item.id, image: item.imagen || "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600" })));
-        setContactInfo(contacto || {});
+        const clientesJson = await clientesRes.json();
+        const momentosJson = await momentosRes.json();
+        const contactoJson = await contactoRes.json();
+
+        const clientes = Array.isArray(clientesJson) ? clientesJson : [];
+        const momentos = Array.isArray(momentosJson) ? momentosJson : [];
+
+        setClientsData(
+          clientes.map((item) => ({
+            id: item.id,
+            name: item.titulo || item.name,
+            image: item.imagen || item.image,
+          }))
+        );
+
+        setGalleryData(
+          momentos.map((item) => ({
+            id: item.id,
+            image: item.imagen || item.image,
+          }))
+        );
+
+        setContactInfo(contactoJson || {});
       } catch (error) {
         console.error("Error cargando contenido del footer:", error);
       }
@@ -115,6 +108,12 @@ export default function ClientsAndFooter() {
 
     fetchLandingData();
   }, []);
+
+  // Definición unificada de fuentes de datos (fallback si no hay datos de BD)
+  const displayedClients =
+    clientsData.length > 0 ? clientsData : CLIENTS_DATA;
+  const displayedGallery =
+    galleryData.length > 0 ? galleryData : GALLERY_DATA;
 
   return (
     <div className="bottom-sections-wrapper">
@@ -131,7 +130,7 @@ export default function ClientsAndFooter() {
               className="arrow-btn left"
               onClick={() =>
                 setClientIndex((prev) =>
-                  prev === 0 ? CLIENTS_DATA.length - 1 : prev - 1,
+                  prev === 0 ? displayedClients.length - 1 : prev - 1
                 )
               }
             >
@@ -139,7 +138,7 @@ export default function ClientsAndFooter() {
             </button>
 
             <div className="coverflow-track">
-              {(clientsData.length === 0 ? CLIENTS_DATA : clientsData).map((item, idx) => {
+              {displayedClients.map((item, idx) => {
                 const isCenter = idx === clientIndex;
                 return (
                   <article
@@ -161,7 +160,7 @@ export default function ClientsAndFooter() {
               className="arrow-btn right"
               onClick={() =>
                 setClientIndex((prev) =>
-                  prev === CLIENTS_DATA.length - 1 ? 0 : prev + 1,
+                  prev === displayedClients.length - 1 ? 0 : prev + 1
                 )
               }
             >
@@ -185,7 +184,7 @@ export default function ClientsAndFooter() {
               className="arrow-btn left"
               onClick={() =>
                 setGalleryIndex((prev) =>
-                  prev === 0 ? GALLERY_DATA.length - 1 : prev - 1,
+                  prev === 0 ? displayedGallery.length - 1 : prev - 1
                 )
               }
             >
@@ -193,7 +192,7 @@ export default function ClientsAndFooter() {
             </button>
 
             <div className="coverflow-track">
-              {(galleryData.length === 0 ? GALLERY_DATA : galleryData).map((item, idx) => {
+              {displayedGallery.map((item, idx) => {
                 const isCenter = idx === galleryIndex;
                 return (
                   <div
@@ -210,7 +209,7 @@ export default function ClientsAndFooter() {
               className="arrow-btn right"
               onClick={() =>
                 setGalleryIndex((prev) =>
-                  prev === GALLERY_DATA.length - 1 ? 0 : prev + 1,
+                  prev === displayedGallery.length - 1 ? 0 : prev + 1
                 )
               }
             >
@@ -219,7 +218,7 @@ export default function ClientsAndFooter() {
           </div>
 
           <div className="carousel-dots">
-            {(galleryData.length === 0 ? GALLERY_DATA : galleryData).map((_, idx) => (
+            {displayedGallery.map((_, idx) => (
               <span
                 key={idx}
                 className={`dot ${idx === galleryIndex ? "active" : ""}`}
@@ -236,22 +235,22 @@ export default function ClientsAndFooter() {
       </section>
 
       {/* SECCIÓN 3: FOOTER */}
-<footer className="main-footer">
-  {/* Barra Social Superior */}
-  <div className="footer-social-bar">
-    <a href="#phone" aria-label="Teléfono">
-      <Phone size={20} />
-    </a>
-    <a href="#email" aria-label="Email">
-      <Mail size={20} />
-    </a>
-    <a href="#instagram" aria-label="Instagram">
-      <MessageCircle size={20} />
-    </a>
-    <a href="#tiktok" aria-label="TikTok">
-      <Globe size={20} />
-    </a>
-  </div>
+      <footer className="main-footer">
+        {/* Barra Social Superior */}
+        <div className="footer-social-bar">
+          <a href="#phone" aria-label="Teléfono">
+            <Phone size={20} />
+          </a>
+          <a href="#email" aria-label="Email">
+            <Mail size={20} />
+          </a>
+          <a href="#instagram" aria-label="Instagram">
+            <MessageCircle size={20} />
+          </a>
+          <a href="#tiktok" aria-label="TikTok">
+            <Globe size={20} />
+          </a>
+        </div>
 
         <div className="footer-content">
           {/* Marca / Branding */}

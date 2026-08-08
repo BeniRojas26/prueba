@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   BarChart,
   Bar,
@@ -8,14 +8,14 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { 
-  Users, 
-  TrendingUp, 
-  BarChart3, 
-  Star, 
-  Calendar, 
+import {
+  Users,
+  TrendingUp,
+  BarChart3,
+  Star,
+  Calendar,
   Phone,
-  Inbox
+  Inbox,
 } from "lucide-react";
 import "./Dashboard.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
@@ -38,47 +38,47 @@ export default function Dashboard() {
   const [proximosEventos, setProximosEventos] = useState([]);
   const [cotizacionesRecientes, setCotizacionesRecientes] = useState([]);
   const [dataIngresos, setDataIngresos] = useState([]);
+  const añoActual = new Date().getFullYear();
+
+  const [anioSeleccionado, setAnioSeleccionado] = useState(añoActual);
+  const [anioComparar, setAnioComparar] = useState(añoActual - 1);
   const [loading, setLoading] = useState(true);
 
   // PETICIÓN A LA BASE DE DATOS
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        setLoading(true);
+        const token = localStorage.getItem("token");
 
-        /* 
-          CUANDO TENGAS TU BACKEND LISTO, DESCOMENTA ESTAS LÍNEAS:
-          
-          const resMetrics = await fetch("http://localhost:5000/api/dashboard/metrics");
-          const dataMetrics = await resMetrics.json();
+        const res = await fetch(
+          `http://localhost:4000/dashboard?actual=${anioSeleccionado}&comparar=${anioComparar}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
 
-          const resEventos = await fetch("http://localhost:5000/api/dashboard/eventos");
-          const dataEventos = await resEventos.json();
+        const data = await res.json();
 
-          const resCotizaciones = await fetch("http://localhost:5000/api/dashboard/cotizaciones");
-          const dataCotizaciones = await resCotizaciones.json();
+        setMetrics(data.metrics);
 
-          const resIngresos = await fetch("http://localhost:5000/api/dashboard/ingresos");
-          const dataIngresosBD = await resIngresos.json();
+        setProximosEventos(data.eventos);
 
-          setMetrics(dataMetrics);
-          setProximosEventos(dataEventos);
-          setCotizacionesRecientes(dataCotizaciones);
-          setDataIngresos(dataIngresosBD);
-        */
+        setCotizacionesRecientes(data.cotizaciones);
 
-        // Por ahora, dejamos estados vacíos si aún no conectas el endpoint
-        // (O si quieres probar con datos reales, asígna los datos desde tu BD)
+        setDataIngresos(data.ingresos);
+
         setLoading(false);
-
       } catch (error) {
-        console.error("Error al consultar la base de datos:", error);
+        console.error(error);
+
         setLoading(false);
       }
     };
 
     fetchDashboardData();
-  }, []);
+  }, [anioSeleccionado, anioComparar]);
 
   if (loading) {
     return (
@@ -110,7 +110,10 @@ export default function Dashboard() {
               <span className="kpi-value">{metrics.clientes}</span>
               <span className="kpi-label">Clientes Registrados</span>
               <span className="kpi-trend positive">
-                ↗ {metrics.tendenciaClientes >= 0 ? `+${metrics.tendenciaClientes}%` : `${metrics.tendenciaClientes}%`}
+                ↗{" "}
+                {metrics.tendenciaClientes >= 0
+                  ? `+${metrics.tendenciaClientes}%`
+                  : `${metrics.tendenciaClientes}%`}
               </span>
             </div>
             <div className="kpi-icon-wrapper">
@@ -121,11 +124,17 @@ export default function Dashboard() {
           <div className="kpi-card">
             <div className="kpi-info">
               <span className="kpi-value">
-                ${metrics.ingresosAnual ? metrics.ingresosAnual.toLocaleString() : 0}
+                $
+                {metrics.ingresosAnual
+                  ? metrics.ingresosAnual.toLocaleString()
+                  : 0}
               </span>
               <span className="kpi-label">Ingresos Anual</span>
               <span className="kpi-trend positive">
-                ↗ {metrics.tendenciaAnual >= 0 ? `+${metrics.tendenciaAnual}%` : `${metrics.tendenciaAnual}%`}
+                ↗{" "}
+                {metrics.tendenciaAnual >= 0
+                  ? `+${metrics.tendenciaAnual}%`
+                  : `${metrics.tendenciaAnual}%`}
               </span>
             </div>
             <div className="kpi-icon-wrapper">
@@ -136,11 +145,17 @@ export default function Dashboard() {
           <div className="kpi-card">
             <div className="kpi-info">
               <span className="kpi-value">
-                ${metrics.ingresosMensual ? metrics.ingresosMensual.toLocaleString() : 0}
+                $
+                {metrics.ingresosMensual
+                  ? metrics.ingresosMensual.toLocaleString()
+                  : 0}
               </span>
               <span className="kpi-label">Ingresos Mensual</span>
               <span className="kpi-subtext">
-                Mes anterior ↗ {metrics.tendenciaMensual >= 0 ? `+${metrics.tendenciaMensual}%` : `${metrics.tendenciaMensual}%`}
+                Mes anterior ↗{" "}
+                {metrics.tendenciaMensual >= 0
+                  ? `+${metrics.tendenciaMensual}%`
+                  : `${metrics.tendenciaMensual}%`}
               </span>
             </div>
             <div className="kpi-icon-wrapper">
@@ -153,7 +168,10 @@ export default function Dashboard() {
               <span className="kpi-value">{metrics.satisfaccion || 0}</span>
               <span className="kpi-label">Promedio de Satisfacción</span>
               <span className="kpi-trend positive">
-                ↗ {metrics.tendenciaSatisfaccion >= 0 ? `+${metrics.tendenciaSatisfaccion}` : metrics.tendenciaSatisfaccion}
+                ↗{" "}
+                {metrics.tendenciaSatisfaccion >= 0
+                  ? `+${metrics.tendenciaSatisfaccion}`
+                  : metrics.tendenciaSatisfaccion}
               </span>
             </div>
             <div className="kpi-icon-wrapper">
@@ -174,14 +192,17 @@ export default function Dashboard() {
             <div className="items-container">
               {proximosEventos.length > 0 ? (
                 proximosEventos.map((evt) => (
-                  <div key={evt.id || evt._id} className={`event-item ${evt.color || 'gray'}`}>
+                  <div
+                    key={evt.id || evt._id}
+                    className={`event-item ${evt.color || "gray"}`}
+                  >
                     <div className="item-details">
                       <h4>{evt.cliente}</h4>
                       <p>
                         {evt.fecha} • {evt.detalle}
                       </p>
                     </div>
-                    <span className={`badge badge-${evt.color || 'gray'}`}>
+                    <span className={`badge badge-${evt.color || "gray"}`}>
                       {evt.paquete}
                     </span>
                   </div>
@@ -211,8 +232,14 @@ export default function Dashboard() {
                     <div className="quote-info">
                       <h4>{cot.cliente}</h4>
                       <p className="quote-subtext">
-                        ${cot.monto ? cot.monto.toLocaleString() : 0} &nbsp;&nbsp; 
-                        <Phone size={13} color="#666" style={{ verticalAlign: "-1px" }} /> {cot.telefono}
+                        ${cot.monto ? cot.monto.toLocaleString() : 0}{" "}
+                        &nbsp;&nbsp;
+                        <Phone
+                          size={13}
+                          color="#666"
+                          style={{ verticalAlign: "-1px" }}
+                        />{" "}
+                        {cot.telefono}
                       </p>
                     </div>
                     <div className="quote-status-col">
@@ -239,6 +266,30 @@ export default function Dashboard() {
         <section className="dashboard-card chart-card">
           <div className="chart-header">
             <h3>Ingresos Mensuales</h3>
+
+            <div className="year-selector">
+              <select
+                value={anioSeleccionado}
+                onChange={(e) => setAnioSeleccionado(Number(e.target.value))}
+              >
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+              </select>
+
+              <span>vs</span>
+
+              <select
+                value={anioComparar}
+                onChange={(e) => setAnioComparar(Number(e.target.value))}
+              >
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+              </select>
+            </div>
           </div>
 
           <div style={{ width: "100%", height: 300 }}>
@@ -248,17 +299,37 @@ export default function Dashboard() {
                   data={dataIngresos}
                   margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0e0e0" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="#807f7f"
+                  />
                   <XAxis dataKey="mes" stroke="#666" />
                   <YAxis stroke="#666" />
-                  <Tooltip formatter={(value) => `$${value.toLocaleString()}`} />
-                  <Bar dataKey="v2025" fill="#38b6ff" name="2025" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="v2026" fill="#ff3b30" name="2026" radius={[4, 4, 0, 0]} />
+                  <Tooltip
+                    formatter={(value) => `$${value.toLocaleString()}`}
+                  />
+                  <Bar
+                    dataKey="comparar"
+                    name={anioComparar}
+                    fill="#8884d8"
+                    radius={[4, 4, 0, 0]}
+                  />
+
+                  <Bar
+                    dataKey="actual"
+                    name={anioSeleccionado}
+                    fill="#38b6ff"
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
               <div className="empty-state chart-empty">
-                <p>No hay suficiente información histórica de ingresos para graficar.</p>
+                <p>
+                  No hay suficiente información histórica de ingresos para
+                  graficar.
+                </p>
               </div>
             )}
           </div>

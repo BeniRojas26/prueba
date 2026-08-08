@@ -5,39 +5,49 @@ import api from "../../api/axios.js"
 export default function CocktailCatalog() {
   const [categories, setCategories] = useState([]);
   const [cocktails, setCocktails] = useState([]);
+  const [paquetes, setPaquetes] = useState([]);
   const [activeCategory, setActiveCategory] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // 1. Cargar categorías y cócteles desde el backend
+  // 1. Cargar categorías, cócteles y paquetes desde el backend
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [resCat, resCocteles] = await Promise.all([
+        const [resCat, resCocteles, resPaquetes] = await Promise.all([
           api.get("/categorias").catch(() => ({ data: [] })),
-          api.get("/cocteles").catch(() => ({ data: [] }))
+          api.get("/cocteles").catch(() => ({ data: [] })),
+          api.get("/paquetes").catch(() => ({ data: [] }))
         ]);
 
-        const cats = Array.isArray(resCat.data)
-          ? resCat.data.filter((c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1")
-          : [];
+        const normalizeList = (data) => {
+          if (Array.isArray(data)) return data;
+          if (Array.isArray(data?.data)) return data.data;
+          return [];
+        };
 
-        const coctels = Array.isArray(resCocteles.data)
-          ? resCocteles.data
-              .filter((c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1")
-              .map((c) => ({
-                ...c,
-                id: c.id ?? c.id_coctel,
-                nombre: c.nombre ?? c.nombre_coctel ?? "Sin nombre",
-                descripcion: c.descripcion ?? "",
-                ingredientes: c.ingredientes ?? "",
-                categoria: c.categoria ?? c.categoria_nombre ?? "General",
-                imagen: c.imagen ?? "",
-              }))
-          : [];
+        const cats = normalizeList(resCat.data).filter(
+          (c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1"
+        );
+
+        const listaPaquetes = normalizeList(resPaquetes.data);
+
+        const coctels = normalizeList(resCocteles.data)
+          .filter((c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1")
+          .map((c) => ({
+            ...c,
+            id: c.id ?? c.id_coctel,
+            nombre: c.nombre ?? c.nombre_coctel ?? "Sin nombre",
+            descripcion: c.descripcion ?? "",
+            ingredientes: c.ingredientes ?? "",
+            categoria: c.categoria ?? c.categoria_nombre ?? "General",
+            imagen: c.imagen ?? "",
+            paquetes_ids: Array.isArray(c.paquetes_ids) ? c.paquetes_ids.map(Number) : []
+          }));
 
         setCategories(cats);
         setCocktails(coctels);
+        setPaquetes(listaPaquetes);
 
         if (cats.length > 0) {
           setActiveCategory(cats[0].nombre ?? cats[0].nombre_categoria ?? "");
@@ -51,6 +61,16 @@ export default function CocktailCatalog() {
 
     fetchData();
   }, []);
+
+  // Función auxiliar para obtener la clase de color según el nombre del paquete
+  const getBadgeClass = (nombre) => {
+    const n = (nombre || "").toLowerCase();
+    if (n.includes("básico") || n.includes("basico")) return "badge-basic";
+    if (n.includes("medium") || n.includes("medio")) return "badge-medium";
+    if (n.includes("premium")) return "badge-premium";
+    if (n.includes("diamante") || n.includes("diamond")) return "badge-diamante";
+    return "badge-basic";
+  };
 
   // Filtrar cócteles según la categoría seleccionada
   const filteredCocktails = cocktails.filter(
@@ -152,11 +172,25 @@ export default function CocktailCatalog() {
                     <h3>{drink.nombre}</h3>
                     <p className="description">{drink.descripcion}</p>
 
-                    <div className="tags">
-                      <span className="tag premium">
-                        {drink.categoria || "PREMIUM"}
-                      </span>
-                    </div>
+                    {/* ETIQUETAS DE PAQUETES DINÁMICAS */}
+                    {Array.isArray(drink.paquetes_ids) && drink.paquetes_ids.length > 0 && (
+                      <div className="coctel-paquetes-badges">
+                        {drink.paquetes_ids.map((idPkg) => {
+                          const paqueteEncontrado = paquetes.find(
+                            (p) => Number(p.id_paquete) === Number(idPkg)
+                          );
+                          if (!paqueteEncontrado) return null;
+
+                          const badgeClass = getBadgeClass(paqueteEncontrado.nombre_paquete);
+
+                          return (
+                            <span key={idPkg} className={`pkg-badge ${badgeClass}`}>
+                              {paqueteEncontrado.nombre_paquete}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}

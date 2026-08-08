@@ -35,28 +35,32 @@ export default function Clientes() {
   const [selectedCliente, setSelectedCliente] = useState(null);
 
   // Vista secundaria (historial / pagos)
+  const [mostrarModalEstado, setMostrarModalEstado] = useState(false);
+  const [clienteEstado, setClienteEstado] = useState(null);
   const [activeSubView, setActiveSubView] = useState(null);
 
-  /*
-    Obtener clientes desde la API
+  // Modal agregar pago
+  const [mostrarModalPago, setMostrarModalPago] = useState(false);
+  const [clientePago, setClientePago] = useState(null);
+  const [eventosCliente, setEventosCliente] = useState([]);
+  const [eventoSeleccionado, setEventoSeleccionado] = useState(null);
 
-    Endpoint:
-    GET http://localhost:4000/clientes
+  const [datosPago, setDatosPago] = useState({
+    monto: "",
+    metodo_pago: "Transferencia",
+    concepto: "Anticipo",
+    referencia_pago: "",
+    estado_pago: "Confirmado",
+  });
 
-    Respuesta esperada:
-
-    [
-      {
-        id_cliente: 1,
-        nombre: "Juan",
-        apellidos: "Perez",
-        correo: "correo@gmail.com",
-        telefono: "222222222",
-        rol: "cliente"
-      }
-    ]
-
-  */
+  const [nuevoPago, setNuevoPago] = useState({
+    id_evento: "",
+    monto: "",
+    metodo_pago: "Transferencia",
+    concepto: "Anticipo",
+    referencia_pago: "",
+    estado_pago: "Confirmado",
+  });
 
   useEffect(() => {
     const fetchClientes = async () => {
@@ -103,21 +107,6 @@ export default function Clientes() {
     fetchClientes();
   }, []);
 
-  /*
-    Filtrado por:
-
-    - Nombre
-    - Apellidos
-    - Correo
-
-    Coincide con columnas reales:
-    
-    clientes.nombre
-    clientes.apellidos
-    clientes.correo
-
-  */
-
   const clientesFiltrados = clientes.filter(
     (cliente) =>
       cliente.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -141,12 +130,36 @@ export default function Clientes() {
 
   */
 
-  const handleOpenSubView = (cliente, type) => {
-    setSelectedCliente(cliente);
+  const handleOpenSubView = async (cliente, type) => {
+    setActiveMenuId(null);
+
+    if (type === "pagos") {
+      try {
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(
+          `http://localhost:4000/pagos/cliente/${cliente.id_cliente}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        const pagos = await response.json();
+
+        setSelectedCliente({
+          ...cliente,
+          historialPagos: pagos,
+        });
+      } catch (error) {
+        console.error("Error cargando pagos:", error);
+      }
+    } else {
+      setSelectedCliente(cliente);
+    }
 
     setActiveSubView(type);
-
-    setActiveMenuId(null);
   };
 
   // Regresar a lista principal
@@ -155,6 +168,135 @@ export default function Clientes() {
     setSelectedCliente(null);
 
     setActiveSubView(null);
+  };
+  const cambiarEstado = (cliente) => {
+    setClienteEstado(cliente);
+    setMostrarModalEstado(true);
+    setActiveMenuId(null);
+  };
+
+  const agregarPago = async (cliente) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:4000/eventos/cliente/${cliente.id_cliente}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Error al cargar eventos");
+      }
+
+      const eventos = await response.json();
+
+      setClientePago(cliente);
+      setEventosCliente(eventos);
+
+      setNuevoPago({
+        id_evento: eventos.length === 1 ? eventos[0].id_evento : "",
+        monto: "",
+        metodo_pago: "Transferencia",
+        concepto: "Anticipo",
+        referencia_pago: "",
+        estado_pago: "Confirmado",
+      });
+
+      setMostrarModalPago(true);
+      setActiveMenuId(null);
+    } catch (error) {
+      console.error(error);
+      alert("No se pudieron cargar los eventos del cliente");
+    }
+  };
+
+  const guardarEstado = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:4000/clientes/${clienteEstado.id_cliente}/estado`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            estado_cliente: clienteEstado.estado_cliente,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("No se pudo actualizar el estado");
+      }
+
+      // Actualizar la lista sin volver a consultar la API
+      setClientes((prev) =>
+        prev.map((cliente) =>
+          cliente.id_cliente === clienteEstado.id_cliente
+            ? {
+                ...cliente,
+                estado_cliente: clienteEstado.estado_cliente,
+              }
+            : cliente,
+        ),
+      );
+
+      setMostrarModalEstado(false);
+      setClienteEstado(null);
+    } catch (error) {
+      console.error(error);
+      alert("Error al actualizar el estado del cliente");
+    }
+  };
+
+  const guardarPago = async () => {
+    try {
+      if (!nuevoPago.id_evento) {
+        alert("Selecciona un evento");
+        return;
+      }
+
+      const token = localStorage.getItem("token");
+
+      const response = await fetch("http://localhost:4000/pagos", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(nuevoPago),
+      });
+
+      if (!response.ok) {
+        throw new Error("No se pudo registrar el pago");
+      }
+
+      alert("Pago registrado correctamente");
+
+      setMostrarModalPago(false);
+
+      setClientePago(null);
+      setEventosCliente([]);
+
+      setNuevoPago({
+        id_evento: "",
+        monto: "",
+        metodo_pago: "Transferencia",
+        concepto: "Anticipo",
+        referencia_pago: "",
+        estado_pago: "Confirmado",
+      });
+    } catch (error) {
+      console.error(error);
+      alert("Error al registrar el pago");
+    }
   };
 
   return (
@@ -214,7 +356,7 @@ export default function Clientes() {
                       color="#666"
                       style={{ verticalAlign: "-2px" }}
                     />{" "}
-                    {selectedCliente.email} •{" "}
+                    {selectedCliente.correo} •{" "}
                     <Phone
                       size={13}
                       color="#666"
@@ -236,9 +378,9 @@ export default function Clientes() {
                 </div>
                 <div className="status-col">
                   <span
-                    className={`status-badge badge-${(selectedCliente.estado || "pendiente").toLowerCase()}`}
+                    className={`status-badge badge-${selectedCliente.estado_cliente?.toLowerCase()}`}
                   >
-                    {selectedCliente.estado || "Pendiente"}
+                    {selectedCliente.estado_cliente}
                   </span>
                 </div>
                 <div className="payments-col">
@@ -297,14 +439,21 @@ export default function Clientes() {
                           <th>Estado</th>
                         </tr>
                       </thead>
+
                       <tbody>
-                        {selectedCliente.historialPagos.map((pago, i) => (
-                          <tr key={i}>
-                            <td>{pago.fecha}</td>
+                        {selectedCliente.historialPagos.map((pago) => (
+                          <tr key={pago.id_pago}>
+                            <td>
+                              {new Date(pago.fecha_pago).toLocaleDateString()}
+                            </td>
+
                             <td>{pago.concepto}</td>
-                            <td>${pago.monto?.toLocaleString()}</td>
-                            <td>{pago.metodo}</td>
-                            <td>{pago.estado}</td>
+
+                            <td>${Number(pago.monto).toLocaleString()}</td>
+
+                            <td>{pago.metodo_pago}</td>
+
+                            <td>{pago.estado_pago}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -348,7 +497,7 @@ export default function Clientes() {
                           <td>
                             <div className="client-cell">
                               <span className="client-name">
-                                {cliente.nombre} {cliente.apellido}{" "}
+                                {cliente.nombre} {cliente.apellidos}{" "}
                                 {cliente.verified && (
                                   <BadgeCheck
                                     size={16}
@@ -379,26 +528,23 @@ export default function Clientes() {
                           <td>
                             <div className="event-cell">
                               <span className="event-name">
-                                {cliente.evento || "Sin asignar"}
+                                {cliente.total_eventos} eventos
                               </span>
                               <span className="event-date">
-                                <Calendar
-                                  size={12}
-                                  color="#777"
-                                  style={{
-                                    verticalAlign: "-1px",
-                                    marginRight: "3px",
-                                  }}
-                                />
-                                {cliente.fechaEvento || "N/A"}
+                                <Calendar size={12} color="#777" />
+                                {cliente.fecha_registro
+                                  ? new Date(
+                                      cliente.fecha_registro,
+                                    ).toLocaleDateString()
+                                  : "N/A"}
                               </span>
                             </div>
                           </td>
                           <td>
                             <span
-                              className={`status-badge badge-${(cliente.estado || "pendiente").toLowerCase()}`}
+                              className={`status-badge badge-${cliente.estado_cliente?.toLowerCase()}`}
                             >
-                              {cliente.estado || "Pendiente"}
+                              {cliente.estado_cliente}
                             </span>
                           </td>
                           <td>
@@ -421,6 +567,10 @@ export default function Clientes() {
 
                             {activeMenuId === cliente.id_cliente && (
                               <div className="actions-dropdown">
+                                <button onClick={() => cambiarEstado(cliente)}>
+                                  Cambiar estado
+                                </button>
+
                                 <button
                                   onClick={() =>
                                     handleOpenSubView(cliente, "historial")
@@ -428,6 +578,10 @@ export default function Clientes() {
                                 >
                                   Historial
                                 </button>
+                                <button onClick={() => agregarPago(cliente)}>
+                                  Agregar pago
+                                </button>
+
                                 <button
                                   onClick={() =>
                                     handleOpenSubView(cliente, "pagos")
@@ -442,6 +596,136 @@ export default function Clientes() {
                       ))}
                     </tbody>
                   </table>
+                  {mostrarModalEstado && (
+                    <div className="modal-overlay">
+                      <div className="modal-estado">
+                        <h3>Cambiar estado del cliente</h3>
+
+                        <p>
+                          <strong>
+                            {clienteEstado?.nombre} {clienteEstado?.apellidos}
+                          </strong>
+                        </p>
+
+                        <select
+                          value={clienteEstado?.estado_cliente || "Activo"}
+                          onChange={(e) =>
+                            setClienteEstado({
+                              ...clienteEstado,
+                              estado_cliente: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="Activo">Activo</option>
+                          <option value="Inactivo">Inactivo</option>
+                        </select>
+
+                        <div className="modal-buttons">
+                          <button onClick={() => setMostrarModalEstado(false)}>
+                            Cancelar
+                          </button>
+
+                          <button onClick={guardarEstado}>Guardar</button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {mostrarModalPago && (
+                    <div className="modal-overlay">
+                      <div className="modal-estado">
+                        <h3>Registrar pago</h3>
+
+                        <p>
+                          <strong>
+                            {clientePago?.nombre} {clientePago?.apellidos}
+                          </strong>
+                        </p>
+
+                        {eventosCliente.length > 1 && (
+                          <select
+                            value={nuevoPago.id_evento}
+                            onChange={(e) =>
+                              setNuevoPago({
+                                ...nuevoPago,
+                                id_evento: e.target.value,
+                              })
+                            }
+                          >
+                            <option value="">Selecciona el evento</option>
+
+                            {eventosCliente.map((evento) => (
+                              <option
+                                key={evento.id_evento}
+                                value={evento.id_evento}
+                              >
+                                {evento.nombre_paquete} -{" "}
+                                {new Date(
+                                  evento.fecha_evento,
+                                ).toLocaleDateString()}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        <input
+                          type="number"
+                          placeholder="Monto"
+                          value={nuevoPago.monto}
+                          onChange={(e) =>
+                            setNuevoPago({
+                              ...nuevoPago,
+                              monto: e.target.value,
+                            })
+                          }
+                        />
+
+                        <select
+                          value={nuevoPago.metodo_pago}
+                          onChange={(e) =>
+                            setNuevoPago({
+                              ...nuevoPago,
+                              metodo_pago: e.target.value,
+                            })
+                          }
+                        >
+                          <option>Transferencia</option>
+                          <option>Efectivo</option>
+                          <option>Tarjeta</option>
+                        </select>
+
+                        <input
+                          type="text"
+                          placeholder="Concepto"
+                          value={nuevoPago.concepto}
+                          onChange={(e) =>
+                            setNuevoPago({
+                              ...nuevoPago,
+                              concepto: e.target.value,
+                            })
+                          }
+                        />
+
+                        <input
+                          type="text"
+                          placeholder="Referencia"
+                          value={nuevoPago.referencia_pago}
+                          onChange={(e) =>
+                            setNuevoPago({
+                              ...nuevoPago,
+                              referencia_pago: e.target.value,
+                            })
+                          }
+                        />
+
+                        <div className="modal-buttons">
+                          <button onClick={() => setMostrarModalPago(false)}>
+                            Cancelar
+                          </button>
+
+                          <button onClick={guardarPago}>Guardar pago</button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </>

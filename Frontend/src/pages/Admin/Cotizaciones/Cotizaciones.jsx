@@ -15,6 +15,7 @@ import {
   Package,
   Inbox,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const MESES = [
   "Enero",
@@ -37,6 +38,7 @@ export default function Cotizaciones() {
   // ESTADOS DE DATOS REALES DE BD
   const [cotizaciones, setCotizaciones] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [vista, setVista] = useState("solicitudes");
 
   // FILTROS Y CONTROLES DE BÚSQUEDA
   const [searchTerm, setSearchTerm] = useState("");
@@ -50,48 +52,67 @@ export default function Cotizaciones() {
   const [enviarCorreo, setEnviarCorreo] = useState(true);
   const [enviarWhatsapp, setEnviarWhatsapp] = useState(false);
 
+  const navigate = useNavigate();
+
   // CONSUMO DE API / BD
+  const fetchCotizaciones = async () => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem("token");
+
+      const url =
+        vista === "solicitudes"
+          ? "http://localhost:4000/solicitudes"
+          : "http://localhost:4000/cotizaciones";
+
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      const transformadas = data.map((item) => ({
+        id: vista === "solicitudes" ? item.id_solicitud : item.id_cotizacion,
+
+        id_cliente: item.id_cliente,
+
+        cliente: `${item.nombre || ""} ${item.apellidos || ""}`,
+
+        email: item.correo,
+
+        telefono: item.telefono,
+
+        evento: "Evento",
+
+        fechaEvento: item.fecha_evento,
+
+        personas: item.cantidad_personas,
+
+        paquete: item.nombre_paquete,
+
+        monto: vista === "solicitudes" ? item.total_estimado : item.total,
+
+        estado: item.estado?.trim() || "Pendiente",
+
+        fechaCreada:
+          vista === "solicitudes" ? item.created_at : item.fecha_cotizacion,
+
+        tieneCuenta: !!item.id_cliente,
+      }));
+
+      setCotizaciones(transformadas);
+    } catch (error) {
+      console.error("Error al obtener cotizaciones:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchCotizaciones = async () => {
-      try {
-        setLoading(true);
-        const token = localStorage.getItem("token");
-
-        const res = await fetch("http://localhost:4000/solicitudes", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        const data = await res.json();
-        console.log(data);
-
-        const transformadas = data.map((item) => ({
-          id: item.id_solicitud,
-          cliente: `${item.nombre} ${item.apellidos}`,
-          email: item.correo,
-          telefono: item.telefono,
-          evento: "Evento",
-          fechaEvento: item.fecha_evento,
-          personas: item.cantidad_personas,
-          paquete: item.nombre_paquete,
-          monto: item.total_estimado,
-          estado: item.estado?.trim() || "Pendiente",
-          fechaCreada: item.created_at,
-          tieneCuenta: !!item.id_cliente,
-        }));
-
-        setCotizaciones(transformadas);
-      } catch (error) {
-        console.error("Error al obtener cotizaciones:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchCotizaciones();
-  }, [selectedYear, selectedMonth]);
-
+  }, [vista]);
   // FILTRADO DINÁMICO
   const cotizacionesFiltradas = cotizaciones.filter((item) => {
     const clienteMatch = item.cliente
@@ -117,28 +138,34 @@ export default function Cotizaciones() {
     const año = fecha.getFullYear().toString();
     const mes = MESES[fecha.getMonth()];
 
-    if (selectedYear !== "Todos" && año !== selectedYear) {
-      return false;
-    }
+    if (vista === "cotizaciones") {
+      if (selectedYear !== "Todos" && año !== selectedYear) {
+        return false;
+      }
 
-    if (selectedMonth !== "Todos" && mes !== selectedMonth) {
-      return false;
+      if (selectedMonth !== "Todos" && mes !== selectedMonth) {
+        return false;
+      }
     }
 
     // FILTRO DE ESTADO
-    if (activeTab === "Nuevas") {
+    // Primero filtras por la vista
+    if (vista === "solicitudes") {
       return item.estado === "Pendiente";
     }
 
-    if (activeTab === "Contratados") {
-      return item.estado === "Aprobada";
-    }
+    if (vista === "cotizaciones") {
+      if (activeTab === "Contratados") {
+        return item.estado === "Aprobada";
+      }
 
-    if (activeTab === "Rechazadas") {
-      return item.estado === "Rechazada";
-    }
+      if (activeTab === "Rechazadas") {
+        return item.estado === "Rechazada";
+      }
 
-    return true;
+      // En "Todas" muestra aprobadas y rechazadas
+      return item.estado === "Aprobada" || item.estado === "Rechazada";
+    }
   });
 
   // MÉTRICAS CALCULADAS DINÁMICAMENTE
@@ -232,13 +259,11 @@ export default function Cotizaciones() {
         );
       }
 
-      if (enviarWhatsapp && selectedClientModal.telefono) {
+      if (enviarWhatsapp && selectedClientModal.telefono && data.whatsapp) {
         const telefonoLimpio = selectedClientModal.telefono.replace(/\D/g, "");
-        const mensaje = encodeURIComponent(
-          `¡Hola ${selectedClientModal.cliente}! Tu solicitud ha sido aprobada. Se ha creado tu cuenta exitosamente en Barfest.`,
-        );
+
         window.open(
-          `https://wa.me/${telefonoLimpio}?text=${mensaje}`,
+          `https://wa.me/52${telefonoLimpio}?text=${encodeURIComponent(data.whatsapp)}`,
           "_blank",
         );
       }
@@ -391,58 +416,75 @@ export default function Cotizaciones() {
         <div className="main-cotizaciones-card">
           <div className="top-filter-bar">
             <h3>Lista de Cotizaciones</h3>
-
-            <div className="filters-right">
-              <select
-                className="select-dropdown"
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
+            <div className="tabs-group">
+              <button
+                className={`tab-btn ${vista === "solicitudes" ? "active" : ""}`}
+                onClick={() => setVista("solicitudes")}
               >
-                <option value="Todos">Todos los años</option>
+                Solicitudes
+              </button>
 
-                {añosDisponibles
-                  .filter((año) => año !== "Todos")
-                  .map((año) => (
-                    <option key={año} value={año}>
-                      {año}
+              <button
+                className={`tab-btn ${vista === "cotizaciones" ? "active" : ""}`}
+                onClick={() => setVista("cotizaciones")}
+              >
+                Cotizaciones
+              </button>
+            </div>
+
+            {vista === "cotizaciones" && (
+              <div className="filters-right">
+                <select
+                  className="select-dropdown"
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(e.target.value)}
+                >
+                  <option value="Todos">Todos los años</option>
+
+                  {añosDisponibles
+                    .filter((año) => año !== "Todos")
+                    .map((año) => (
+                      <option key={año} value={año}>
+                        {año}
+                      </option>
+                    ))}
+                </select>
+
+                <select
+                  className="select-dropdown"
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                >
+                  <option value="Todos">Todos los meses</option>
+
+                  {MESES.map((mes) => (
+                    <option key={mes} value={mes}>
+                      {mes}
                     </option>
                   ))}
-              </select>
+                </select>
 
-              <select
-                className="select-dropdown"
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-              >
-                <option value="Todos">Todos los meses</option>
-
-                {MESES.map((mes) => (
-                  <option key={mes} value={mes}>
-                    {mes}
-                  </option>
-                ))}
-              </select>
-
-              <div className="tabs-group">
-                {[
-                  { id: "Todas", label: `Todas (${totalCotizaciones})` },
-                  { id: "Nuevas", label: `Nuevas (${nuevasCount})` },
-                  {
-                    id: "Contratados",
-                    label: `Contratados (${contratadosCount})`,
-                  },
-                  { id: "Rechazadas", label: `Rechazadas` },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    className={`tab-btn ${activeTab === tab.id ? "active" : ""}`}
-                    onClick={() => setActiveTab(tab.id)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                <div className="tabs-group">
+                  {[
+                    { id: "Todas", label: `Todas (${totalCotizaciones})` },
+                    { id: "Nuevas", label: `Nuevas (${nuevasCount})` },
+                    {
+                      id: "Contratados",
+                      label: `Contratados (${contratadosCount})`,
+                    },
+                    { id: "Rechazadas", label: `Rechazadas` },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      className={`tab-btn ${activeTab === tab.id ? "active" : ""}`}
+                      onClick={() => setActiveTab(tab.id)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* BUSCADOR */}
@@ -517,7 +559,15 @@ export default function Cotizaciones() {
                     </div>
 
                     <div className="buttons-row">
-                      <button className="action-circle-btn" title="Ver detalle">
+                      <button
+                        className="action-circle-btn"
+                        title="Ver panel del cliente"
+                        onClick={() =>
+                          navigate(
+                            `/admin/cliente/${item.id_cliente}/dashboard`,
+                          )
+                        }
+                      >
                         <Eye size={16} color="#475569" />
                       </button>
 
@@ -620,7 +670,7 @@ export default function Cotizaciones() {
                     checked={enviarWhatsapp}
                     onChange={(e) => setEnviarWhatsapp(e.target.checked)}
                   />{" "}
-                  Preparar y abrir WhatsApp con las credenciales.
+                  Preparar y abrir WhatsApp con el mensaje de confirmación.
                 </label>
               </div>
 

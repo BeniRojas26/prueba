@@ -30,7 +30,11 @@ const MESES = [
 
 const normalizeEvent = (event) => {
   const rawDate =
-    event?.fecha_evento || event?.fecha || event?.fechaEvento || event?.created_at || null;
+    event?.fecha_evento ||
+    event?.fecha ||
+    event?.fechaEvento ||
+    event?.created_at ||
+    null;
 
   const fecha =
     typeof rawDate === "string"
@@ -39,14 +43,22 @@ const normalizeEvent = (event) => {
         ? rawDate.toISOString().slice(0, 10)
         : null;
 
-  const estadoRaw = event?.estado_evento || event?.estado || event?.status || "Próximo";
+  const estadoRaw =
+    event?.estado_evento || event?.estado || event?.status || "Próximo";
   const estadoKey = String(estadoRaw).toLowerCase();
   const estado =
-    estadoKey === "aprobada" || estadoKey === "aprobado" || estadoKey === "confirmado" || estadoKey === "proximo"
+    estadoKey === "aprobada" ||
+    estadoKey === "aprobado" ||
+    estadoKey === "confirmado" ||
+    estadoKey === "proximo"
       ? "Próximo"
-      : estadoKey === "realizado" || estadoKey === "completado" || estadoKey === "finalizado"
+      : estadoKey === "realizado" ||
+          estadoKey === "completado" ||
+          estadoKey === "finalizado"
         ? "Realizado"
-        : estadoKey === "cancelado" || estadoKey === "rechazada" || estadoKey === "rechazado"
+        : estadoKey === "cancelado" ||
+            estadoKey === "rechazada" ||
+            estadoKey === "rechazado"
           ? "Cancelado"
           : "Próximo";
 
@@ -64,9 +76,16 @@ const normalizeEvent = (event) => {
     "Evento";
 
   const ubicacion =
-    event?.ubicacion || event?.direccion || event?.lugar || "Sin ubicación registrada";
+    event?.ubicacion ||
+    event?.direccion ||
+    event?.lugar ||
+    "Sin ubicación registrada";
 
-  const personas = event?.numero_personas ?? event?.cantidad_personas ?? event?.personas ?? "—";
+  const personas =
+    event?.numero_personas ??
+    event?.cantidad_personas ??
+    event?.personas ??
+    "—";
   const hora = event?.horas_servicio ?? event?.hora ?? "—";
 
   return {
@@ -81,6 +100,13 @@ const normalizeEvent = (event) => {
   };
 };
 
+const estadoClase = (estado) => {
+  return String(estado || "proximo")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+};
+
 export default function Eventos() {
   const [activarMenu, setActivarMenu] = useState("eventos");
   const [filter, setFilter] = useState("Todos");
@@ -92,8 +118,7 @@ export default function Eventos() {
   const [selectedEventDetail, setSelectedEventDetail] = useState(null);
 
   // Estado para la fecha navegable del calendario (Inicializado en el mes actual)
-  const [currentDate, setCurrentDate] = useState(new Date(2025, 2, 1));
-
+  const [currentDate, setCurrentDate] = useState(new Date());
   // Petición a la base de datos / backend
   useEffect(() => {
     const fetchEventos = async () => {
@@ -103,7 +128,7 @@ export default function Eventos() {
         const token = localStorage.getItem("token");
 
         // Sustituye esta URL por tu endpoint real cuando esté listo (ej. '/api/eventos')
-        const response = await fetch("/eventos", {
+        const response = await fetch("http://localhost:4000/eventos", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -161,7 +186,7 @@ export default function Eventos() {
   const eventosFiltrados = eventos.filter((ev) => {
     if (filter === "Todos") return true;
     if (filter === "Proximos") return ev.estado === "Próximo";
-    if (filter === "Relizados") return ev.estado === "Realizado";
+    if (filter === "Realizados") return ev.estado === "Realizado";
     if (filter === "Cancelados") return ev.estado === "Cancelado";
     return true;
   });
@@ -169,9 +194,13 @@ export default function Eventos() {
   // Cálculo de contadores para las tarjetas KPI
   const proximosCount = eventos.filter((e) => e.estado === "Próximo").length;
 
-  const realizadosCount = eventos.filter((e) => e.estado === "Realizado").length;
+  const realizadosCount = eventos.filter(
+    (e) => e.estado === "Realizado",
+  ).length;
 
-  const canceladosCount = eventos.filter((e) => e.estado === "Cancelado").length;
+  const canceladosCount = eventos.filter(
+    (e) => e.estado === "Cancelado",
+  ).length;
   return (
     <div className="admin-container">
       <Sidebar activeMenu={activarMenu} setActiveMenu={setActivarMenu} />
@@ -219,20 +248,27 @@ export default function Eventos() {
 
               {daysInMonth.map((day) => {
                 const formattedDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-                const evento = eventos.find((e) => e.fecha === formattedDate);
+                const eventosDelDia = eventos.filter(
+                  (e) => e.fecha === formattedDate,
+                );
 
                 return (
                   <div
                     key={day}
-                    className={`calendar-day ${evento ? "has-event" : ""}`}
-                    onClick={() => evento && setSelectedEventMap(evento)}
+                    className={`calendar-day ${
+                      eventosDelDia.length > 0 ? "has-event" : ""
+                    }`}
+                    onClick={() =>
+                      eventosDelDia.length > 0 &&
+                      setSelectedEventMap(eventosDelDia)
+                    }
                   >
                     <span className="day-number">{day}</span>
-                    {evento && (
+                    {eventosDelDia.length > 0 && (
                       <div
-                        className={`event-chip badge-${(evento.estado || "proximo").toLowerCase()}`}
+                        className={`event-chip badge-${estadoClase(eventosDelDia[0].estado)}`}
                       >
-                        {evento.tipo ? evento.tipo.split("-")[0] : "Evento"}
+                        {eventosDelDia.length} evento(s)
                       </div>
                     )}
                   </div>
@@ -249,28 +285,31 @@ export default function Eventos() {
                 >
                   <X size={16} />
                 </button>
-                {selectedEventMap.mapUrl ? (
-                  <img
-                    src={selectedEventMap.mapUrl}
-                    alt="Mapa"
-                    className="map-img"
-                  />
-                ) : (
-                  <div className="no-map-placeholder">
-                    Sin ubicación en mapa
-                  </div>
-                )}
-                <div className="popover-info">
-                  <div>
-                    <strong>{selectedEventMap.cliente}</strong>
-                    <p>{selectedEventMap.tipo}</p>
-                  </div>
-                  <button
-                    className="btn-ver-mapa"
-                    onClick={() => setSelectedEventDetail(selectedEventMap)}
-                  >
-                    Ver
-                  </button>
+
+                <h4>Eventos del día</h4>
+
+                <div className="popover-events">
+                  {selectedEventMap.map((evento) => (
+                    <div key={evento.id_evento} className="popover-event-item">
+                      <strong>{evento.cliente}</strong>
+
+                      <p>{evento.tipo}</p>
+
+                      <span>
+                        {evento.hora} hrs · {evento.personas} personas
+                      </span>
+
+                      <button
+                        className="btn-ver-mapa"
+                        onClick={() => {
+                          setSelectedEventDetail(evento);
+                          setSelectedEventMap(null);
+                        }}
+                      >
+                        Ver detalles
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -316,7 +355,7 @@ export default function Eventos() {
             <h3>Lista de Eventos</h3>
             <div className="filter-group">
               <span className="year-badge">{year}</span>
-              {["Todos", "Proximos", "Relizados", "Cancelados"].map((tab) => (
+              {["Todos", "Proximos", "Realizados", "Cancelados"].map((tab) => (
                 <button
                   key={tab}
                   className={`filter-btn ${filter === tab ? "active" : ""}`}

@@ -22,12 +22,16 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
-      
+
       '/eventos': {
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
       '/paquetes': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
+      '/tarifas': {
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
