@@ -7,471 +7,422 @@ import {
   Phone,
   Calendar,
   Mail,
-  ArrowLeft,
   MessageCircle,
   Download,
   ShieldCheck,
 } from "lucide-react";
 
-// Tarifas de transporte por ciudad (Local)
-const TARIFAS_TRANSPORTE = {
-  Puebla: 0,
-  "San Andrés Cholula": 0,
-  "San Pedro Cholula": 0,
-  Atlixco: 2500,
-  CDMX: 6000,
-  Zacatelco: 2000,
-  Apizaco: 3500,
-  Tlaxcala: 5000,
-  Morelos: 7000,
-  Otro: null,
-};
-
-// LISTA BASE DE CÓCTELES
-const COCTELES_BASE = {
-  MEXICAN_MANDRAS: {
-    id: 101,
-    nombre: "MEXICAN MANDRAS",
-    imagen:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=200&q=80",
-  },
-  PINEAPPLE_SOUR: {
-    id: 102,
-    nombre: "PINEAPPLE SOUR",
-    imagen:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=200&q=80",
-  },
-  BERRY_FUSION: {
-    id: 103,
-    nombre: "BERRY FUSION",
-    imagen:
-      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=200&q=80",
-  },
-  MARACUZCAL: {
-    id: 104,
-    nombre: "MARACUZCAL",
-    imagen:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=200&q=80",
-  },
-  WHITE_CHERRY: {
-    id: 105,
-    nombre: "WHITE CHERRY",
-    imagen:
-      "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=200&q=80",
-  },
-  MARGARITA: {
-    id: 201,
-    nombre: "MARGARITA",
-    imagen:
-      "https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=200&q=80",
-  },
-  TEQUILA_SUNRISE: {
-    id: 202,
-    nombre: "TEQUILA SUNRISE",
-    imagen:
-      "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=200&q=80",
-  },
-  DAIQUIRI: {
-    id: 203,
-    nombre: "DAIQUIRI",
-    imagen:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=200&q=80",
-  },
-  PINA_COLADA: {
-    id: 204,
-    nombre: "PIÑA COLADA",
-    imagen:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=200&q=80",
-  },
-  MEDIAS_DE_SEDA: {
-    id: 205,
-    nombre: "MEDIAS DE SEDA",
-    imagen:
-      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=200&q=80",
-  },
-  WHISKY_LEMONADE: {
-    id: 206,
-    nombre: "WHISKY LEMONADE",
-    imagen:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=200&q=80",
-  },
-  ELECTRIC_LEMONADE: {
-    id: 207,
-    nombre: "ELECTRIC LEMONADE",
-    imagen:
-      "https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=200&q=80",
-  },
-  LONG_ISLAND: {
-    id: 208,
-    nombre: "LONG ISLAND ICE TEA",
-    imagen:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=200&q=80",
-  },
-};
-
-const COCTELES_BASIC = [
-  COCTELES_BASE.MARGARITA,
-  COCTELES_BASE.TEQUILA_SUNRISE,
-  COCTELES_BASE.DAIQUIRI,
-  COCTELES_BASE.PINA_COLADA,
-  COCTELES_BASE.WHISKY_LEMONADE,
-  COCTELES_BASE.ELECTRIC_LEMONADE,
-  COCTELES_BASE.LONG_ISLAND,
-  COCTELES_BASE.MEDIAS_DE_SEDA,
-];
-
-const COCTELES_MEDIUM = [
-  ...COCTELES_BASIC,
-  COCTELES_BASE.MEXICAN_MANDRAS,
-  COCTELES_BASE.PINEAPPLE_SOUR,
-];
-
-const COCTELES_PREMIUM = [
-  ...COCTELES_MEDIUM,
-  COCTELES_BASE.BERRY_FUSION,
-  COCTELES_BASE.MARACUZCAL,
-  COCTELES_BASE.WHITE_CHERRY,
-];
-
-const TABLA_PRECIOS = {
-  basic: {
-    bienvenida: 54,
-    horas: {
-      1: 82,
-      2: 128,
-      3: 131,
-      4: 135,
-      5: 155,
-      6: 171,
-      7: 202,
-      8: 228,
-      9: 259,
-      10: 290,
-    },
-  },
-  medium: {
-    bienvenida: 75,
-    horas: {
-      1: 98,
-      2: 176,
-      3: 186,
-      4: 197,
-      5: 223,
-      6: 248,
-      7: 290,
-      8: 331,
-      9: 373,
-      10: 414,
-    },
-  },
-  premium: {
-    bienvenida: 111,
-    horas: {
-      1: 139,
-      2: 259,
-      3: 279,
-      4: 300,
-      5: 342,
-      6: 383,
-      7: 445,
-      8: 507,
-      9: 569,
-      10: 631,
-    },
-  },
-  diamante: {
-    bienvenida: 160,
-    horas: {
-      1: 210,
-      2: 350,
-      3: 410,
-      4: 480,
-      5: 580,
-      6: 660,
-      7: 700,
-      8: 750,
-      9: 800,
-      10: 850,
-    },
-  },
-};
-
-const MOBILIARIO_OPCIONES = [
-  {
-    id: "black_onyx_compacta",
-    nombre: 'Barra "Black Onyx" (versión compacta)',
-    capacidad: "Configuración ideal para 20 a 70 personas",
-    disponibilidad: "Siempre disponible",
-    precioExtra: 0,
-    imagen:
-      "https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "black_onyx_grande",
-    nombre: 'Barra "Black Onyx" (versión grande)',
-    capacidad: "Ideal para +100 personas",
-    disponibilidad: "Siempre disponible",
-    precioExtra: 0,
-    imagen:
-      "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "carrito_nomad",
-    nombre: 'Carrito "Nomad"',
-    capacidad: "Ideal para eventos de 20 a 70 personas",
-    disponibilidad: "Siempre disponible",
-    precioExtra: 600,
-    imagen:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "shadow_wood",
-    nombre: 'Barra "Shadow Wood"',
-    capacidad: "Ideal para 20 a 80 personas",
-    disponibilidad: "Sujeto a disponibilidad",
-    precioExtra: 600,
-    imagen:
-      "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "oasis_pequena",
-    nombre: 'Barra "Oasis" (versión pequeña)',
-    capacidad: "Ideal para 20 a 70 personas",
-    disponibilidad: "Sujeto a disponibilidad",
-    precioExtra: 1500,
-    imagen:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "oasis_grande",
-    nombre: 'Barra "Oasis" (versión grande)',
-    capacidad: "Ideal para +100 personas",
-    disponibilidad: "Sujeto a disponibilidad",
-    precioExtra: 1500,
-    imagen:
-      "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "white_moment",
-    nombre: 'Barra "White Moment"',
-    capacidad: "Configuración ideal para +100 personas",
-    disponibilidad: "Sujeto a disponibilidad",
-    precioExtra: 2500,
-    imagen:
-      "https://images.unsplash.com/photo-1556881286-fc6915169721?auto=format&fit=crop&w=400&q=80",
-  },
-];
+const API_URL = "http://localhost:4000";
 
 export default function Cotizador() {
-  const [loading, setLoading] = useState(false);
-  const [paquetes, setPaquetes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Estados de Configuración de Servicio
-  const [modalidadTipo, setModalidadTipo] = useState("horas"); // 'bienvenida' | 'horas'
+  // ==============================
+  // DATOS DE LA BASE DE DATOS
+  // ==============================
+
+  const [paquetes, setPaquetes] = useState([]);
+  const [ciudades, setCiudades] = useState([]);
+  const [modalidades, setModalidades] = useState([]);
+  const [mobiliario, setMobiliario] = useState([]);
+
+  // ==============================
+  // SELECCIONES
+  // ==============================
+
+  const [paqueteSeleccionado, setPaqueteSeleccionado] = useState(null);
+  const [ciudadSeleccionada, setCiudadSeleccionada] = useState(null);
+  const [modalidadSeleccionada, setModalidadSeleccionada] = useState(null);
+  const [mobiliarioSeleccionado, setMobiliarioSeleccionado] =
+    useState(null);
+
   const [horasSeleccionadas, setHorasSeleccionadas] = useState(4);
 
-  // Datos del Cliente y Evento
-  const [nombre, setNombre] = useState("Juan Pérez");
-  const [telefono, setTelefono] = useState("222 123 4567");
-  const [email, setEmail] = useState("juan@perez.com");
-  const [fecha, setFecha] = useState("2026-08-18");
-  const [tipoEvento, setTipoEvento] = useState("Boda");
+  // ==============================
+  // DATOS DEL CLIENTE / EVENTO
+  // ==============================
+
+  const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [email, setEmail] = useState("");
+  const [fecha, setFecha] = useState("");
+  const [tipoEvento, setTipoEvento] = useState("");
   const [invitados, setInvitados] = useState(55);
-  const [ciudadSeleccionada, setCiudadSeleccionada] = useState("Puebla");
-  const [paqueteSeleccionado, setPaqueteSeleccionado] = useState(null);
-  const [mobiliarioSeleccionado, setMobiliarioSeleccionado] = useState(
-    MOBILIARIO_OPCIONES[0],
-  );
+
+  // ==============================
+  // RESULTADO DEL BACKEND
+  // ==============================
+
+  const [cotizacion, setCotizacion] = useState(null);
+  const [calculando, setCalculando] = useState(false);
+
+  // ==============================
+  // CARGAR DATOS DEL COTIZADOR
+  // ==============================
 
   useEffect(() => {
-    obtenerPaquetes();
+    cargarDatosCotizador();
   }, []);
 
-  const obtenerPaquetes = async () => {
+  const cargarDatosCotizador = async () => {
     try {
-      const respuesta = await fetch("http://localhost:4000/paquetes");
-      const datos = await respuesta.json();
-      setPaquetes(datos);
-      if (datos && datos.length > 0 && !paqueteSeleccionado) {
-        setPaqueteSeleccionado(datos[0]);
+      setLoading(true);
+
+      const [
+        respuestaPaquetes,
+        respuestaCiudades,
+        respuestaModalidades,
+        respuestaMobiliario,
+      ] = await Promise.all([
+        fetch(`${API_URL}/cotizador/paquetes`),
+        fetch(`${API_URL}/cotizador/ciudades`),
+        fetch(`${API_URL}/cotizador/modalidades`),
+        fetch(`${API_URL}/cotizador/mobiliario`),
+      ]);
+
+      if (
+        !respuestaPaquetes.ok ||
+        !respuestaCiudades.ok ||
+        !respuestaModalidades.ok ||
+        !respuestaMobiliario.ok
+      ) {
+        throw new Error("No se pudieron cargar los datos del cotizador.");
+      }
+
+      const datosPaquetes = await respuestaPaquetes.json();
+      const datosCiudades = await respuestaCiudades.json();
+      const datosModalidades = await respuestaModalidades.json();
+      const datosMobiliario = await respuestaMobiliario.json();
+
+      setPaquetes(datosPaquetes);
+      setCiudades(datosCiudades);
+      setModalidades(datosModalidades);
+      setMobiliario(datosMobiliario);
+
+      // Selecciones iniciales
+      if (datosPaquetes.length > 0) {
+        setPaqueteSeleccionado(datosPaquetes[0]);
+      }
+
+      if (datosCiudades.length > 0) {
+        setCiudadSeleccionada(datosCiudades[0]);
+      }
+
+      if (datosModalidades.length > 0) {
+        setModalidadSeleccionada(datosModalidades[0]);
+      }
+
+      if (datosMobiliario.length > 0) {
+        setMobiliarioSeleccionado(datosMobiliario[0]);
       }
     } catch (error) {
-      console.error("Error cargando paquetes:", error);
+      console.error("Error cargando datos del cotizador:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Selección de Modalidad Simplificada
-  const seleccionarModalidad = (tipo, horas = 4) => {
-    if (tipo === "bienvenida") {
-      setModalidadTipo("bienvenida");
-    } else {
-      setModalidadTipo("horas");
+  // ==============================
+  // IDENTIFICAR MODALIDADES
+  // ==============================
+
+  const esBienvenida =
+    modalidadSeleccionada?.nombre
+      ?.toLowerCase()
+      .includes("bienvenida");
+
+  const seleccionarModalidad = (modalidad, horas = 4) => {
+    setModalidadSeleccionada(modalidad);
+
+    if (!modalidad.nombre.toLowerCase().includes("bienvenida")) {
       setHorasSeleccionadas(horas);
     }
   };
 
-  // Cálculo del subtotal base según paquete y modalidad
-  const calcularSubtotal = () => {
-    const nombrePkg = paqueteSeleccionado?.nombre_paquete
-      ?.toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
+  // ==============================
+  // CALCULAR COTIZACIÓN
+  // BACKEND
+  // ==============================
 
-    let pkgKey = "basic";
-    if (nombrePkg?.includes("medium")) pkgKey = "medium";
-    else if (nombrePkg?.includes("premium")) pkgKey = "premium";
-    else if (nombrePkg?.includes("diamante")) pkgKey = "diamante";
-
-    const tarifas = TABLA_PRECIOS[pkgKey] || TABLA_PRECIOS.basic;
-
-    if (modalidadTipo === "bienvenida") {
-      const piezas = invitados < 50 ? 50 : invitados;
-      return piezas * tarifas.bienvenida;
+  useEffect(() => {
+    if (
+      !paqueteSeleccionado ||
+      !ciudadSeleccionada ||
+      !modalidadSeleccionada ||
+      !mobiliarioSeleccionado ||
+      !invitados
+    ) {
+      return;
     }
 
-    const precioPersona = tarifas.horas[horasSeleccionadas] || tarifas.horas[4];
+    calcularCotizacionBackend();
+  }, [
+    paqueteSeleccionado,
+    ciudadSeleccionada,
+    modalidadSeleccionada,
+    mobiliarioSeleccionado,
+    horasSeleccionadas,
+    invitados,
+  ]);
 
-    return invitados * precioPersona;
+  const calcularCotizacionBackend = async () => {
+    try {
+      setCalculando(true);
+
+      const datos = {
+        id_ciudad: ciudadSeleccionada.id_ciudad,
+        id_paquete: paqueteSeleccionado.id_paquete,
+        id_modalidad: modalidadSeleccionada.id_modalidad,
+        horas: esBienvenida ? null : horasSeleccionadas,
+        cantidad_invitados: invitados,
+        id_mobiliario: mobiliarioSeleccionado.id_mobiliario,
+      };
+
+      const respuesta = await fetch(`${API_URL}/cotizador/calcular`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(datos),
+      });
+
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        console.error("Error del backend:", resultado);
+        setCotizacion(null);
+        return;
+      }
+
+      setCotizacion(resultado);
+    } catch (error) {
+      console.error("Error calculando cotización:", error);
+      setCotizacion(null);
+    } finally {
+      setCalculando(false);
+    }
   };
 
-  if (loading) {
-    return <div className="cotizador-loading">Cargando cotizador...</div>;
-  }
+  // ==============================
+  // VALORES DEL RESULTADO
+  // ==============================
 
-  // Cálculos dinámicos
-  const subtotalBase = calcularSubtotal();
-  const costoMobiliarioExtra = mobiliarioSeleccionado?.precioExtra || 0;
+  const subtotal = Number(cotizacion?.totales?.subtotal || 0);
+  const iva = Number(cotizacion?.totales?.iva || 0);
+  const total = Number(cotizacion?.totales?.total || 0);
 
-  const subtotal = subtotalBase + costoMobiliarioExtra;
-  const iva = subtotal * 0.16;
-  const transporteCosto = TARIFAS_TRANSPORTE[ciudadSeleccionada] || 0;
-  const totalConTransporte = subtotal + iva + transporteCosto;
+  const costoTransporte =
+    Number(ciudadSeleccionada?.costo_transporte || 0);
+
+  // ==============================
+  // CONTINUAR RESERVA
+  // ==============================
+  const validarCorreo = (correo) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
+  };
 
   const handleContinuarReserva = async () => {
+    if (
+      !nombre.trim() ||
+      !telefono.trim() ||
+      !email.trim() ||
+      !fecha ||
+      !paqueteSeleccionado ||
+      !ciudadSeleccionada ||
+      !modalidadSeleccionada ||
+      !mobiliarioSeleccionado
+    ) {
+      alert("Por favor completa la información del cotizador.");
+      return;
+    }
+
+    if (!validarCorreo(email)) {
+      alert("Por favor ingresa un correo electrónico válido.");
+     return;
+    }
+
+    if (!cotizacion) {
+      alert("Espera un momento mientras calculamos tu cotización.");
+      return;
+    }
+
     try {
       const partesNombre = nombre.trim().split(" ");
-      const primerNombre = partesNombre[0] || "Cliente";
-      const apellidoPaterno = partesNombre.slice(1).join(" ") || "Por definir";
 
-      const datosCotizador = {
+      const primerNombre = partesNombre[0] || "Cliente";
+      const apellidoPaterno =
+        partesNombre.slice(1).join(" ") || "Por definir";
+
+      const datosSolicitud = {
         id_cliente: null,
+
         nombre: primerNombre,
         apellidos: apellidoPaterno,
         correo: email || "cliente@barfest.com",
         telefono: telefono,
-        id_paquete: paqueteSeleccionado?.id_paquete,
+
+        id_paquete: paqueteSeleccionado.id_paquete,
+        id_ciudad: ciudadSeleccionada.id_ciudad,
+        id_modalidad: modalidadSeleccionada.id_modalidad,
+        id_mobiliario: mobiliarioSeleccionado.id_mobiliario,
+
         cantidad_personas: invitados,
         fecha_evento: fecha,
-        horas_extra: horasSeleccionadas > 4 ? horasSeleccionadas - 4 : 0,
-        total_estimado: totalConTransporte,
+        tipo_evento: tipoEvento,
+
+        horas: esBienvenida ? null : horasSeleccionadas,
+
+
+        total_estimado: total,
       };
 
-      const res = await fetch("http://localhost:4000/solicitudes", {
+      const respuesta = await fetch(`${API_URL}/solicitudes`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(datosCotizador),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(datosSolicitud),
       });
 
-      const data = await res.json();
+      const data = await respuesta.json();
 
-      if (res.ok || data?.id_solicitud) {
-        const idSol = data?.id_solicitud || "generado";
+      if (respuesta.ok || data?.id_solicitud) {
+        const idSolicitud = data?.id_solicitud || "generado";
+
         alert(
-          `¡Cotización enviada con éxito! Folio #${idSol}. Nos pondremos en contacto contigo pronto.`,
+          `¡Cotización enviada con éxito! Folio #${idSolicitud}. Nos pondremos en contacto contigo pronto.`
         );
       } else {
         alert(
           "Error al enviar la solicitud: " +
-            (data?.mensaje || "Error inesperado"),
+            (data?.mensaje || "Error inesperado")
         );
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error enviando solicitud:", error);
+
       alert(
-        "No se pudo conectar con el servidor. Verifica que el Backend esté corriendo en el puerto 4000.",
+        "No se pudo conectar con el servidor. Verifica que el Backend esté corriendo en el puerto 4000."
       );
     }
   };
 
-  const nombrePaquete = paqueteSeleccionado?.nombre_paquete
-    ?.toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  // ==============================
+  // CARGANDO
+  // ==============================
 
-  const cocteles =
-    nombrePaquete?.includes("medium")
-      ? COCTELES_MEDIUM
-      : nombrePaquete?.includes("premium")
-        ? COCTELES_PREMIUM
-        : nombrePaquete?.includes("diamante")
-          ? COCTELES_PREMIUM
-          : COCTELES_BASIC;
+  if (loading) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "18px",
+        }}
+      >
+        Cargando cotizador...
+      </div>
+    );
+  }
+
+  // ==============================
+  // RENDER
+  // ==============================
 
   return (
     <div className="cotizador-page">
-      {/* HEADER SUPERIOR */}
-      <header className="cotizador-main-header">
-        <div className="header-top-bar">
-          <div className="brand-logo">
-            BARFEST <span>MIXOLOGY</span>
-          </div>
-          <a href="/" className="btn-back">
-            <ArrowLeft size={14} /> Volver al inicio
-          </a>
-        </div>
-        <h1>Cotiza tu evento</h1>
-        <p className="subtitle">
-          Obtén un precio estimado al instante y personaliza tu experiencia
-          Barfest.
-        </p>
+      {/* HEADER */}
+
+      <header className="cotizador-header">
+        <div className="cotizador-logo">BARFEST MIXOLOGY</div>
+
+        <div className="cotizador-title">
+          <h1>Cotiza tu evento</h1>
+
+          <p>
+            Obtén un precio estimado al instante y personaliza tu experiencia Barfest.
+          </p>
+        </div>  
+        
+
+        <button
+          type="button"
+          className="btn-volver"
+          onClick={() => window.history.back()}
+        >
+          <span>←</span> Volver al inicio
+        </button>
       </header>
 
+     
       <div className="cotizador-layout">
-        {/* COLUMNA IZQUIERDA: PASOS */}
+        {/* =========================================
+            COLUMNA IZQUIERDA
+        ========================================= */}
+
         <div className="cotizador-form-section">
-          {/* 1. Información del evento */}
+          {/* 1. INFORMACIÓN DEL EVENTO */}
+
           <section className="form-card">
             <h2>
-              <span className="step-num">1</span> Información del evento
+              <span className="step-num">1</span>
+              Información del evento
             </h2>
+
             <div className="inputs-grid">
               <div className="input-group">
                 <label>NOMBRE DEL CLIENTE</label>
+
                 <div className="input-with-icon">
                   <User size={16} />
+
                   <input
                     type="text"
                     value={nombre}
+                    placeholder="Ej. Juan Pérez"
                     onChange={(e) => setNombre(e.target.value)}
                   />
                 </div>
               </div>
+
               <div className="input-group">
                 <label>NÚMERO TELEFÓNICO</label>
+
                 <div className="input-with-icon">
                   <Phone size={16} />
+
                   <input
                     type="text"
                     value={telefono}
+                    placeholder="Ej. 222 123 4567"
                     onChange={(e) => setTelefono(e.target.value)}
                   />
                 </div>
               </div>
+
               <div className="input-group">
                 <label>CORREO ELECTRÓNICO</label>
+
                 <div className="input-with-icon">
                   <Mail size={16} />
+
                   <input
                     type="email"
                     value={email}
+                    placeholder="Ej. juan@correo.com"
                     onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
               </div>
+
               <div className="input-group">
                 <label>FECHA DEL EVENTO</label>
+
                 <div className="input-with-icon">
                   <Calendar size={16} />
+
                   <input
                     type="date"
                     value={fecha}
@@ -482,11 +433,14 @@ export default function Cotizador() {
             </div>
           </section>
 
-          {/* 2. Tipo de evento */}
+          {/* 2. TIPO DE EVENTO */}
+
           <section className="form-card">
             <h2>
-              <span className="step-num">2</span> Tipo de evento
+              <span className="step-num">2</span>
+              Tipo de evento
             </h2>
+
             <div className="chips-row">
               {[
                 "Boda",
@@ -499,7 +453,9 @@ export default function Cotizador() {
                 <button
                   key={tipo}
                   type="button"
-                  className={`chip-btn ${tipoEvento === tipo ? "active" : ""}`}
+                  className={`chip-btn ${
+                    tipoEvento === tipo ? "active" : ""
+                  }`}
                   onClick={() => setTipoEvento(tipo)}
                 >
                   {tipo.toUpperCase()}
@@ -508,14 +464,20 @@ export default function Cotizador() {
             </div>
           </section>
 
-          {/* 3. Número de invitados */}
+          {/* 3. INVITADOS */}
+
           <section
             className="form-card"
-            style={{ padding: "16px 20px", minHeight: "auto" }}
+            style={{
+              padding: "16px 20px",
+              minHeight: "auto",
+            }}
           >
             <h2>
-              <span className="step-num">3</span> Número de invitados
+              <span className="step-num">3</span>
+              Número de invitados
             </h2>
+
             <div
               style={{
                 display: "flex",
@@ -543,6 +505,7 @@ export default function Cotizador() {
                 >
                   {invitados}
                 </span>
+
                 <span
                   style={{
                     fontSize: "10px",
@@ -556,12 +519,16 @@ export default function Cotizador() {
                   INVITADOS
                 </span>
               </div>
+
               <input
                 type="range"
                 min="20"
                 max="500"
+                step="5"
                 value={invitados}
-                onChange={(e) => setInvitados(Number(e.target.value))}
+                onChange={(e) =>
+                  setInvitados(Number(e.target.value))
+                }
                 className="range-slider"
                 style={{
                   width: "100%",
@@ -570,6 +537,7 @@ export default function Cotizador() {
                   cursor: "pointer",
                 }}
               />
+
               <div
                 style={{
                   width: "100%",
@@ -585,6 +553,7 @@ export default function Cotizador() {
                 <span>375</span>
                 <span>500</span>
               </div>
+
               <p
                 style={{
                   fontSize: "11px",
@@ -595,24 +564,34 @@ export default function Cotizador() {
                   textAlign: "center",
                 }}
               >
-                ¿Tu evento es para menos de 20 personas? Contáctanos para una
-                cotización personalizada.
+                ¿Tu evento es para menos de 20 personas? Contáctanos
+                para una cotización personalizada.
               </p>
             </div>
           </section>
 
-          {/* 4. CIUDAD DEL EVENTO */}
-          <div className="form-card">
+          {/* 4. CIUDAD */}
+
+          <section className="form-card">
             <h2>
-              <span className="step-num">4</span> Ciudad del evento
+              <span className="step-num">4</span>
+              Ciudad del evento
             </h2>
+
             <div className="cities-grid">
-              {Object.keys(TARIFAS_TRANSPORTE).map((ciudad) => (
+              {ciudades.map((ciudad) => (
                 <button
-                  key={ciudad}
+                  key={ciudad.id_ciudad}
                   type="button"
-                  className={`city-btn ${ciudadSeleccionada === ciudad ? "active" : ""}`}
-                  onClick={() => setCiudadSeleccionada(ciudad)}
+                  className={`city-btn ${
+                    ciudadSeleccionada?.id_ciudad ===
+                    ciudad.id_ciudad
+                      ? "active"
+                      : ""
+                  }`}
+                  onClick={() =>
+                    setCiudadSeleccionada(ciudad)
+                  }
                 >
                   <svg
                     className="city-icon"
@@ -626,14 +605,14 @@ export default function Cotizador() {
                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-10a8 8 0 0 1 16 0Z" />
                     <circle cx="12" cy="10" r="3" />
                   </svg>
-                  <span>{ciudad}</span>
+
+                  <span>{ciudad.nombre_ciudad}</span>
                 </button>
               ))}
             </div>
+
             {ciudadSeleccionada && (
-              <div
-                className={`transport-notice ${ciudadSeleccionada === "Otro" ? "notice-warning" : ""}`}
-              >
+              <div className="transport-notice">
                 <svg
                   className="notice-icon"
                   viewBox="0 0 24 24"
@@ -643,213 +622,275 @@ export default function Cotizador() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <rect width="16" height="13" x="1" y="6" rx="2" />
+                  <rect
+                    width="16"
+                    height="13"
+                    x="1"
+                    y="6"
+                    rx="2"
+                  />
+
                   <path d="M17 9h4l3 4v6h-2" />
+
                   <circle cx="7" cy="19" r="2" />
                   <circle cx="17" cy="19" r="2" />
                 </svg>
+
                 <div>
-                  {ciudadSeleccionada === "Otro" ? (
+                  {Number(
+                    ciudadSeleccionada.costo_transporte
+                  ) === 0 ? (
                     <p>
-                      <strong>Costo de transporte pendiente:</strong> Ponte en
-                      contacto con nosotros para cotizar la logística a tu
-                      ubicación.
-                    </p>
-                  ) : TARIFAS_TRANSPORTE[ciudadSeleccionada] === 0 ? (
-                    <p>
-                      <strong>Transporte incluido:</strong> Tu evento está
-                      dentro de nuestra zona de cobertura sin costo adicional.
+                      <strong>Transporte incluido:</strong>{" "}
+                      Tu evento está dentro de nuestra zona de
+                      cobertura sin costo adicional.
                     </p>
                   ) : (
                     <p>
-                      <strong>Transporte considerado:</strong> Se aplica cargo
-                      por viáticos de traslado a {ciudadSeleccionada}.{" "}
+                      <strong>Transporte considerado:</strong>{" "}
+                      Se aplica cargo por viáticos de traslado a{" "}
+                      {ciudadSeleccionada.nombre_ciudad}.
                     </p>
                   )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 5. SELECCIONA TU PAQUETE */}
-          <div className="form-card">
-            <h2>
-              <span className="step-num">5</span> Selecciona tu paquete
-            </h2>
-            <div className="packages-grid-selector">
-              {paquetes.map((pkg) => (
-                <div
-                  key={pkg.id_paquete}
-                  className={`package-select-card ${
-                    paqueteSeleccionado?.id_paquete === pkg.id_paquete
-                      ? "selected"
-                      : ""
-                  }`}
-                  onClick={() => setPaqueteSeleccionado(pkg)}
-                >
-                  {pkg.popular && (
-                    <span className="popular-badge-mini">MÁS POPULAR</span>
-                  )}
-
-                  <div className="pkg-img-wrapper">
-                    <img
-                      src={pkg.imagen}
-                      alt={pkg.nombre_paquete}
-                      className="pkg-thumb"
-                    />
-
-                    <h3>{pkg.nombre_paquete}</h3>
-                  </div>
-                  <div className="pkg-info">
-                    <h3>{pkg.nombre_paquete}</h3>
-                  </div>
-                </div>
-              ))}
-            </div>
-            {(() => {
-              const pkgActual = paqueteSeleccionado || paquetes[0];
-              return (
-                <div className="cocteles-preview-section">
-                  <h4>
-                    CÓCTELES INCLUIDOS EN{" "}
-                    {pkgActual?.nombre_paquete?.toUpperCase()} (EJEMPLOS)
-                  </h4>
-
-                  <div className="cocteles-grid">
-                    {cocteles.slice(0, 10).map((coctel) => (
-                      <div
-                        key={coctel.id}
-                        className="coctel-card-item"
-                        title={coctel.nombre}
-                      >
-                        <img src={coctel.imagen} alt={coctel.nombre} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* 6. MODALIDAD */}
-          <section className="form-card">
-            <h2>
-              <span className="step-num">6</span> Modalidad
-            </h2>
-
-            <div className="modalidad-grid">
-              {/* CÓCTEL DE BIENVENIDA */}
-              <div
-                className={`modalidad-card ${modalidadTipo === "bienvenida" ? "selected" : ""}`}
-                onClick={() => seleccionarModalidad("bienvenida")}
-              >
-                <input
-                  type="radio"
-                  name="modalidad"
-                  checked={modalidadTipo === "bienvenida"}
-                  onChange={() => seleccionarModalidad("bienvenida")}
-                />
-                <div className="modalidad-info">
-                  <span className="modalidad-title">Cóctel de bienvenida</span>
-                  <span className="modalidad-subtitle">Mínimo 50 piezas</span>
-                </div>
-              </div>
-              {/* COCTELERÍA 4 HRS */}
-              <div
-                className={`modalidad-card ${modalidadTipo === "horas" && horasSeleccionadas === 4 ? "selected" : ""}`}
-                onClick={() => seleccionarModalidad("horas", 4)}
-              >
-                <input
-                  type="radio"
-                  name="modalidad"
-                  checked={
-                    modalidadTipo === "horas" && horasSeleccionadas === 4
-                  }
-                  onChange={() => seleccionarModalidad("horas", 4)}
-                />
-                <div className="modalidad-info">
-                  <span className="modalidad-title">
-                    Coctelería 4 hrs ilimitadas
-                  </span>
-                </div>
-              </div>
-              {/* COCTELERÍA 6 HRS */}
-              <div
-                className={`modalidad-card ${modalidadTipo === "horas" && horasSeleccionadas === 6 ? "selected" : ""}`}
-                onClick={() => seleccionarModalidad("horas", 6)}
-              >
-                <input
-                  type="radio"
-                  name="modalidad"
-                  checked={
-                    modalidadTipo === "horas" && horasSeleccionadas === 6
-                  }
-                  onChange={() => seleccionarModalidad("horas", 6)}
-                />
-                <div className="modalidad-info">
-                  <span className="modalidad-title">
-                    Coctelería 6 hrs ilimitadas
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* SECCIÓN MÁS HORAS */}
-            {modalidadTipo !== "bienvenida" && (
-              <div className="mas-horas-container">
-                <h3>
-                  <span>+</span> Más Horas
-                </h3>
-                <div className="horas-pills">
-                  {[3, 5, 7, 8, 9, 10].map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      className={`pill-btn ${horasSeleccionadas === h ? "active" : ""}`}
-                      onClick={() => seleccionarModalidad("horas", h)}
-                    >
-                      {h}h
-                    </button>
-                  ))}
                 </div>
               </div>
             )}
           </section>
 
-          {/* 7. MOBILIARIO */}
+          {/* 5. PAQUETE */}
+
           <section className="form-card">
             <h2>
-              <span className="step-num">7</span> Mobiliario para tu evento
+              <span className="step-num">5</span>
+              Selecciona tu paquete
             </h2>
-            <div className="mobiliario-grid">
-              {MOBILIARIO_OPCIONES.map((mob) => {
-                const isSelected = mobiliarioSeleccionado?.id === mob.id;
+
+            <div className="packages-grid-selector">
+              {paquetes.map((pkg) => (
+                <div
+                  key={pkg.id_paquete}
+                  className={`package-select-card ${
+                    paqueteSeleccionado?.id_paquete ===
+                    pkg.id_paquete
+                      ? "selected"
+                      : ""
+                  }`}
+                  onClick={() =>
+                    setPaqueteSeleccionado(pkg)
+                  }
+                >
+                  <div className="pkg-img-wrapper">
+                    {pkg.imagen ? (
+                      <img
+                        src={pkg.imagen}
+                        alt={pkg.nombre_paquete}
+                        className="pkg-thumb"
+                      />
+                    ) : (
+                      <div className="pkg-thumb pkg-thumb-placeholder">
+                        BARFEST
+                      </div>
+                    )}
+
+                    <h3>{pkg.nombre_paquete}</h3>
+                  </div>
+
+                  <div className="pkg-info">
+                    <h3>{pkg.nombre_paquete}</h3>
+
+                    {pkg.descripcion && (
+                      <p>{pkg.descripcion}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="cocteles-preview-section">
+              <h4>
+                EXPERIENCIA{" "}
+                {paqueteSeleccionado?.nombre_paquete?.toUpperCase() ||
+                  ""}
+              </h4>
+
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#777",
+                  textAlign: "center",
+                  marginBottom: "10px",
+                }}
+              >
+                Paquete seleccionado:{" "}
+                <strong>
+                  {paqueteSeleccionado?.nombre_paquete ||
+                    "Sin seleccionar"}
+                </strong>
+              </p>
+            </div>
+          </section>
+
+          {/* 6. MODALIDAD */}
+
+          <section className="form-card">
+            <h2>
+              <span className="step-num">6</span>
+              Modalidad
+            </h2>
+
+            <div className="modalidad-grid">
+              {modalidades.map((modalidad) => {
+                const bienvenida = modalidad.nombre
+                  .toLowerCase()
+                  .includes("bienvenida");
+
+                const seleccionada =
+                  modalidadSeleccionada?.id_modalidad ===
+                  modalidad.id_modalidad;
+
                 return (
                   <div
-                    key={mob.id}
-                    className={`mobiliario-card ${isSelected ? "selected" : ""}`}
-                    onClick={() => setMobiliarioSeleccionado(mob)}
+                    key={modalidad.id_modalidad}
+                    className={`modalidad-card ${
+                      seleccionada ? "selected" : ""
+                    }`}
+                    onClick={() =>
+                      seleccionarModalidad(modalidad, 4)
+                    }
                   >
-                    <div className="mob-img-wrapper">
-                      <img src={mob.imagen} alt={mob.nombre} />
-                      {mob.precioExtra > 0 ? (
-                        <span className="badge-precio-extra">
-                          +${mob.precioExtra.toLocaleString("es-MX")} MXN
+                    <input
+                      type="radio"
+                      name="modalidad"
+                      checked={seleccionada}
+                      onChange={() =>
+                        seleccionarModalidad(modalidad, 4)
+                      }
+                    />
+
+                    <div className="modalidad-info">
+                      <span className="modalidad-title">
+                        {modalidad.nombre}
+                      </span>
+
+                      {bienvenida ? (
+                        <span className="modalidad-subtitle">
+                          Mínimo 50 piezas
                         </span>
                       ) : (
-                        <span className="badge-incluido">Incluido</span>
+                        modalidad.descripcion && (
+                          <span className="modalidad-subtitle">
+                            {modalidad.descripcion}
+                          </span>
+                        )
                       )}
                     </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {!esBienvenida &&
+              modalidadSeleccionada && (
+                <div className="mas-horas-container">
+                  <h3>
+                    <span>+</span> Más Horas
+                  </h3>
+
+                  <div className="horas-pills">
+                    {[3, 4, 5, 6, 7, 8, 9, 10].map(
+                      (hora) => (
+                        <button
+                          key={hora}
+                          type="button"
+                          className={`pill-btn ${
+                            horasSeleccionadas === hora
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() =>
+                            setHorasSeleccionadas(hora)
+                          }
+                        >
+                          {hora}h
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+          </section>
+
+          {/* 7. MOBILIARIO */}
+
+          <section className="form-card">
+            <h2>
+              <span className="step-num">7</span>
+              Mobiliario para tu evento
+            </h2>
+
+            <div className="mobiliario-grid">
+              {mobiliario.map((mob) => {
+                const seleccionado =
+                  mobiliarioSeleccionado?.id_mobiliario ===
+                  mob.id_mobiliario;
+
+                return (
+                  <div
+                    key={mob.id_mobiliario}
+                    className={`mobiliario-card ${
+                      seleccionado ? "selected" : ""
+                    }`}
+                    onClick={() =>
+                      setMobiliarioSeleccionado(mob)
+                    }
+                  >
+                    <div className="mob-img-wrapper">
+                      {mob.imagen ? (
+                        <img
+                          src={mob.imagen}
+                          alt={mob.titulo}
+                        />
+                      ) : (
+                        <div className="mob-image-placeholder">
+                          BARFEST
+                        </div>
+                      )}
+
+                      {Number(mob.costo) > 0 ? (
+                        <span className="badge-precio-extra">
+                          +$
+                          {Number(mob.costo).toLocaleString(
+                            "es-MX"
+                          )}{" "}
+                          MXN
+                        </span>
+                      ) : (
+                        <span className="badge-incluido">
+                          Incluido
+                        </span>
+                      )}
+                    </div>
+
                     <div className="mob-info">
-                      <h4>{mob.nombre}</h4>
-                      <p className="mob-capacidad">🍸 {mob.capacidad}</p>
+                      <h4>{mob.titulo}</h4>
+
+                      <p className="mob-capacidad">
+                        🍸 Capacidad:{" "}
+                        {mob.capacidad_personas || 0} personas
+                      </p>
 
                       <span
-                        className={`mob-disponibilidad ${mob.disponibilidad === "Siempre disponible" ? "disponible" : "sujeto"}`}
+                        className={`mob-disponibilidad ${
+                          mob.disponibilidad ===
+                          "Disponible"
+                            ? "disponible"
+                            : "sujeto"
+                        }`}
                       >
-                        {mob.disponibilidad === "Siempre disponible"
-                          ? "✓ Siempre disponible"
-                          : "⏳ Sujeto a disponibilidad"}
+                        {mob.disponibilidad ===
+                        "Disponible"
+                          ? "✓ Disponible"
+                          : mob.disponibilidad}
                       </span>
                     </div>
                   </div>
@@ -858,72 +899,114 @@ export default function Cotizador() {
             </div>
           </section>
 
-          <button
-            type="button"
-            className="btn-cotizar-main"
-            onClick={handleContinuarReserva}
-          >
-            COTIZAR
-          </button>
+          
         </div>
 
-        {/* COLUMNA DERECHA: RESUMEN FIJO */}
+        {/* =========================================
+            COLUMNA DERECHA
+        ========================================= */}
+
         <div className="cotizador-summary-section">
           <div className="summary-card-sticky">
             <h3>Resumen de tu cotización</h3>
 
             {/* INFORMACIÓN DEL EVENTO */}
+
             <div className="summary-block">
               <span className="summary-section-title">
                 INFORMACIÓN DEL EVENTO
               </span>
+
               <p>
-                <strong>Cliente:</strong> {nombre || "Por definir"}
+                <strong>Cliente:</strong>{" "}
+                {nombre || "Por definir"}
               </p>
+
               <p>
-                <strong>Tel:</strong> {telefono || "Por definir"}
+                <strong>Tel:</strong>{" "}
+                {telefono || "Por definir"}
               </p>
+
               <p>
-                <strong>Correo:</strong> {email || "Por definir"}
+                <strong>Correo:</strong>{" "}
+                {email || "Por definir"}
               </p>
+
               <p>
-                <strong>Fecha:</strong> {fecha || "Por definir"}
+                <strong>Fecha:</strong>{" "}
+                {fecha || "Por definir"}
               </p>
+
               <p>
-                <strong>Tipo de Evento:</strong> {tipoEvento || "Por definir"}
+                <strong>Tipo de Evento:</strong>{" "}
+                {tipoEvento || "Por definir"}
               </p>
             </div>
 
-            {/* CIUDAD DEL EVENTO */}
+            {/* CIUDAD */}
+
             <div className="summary-block">
-              <span className="summary-section-title">CIUDAD DEL EVENTO</span>
+              <span className="summary-section-title">
+                CIUDAD DEL EVENTO
+              </span>
+
               <p className="summary-highlight">
-                {ciudadSeleccionada
-                  ? `${ciudadSeleccionada} ${transporteCosto === 0 ? "(Transporte incluido)" : `(+$${transporteCosto.toLocaleString()} MXN)`}`
-                  : "No seleccionada"}
+                {ciudadSeleccionada?.nombre_ciudad ||
+                  "No seleccionada"}
+
+                {ciudadSeleccionada &&
+                  Number(
+                    ciudadSeleccionada.costo_transporte
+                  ) === 0 && (
+                    <span> (Transporte incluido)</span>
+                  )}
+
+                {ciudadSeleccionada &&
+                  Number(
+                    ciudadSeleccionada.costo_transporte
+                  ) > 0 && (
+                    <span>
+                      {" "}
+                      (Transporte incluido en la cuenta)
+                    </span>
+                  )}
               </p>
             </div>
 
-            {/* EXPERIENCIA BARFEST */}
+            {/* EXPERIENCIA */}
+
             <div className="summary-block">
-              <span className="summary-section-title">EXPERIENCIA BARFEST</span>
+              <span className="summary-section-title">
+                EXPERIENCIA BARFEST
+              </span>
+
               <p>• {invitados || 0} invitados</p>
 
-              {/* Selector de Calidad (Paquete) */}
+              {/* PAQUETE */}
+
               <div className="summary-selector-group">
                 <span className="summary-sublabel">
                   Selecciona la calidad de tu experiencia
                 </span>
+
                 <div className="summary-toggle-buttons">
                   {paquetes.map((pkg) => {
-                    const active =
-                      paqueteSeleccionado?.id_paquete === pkg.id_paquete;
+                    const activo =
+                      paqueteSeleccionado?.id_paquete ===
+                      pkg.id_paquete;
+
                     return (
                       <button
                         key={pkg.id_paquete}
                         type="button"
-                        className={active ? "summary-btn active" : "summary-btn"}
-                        onClick={() => setPaqueteSeleccionado(pkg)}
+                        className={
+                          activo
+                            ? "summary-btn active"
+                            : "summary-btn"
+                        }
+                        onClick={() =>
+                          setPaqueteSeleccionado(pkg)
+                        }
                       >
                         {pkg.nombre_paquete}
                       </button>
@@ -932,86 +1015,129 @@ export default function Cotizador() {
                 </div>
               </div>
 
-              {/* Selector de Modalidad */}
+              {/* MODALIDAD */}
+
               <div className="summary-selector-group">
-                <span className="summary-price">
-                  ${subtotalBase.toLocaleString("es-MX")} MXN
+                <span className="summary-sublabel">
+                  Modalidad
                 </span>
+
                 <div className="summary-toggle-buttons vertical">
-                  <button
-                    type="button"
-                    className={`summary-btn ${modalidadTipo === "bienvenida" ? "active" : ""}`}
-                    onClick={() => seleccionarModalidad("bienvenida")}
-                  >
-                    COCTEL DE BIENVENIDA
-                  </button>
-                  <button
-                    type="button"
-                    className={`summary-btn ${modalidadTipo === "horas" && horasSeleccionadas === 4 ? "active" : ""}`}
-                    onClick={() => seleccionarModalidad("horas", 4)}
-                  >
-                    COCTELERIA 4 HRS ILIMITADAS
-                  </button>
-                  <button
-                    type="button"
-                    className={`summary-btn ${modalidadTipo === "horas" && horasSeleccionadas === 6 ? "active" : ""}`}
-                    onClick={() => seleccionarModalidad("horas", 6)}
-                  >
-                    COCTELERIA 6 HRS ILIMITADAS
-                  </button>
+                  {modalidades.map((modalidad) => {
+                    const activo =
+                      modalidadSeleccionada?.id_modalidad ===
+                      modalidad.id_modalidad;
+
+                    return (
+                      <button
+                        key={modalidad.id_modalidad}
+                        type="button"
+                        className={
+                          activo
+                            ? "summary-btn active"
+                            : "summary-btn"
+                        }
+                        onClick={() =>
+                          seleccionarModalidad(
+                            modalidad,
+                            modalidad.nombre
+                              .toLowerCase()
+                              .includes("bienvenida")
+                              ? 4
+                              : horasSeleccionadas
+                          )
+                        }
+                      >
+                        {modalidad.nombre}
+
+                        {!modalidad.nombre
+                          .toLowerCase()
+                          .includes("bienvenida") &&
+                          ` ${horasSeleccionadas} HRS`}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
 
             {/* MOBILIARIO */}
+
             <div className="summary-block">
-              <span className="summary-section-title">MOBILIARIO</span>
+              <span className="summary-section-title">
+                MOBILIARIO
+              </span>
+
               <div className="summary-flex-row">
-                <span>{mobiliarioSeleccionado?.nombre || "Ninguno"}</span>
-                <strong>${costoMobiliarioExtra.toLocaleString("es-MX")}</strong>
+                <span>
+                  {mobiliarioSeleccionado?.titulo ||
+                    "Ninguno"}
+                </span>
+
+                <strong>
+                  $
+                  {Number(
+                    cotizacion?.extras?.mobiliario
+                      ?.costo || 0
+                  ).toLocaleString("es-MX")}
+                </strong>
               </div>
             </div>
 
             {/* SUBTOTAL */}
+
             <div className="summary-subtotal-box">
               <span>SUBTOTAL</span>
+
               <span className="subtotal-amount">
                 $
-                {subtotal.toLocaleString("es-MX", { minimumFractionDigits: 2 })}
+                {subtotal.toLocaleString("es-MX", {
+                  minimumFractionDigits: 2,
+                })}
               </span>
             </div>
 
-            {/* TOTAL ESTIMADO Y BOTONES */}
+            {/* TOTALES */}
+
             <div className="summary-totals-block">
               <div className="summary-flex-row">
                 <span>IVA (16%)</span>
+
                 <span>
-                  ${iva.toLocaleString("es-MX", { minimumFractionDigits: 2 })}
+                  $
+                  {iva.toLocaleString("es-MX", {
+                    minimumFractionDigits: 2,
+                  })}
                 </span>
               </div>
 
               <div className="summary-total-final">
-                <span className="summary-sublabel-bold">TOTAL ESTIMADO</span>
+                <span className="summary-sublabel-bold">
+                  TOTAL ESTIMADO
+                </span>
+
                 <h2 className="total-amount-left">
                   $
-                  {totalConTransporte.toLocaleString("es-MX", {
+                  {total.toLocaleString("es-MX", {
                     minimumFractionDigits: 2,
                   })}
                 </h2>
               </div>
 
               <p className="summary-disclaimer">
-                * El precio puede variar según disponibilidad, ubicación y
-                servicios adicionales solicitados al momento de la reserva
-                formal.
+                * El precio puede variar según disponibilidad,
+                ubicación y servicios adicionales solicitados
+                al momento de la reserva formal.
               </p>
 
-              {/* BOTONES DE ACCIÓN */}
+              {/* BOTONES */}
+
               <div className="summary-actions-stack">
                 <button
                   type="button"
                   className="btn-continuar-reserva"
                   onClick={handleContinuarReserva}
+                  disabled={!cotizacion || calculando}
                 >
                   CONTINUAR RESERVA
                 </button>
@@ -1022,26 +1148,37 @@ export default function Cotizador() {
                   rel="noopener noreferrer"
                   className="btn-whatsapp"
                 >
-                  <MessageCircle size={18} /> CONTACTAR POR WHATSAPP
+                  <MessageCircle size={18} />
+                  CONTACTAR POR WHATSAPP
                 </a>
 
                 <button
                   type="button"
                   className="btn-download-pdf"
-                  onClick={() => alert("Generando PDF...")}
+                  onClick={() =>
+                    alert("Generando PDF...")
+                  }
                 >
-                  <Download size={18} /> DESCARGAR PDF
+                  <Download size={18} />
+                  DESCARGAR PDF
                 </button>
               </div>
 
-              {/* NOTA COTIZACIÓN SIN COMPROMISO */}
+              {/* INFORMACIÓN */}
+
               <div className="cotizacion-info-card">
-                <ShieldCheck size={20} className="info-icon" />
+                <ShieldCheck
+                  size={20}
+                  className="info-icon"
+                />
+
                 <div>
                   <h4>Cotización sin compromiso</h4>
+
                   <p>
-                    Este documento es informativo. No representa un cargo
-                    inmediato y tiene una validez de 15 días naturales.
+                    Este documento es informativo. No
+                    representa un cargo inmediato y tiene una
+                    validez de 15 días naturales.
                   </p>
                 </div>
               </div>
@@ -1050,24 +1187,51 @@ export default function Cotizador() {
         </div>
       </div>
 
-      {/* PLANTILLA PDF OCULTA */}
-      <div style={{ position: "absolute", left: "-9999px", top: "-9999px" }}>
+      {/* =========================================
+          PDF
+      ========================================= */}
+
+      <div
+        style={{
+          position: "absolute",
+          left: "-9999px",
+          top: "-9999px",
+        }}
+      >
         <PresupuestoPDF
           datosCotizacion={{
             cliente: nombre,
             telefono: telefono,
             fechaEvento: fecha,
-            ciudad: ciudadSeleccionada,
+
+            ciudad:
+              ciudadSeleccionada?.nombre_ciudad || "",
+
             invitados: invitados,
+
             tipoEvento: tipoEvento,
-            mobiliarioSeleccionado: mobiliarioSeleccionado?.nombre || "",
+
+            mobiliarioSeleccionado:
+              mobiliarioSeleccionado?.titulo || "",
+
             paqueteSeleccionado:
-              paqueteSeleccionado?.nombre_paquete || "Sin paquete",
+              paqueteSeleccionado?.nombre_paquete ||
+              "Sin paquete",
+
+            modalidad:
+              modalidadSeleccionada?.nombre || "",
+
             horasElegidas: horasSeleccionadas,
-            esBienvenida: modalidadTipo === "bienvenida",
+
+            esBienvenida: esBienvenida,
+
+            subtotal: subtotal,
+            iva: iva,
+            total: total,
           }}
         />
       </div>
     </div>
   );
 }
+
