@@ -166,6 +166,18 @@ export const calcularCotizacion = async (req, res) => {
         id_mobiliario
     } = req.body;
 
+    console.log("========== DATOS RECIBIDOS ==========");
+    console.log({
+        id_ciudad,
+        id_paquete,
+        id_modalidad,
+        horas,
+        cantidad_invitados,
+        id_mobiliario
+    });
+    console.log("=====================================");
+
+
     try {
 
         // ------------------------------------------------------------
@@ -173,9 +185,18 @@ export const calcularCotizacion = async (req, res) => {
         // ------------------------------------------------------------
 
         if (!id_ciudad || !id_paquete || !id_modalidad || !cantidad_invitados || !id_mobiliario) {
+            console.log("❌ FALLÓ VALIDACIÓN INICIAL");
 
             return res.status(400).json({
-                mensaje: "Faltan datos para calcular la cotización."
+                mensaje: "Faltan datos para calcular la cotización.",
+                datos_recibidos: {
+                    id_ciudad,
+                    id_paquete,
+                    id_modalidad,
+                    horas,
+                    cantidad_invitados,
+                    id_mobiliario
+                }
             });
 
         }
@@ -196,6 +217,8 @@ export const calcularCotizacion = async (req, res) => {
         } else if (Number(id_modalidad) === 2) {
 
             if (!horas || Number(horas) < 3 || Number(horas) > 10) {
+                console.log("❌ FALLÓ VALIDACIÓN DE HORAS");
+                console.log("Horas recibidas:", horas);
 
                 return res.status(400).json({
                     mensaje: "Para Barra Libre debes seleccionar entre 3 y 10 horas."
@@ -205,6 +228,8 @@ export const calcularCotizacion = async (req, res) => {
 
             horasBusqueda = Number(horas);
 
+             console.log("❌ MODALIDAD NO VÁLIDA:", id_modalidad);
+
         } else {
 
             return res.status(400).json({
@@ -212,6 +237,8 @@ export const calcularCotizacion = async (req, res) => {
             });
 
         }
+
+        console.log("✅ HORAS PARA BUSCAR TARIFA:", horasBusqueda);
 
 
         // ------------------------------------------------------------
@@ -232,9 +259,11 @@ export const calcularCotizacion = async (req, res) => {
             id_modalidad,
             horasBusqueda
         ]);
+        console.log("🔎 RESULTADO TARIFA:", tarifa);
 
 
         if (tarifa.length === 0) {
+            console.log("❌ NO SE ENCONTRÓ TARIFA");
 
             return res.status(404).json({
                 mensaje: "No se encontró una tarifa para el paquete, modalidad y horas seleccionadas."
@@ -365,20 +394,8 @@ export const calcularCotizacion = async (req, res) => {
         const costoMobiliario = Number(datosMobiliario.costo);
 
 
-        // ------------------------------------------------------------
-        // Validar capacidad del mobiliario
-        // ------------------------------------------------------------
-
-        if (
-            Number(datosMobiliario.capacidad_personas) > 0 &&
-            cantidadInvitados > Number(datosMobiliario.capacidad_personas)
-        ) {
-
-            return res.status(400).json({
-                mensaje: `El mobiliario seleccionado tiene capacidad para ${datosMobiliario.capacidad_personas} personas.`
-            });
-
-        }
+    
+        
 
 
         // ------------------------------------------------------------

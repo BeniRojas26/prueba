@@ -8,6 +8,7 @@ import {
     obtenerMobiliario,
     calcularCotizacion
 } from "../controllers/cotizador.controller.js";
+import { getCocteles } from "../controllers/cocteles.controller.js";
 
 
 const router = express.Router();
@@ -20,6 +21,8 @@ router.get("/ciudades", obtenerCiudades);
 router.get("/modalidades", obtenerModalidades);
 
 router.get("/mobiliario", obtenerMobiliario);
+
+router.get("/cocteles", getCocteles);
 
 router.post("/calcular", calcularCotizacion);
 
