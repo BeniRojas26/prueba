@@ -54,9 +54,10 @@ export const createSolicitud = async (req, res) => {
             id_ciudad,
             id_modalidad,
             id_mobiliario,
-            horas_extra,
+            horas,
             cantidad_personas,
             fecha_evento,
+            tipo_evento,
             total_estimado
         } = req.body;
 
@@ -83,11 +84,12 @@ export const createSolicitud = async (req, res) => {
                 id_ciudad,
                 id_modalidad,
                 id_mobiliario,
-                horas_extra,
+                horas,
                 cantidad_personas,
                 fecha_evento,
+                tipo_evento,
                 total_estimado
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         const [resultado] = await conexion.query(sql, [
@@ -100,9 +102,10 @@ export const createSolicitud = async (req, res) => {
             id_ciudad ?? null,
             id_modalidad ?? null,
             id_mobiliario ?? null,
-            horas_extra ?? 0,
+            horas ?? null,
             cantidad_personas ?? 0,
             fecha_evento ?? null,
+            tipo_evento ?? null,
             total_estimado ?? null
         ]);
 
@@ -131,9 +134,10 @@ export const updateSolicitud = async (req, res) => {
             id_ciudad,
             id_modalidad,
             id_mobiliario,
-            horas_extra,
+            horas,
             cantidad_personas,
             fecha_evento,
+            tipo_evento,
             total_estimado,
             estado
         } = req.body;
@@ -148,9 +152,10 @@ export const updateSolicitud = async (req, res) => {
                 id_ciudad = ?,
                 id_modalidad = ?,
                 id_mobiliario = ?,
-                horas_extra = ?,
+                horas= ?,
                 cantidad_personas = ?,
                 fecha_evento = ?,
+                tipo_evento = ?,
                 total_estimado = ?,
                 estado = ?
             WHERE id_solicitud = ?
@@ -164,9 +169,10 @@ export const updateSolicitud = async (req, res) => {
             id_ciudad,
             id_modalidad,
             id_mobiliario,
-            horas_extra,
+            horas,
             cantidad_personas,
             fecha_evento,
+            tipo_evento,
             total_estimado,
             estado,
             id
@@ -327,7 +333,13 @@ export const aprobarSolicitud = async (req, res) => {
         );
 
         // 5. Determinar id_paquete válido
-        const idPaqueteValido = solicitud.id_paquete || 12;
+        if (!solicitud.id_paquete) {
+    return res.status(400).json({
+        mensaje: "La solicitud no tiene un paquete seleccionado."
+    });
+}
+
+const idPaqueteValido = solicitud.id_paquete;
 
         // 6. Crear el Evento en la tabla 'eventos'
         const [nuevoEvento] = await conexion.query(
@@ -349,7 +361,7 @@ export const aprobarSolicitud = async (req, res) => {
                 solicitud.fecha_evento || new Date(),
                 "Por definir",
                 solicitud.cantidad_personas || 50,
-                solicitud.horas_extra ? (4 + solicitud.horas_extra) : 5,
+                solicitud.horas || null,
                 "Próximo",
                 0.00
             ]

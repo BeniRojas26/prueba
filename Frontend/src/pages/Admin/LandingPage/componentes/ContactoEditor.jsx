@@ -5,7 +5,6 @@ import {
   MessageCircle,
   Mail,
   Clock,
-  MapPin,
 } from "lucide-react";
 import api from "../../../../api/axios.js";
 
@@ -16,13 +15,10 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
     contactoData || {
       whatsapp: "",
       email: "",
-      ciudad: "",
       horario: "",
       instagram: "",
       facebook: "",
       tiktok: "",
-      xTwitter: "",
-      textoFooter: "",
     },
   );
 
@@ -38,13 +34,10 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
       setFormData({
         whatsapp: data.whatsapp || "",
         email: data.email || "",
-        ciudad: data.ciudad || "",
         horario: data.schedule || data.horario || "",
         instagram: data.instagram_url || "",
         facebook: data.facebook_url || "",
         tiktok: data.tiktok_url || "",
-        xTwitter: data.xTwitter || "",
-        textoFooter: data.textoFooter || "",
       });
     } catch (error) {
       console.error("Error al cargar contacto:", error);
@@ -136,16 +129,6 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
           </div>
 
           <div className="form-group">
-            <label>Ciudad:</label>
-            <input
-              type="text"
-              value={formData.ciudad}
-              onChange={(e) => handleChange("ciudad", e.target.value)}
-              placeholder="Ej. Puebla"
-            />
-          </div>
-
-          <div className="form-group">
             <label>Horario:</label>
             <input
               type="text"
@@ -156,13 +139,13 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
           </div>
         </div>
 
-        {/* BLOQUE DERECHO: REDES SOCIALES Y TEXTO FOOTER */}
+        {/* BLOQUE DERECHO: REDES SOCIALES */}
         <div className="contacto-card">
           <h2>Redes sociales</h2>
 
           <div className="social-input-group">
             <div className="social-icon-box">
-              <Instagram size={18} />
+              <span>IG</span>
             </div>
             <input
               type="text"
@@ -174,7 +157,7 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
 
           <div className="social-input-group">
             <div className="social-icon-box">
-              <Facebook size={18} />
+              <span>FB</span>
             </div>
             <input
               type="text"
@@ -186,43 +169,13 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
 
           <div className="social-input-group">
             <div className="social-icon-box">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.68 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.32V9.6a8.16 8.16 0 0 0 4.91 1.62V7.78a4.85 4.85 0 0 1-1-.09z" />
-              </svg>
+              <span>TK</span>
             </div>
             <input
               type="text"
               value={formData.tiktok}
               onChange={(e) => handleChange("tiktok", e.target.value)}
               placeholder="https://www.tiktok.com/..."
-            />
-          </div>
-
-          <div className="social-input-group">
-            <div className="social-icon-box">
-              <Twitter size={18} />
-            </div>
-            <input
-              type="text"
-              value={formData.xTwitter}
-              onChange={(e) => handleChange("xTwitter", e.target.value)}
-              placeholder="https://x.com/..."
-            />
-          </div>
-
-          <h2 className="section-subtitle">Texto descriptivo del footer</h2>
-          <div className="form-group">
-            <textarea
-              rows="3"
-              value={formData.textoFooter}
-              onChange={(e) => handleChange("textoFooter", e.target.value)}
-              placeholder="Ingresa la descripción que aparecerá en el pie de página..."
             />
           </div>
         </div>
@@ -234,14 +187,11 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
 
         <div className="footer-preview-dark">
           <div className="footer-preview-content">
-            {/* COLUMNA 1: BRANDING Y DESCRIPCIÓN */}
+            {/* COLUMNA 1: BRANDING */}
             <div className="fp-col main-brand">
               <h3 className="fp-logo">BARFEST</h3>
               <p className="fp-desc">
-                "
-                {formData.textoFooter ||
-                  "Tu descripción personalizada para el footer..."}
-                "
+                Servicio profesional de coctelería y barras móviles para eventos.
               </p>
               <button className="fp-btn-cotizar">COTIZA TU EVENTO</button>
             </div>
@@ -292,36 +242,21 @@ export default function ContactoEditor({ onBack, contactoData, onSave, apiBaseUr
                 {formData.instagram && (
                   <li>
                     <a href={formData.instagram} target="_blank" rel="noopener noreferrer">
-                      <Instagram size={14} /> Instagram
+                      <strong>IG</strong> Instagram
                     </a>
                   </li>
                 )}
                 {formData.facebook && (
                   <li>
                     <a href={formData.facebook} target="_blank" rel="noopener noreferrer">
-                      <Facebook size={14} /> Facebook
+                      <strong>FB</strong> Facebook
                     </a>
                   </li>
                 )}
                 {formData.tiktok && (
                   <li>
                     <a href={formData.tiktok} target="_blank" rel="noopener noreferrer">
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.68 6.34 6.34 0 0 0 9.34 22a6.34 6.34 0 0 0 6.34-6.32V9.6a8.16 8.16 0 0 0 4.91 1.62V7.78a4.85 4.85 0 0 1-1-.09z" />
-                      </svg>{" "}
-                      TikTok
-                    </a>
-                  </li>
-                )}
-                {formData.xTwitter && (
-                  <li>
-                    <a href={formData.xTwitter} target="_blank" rel="noopener noreferrer">
-                      <Twitter size={14} /> X / Twitter
+                      <strong>TK</strong> TikTok
                     </a>
                   </li>
                 )}

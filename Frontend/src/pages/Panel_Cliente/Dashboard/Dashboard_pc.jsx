@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, Users, GlassWater, Clock } from 'lucide-react';
+import React from 'react';
+import { Calendar, Users, GlassWater, Clock, Loader2 } from 'lucide-react';
 import DashboardHeader from './components/DashboardHeader';
 import EventSelector from './components/EventSelector';
 import DashboardInfoCard from './components/DashboardInfoCard';
@@ -7,6 +7,8 @@ import TimelineStep from './components/TimelineStep';
 import DashboardPaymentSummary from './components/DashboardPaymentSummary';
 import DashboardEventSummary from './components/DashboardEventSummary';
 import DashboardEventLocation from './components/DashboardEventLocation';
+import Countdown from './components/Countdown';
+import { useDashboard } from './hooks/useDashboard';
 import { TIMELINE_STATUS } from '../../../constants/timelineStatus';
 import { TIMELINE_STEPS } from './components/timelineConfig';
 import { PAYMENT_STATUS } from '../../../constants/paymentStatus';
@@ -14,113 +16,50 @@ import { EVENT_STATUS } from '../../../constants/eventStatus';
 import './Dashboard_pc.css';
 
 export default function DashboardClient() {
-  const [timeLeft, setTimeLeft] = useState({
-    dias: 0,
-    horas: "00",
-    minutos: "00",
-    segundos: "00"
-  });
-
-  const [eventData, setEventData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  // 1. Obtener la información del cotizador (Backend o LocalStorage)
-  useEffect(() => {
-    const fetchEventData = async () => {
-      try {
-        // OPCIÓN A: Si usas localStorage para pasar datos del cotizador al dashboard
-        const localData = localStorage.getItem('cotizacion_evento');
-        if (localData) {
-          setEventData(JSON.parse(localData));
-          setLoading(false);
-          return;
-        }
-
-        // OPCIÓN B: Si te conectas a tu backend (GET /eventos/mi-evento)
-        const response = await fetch('/api/eventos/mi-evento');
-        const data = await response.json();
-        setEventData(data);
-      } catch (error) {
-        console.error("Error al cargar los datos del evento:", error);
-        // Fallback con datos por defecto si ocurre un error
-        setEventData({
-          fecha_evento: "2027-05-24T18:00:00",
-          fecha_evento_formateada: "24 de Mayo, 2027",
-          numero_invitados: 150,
-          paquete: "Premium",
-          duracion_servicio: "6 hrs ilimitadas",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEventData();
-  }, []);
-
-  // 2. Cuenta regresiva dinámica basada en la fecha del evento obtenida
-  useEffect(() => {
-    if (!eventData?.fecha_evento) return;
-
-    const eventDate = new Date(eventData.fecha_evento);
-
-    const calculateTimeLeft = () => {
-      const difference = eventDate.getTime() - new Date().getTime();
-      
-      if (difference <= 0) {
-        setTimeLeft({
-          dias: 0,
-          horas: "00",
-          minutos: "00",
-          segundos: "00"
-        });
-        return false;
-      }
-
-      const dias = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const horas = Math.floor((difference / (1000 * 60 * 60)) % 24);
-      const minutos = Math.floor((difference / 1000 / 60) % 60);
-      const segundos = Math.floor((difference / 1000) % 60);
-
-      const formatNumber = (num) => String(num).padStart(2, '0');
-
-      setTimeLeft({
-        dias,
-        horas: formatNumber(horas),
-        minutos: formatNumber(minutos),
-        segundos: formatNumber(segundos)
-      });
-
-      return true;
-    };
-
-    const shouldContinue = calculateTimeLeft();
-    if (!shouldContinue) return;
-
-    const interval = setInterval(() => {
-      const active = calculateTimeLeft();
-      if (!active) {
-        clearInterval(interval);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [eventData]);
+  const { data, loading, error, selectedEventId, selectEvent, refresh } = useDashboard();
 
   if (loading) {
-    return <div className="dashboard-loading">Cargando información de tu evento...</div>;
+    return (
+      <div className="dashboard-page-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', gap: 16 }}>
+        <Loader2 className="spinner" size={40} color="#C19A82" style={{ animation: 'spin 1s linear infinite' }} />
+        <span style={{ fontSize: 14, color: '#8c6a48', fontWeight: 500 }}>Cargando tu evento...</span>
+      </div>
+    );
   }
 
-  // 3. Tarjetas informativas mapeadas con los datos reales
-  const infoCardsDynamic = [
-    { id: 1, icon: <Calendar size={18} />, title: "Fecha", value: eventData?.fecha_evento_formateada || "Por definir" },
-    { id: 2, icon: <Users size={18} />, title: "Invitados", value: `${eventData?.numero_invitados || 0} personas` },
-    { id: 3, icon: <GlassWater size={18} />, title: "Paquete", value: eventData?.paquete || "Estándar" },
-    { id: 4, icon: <Clock size={18} />, title: "Servicio", value: eventData?.duracion_servicio || "Horas ilimitadas" },
+  if (error) {
+    return (
+      <div className="dashboard-page-container" style={{ padding: 32, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+        <h2 style={{ fontFamily: 'Georgia, serif', color: '#6E5136' }}>Error al cargar tu Dashboard</h2>
+        <p style={{ color: '#c2410c', fontSize: 14 }}>{error}</p>
+        <button 
+          className="dashboard-btn-pago btn-verde" 
+          onClick={refresh} 
+          style={{ width: 'auto', padding: '10px 24px', cursor: 'pointer' }}
+        >
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+
+  // Estandarizar valores obtenidos de eventoSeleccionado
+  const ev = data?.eventoSeleccionado || null;
+  const eventDate = ev?.fecha_evento || null;
+  const eventDateFormatted = eventDate 
+    ? new Date(eventDate).toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' })
+    : "Por definir";
+
+  // Mapeo dinámico de las 4 tarjetas informativas (KPIs) del evento seleccionado
+  const infoCards = [
+    { id: 1, icon: <Calendar size={18} />, title: "Fecha", value: eventDateFormatted },
+    { id: 2, icon: <Users size={18} />, title: "Invitados", value: ev?.numero_personas ? `${ev.numero_personas} personas` : "Por definir" },
+    { id: 3, icon: <GlassWater size={18} />, title: "Paquete", value: ev?.paquete || "Por definir" },
+    { id: 4, icon: <Clock size={18} />, title: "Servicio", value: ev?.horas_servicio ? `${ev.horas_servicio} hrs` : "Por definir" },
   ];
 
-  // 4. Estados del Timeline (pueden venir del backend o usar defaults)
-  const timelineState = eventData?.timeline || {
+  // Mapear los estados del Timeline reales del evento seleccionado
+  const timelineState = data?.timeline || {
     cotizacion: TIMELINE_STATUS.COMPLETED,
     anticipo: TIMELINE_STATUS.CURRENT,
     planeacion: TIMELINE_STATUS.PENDING,
@@ -129,8 +68,8 @@ export default function DashboardClient() {
     evento: TIMELINE_STATUS.PENDING
   };
 
-  // 5. Estados del Resumen de Evento
-  const eventSummaryState = eventData?.resumen_progreso || {
+  // Mapear el estado del resumen del evento seleccionado
+  const eventSummaryState = data?.eventSummaryState || {
     detallesEvento: EVENT_STATUS.COMPLETED,
     contactoPrincipal: EVENT_STATUS.COMPLETED,
     mobiliario: EVENT_STATUS.PENDING,
@@ -140,41 +79,40 @@ export default function DashboardClient() {
     encuesta: EVENT_STATUS.PENDING
   };
 
+  // Mapear resumen financiero para la tarjeta de Pagos del evento seleccionado
+  const paymentSummary = data?.pagos ? {
+    totalEvento: data.pagos.totalEvento,
+    totalPagado: data.pagos.pagado,
+    totalRestante: data.pagos.pendiente,
+    proximoPago: data.pagos.pagos.liquidacion.pagado ? 0 : data.pagos.pagos.liquidacion.monto,
+    fechaProximoPago: eventDate ? new Date(new Date(eventDate).getTime() - 10 * 24 * 60 * 60 * 1000).toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' }) : "Por definir",
+    paymentStatus: data.pagos.pagos.liquidacion.pagado ? PAYMENT_STATUS.PAGADO_COMPLETO : (data.pagos.pagos.anticipo.pagado ? PAYMENT_STATUS.ANTICIPO_PENDIENTE : PAYMENT_STATUS.NO_ANTICIPO)
+  } : null;
+
   return (
     <div className="dashboard-page-container">
       <DashboardHeader />
-      <EventSelector />
+      <EventSelector 
+        eventos={data?.eventos} 
+        selectedEventId={selectedEventId} 
+        onSelectEvent={selectEvent} 
+      />
       
-      {/* Tarjeta de Cuenta Regresiva */}
-      <div className="dashboard-countdown-card">
-        <span className="countdown-card-legend">Tu evento es en</span>
-        
-        <div className="countdown-timer-row">
-          <div className="countdown-time-block">
-            <span className="countdown-number">{timeLeft.dias}</span>
-            <span className="countdown-label">días</span>
-          </div>
-          
-          <div className="countdown-time-block">
-            <span className="countdown-number">{timeLeft.horas}</span>
-            <span className="countdown-label">horas</span>
-          </div>
-          
-          <div className="countdown-time-block">
-            <span className="countdown-number">{timeLeft.minutos}</span>
-            <span className="countdown-label">minutos</span>
-          </div>
-
-          <div className="countdown-time-block">
-            <span className="countdown-number">{timeLeft.segundos}</span>
-            <span className="countdown-label">segundos</span>
-          </div>
+      {/* Tarjeta de Cuenta Regresiva Automática con key de re-montaje */}
+      {eventDate ? (
+        <Countdown targetDate={eventDate} key={selectedEventId} />
+      ) : (
+        <div className="dashboard-countdown-card" style={{ padding: '24px 16px' }}>
+          <span className="countdown-card-legend">Tu evento se encuentra en planeación</span>
+          <span style={{ fontSize: 13, color: '#8c6a48', marginTop: 8, display: 'block' }}>
+            La fecha definitiva será mostrada una vez aprobada por el administrador.
+          </span>
         </div>
-      </div>
+      )}
 
-      {/* Fila de Tarjetas Informativas */}
+      {/* Fila de Tarjetas Informativas Reales */}
       <div className="dashboard-info-cards-grid">
-        {infoCardsDynamic.map((card) => (
+        {infoCards.map((card) => (
           <DashboardInfoCard 
             key={card.id}
             icon={card.icon}
@@ -203,17 +141,23 @@ export default function DashboardClient() {
         </div>
       </div>
 
-      {/* Sección Inferior */}
+      {/* Sección Inferior (Resumen de Pago y Resumen de tu evento) */}
       <div className="dashboard-bottom-section">
+        {/* Columna Izquierda: Resumen de Pago */}
         <div className="dashboard-payment-column">
-          <DashboardPaymentSummary status={eventData?.estado_pago || PAYMENT_STATUS.ANTICIPO_PENDIENTE} />
+          <DashboardPaymentSummary 
+            status={paymentSummary?.paymentStatus || PAYMENT_STATUS.NO_ANTICIPO} 
+            paymentSummary={paymentSummary}
+          />
         </div>
 
+        {/* Columna Derecha: Resumen de tu evento */}
         <div className="dashboard-event-summary-column">
           <DashboardEventSummary eventSummaryState={eventSummaryState} />
         </div>
       </div>
 
+      {/* Ubicación del Evento */}
       <DashboardEventLocation />
     </div>
   );

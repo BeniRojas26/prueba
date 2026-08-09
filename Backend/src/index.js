@@ -95,6 +95,7 @@ app.use("/api/modalidades", modalidadesRoutes);
 // ==============================
 import dashboardRoutes from "./routes/dashboard.routes.js";
 app.use("/dashboard", dashboardRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 // ==============================
 // LANDING PAGE

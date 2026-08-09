@@ -3,7 +3,11 @@ import "./ClientesEditor.css";
 import { Trash2, Upload, ArrowLeft, Image as ImageIcon } from "lucide-react";
 import api from "../../../../api/axios.js";
 
-export default function ClientesDestacadosEditor({ onBack, clientesData = [], onSave, apiBaseUrl = "/api" }) {
+export default function ClientesDestacadosEditor({
+  onBack,
+  clientesData = [],
+  onSave
+}) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -15,8 +19,13 @@ export default function ClientesDestacadosEditor({ onBack, clientesData = [], on
   const fetchClientes = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`${apiBaseUrl}/landing/clientes`);
-      const data = Array.isArray(response?.data) ? response.data : [];
+
+      const response = await api.get("/api/landing/clientes");
+
+      const data = Array.isArray(response?.data)
+        ? response.data
+        : [];
+
       setItems(data);
     } catch (error) {
       console.error("Error al cargar clientes:", error);
@@ -61,35 +70,70 @@ export default function ClientesDestacadosEditor({ onBack, clientesData = [], on
   };
 
   const handleDelete = async (id) => {
-    try {
-      await api.delete(`${apiBaseUrl}/landing/clientes/${id}`);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      setMessage("Cliente eliminado.");
-    } catch (error) {
-      console.error("Error al eliminar cliente:", error);
-      setMessage("No se pudo eliminar el cliente.");
-    }
-  };
+  try {
+    await api.delete(`/api/landing/clientes/${id}`);
+
+    setItems((prev) => prev.filter((item) => item.id !== id));
+
+    setMessage("Cliente eliminado.");
+  } catch (error) {
+    console.error("Error al eliminar cliente:", error);
+    setMessage("No se pudo eliminar el cliente.");
+  }
+};
+
+const handleGuardarCambios = async () => {
+  try {
+    setLoading(true);
+
+    await Promise.all(
+      items.map((item) =>
+        api.put(`/api/landing/clientes/${item.id}`, {
+          titulo: item.titulo,
+          imagen: item.imagen || null,
+        })
+      )
+    );
+
+    setMessage("Cambios guardados correctamente.");
+  } catch (error) {
+    console.error("Error al guardar cambios:", error);
+    setMessage("No se pudieron guardar los cambios.");
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleAgregarNuevo = async () => {
-    if (!nuevoCliente.titulo) return;
-    try {
-      const response = await api.post(`${apiBaseUrl}/landing/clientes`, {
-        titulo: nuevoCliente.titulo.toUpperCase(),
-        imagen: nuevoCliente.imagen,
-      });
-      const created = response?.data?.data ?? response?.data ?? null;
-      if (created) {
-        setItems((prev) => [created, ...prev]);
-      }
-      setNuevoCliente({ titulo: "", imagen: "" });
-      setModalAbierto(false);
-      setMessage("Cliente creado.");
-    } catch (error) {
-      console.error("Error al crear cliente:", error);
-      setMessage("No se pudo guardar el cliente.");
+  if (!nuevoCliente.titulo.trim()) {
+    setMessage("Escribe el nombre del cliente.");
+    return;
+  }
+
+  try {
+    const response = await api.post("/api/landing/clientes", {
+      titulo: nuevoCliente.titulo.toUpperCase(),
+      imagen: nuevoCliente.imagen || null,
+    });
+
+    const created = response?.data?.data;
+
+    if (created) {
+      setItems((prev) => [created, ...prev]);
     }
-  };
+
+    setNuevoCliente({
+      titulo: "",
+      imagen: "",
+    });
+
+    setModalAbierto(false);
+    setMessage("Cliente creado correctamente.");
+  } catch (error) {
+    console.error("Error al crear cliente:", error);
+    setMessage("No se pudo guardar el cliente.");
+  }
+};
 
   return (
     <div className="clientes-editor-container">
@@ -109,7 +153,7 @@ export default function ClientesDestacadosEditor({ onBack, clientesData = [], on
           <button className="btn-cancel" onClick={onBack}>
             Cancelar
           </button>
-          <button className="btn-save-main" onClick={() => onSave && onSave(items)}>
+          <button className="btn-save-main" onClick={handleGuardarCambios}>
             Guardar cambios
           </button>
         </div>
