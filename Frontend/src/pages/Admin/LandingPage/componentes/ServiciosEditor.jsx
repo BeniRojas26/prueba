@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ServiciosEditor.css";
 import { ArrowLeft, Trash2, Edit2, Upload, X, Eye } from "lucide-react";
+import api from "../../../../api/axios";
 
 const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioActual }) => {
   const [imageFile, setImageFile] = useState(null);
@@ -117,7 +118,6 @@ export default function ServiciosEditor({
     }
   };
 
-
   const [localServicios, setLocalServicios] = useState([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -125,15 +125,14 @@ export default function ServiciosEditor({
   const servicios = serviciosProp || localServicios;
   const setServicios = setServiciosProp || setLocalServicios;
 
-
   useEffect(() => {
     fetchServicios();
   }, []);
-  
+
   const fetchServicios = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`${apiBaseUrl}/landing/servicios`);
+      const response = await api.get("/api/landing/servicios");
       const data = Array.isArray(response?.data) ? response.data : [];
       setServicios(data);
     } catch (error) {
@@ -162,23 +161,62 @@ export default function ServiciosEditor({
     setServicioActual({ title: "", image_url: "" });
   };
 
-  const handleSaveServicio = () => {
-    if (servicioActual.id) {
-      setServicios(
-        servicios.map((s) => (s.id === servicioActual.id ? servicioActual : s))
-      );
-    } else {
-      const nuevoServicio = {
-        ...servicioActual,
-        id: Date.now(),
-      };
-      setServicios([...servicios, nuevoServicio]);
+  const handleSaveServicio = async (imageFile) => {
+    try {
+      setLoading(true);
+
+      if (servicioActual.id) {
+        // EDITAR
+        const response = await api.put(
+          `/api/landing/servicios/${servicioActual.id}`,
+          {
+            title: servicioActual.title,
+            image_url: servicioActual.image_url || null,
+          }
+        );
+
+        const servicioActualizado = response?.data?.data ?? response?.data;
+
+        setServicios(
+          servicios.map((s) =>
+            s.id === servicioActualizado.id ? servicioActualizado : s
+          )
+        );
+        setMessage("Servicio actualizado correctamente.");
+      } else {
+        // AGREGAR
+        const response = await api.post("/api/landing/servicios", {
+          title: servicioActual.title,
+          image_url: servicioActual.image_url || null,
+        });
+
+        const nuevoServicio = response?.data?.data ?? response?.data;
+
+        setServicios([...servicios, nuevoServicio]);
+        setMessage("Servicio creado correctamente.");
+      }
+
+      handleCloseModal();
+    } catch (error) {
+      console.error("Error guardando servicio:", error);
+      setMessage("No se pudo guardar el servicio.");
+    } finally {
+      setLoading(false);
     }
-    handleCloseModal();
   };
 
-  const handleDeleteServicio = (id) => {
-    setServicios(servicios.filter((s) => s.id !== id));
+  const handleDeleteServicio = async (id) => {
+    try {
+      setLoading(true);
+      await api.delete(`/api/landing/servicios/${id}`);
+      setServicios(servicios.filter((s) => s.id !== id));
+      setMessage("Servicio eliminado correctamente.");
+    } catch (error) {
+      console.error("Error eliminando servicio:", error);
+      setMessage("No se pudo eliminar el servicio.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -204,8 +242,6 @@ export default function ServiciosEditor({
         </div>
       </div>
 
-
-
       {message && <div className="success-banner-msg">{message}</div>}
 
       {/* CARD / TABLA SIN COLUMNA DE DESCRIPCIÓN */}
@@ -217,32 +253,44 @@ export default function ServiciosEditor({
         </div>
 
         <div className="table-body">
-          {servicios.map((item) => (
-            <div key={item.id} className="table-row-grid">
-              <div className="col-image">
-                <img src={item.image_url} alt={item.title} />
+          {loading ? (
+            <div className="empty-state-card">Cargando servicios...</div>
+          ) : servicios.length === 0 ? (
+            <div className="empty-state-card">No hay servicios registrados.</div>
+          ) : (
+            servicios.map((item) => (
+              <div key={item.id} className="table-row-grid">
+                <div className="col-image">
+                  {item.image_url ? (
+                    <img src={item.image_url} alt={item.title} />
+                  ) : (
+                    <div className="no-img-placeholder">Sin imagen</div>
+                  )}
+                </div>
+                <div className="col-titulo">
+                  <h4>{item.title}</h4>
+                </div>
+                <div className="col-acciones">
+                  <button
+                    className="action-btn"
+                    onClick={() => handleDeleteServicio(item.id)}
+                    type="button"
+                    title="Eliminar"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                  <button
+                    className="action-btn"
+                    onClick={() => handleOpenEditModal(item)}
+                    type="button"
+                    title="Editar"
+                  >
+                    <Edit2 size={18} />
+                  </button>
+                </div>
               </div>
-              <div className="col-titulo">
-                <h4>{item.title}</h4>
-              </div>
-              <div className="col-acciones">
-                <button
-                  className="action-btn"
-                  onClick={() => handleDeleteServicio(item.id)}
-                  type="button"
-                >
-                  <Trash2 size={18} />
-                </button>
-                <button
-                  className="action-btn"
-                  onClick={() => handleOpenEditModal(item)}
-                  type="button"
-                >
-                  <Edit2 size={18} />
-                </button>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
