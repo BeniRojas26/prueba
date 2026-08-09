@@ -16,7 +16,10 @@
   margin: 0 auto;
 }
 
-/* SECTION HEADER STYLING */
+/* ==========================================
+   HEADER - ESTILO IGUAL A PLANES DE COCTELERÍA
+   ========================================== */
+
 .cocktail-modes-title {
   text-align: center;
   margin-bottom: 3.5rem;
@@ -24,22 +27,22 @@
 
 .cocktail-modes-title span {
   display: block;
-  font-family: 'Playfair Display', serif;
-  font-size: 1.6rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.15em;
-  color: #222222;
+  letter-spacing: 0.18em;
+  color: #B89357;
   text-transform: uppercase;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.45rem;
 }
 
 .cocktail-modes-title h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.25rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: #222222;
-  text-transform: uppercase;
+  text-transform: none;
   margin: 0;
 }
 
@@ -105,11 +108,12 @@
 
 .mode-content h3 {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 600;
   color: #222222;
   margin: 0 0 0.55rem 0;
   line-height: 1.35;
+  text-transform: none;
 }
 
 .mode-card-copy {

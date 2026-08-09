@@ -125,7 +125,7 @@ export default function CocktailCatalog() {
   return (
     <section className="catalog">
       <div className="header">
-        <h2>NUESTROS COCTELES</h2>
+        <h2>Nuestros Cócteles</h2>
         <span className="subtitle">catálogo</span>
       </div>
 

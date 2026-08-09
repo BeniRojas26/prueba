@@ -121,7 +121,7 @@ export default function ClientsAndFooter() {
       <section className="clients-section">
         <div className="clients-container">
           <header className="section-header">
-            <h2>CLIENTES DESTACADOS</h2>
+            <h2>Clientes Destacados</h2>
             <div className="header-line" />
           </header>
 
@@ -175,7 +175,7 @@ export default function ClientsAndFooter() {
         <div className="gallery-container">
           <header className="section-header">
             <CameraIcon />
-            <span className="gallery-subtitle">GALERÍA</span>
+            <span className="gallery-subtitle">Galería</span>
             <h2>Momentos que hemos creado</h2>
           </header>
 

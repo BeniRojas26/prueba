@@ -224,7 +224,7 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             <div className="furniture-icon">
               <WineGlassIcon />
             </div>
-            <h2>NUESTRO MOBILIARIO</h2>
+            <h2>Nuestro Mobiliario</h2>
             <div className="cat-divider">
               <span className="line" />
               <span className="cat-text">catálogo</span>
