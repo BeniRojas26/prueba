@@ -63,7 +63,7 @@ app.use("/cotizaciones", cotizacionesRoute);
 app.use("/cotizacion", cotizacionRoutes);
 
 // ==============================
-// CATÁLOGOS
+// CATÁLOGOS GENERALES
 // ==============================
 import paquetesRoutes from "./routes/paquetes.routes.js";
 import tarifasRoutes from "./routes/tarifas.routes.js";
@@ -78,7 +78,7 @@ app.use("/categorias", categoriaRoutes);
 app.use("/pagos", pagosRoutes);
 
 // ==============================
-// COTIZADOR
+// COTIZADOR Y CATÁLOGOS API
 // ==============================
 import cotizadorRoutes from "./routes/cotizador.routes.js";
 import ciudadesRoutes from "./routes/ciudades.routes.js";

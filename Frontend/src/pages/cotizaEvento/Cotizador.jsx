@@ -13,12 +13,14 @@ import {
   Download,
   ShieldCheck,
   Wine,
+  MapPin,
 } from "lucide-react";
 
 export default function Cotizador() {
   const [paquetes, setPaquetes] = useState([]);
   const [cocteles, setCocteles] = useState([]);
   const [tarifasPaquete, setTarifasPaquete] = useState([]);
+  const [ciudades, setCiudades] = useState([]);
 
   // Estados de Configuración de Servicio
   const [modalidadTipo, setModalidadTipo] = useState("horas"); // 'bienvenida' | 'horas'
@@ -48,9 +50,10 @@ export default function Cotizador() {
 
   const cargarDatosIniciales = async () => {
     try {
-      const [resPaquetes, resCocteles] = await Promise.all([
+      const [resPaquetes, resCocteles, resCiudades] = await Promise.all([
         api.get("/paquetes").catch(() => ({ data: [] })),
-        api.get("/cocteles").catch(() => ({ data: [] }))
+        api.get("/cocteles").catch(() => ({ data: [] })),
+        api.get("/ciudades").catch(() => ({ data: [] }))
       ]);
 
       const normalizeList = (data) => {
@@ -76,11 +79,18 @@ export default function Cotizador() {
         paquetes_ids: Array.isArray(c.paquetes_ids) ? c.paquetes_ids.map(Number) : []
       }));
 
+      const listaCiudades = normalizeList(resCiudades.data);
+
       setPaquetes(paquetesOrdenados);
       setCocteles(listaCocteles);
+      setCiudades(listaCiudades);
 
       if (paquetesOrdenados.length > 0 && !paqueteSeleccionado) {
         setPaqueteSeleccionado(paquetesOrdenados[0]);
+      }
+
+      if (listaCiudades.length > 0 && !ciudadSeleccionada) {
+        setCiudadSeleccionada(listaCiudades[0]);
       }
     } catch (error) {
       console.error("Error cargando datos del cotizador:", error);
@@ -115,7 +125,6 @@ export default function Cotizador() {
     if (modalidadTipo === "bienvenida") {
       precioPersona = Number(paqueteSeleccionado.precio_bienvenida) || 0;
     } else {
-      // Buscar el precio de manera dinámica según las horas seleccionadas en la tabla tarifas_paquetes
       const tarifaEncontrada = tarifasPaquete.find(
         (t) => Number(t.horas) === Number(horasSeleccionadas)
       );
@@ -123,7 +132,6 @@ export default function Cotizador() {
       if (tarifaEncontrada) {
         precioPersona = Number(tarifaEncontrada.precio) || 0;
       } else {
-        // Fallback dinámico usando los campos tradicionales si no encuentra registro en la tabla específica
         if (horasSeleccionadas === 4) {
           precioPersona = Number(paqueteSeleccionado.precio_4_horas) || 0;
         } else if (horasSeleccionadas >= 6) {
@@ -137,10 +145,12 @@ export default function Cotizador() {
 
   const subtotalBase = calcularSubtotal();
   const costoMobiliarioExtra = mobiliarioSeleccionado?.precioExtra || 0;
+  
+  // Costo de transporte obtenido dinámicamente de la ciudad seleccionada
+  const transporteCosto = Number(ciudadSeleccionada?.costo_transporte) || 0;
 
   const subtotal = subtotalBase + costoMobiliarioExtra;
   const iva = subtotal * 0.16;
-  const transporteCosto = 0;
   const totalConTransporte = subtotal + iva + transporteCosto;
 
   const handleContinuarReserva = async () => {
@@ -292,7 +302,7 @@ export default function Cotizador() {
             </div>
           </section>
 
-          {/* 3. Número de invitados (De 5 en 5) */}
+          {/* 3. Número de invitados */}
           <section
             className="form-card"
             style={{ padding: "16px 20px", minHeight: "auto" }}
@@ -370,48 +380,31 @@ export default function Cotizador() {
                 <span>375</span>
                 <span>500</span>
               </div>
-              <p
-                style={{
-                  fontSize: "11px",
-                  color: "#888",
-                  fontStyle: "italic",
-                  marginTop: "6px",
-                  marginBottom: "0",
-                  textAlign: "center",
-                }}
-              >
-                ¿Tu evento es para menos de 20 personas? Contáctanos para una
-                cotización personalizada.
-              </p>
             </div>
           </section>
 
           {/* 4. CIUDAD DEL EVENTO */}
-          <div className="form-card">
+          <section className="form-card">
             <h2>
               <span className="step-num">4</span> Ciudad del evento
             </h2>
-            {ciudadSeleccionada && (
-              <div
-                className={`transport-notice ${ciudadSeleccionada === "Otro" ? "notice-warning" : ""}`}
-              >
-                <svg
-                  className="notice-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="16" height="13" x="1" y="6" rx="2" />
-                  <path d="M17 9h4l3 4v6h-2" />
-                  <circle cx="7" cy="19" r="2" />
-                  <circle cx="17" cy="19" r="2" />
-                </svg>
-              </div>
-            )}
-          </div>
+            <div className="chips-row">
+              {ciudades.map((ciu) => {
+                const isSelected = ciudadSeleccionada?.id_ciudad === ciu.id_ciudad;
+                return (
+                  <button
+                    key={ciu.id_ciudad}
+                    type="button"
+                    className={`chip-btn ${isSelected ? "active" : ""}`}
+                    onClick={() => setCiudadSeleccionada(ciu)}
+                  >
+                    <MapPin size={14} style={{ marginRight: "4px", display: "inline" }} />
+                    {ciu.nombre_ciudad.toUpperCase()}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           {/* 5. SELECCIONA TU PAQUETE Y MUESTRA SUS CÓCTELES */}
           <div className="form-card">
@@ -617,7 +610,7 @@ export default function Cotizador() {
               <span className="summary-section-title">CIUDAD DEL EVENTO</span>
               <p className="summary-highlight">
                 {ciudadSeleccionada
-                  ? `${ciudadSeleccionada} ${transporteCosto === 0 ? "(Transporte incluido)" : ""}`
+                  ? `${ciudadSeleccionada.nombre_ciudad.toUpperCase()} ${transporteCosto === 0 ? "(Transporte incluido)" : ""}`
                   : "No seleccionada"}
               </p>
             </div>
@@ -705,7 +698,7 @@ export default function Cotizador() {
               </div>
 
               <p className="summary-disclaimer">
-                * El precio se calculará y enviará de acuerdo con los requerimientos específicos de tu evento.
+                * El precio incluye traslados y se calculará de acuerdo con los requerimientos específicos de tu evento.
               </p>
 
               {/* BOTONES DE ACCIÓN */}
@@ -719,7 +712,7 @@ export default function Cotizador() {
                 </button>
 
                 <a
-                  href={`https://wa.me/522221234567?text=Hola,%20me%20interesa%20una%20cotización%20para%20un%20evento%20de%20${invitados}%20personas.`}
+                  href={`https://wa.me/522221234567?text=Hola,%20me%20interesa%20una%20cotización%20para%20un%20evento%20en%20${ciudadSeleccionada?.nombre_ciudad || ''}%20de%20${invitados}%20personas.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-whatsapp"
@@ -759,7 +752,7 @@ export default function Cotizador() {
             cliente: nombre,
             telefono: telefono,
             fechaEvento: fecha,
-            ciudad: ciudadSeleccionada,
+            ciudad: ciudadSeleccionada?.nombre_ciudad || "",
             invitados: invitados,
             tipoEvento: tipoEvento,
             mobiliarioSeleccionado: mobiliarioSeleccionado?.nombre || "",

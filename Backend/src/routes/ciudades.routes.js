@@ -13,8 +13,8 @@ import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-// Obtener todas las ciudades
-router.get("/", verificarToken, verificarRol("admin"), getCiudades);
+// Obtener todas las ciudades (Público o protegido según requiera el Hero)
+router.get("/", getCiudades);
 
 // Obtener una ciudad por ID
 router.get("/:id", verificarToken, verificarRol("admin"), getCiudadById);

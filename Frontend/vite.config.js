@@ -10,6 +10,11 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
+      // Agrega este bloque para redirigir las peticiones de ciudades:
+      '/ciudades': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
       '/auth': {
         target: 'http://localhost:4000',
         changeOrigin: true,
@@ -22,7 +27,6 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
-
       '/eventos': {
         target: 'http://localhost:4000',
         changeOrigin: true,
@@ -51,7 +55,6 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
-
       '/uploads': {
         target: 'http://localhost:4000',
         changeOrigin: true,

@@ -21,12 +21,48 @@ export default function DashboardClient() {
     segundos: "00"
   });
 
+  const [eventData, setEventData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // 1. Obtener la información del cotizador (Backend o LocalStorage)
   useEffect(() => {
-    // TODO:
-    // Obtener la fecha del evento desde el backend (GET /eventos/mi-evento)
-    // y utilizarla como fecha objetivo para la cuenta regresiva.
-    // Usamos una fecha en el futuro (24 de Mayo de 2027) para simular la cuenta regresiva activa.
-    const eventDate = new Date("2027-05-24T18:00:00");
+    const fetchEventData = async () => {
+      try {
+        // OPCIÓN A: Si usas localStorage para pasar datos del cotizador al dashboard
+        const localData = localStorage.getItem('cotizacion_evento');
+        if (localData) {
+          setEventData(JSON.parse(localData));
+          setLoading(false);
+          return;
+        }
+
+        // OPCIÓN B: Si te conectas a tu backend (GET /eventos/mi-evento)
+        const response = await fetch('/api/eventos/mi-evento');
+        const data = await response.json();
+        setEventData(data);
+      } catch (error) {
+        console.error("Error al cargar los datos del evento:", error);
+        // Fallback con datos por defecto si ocurre un error
+        setEventData({
+          fecha_evento: "2027-05-24T18:00:00",
+          fecha_evento_formateada: "24 de Mayo, 2027",
+          numero_invitados: 150,
+          paquete: "Premium",
+          duracion_servicio: "6 hrs ilimitadas",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEventData();
+  }, []);
+
+  // 2. Cuenta regresiva dinámica basada en la fecha del evento obtenida
+  useEffect(() => {
+    if (!eventData?.fecha_evento) return;
+
+    const eventDate = new Date(eventData.fecha_evento);
 
     const calculateTimeLeft = () => {
       const difference = eventDate.getTime() - new Date().getTime();
@@ -49,7 +85,7 @@ export default function DashboardClient() {
       const formatNumber = (num) => String(num).padStart(2, '0');
 
       setTimeLeft({
-        dias: dias,
+        dias,
         horas: formatNumber(horas),
         minutos: formatNumber(minutos),
         segundos: formatNumber(segundos)
@@ -69,69 +105,37 @@ export default function DashboardClient() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [eventData]);
 
-  // TODO:
-  // Obtener estos datos desde el endpoint del evento seleccionado:
-  //
-  // fecha_evento
-  // numero_invitados
-  // paquete
-  // duracion_servicio
-  const infoCardsMock = [
-    { id: 1, icon: <Calendar size={18} />, title: "Fecha", value: "15 de Marzo, 2025" },
-    { id: 2, icon: <Users size={18} />, title: "Invitados", value: "150 personas" },
-    { id: 3, icon: <GlassWater size={18} />, title: "Paquete", value: "Premium" },
-    { id: 4, icon: <Clock size={18} />, title: "Servicio", value: "6 hrs ilimitadas" },
+  if (loading) {
+    return <div className="dashboard-loading">Cargando información de tu evento...</div>;
+  }
+
+  // 3. Tarjetas informativas mapeadas con los datos reales
+  const infoCardsDynamic = [
+    { id: 1, icon: <Calendar size={18} />, title: "Fecha", value: eventData?.fecha_evento_formateada || "Por definir" },
+    { id: 2, icon: <Users size={18} />, title: "Invitados", value: `${eventData?.numero_invitados || 0} personas` },
+    { id: 3, icon: <GlassWater size={18} />, title: "Paquete", value: eventData?.paquete || "Estándar" },
+    { id: 4, icon: <Clock size={18} />, title: "Servicio", value: eventData?.duracion_servicio || "Horas ilimitadas" },
   ];
 
-  // TODO:
-  // Consumir GET /eventos/{id}
-  //
-  // El backend devolverá:
-  //
-  // {
-  //    cotizacion: "...",
-  //    anticipo: "...",
-  //    planeacion: "...",
-  //    logistica: "...",
-  //    montaje: "...",
-  //    evento: "..."
-  // }
-  //
-  // El Timeline debe actualizar automáticamente el estado de cada etapa.
-  const timelineState = {
+  // 4. Estados del Timeline (pueden venir del backend o usar defaults)
+  const timelineState = eventData?.timeline || {
     cotizacion: TIMELINE_STATUS.COMPLETED,
-    anticipo: TIMELINE_STATUS.COMPLETED,
-    planeacion: TIMELINE_STATUS.CURRENT,
+    anticipo: TIMELINE_STATUS.CURRENT,
+    planeacion: TIMELINE_STATUS.PENDING,
     logistica: TIMELINE_STATUS.PENDING,
     montaje: TIMELINE_STATUS.PENDING,
     evento: TIMELINE_STATUS.PENDING
   };
 
-  // TODO:
-  //
-  // Obtener el progreso del cliente desde:
-  //
-  // GET /cliente/resumen
-  //
-  // El backend devolverá:
-  //
-  // detallesEvento
-  // contactoPrincipal
-  // mobiliario
-  // cocteles
-  // logistica
-  // pagos
-  // encuesta
-  //
-  // El componente deberá actualizar automáticamente los estados sin modificar el JSX.
-  const eventSummaryState = {
+  // 5. Estados del Resumen de Evento
+  const eventSummaryState = eventData?.resumen_progreso || {
     detallesEvento: EVENT_STATUS.COMPLETED,
     contactoPrincipal: EVENT_STATUS.COMPLETED,
-    mobiliario: EVENT_STATUS.COMPLETED,
-    cocteles: EVENT_STATUS.COMPLETED,
-    logistica: EVENT_STATUS.CURRENT,
+    mobiliario: EVENT_STATUS.PENDING,
+    cocteles: EVENT_STATUS.PENDING,
+    logistica: EVENT_STATUS.PENDING,
     pagos: EVENT_STATUS.PENDING,
     encuesta: EVENT_STATUS.PENDING
   };
@@ -168,9 +172,9 @@ export default function DashboardClient() {
         </div>
       </div>
 
-      {/* ORDEN DE RENDERIZADO: 4. Fila de Tarjetas Informativas */}
+      {/* Fila de Tarjetas Informativas */}
       <div className="dashboard-info-cards-grid">
-        {infoCardsMock.map((card) => (
+        {infoCardsDynamic.map((card) => (
           <DashboardInfoCard 
             key={card.id}
             icon={card.icon}
@@ -180,12 +184,11 @@ export default function DashboardClient() {
         ))}
       </div>
 
-      {/* ORDEN DE RENDERIZADO: 5. Sección Timeline del Evento (Renderizada inmediatamente después de las tarjetas) */}
+      {/* Sección Timeline del Evento */}
       <div className="dashboard-card dashboard-timeline-card">
         <h2>Timeline del Evento</h2>
         
         <div className="dashboard-timeline-wrapper">
-          {/* Línea horizontal continua */}
           <div className="dashboard-timeline-connector-line"></div>
           
           <div className="dashboard-timeline-steps-list">
@@ -200,20 +203,17 @@ export default function DashboardClient() {
         </div>
       </div>
 
-      {/* ORDEN DE RENDERIZADO: 6. Sección Inferior (Distribución de dos columnas) */}
+      {/* Sección Inferior */}
       <div className="dashboard-bottom-section">
-        {/* Columna Izquierda: Resumen de Pago */}
         <div className="dashboard-payment-column">
-          <DashboardPaymentSummary status={PAYMENT_STATUS.ANTICIPO_PENDIENTE} />
+          <DashboardPaymentSummary status={eventData?.estado_pago || PAYMENT_STATUS.ANTICIPO_PENDIENTE} />
         </div>
 
-        {/* Columna Derecha: Resumen de tu evento */}
         <div className="dashboard-event-summary-column">
           <DashboardEventSummary eventSummaryState={eventSummaryState} />
         </div>
       </div>
 
-      {/* ORDEN DE RENDERIZADO: 7. Ubicación del Evento (Ocupando todo el ancho) */}
       <DashboardEventLocation />
     </div>
   );
