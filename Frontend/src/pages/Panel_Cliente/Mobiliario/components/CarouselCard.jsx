@@ -196,27 +196,32 @@ export default function CarouselCard({ item, onClick, cardClass, isSelected }) {
           }
         }
       `}</style>
-      
+
       <div className="card-photo-container">
-        <img 
-          src={item.imagen} 
-          alt={item.nombre} 
+        <img
+          src={item.imagen}
+          alt={item.nombre}
           className="card-furniture-img"
         />
       </div>
-      
+
       <div className="card-divider"></div>
-      
+
       <div className="card-info-container">
         <div className="card-header">
           <h3 className="card-title">{item.nombre}</h3>
-          <span className={`card-availability ${item.disponibilidad.toLowerCase().includes('siempre') ? 'status-always' : 'status-subject'}`}>
-            {item.disponibilidad}
+          <span
+            className={`card-availability ${(item.disponibilidad || "").toLowerCase().includes("siempre")
+                ? "status-always"
+                : "status-subject"
+              }`}
+          >
+            {item.disponibilidad || "Sujeto a disponibilidad"}
           </span>
         </div>
-        
+
         <p className="card-description">{item.descripcion}</p>
-        
+
         <div className="card-meta">
           <div className="card-capacity">
             <span className="meta-icon">👥</span> {item.capacidad}
@@ -226,7 +231,7 @@ export default function CarouselCard({ item, onClick, cardClass, isSelected }) {
           </div>
         </div>
       </div>
-      
+
       {isSelected && (
         <>
           <div className="check-badge-active">✓</div>

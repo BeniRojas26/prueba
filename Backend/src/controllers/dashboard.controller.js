@@ -223,12 +223,9 @@ export const getDashboardCliente = async (req, res) => {
 
         // 2. Obtener TODOS los eventos activos del cliente (excluyendo cancelados)
         const [eventosRows] = await conexion.query(
-            `SELECT e.*, p.nombre_paquete AS paquete_nombre,
-                    a.nombre AS asesor_nombre_db, a.apellidos AS asesor_apellidos_db,
-                    a.correo AS asesor_correo, a.telefono AS asesor_telefono
+            `SELECT e.*, p.nombre_paquete AS paquete_nombre
              FROM eventos e
              LEFT JOIN paquetes p ON e.id_paquete = p.id_paquete
-             LEFT JOIN clientes a ON e.id_admin = a.id_cliente
              WHERE e.id_cliente = ? AND e.estado_evento != 'Cancelado'
              ORDER BY e.id_evento DESC`,
             [id_cliente]

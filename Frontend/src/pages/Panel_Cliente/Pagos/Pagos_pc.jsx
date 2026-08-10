@@ -9,59 +9,22 @@ export default function PagosClient() {
   if (loading) return <div className="card">Cargando pagos...</div>;
   if (error) return <div className="card"><p>{error}</p><button onClick={reload}>Reintentar</button></div>;
   
-  // TODO: Obtener información de pagos desde GET /pagos/mi-evento
-  const pagosMock = {
-    totalEvento: 98500,
-    pagado: 49250,
-    pendiente: 49250,
-    porcentaje: 50,
-    historial: [
-      {
-        id: 1,
-        concepto: "Anticipo (50%)",
-        estado: "paid",
-        fecha: "15 de Diciembre, 2024",
-        referencia: "REF-008122",
-        metodo: "Tarjeta de Crédito (Visa)",
-        monto: 49250
-      },
-      {
-        id: 2,
-        concepto: "Liquidación (50%)",
-        estado: "pending",
-        fecha: "10 de Marzo, 2025",
-        referencia: "REF-009488",
-        metodo: "Por definir",
-        monto: 49250
-      }
-    ],
+  const pagos = data?.pagos || {
+    totalEvento: 0,
+    pagado: 0,
+    pendiente: 0,
+    porcentaje: 0,
+    historial: [],
     pagos: {
-      anticipo: {
-        pagado: true,
-        monto: 49250,
-        descripcion: "50% del total contratado para confirmar la fecha del evento.",
-        nota: "Pago acreditado exitosamente."
-      },
-      liquidacion: {
-        pagado: false,
-        monto: 49250,
-        descripcion: "50% restante a liquidar antes de la fecha del evento.",
-        nota: "Plazo límite: 10 días antes del evento."
-      }
+      anticipo: { pagado: false, monto: 0, descripcion: "50% del total contratado para confirmar la fecha del evento.", nota: "Pago pendiente." },
+      liquidacion: { pagado: false, monto: 0, descripcion: "50% restante a liquidar antes de la fecha del evento.", nota: "Pago pendiente." }
     }
   };
-
-  // TEMPORAL DEV
-  // TODO BACKEND: obtener resumen financiero real del evento.
-  const pagos = data?.pagos || pagosMock;
   const totalEvento = Number(pagos.totalEvento || 0);
   const totalPagado = Number(pagos.pagado || 0);
-  
-  // Relacionar anticipo y liquidación directamente con el movimiento del historial
-  // TEMPORAL DEV: para alternar entre estados de los pagos, edita la propiedad 'estado' del primer movimiento del historial (id: 1) o del segundo (id: 2) en pagosMock arriba.
-  // 'paid' -> Pagado
-  // 'pending' -> Pendiente
-  const anticipoMov = pagos.historial?.find(h => h.concepto.toLowerCase().includes('anticipo'));
+  const historial = pagos.historial || [];
+
+  const anticipoMov = historial.find(h => h.concepto.toLowerCase().includes('anticipo'));
   const anticipoMonto = anticipoMov ? anticipoMov.monto : pagos.pagos.anticipo.monto;
   const anticipoEstado = anticipoMov ? anticipoMov.estado : (pagos.pagos.anticipo.pagado ? 'paid' : 'pending');
   const anticipoFecha = anticipoMov ? anticipoMov.fecha : '';
@@ -70,7 +33,7 @@ export default function PagosClient() {
 
   // TODO BACKEND: Utilizar una propiedad "tipo" en vez de concepto.
   // 'deposit' | 'liquidation'
-  const liquidacionMov = pagos.historial?.find(h => h.concepto.toLowerCase().includes('liquidación') || h.concepto.toLowerCase().includes('liquidacion'));
+  const liquidacionMov = historial.find(h => h.concepto.toLowerCase().includes('liquidación') || h.concepto.toLowerCase().includes('liquidacion'));
   const liquidacionEstado = liquidacionMov ? liquidacionMov.estado : (pagos.pagos.liquidacion.pagado ? 'paid' : 'pending');
   const liquidacionFecha = liquidacionMov ? liquidacionMov.fecha : '';
   const liquidacionMetodo = liquidacionMov ? liquidacionMov.metodo : '';

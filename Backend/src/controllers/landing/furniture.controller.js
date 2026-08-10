@@ -1,4 +1,4 @@
-import conexion from "../config/database.js";
+import conexion from "../../config/database.js";
 
 // ==========================================================
 // 1. GET - Obtener todo el mobiliario
