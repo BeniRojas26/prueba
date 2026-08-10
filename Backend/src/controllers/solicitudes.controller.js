@@ -12,7 +12,14 @@ import {
 // Muestra todas las solicitudes
 export const getSolicitudes = async (req, res) => {
     try {
-        const sql = "SELECT * FROM solicitudes ORDER BY id_solicitud DESC";
+        const sql = `
+            SELECT s.*, p.nombre_paquete,
+                   a.nombre AS asesor_nombre, a.apellidos AS asesor_apellidos
+            FROM solicitudes s
+            LEFT JOIN paquetes p ON s.id_paquete = p.id_paquete
+            LEFT JOIN clientes a ON s.id_admin = a.id_cliente
+            ORDER BY s.id_solicitud DESC
+        `;
         const [resultado] = await conexion.query(sql);
         return res.status(200).json(resultado);
     } catch (error) {
@@ -26,7 +33,14 @@ export const getSolicitudes = async (req, res) => {
 export const getSolicitudesById = async (req, res) => {
     try {
         const { id } = req.params;
-        const sql = "SELECT * FROM solicitudes WHERE id_solicitud = ?";
+        const sql = `
+            SELECT s.*, p.nombre_paquete,
+                   a.nombre AS asesor_nombre, a.apellidos AS asesor_apellidos
+            FROM solicitudes s
+            LEFT JOIN paquetes p ON s.id_paquete = p.id_paquete
+            LEFT JOIN clientes a ON s.id_admin = a.id_cliente
+            WHERE s.id_solicitud = ?
+        `;
         const [resultado] = await conexion.query(sql, [id]);
         if (resultado.length === 0) {
             return res.status(404).json({
@@ -39,6 +53,55 @@ export const getSolicitudesById = async (req, res) => {
         return res.status(500).json({
             mensaje: "Error interno del sistema"
         });
+    }
+};
+
+// Asignar asesor a una solicitud
+export const asignarSolicitud = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const id_admin = req.usuario.id;
+
+        // 1. Validar que el usuario sea administrador
+        if (req.usuario.rol !== "admin") {
+            return res.status(403).json({ mensaje: "Acceso denegado. Rol no autorizado." });
+        }
+
+        // 2. Verificar que la solicitud existe
+        const [solicitud] = await conexion.query("SELECT * FROM solicitudes WHERE id_solicitud = ?", [id]);
+        if (solicitud.length === 0) {
+            return res.status(404).json({ mensaje: "Solicitud no encontrada." });
+        }
+
+        const sol = solicitud[0];
+        
+        // 3. Reglas de Asignación: Si ya tiene asesor, no reemplazarlo automáticamente
+        if (sol.id_admin) {
+            if (sol.id_admin === id_admin) {
+                return res.status(200).json({ mensaje: "Ya eres el asesor asignado a esta cotización." });
+            }
+            const [adminDb] = await conexion.query("SELECT nombre, apellidos FROM clientes WHERE id_cliente = ?", [sol.id_admin]);
+            const nombreAdmin = adminDb.length > 0 ? `${adminDb[0].nombre} ${adminDb[0].apellidos || ""}`.trim() : "Otro asesor";
+            return res.status(400).json({ mensaje: `Esta cotización ya tiene un asesor asignado: ${nombreAdmin}.` });
+        }
+
+        // 4. Asignar el administrador
+        await conexion.query("UPDATE solicitudes SET id_admin = ? WHERE id_solicitud = ?", [id_admin, id]);
+
+        // Obtener nombre del administrador asignado
+        const [adminInfo] = await conexion.query("SELECT nombre, apellidos FROM clientes WHERE id_cliente = ?", [id_admin]);
+        const nombreCompleto = adminInfo.length > 0 ? `${adminInfo[0].nombre} ${adminInfo[0].apellidos || ""}`.trim() : "Administrador";
+
+        return res.status(200).json({
+            mensaje: "Te has asignado correctamente como asesor de esta cotización.",
+            asesor: {
+                id_admin,
+                nombre: nombreCompleto
+            }
+        });
+    } catch (error) {
+        console.error("[asignarSolicitud] Error:", error);
+        return res.status(500).json({ mensaje: "Error interno del servidor al asignar asesor." });
     }
 };
 // Crear solicitud desde el cotizador (Ajustado exactamente a las columnas reales de MySQL)
@@ -352,8 +415,9 @@ const idPaqueteValido = solicitud.id_paquete;
                 numero_personas,
                 horas_servicio,
                 estado_evento,
-                anticipo_pagado
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                anticipo_pagado,
+                id_admin
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 id_cliente,
@@ -363,7 +427,8 @@ const idPaqueteValido = solicitud.id_paquete;
                 solicitud.cantidad_personas || 50,
                 solicitud.horas || null,
                 "Próximo",
-                0.00
+                0.00,
+                solicitud.id_admin || null
             ]
         );
         // 7. Crear cotización aprobada

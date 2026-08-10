@@ -6,7 +6,8 @@ import {
     updateSolicitud,
     deleteSolicitud,
     aprobarSolicitud,
-    cambiarEstadoSolicitud
+    cambiarEstadoSolicitud,
+    asignarSolicitud
 } from "../controllers/solicitudes.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
@@ -27,6 +28,13 @@ router.put(
     verificarToken,
     verificarRol("admin"),
     cambiarEstadoSolicitud
+);
+
+router.put(
+    "/:id/asignar",
+    verificarToken,
+    verificarRol("admin"),
+    asignarSolicitud
 );
 
 // 2. Rutas generales protegidas de colección y modificación directa

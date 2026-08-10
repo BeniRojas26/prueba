@@ -223,9 +223,12 @@ export const getDashboardCliente = async (req, res) => {
 
         // 2. Obtener TODOS los eventos activos del cliente (excluyendo cancelados)
         const [eventosRows] = await conexion.query(
-            `SELECT e.*, p.nombre_paquete AS paquete_nombre 
+            `SELECT e.*, p.nombre_paquete AS paquete_nombre,
+                    a.nombre AS asesor_nombre_db, a.apellidos AS asesor_apellidos_db,
+                    a.correo AS asesor_correo, a.telefono AS asesor_telefono
              FROM eventos e
              LEFT JOIN paquetes p ON e.id_paquete = p.id_paquete
+             LEFT JOIN clientes a ON e.id_admin = a.id_cliente
              WHERE e.id_cliente = ? AND e.estado_evento != 'Cancelado'
              ORDER BY e.id_evento DESC`,
             [id_cliente]
@@ -395,7 +398,7 @@ export const getDashboardCliente = async (req, res) => {
                 }
             };
 
-            eventoSeleccionado = {
+             eventoSeleccionado = {
                 id_evento: ev.id_evento,
                 id_paquete: ev.id_paquete,
                 fecha_evento: ev.fecha_evento,
@@ -403,7 +406,10 @@ export const getDashboardCliente = async (req, res) => {
                 numero_personas: ev.numero_personas || 0,
                 horas_servicio: ev.horas_servicio || 0,
                 paquete: ev.paquete_nombre || "Especial",
-                estado_evento: ev.estado_evento
+                estado_evento: ev.estado_evento,
+                asesor_nombre: ev.asesor_nombre_db ? `${ev.asesor_nombre_db} ${ev.asesor_apellidos_db || ""}`.trim() : null,
+                asesor_correo: ev.asesor_correo || null,
+                asesor_telefono: ev.asesor_telefono || null
             };
 
             ubicacion = {

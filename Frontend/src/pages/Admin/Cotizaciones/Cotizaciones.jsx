@@ -100,6 +100,10 @@ export default function Cotizaciones() {
           vista === "solicitudes" ? item.created_at : item.fecha_cotizacion,
 
         tieneCuenta: !!item.id_cliente,
+
+        id_admin: item.id_admin || null,
+
+        asesorNombre: item.asesor_nombre ? `${item.asesor_nombre} ${item.asesor_apellidos || ""}`.trim() : null,
       }));
 
       setCotizaciones(transformadas);
@@ -289,6 +293,48 @@ export default function Cotizaciones() {
       alert(error.message);
     }
   };
+
+  // Tomar cotización / Asignarse como responsable
+  const tomarCotizacion = async (item) => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(
+        `http://localhost:4000/solicitudes/${item.id}/asignar`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          }
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.mensaje || "No se pudo asignar el asesor");
+      }
+
+      alert(data.mensaje || "Te has asignado correctamente a esta cotización.");
+
+      // Actualizar el estado local para reflejar la asignación en la UI
+      setCotizaciones((prev) =>
+        prev.map((c) =>
+          c.id === item.id
+            ? {
+                ...c,
+                id_admin: data.asesor.id_admin,
+                asesorNombre: data.asesor.nombre,
+              }
+            : c
+        )
+      );
+    } catch (error) {
+      console.error("[tomarCotizacion] Error:", error);
+      alert(error.message);
+    }
+  };
+
   // Rechazar solicitud
   const rechazarSolicitud = async (item) => {
     console.log("Rechazando:", item);
@@ -546,6 +592,12 @@ export default function Cotizaciones() {
                       </span>
                       <span>{item.paquete}</span>
                     </div>
+
+                    {item.asesorNombre && (
+                      <div className="advisor-assigned-line">
+                        <strong>Asesor asignado:</strong> {item.asesorNombre}
+                      </div>
+                    )}
                   </div>
 
                   <div className="card-actions-side">
@@ -573,6 +625,15 @@ export default function Cotizaciones() {
 
                       {item.estado === "Pendiente" && (
                         <>
+                          {!item.id_admin && (
+                            <button
+                              className="btn-tomar-cotizacion"
+                              onClick={() => tomarCotizacion(item)}
+                            >
+                              Tomar cotización
+                            </button>
+                          )}
+
                           {item.tieneCuenta ? (
                             <button
                               className="btn-check-green"
