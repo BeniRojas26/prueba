@@ -1,35 +1,41 @@
 import conexion from "../config/database.js";
 
 // ==========================================================
-// 1. GET - Obtener todo el mobiliario (formateado para React)
+// 1. GET - Obtener todo el mobiliario
 // ==========================================================
 export const getMobiliario = async (req, res) => {
     try {
         const sql = `
             SELECT
-                id AS id_mobiliario,
-                name AS nombre,
-                tag AS disponibilidad,
-                description AS descripcion,
-                capacity AS capacidad_personas,
-                image_url AS imagen,
+                id_mobiliario,
+                titulo AS nombre,
+                disponibilidad,
+                descripcion,
+                capacidad_personas,
+                imagen,
                 costo AS precio_extra
-            FROM landing_furniture
-            ORDER BY sort_order ASC, id ASC
+            FROM landing_mobiliario
+            ORDER BY id_mobiliario ASC
         `;
+
         const [resultado] = await conexion.query(sql);
+
         return res.status(200).json(resultado);
+
     } catch (error) {
         console.error("Error en getMobiliario:", error);
+
         return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+            mensaje: "Error interno en el servidor",
+            error: error.message,
+            sql: error.sql
         });
     }
 };
 
 
 // ==========================================================
-// 2. GET POR ID - Obtener un elemento específico por ID
+// 2. GET POR ID
 // ==========================================================
 export const getMobiliarioById = async (req, res) => {
     try {
@@ -37,15 +43,15 @@ export const getMobiliarioById = async (req, res) => {
 
         const sql = `
             SELECT
-                id AS id_mobiliario,
-                name AS nombre,
-                tag AS disponibilidad,
-                description AS descripcion,
-                capacity AS capacidad_personas,
-                image_url AS imagen,
+                id_mobiliario,
+                titulo AS nombre,
+                disponibilidad,
+                descripcion,
+                capacidad_personas,
+                imagen,
                 costo AS precio_extra
-            FROM landing_furniture
-            WHERE id = ?
+            FROM landing_mobiliario
+            WHERE id_mobiliario = ?
         `;
 
         const [resultado] = await conexion.query(sql, [id]);
@@ -62,7 +68,9 @@ export const getMobiliarioById = async (req, res) => {
         console.error("Error en getMobiliarioById:", error);
 
         return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+            mensaje: "Error interno en el servidor",
+            error: error.message,
+            sql: error.sql
         });
     }
 };
@@ -74,36 +82,39 @@ export const getMobiliarioById = async (req, res) => {
 export const createMobiliario = async (req, res) => {
     try {
         const {
-            nombre,
-            descripcion,
-            imagen,
-            disponibilidad,
-            capacidad_personas,
-            precio_extra
-        } = req.body;
+    nombre,
+    descripcion,
+    disponibilidad,
+    capacidad_personas,
+    precio_extra
+} = req.body;
+
+const imagen = req.file
+    ? `/uploads/${req.file.filename}`
+    : null;
 
         const sql = `
-            INSERT INTO landing_furniture
+            INSERT INTO landing_mobiliario
             (
-                name,
-                tag,
-                description,
-                capacity,
-                image_url,
+                titulo,
+                descripcion,
+                imagen,
+                capacidad_personas,
                 costo,
-                sort_order
+                disponibilidad,
+                estado
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `;
 
         const [resultado] = await conexion.query(sql, [
             nombre,
-            disponibilidad || "SUJETO A DISPONIBILIDAD",
             descripcion,
-            capacidad_personas,
             imagen,
+            capacidad_personas,
             precio_extra || 0.00,
-            0
+            disponibilidad || "SUJETO A DISPONIBILIDAD",
+            "activo"
         ]);
 
         return res.status(201).json({
@@ -113,47 +124,54 @@ export const createMobiliario = async (req, res) => {
 
     } catch (error) {
         console.error("Error en createMobiliario:", error);
+
         return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+            mensaje: "Error interno en el servidor",
+            error: error.message,
+            sql: error.sql
         });
     }
 };
 
 
 // ==========================================================
-// 4. PUT - Actualizar un mobiliario existente
+// 4. PUT - Actualizar mobiliario
 // ==========================================================
 export const updateMobiliario = async (req, res) => {
     try {
         const { id } = req.params;
+
         const {
             nombre,
             descripcion,
-            imagen,
             disponibilidad,
             capacidad_personas,
             precio_extra
         } = req.body;
 
+        const imagen = req.file
+    ? `/uploads/${req.file.filename}`
+    : req.body.imagen;
+
         const sql = `
-            UPDATE landing_furniture
+            UPDATE landing_mobiliario
             SET
-                name = ?,
-                tag = ?,
-                description = ?,
-                capacity = ?,
-                image_url = ?,
-                costo = ?
-            WHERE id = ?
+                titulo = ?,
+                descripcion = ?,
+                imagen = ?,
+                capacidad_personas = ?,
+                costo = ?,
+                disponibilidad = ?
+            WHERE id_mobiliario = ?
         `;
 
         const [resultado] = await conexion.query(sql, [
             nombre,
-            disponibilidad,
             descripcion,
-            capacidad_personas,
             imagen,
-            precio_extra || 0.00,
+            capacidad_personas,
+            precio_extra || 0,
+            disponibilidad,
             id
         ]);
 
@@ -164,17 +182,19 @@ export const updateMobiliario = async (req, res) => {
         }
 
         return res.status(200).json({
-            mensaje: "Mobiliario actualizado correctamente"
+            mensaje: "Mobiliario actualizado correctamente",
+            imagen
         });
 
     } catch (error) {
         console.error("Error en updateMobiliario:", error);
+
         return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+            mensaje: "Error interno en el servidor",
+            error: error.message
         });
     }
 };
-
 
 // ==========================================================
 // 5. DELETE - Eliminar mobiliario
@@ -184,8 +204,8 @@ export const deleteMobiliario = async (req, res) => {
         const { id } = req.params;
 
         const sql = `
-            DELETE FROM landing_furniture
-            WHERE id = ?
+            DELETE FROM landing_mobiliario
+            WHERE id_mobiliario = ?
         `;
 
         const [resultado] = await conexion.query(sql, [id]);
@@ -202,8 +222,11 @@ export const deleteMobiliario = async (req, res) => {
 
     } catch (error) {
         console.error("Error en deleteMobiliario:", error);
+
         return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+            mensaje: "Error interno en el servidor",
+            error: error.message,
+            sql: error.sql
         });
     }
 };

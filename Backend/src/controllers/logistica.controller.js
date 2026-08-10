@@ -1,36 +1,59 @@
 import conexion from "../config/database.js";
 
-// Inicializar la tabla logistica de forma dinámica al importar el controlador
+// Inicializar la tabla logistica al cargar el controlador
 const inicializarTablaLogistica = async () => {
     try {
         const sql = `
             CREATE TABLE IF NOT EXISTS logistica (
-                id_logistica INT AUTO_INCREMENT PRIMARY KEY,
-                id_evento INT UNIQUE NOT NULL,
+                id_logistica INT(11) NOT NULL AUTO_INCREMENT,
+                id_evento INT(11) NOT NULL ,
+
                 direccion_exacta VARCHAR(255) NOT NULL,
                 referencias TEXT NULL,
-                link_maps VARCHAR(255) NULL,
+                link_maps VARCHAR(255) DEFAULT NULL,
                 hora_inicio VARCHAR(20) NOT NULL,
                 hora_montaje VARCHAR(20) NOT NULL,
                 contacto_nombre VARCHAR(100) NOT NULL,
                 contacto_telefono VARCHAR(15) NOT NULL,
+
                 piso VARCHAR(30) NOT NULL DEFAULT 'Planta baja',
-                tiene_elevador ENUM('si', 'no', 'no_aplica') NOT NULL DEFAULT 'no_aplica',
-                tiene_estacionamiento ENUM('si', 'no') NOT NULL DEFAULT 'si',
+
+                tiene_elevador ENUM('si', 'no', 'no_aplica')
+                    NOT NULL DEFAULT 'no_aplica',
+
+                tiene_estacionamiento ENUM('si', 'no')
+                    NOT NULL DEFAULT 'si',
+
                 comentarios TEXT NULL,
-                fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (id_evento) REFERENCES eventos(id_evento) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+                fecha_registro TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+
+                PRIMARY KEY (id_logistica),
+                UNIQUE KEY unique_evento (id_evento),
+
+                CONSTRAINT fk_logistica_evento
+                    FOREIGN KEY (id_evento)
+                    REFERENCES eventos(id_evento)
+                    ON DELETE CASCADE
+                    ON UPDATE CASCADE
+
+            ) ENGINE=InnoDB
+            DEFAULT CHARSET=utf8mb4
+            COLLATE=utf8mb4_general_ci;
         `;
+
         await conexion.query(sql);
+
         console.log("Tabla 'logistica' verificada/creada exitosamente.");
+
     } catch (error) {
-        console.error("Error al verificar/crear tabla 'logistica':", error);
+        console.error(
+            "Error al verificar/crear tabla 'logistica':",
+            error
+        );
     }
 };
 
 inicializarTablaLogistica();
-
 // GET /api/logistica/:id_evento
 export const getLogisticaByEvento = async (req, res) => {
     try {

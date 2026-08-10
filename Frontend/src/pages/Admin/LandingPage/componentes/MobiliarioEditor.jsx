@@ -3,7 +3,7 @@ import "./MobiliarioEditor.css";
 import api from "../../../../api/axios";
 import { Trash2, Upload, ArrowLeft } from "lucide-react";
 
-const FALLBACK_IMAGE = "https://via.placeholder.com/300x200?text=Sin+Imagen";
+const FALLBACK_IMAGE = "";
 
 export default function MobiliarioEditor({ onBack }) {
   const [items, setItems] = useState([]);
@@ -42,40 +42,16 @@ export default function MobiliarioEditor({ onBack }) {
   // C. REDIMENSIONAR Y COMPRIMIR IMAGEN (Evita Error 413 Payload Too Large)
   const handleImageUpload = (e, callback) => {
     const file = e.target.files[0];
+
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("La imagen excede los 5MB permitidos.");
-      return;
+        alert("La imagen excede los 5MB permitidos.");
+        return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const MAX_WIDTH = 800; // Ancho máximo
-        const scaleFactor = MAX_WIDTH / img.width;
-
-        if (scaleFactor < 1) {
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scaleFactor;
-        } else {
-          canvas.width = img.width;
-          canvas.height = img.height;
-        }
-
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        // Se convierte a Base64 comprimido (calidad 0.7)
-        const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
-        callback(compressedBase64);
-      };
-      img.src = event.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
+    callback(file);
+};
 
   const handleChange = (id, field, value) => {
     setItems((prev) =>
@@ -99,61 +75,99 @@ export default function MobiliarioEditor({ onBack }) {
   // A. BOTÓN AGREGAR CORREGIDO
   const handleAgregarNuevo = async () => {
     if (!nuevoMobiliario.nombre) {
-      alert("El nombre es obligatorio");
-      return;
+        alert("El nombre es obligatorio");
+        return;
     }
 
     try {
-      console.log("Enviando nuevo mobiliario:", nuevoMobiliario);
-      const response = await api.post("/api/mobiliario", nuevoMobiliario);
-      console.log("RESPUESTA:", response.data);
+        const formData = new FormData();
 
-      setModalAbierto(false);
-      setNuevoMobiliario({
-        nombre: "",
-        descripcion: "",
-        imagen: "",
-        disponibilidad: "SUJETO A DISPONIBILIDAD",
-        capacidad_personas: "",
-        precio_extra: "",
-      });
-      cargarMobiliario();
+        formData.append("nombre", nuevoMobiliario.nombre);
+        formData.append("descripcion", nuevoMobiliario.descripcion);
+        formData.append("disponibilidad", nuevoMobiliario.disponibilidad);
+        formData.append("capacidad_personas", nuevoMobiliario.capacidad_personas);
+        formData.append("precio_extra", nuevoMobiliario.precio_extra || 0);
+
+        if (nuevoMobiliario.imagen instanceof File) {
+            formData.append("imagen", nuevoMobiliario.imagen);
+        }
+
+        const response = await api.post("/api/mobiliario", formData);
+
+        console.log("RESPUESTA:", response.data);
+
+        setModalAbierto(false);
+
+        setNuevoMobiliario({
+            nombre: "",
+            descripcion: "",
+            imagen: "",
+            disponibilidad: "SUJETO A DISPONIBILIDAD",
+            capacidad_personas: "",
+            precio_extra: ""
+        });
+
+        cargarMobiliario();
+
     } catch (error) {
-      console.log("========== ERROR EN POST ==========");
-      console.log(error);
-      console.log("STATUS:", error.response?.status);
-      console.log("DATA:", error.response?.data);
-      console.log("===================================");
-      alert("Error al guardar el mobiliario");
+        console.log("========== ERROR EN POST ==========");
+        console.log(error);
+        console.log("STATUS:", error.response?.status);
+        console.log("DATA:", error.response?.data);
+        console.log("===================================");
+
+        alert("Error al guardar el mobiliario");
     }
-  };
+};
 
   // B. BOTÓN GUARDAR CAMBIOS CORREGIDO
   const handleGuardarCambios = async () => {
     try {
-      console.log("Verificando datos a enviar antes de actualizar:", items);
+        const peticiones = items.map((item) => {
+            const formData = new FormData();
 
-      const peticiones = items.map((item) => {
-        const payload = {
-          nombre: item.nombre || "",
-          descripcion: item.descripcion || "",
-          imagen: item.imagen || "",
-          disponibilidad: item.disponibilidad || "SUJETO A DISPONIBILIDAD",
-          capacidad_personas: item.capacidad_personas || "",
-          precio_extra: item.precio_extra || ""
-        };
-        console.log(`Payload PUT [id: ${item.id_mobiliario}]:`, payload);
-        return api.put(`/api/mobiliario/${item.id_mobiliario}`, payload);
-      });
+            formData.append("nombre", item.nombre || "");
+            formData.append("descripcion", item.descripcion || "");
+            formData.append(
+                "disponibilidad",
+                item.disponibilidad || "SUJETO A DISPONIBILIDAD"
+            );
+            formData.append(
+                "capacidad_personas",
+                item.capacidad_personas || ""
+            );
+            formData.append(
+                "precio_extra",
+                item.precio_extra || 0
+            );
 
-      await Promise.all(peticiones);
-      alert("Cambios guardados correctamente");
-      cargarMobiliario();
+            // Si se seleccionó una imagen nueva
+            if (item.imagen instanceof File) {
+                formData.append("imagen", item.imagen);
+            } else if (typeof item.imagen === "string") {
+                // Conservamos la imagen anterior
+                formData.append("imagen", item.imagen);
+            }
+
+            return api.put(
+                `/api/mobiliario/${item.id_mobiliario}`,
+                formData
+            );
+        });
+
+        await Promise.all(peticiones);
+
+        alert("Cambios guardados correctamente");
+
+        cargarMobiliario();
+
     } catch (error) {
-      console.error("Error en PUT masivo:", error);
-      alert("Error al guardar cambios");
+        console.error("Error en PUT masivo:", error);
+        console.error("Respuesta:", error.response?.data);
+
+        alert("Error al guardar cambios");
     }
-  };
+};
 
   return (
     <div className="mobiliario-editor-container">
@@ -178,9 +192,24 @@ export default function MobiliarioEditor({ onBack }) {
         {items?.map((item) => (
           <div key={item.id_mobiliario} className="mobiliario-card">
             <div
-              className="card-image-preview"
-              style={{ backgroundImage: `url(${item.imagen || FALLBACK_IMAGE})` }}
-            ></div>
+    className="card-image-preview"
+    style={{
+        backgroundImage: item.imagen
+            ? `url(${
+                item.imagen instanceof File
+                    ? URL.createObjectURL(item.imagen)
+                    : item.imagen.startsWith("http")
+                        ? item.imagen
+                        : `http://localhost:4000${item.imagen}`
+            })`
+            : "none",
+        backgroundColor: "#f1f5f9"
+    }}
+>
+    {!item.imagen && (
+        <span className="no-img-text">Sin imagen</span>
+    )}
+</div>
 
             <div className="card-form">
               <div className="form-group">
@@ -333,7 +362,7 @@ export default function MobiliarioEditor({ onBack }) {
                 ref={fileInputRef}
                 style={{ display: "none" }}
                 onChange={(e) =>
-                  handleImageUpload(e, (url) => setNuevoMobiliario((prev) => ({ ...prev, imagen: url })))
+                  handleImageUpload(e, (url) => setNuevoMobiliario((prev) => ({ ...prev, imagen: file })))
                 }
               />
 
@@ -347,14 +376,20 @@ export default function MobiliarioEditor({ onBack }) {
                 <div className="upload-preview-box">
                   <span className="preview-label">Vista previa</span>
                   <div
-                    className="modal-preview-img"
-                    style={{
-                      backgroundImage: nuevoMobiliario.imagen ? `url(${nuevoMobiliario.imagen})` : "none",
-                      backgroundColor: nuevoMobiliario.imagen ? "transparent" : "#f1f5f9"
-                    }}
-                  >
-                    {!nuevoMobiliario.imagen && <span className="no-img-text">Sin imagen</span>}
-                  </div>
+    className="modal-preview-img"
+    style={{
+        backgroundImage: nuevoMobiliario.imagen instanceof File
+            ? `url(${URL.createObjectURL(nuevoMobiliario.imagen)})`
+            : "none",
+        backgroundColor: nuevoMobiliario.imagen
+            ? "transparent"
+            : "#f1f5f9"
+    }}
+>
+    {!nuevoMobiliario.imagen && (
+        <span className="no-img-text">Sin imagen</span>
+    )}
+</div>
                 </div>
               </div>
             </div>

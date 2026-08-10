@@ -25,34 +25,84 @@ export const getEncuestas = async (req, res) => {
     }
 
 };
+
+export const getEncuestasPublicas = async (req, res) => {
+    try {
+        const sql = `
+            SELECT
+                id_encuesta,
+                calificacion,
+                comentario
+            FROM encuestas_satisfaccion
+            WHERE calificacion >= 4
+              AND comentario IS NOT NULL
+              AND comentario != ''
+            ORDER BY id_encuesta DESC
+        `;
+
+        const [resultado] = await conexion.query(sql);
+
+        return res.status(200).json(resultado);
+
+    } catch (error) {
+        console.error("Error al obtener encuestas públicas:", error);
+
+        return res.status(500).json({
+            mensaje: "Error interno del servidor"
+        });
+    }
+};
+
 // POST
 export const createEncuesta = async (req, res) => {
 
     try {
 
         const {
-            id_evento,
-            calificacion,
-            comentario
-        } = req.body;
+    id_evento,
+    puntualidad,
+    personal,
+    cocteles,
+    mobiliario,
+    servicio_general,
+    comentario
+} = req.body;
 
+const calificacion =
+(
+    Number(puntualidad) +
+    Number(personal) +
+    Number(cocteles) +
+    Number(mobiliario) +
+    Number(servicio_general)
+) / 5;
 
         const sql = `
-            INSERT INTO encuestas_satisfaccion
-            (
-                id_evento,
-                calificacion,
-                comentario
-            )
-            VALUES (?,?,?)
-        `;
+    INSERT INTO encuestas_satisfaccion
+    (
+        id_evento,
+        puntualidad,
+        personal,
+        cocteles,
+        mobiliario,
+        servicio_general,
+        calificacion,
+        comentario
+    )
+    VALUES (?,?,?,?,?,?,?,?)
+`;
 
 
         const [resultado] = await conexion.query(sql, [
-            id_evento,
-            calificacion,
-            comentario
-        ]);
+    id_evento,
+    puntualidad,
+    personal,
+    cocteles,
+    mobiliario,
+    servicio_general,
+    calificacion,
+    comentario
+]);
 
 
         return res.status(201).json({
@@ -116,25 +166,46 @@ export const updateEncuesta = async (req, res) => {
         const { id } = req.params;
 
         const {
-            calificacion,
-            comentario
-        } = req.body;
+    puntualidad,
+    personal,
+    cocteles,
+    mobiliario,
+    servicio_general,
+    comentario
+} = req.body;
 
+const calificacion =
+    (
+        Number(puntualidad) +
+        Number(personal) +
+        Number(cocteles) +
+        Number(mobiliario) +
+        Number(servicio_general)
+    ) / 5;
 
         const sql = `
-            UPDATE encuestas_satisfaccion
-            SET
-                calificacion = ?,
-                comentario = ?
-            WHERE id_encuesta = ?
-        `;
+    UPDATE encuestas_satisfaccion
+    SET
+        puntualidad = ?,
+        personal = ?,
+        cocteles = ?,
+        mobiliario = ?,
+        servicio_general = ?,
+        calificacion = ?,
+        comentario = ?
+    WHERE id_encuesta = ?
+`;
 
-
-        const [resultado] = await conexion.query(sql, [
-            calificacion,
-            comentario,
-            id
-        ]);
+const [resultado] = await conexion.query(sql, [
+    puntualidad,
+    personal,
+    cocteles,
+    mobiliario,
+    servicio_general,
+    calificacion,
+    comentario,
+    id
+]); 
 
 
         if (resultado.affectedRows === 0) {
@@ -203,3 +274,4 @@ export const deleteEncuesta = async (req, res) => {
     }
 
 };
+

@@ -1,4 +1,6 @@
 import { Router } from "express";
+import upload from "../../middlewares/upload.middleware.js";
+
 import {
   getMobiliario,
   getMobiliarioById,
@@ -11,8 +13,8 @@ const router = Router();
 
 router.get("/", getMobiliario);
 router.get("/:id", getMobiliarioById);
-router.post("/", createMobiliario);
-router.put("/:id", updateMobiliario);
+router.post("/", upload.single("imagen"), createMobiliario);
+router.put("/:id", upload.single("imagen"), updateMobiliario);
 router.delete("/:id", deleteMobiliario);
 
 export default router;

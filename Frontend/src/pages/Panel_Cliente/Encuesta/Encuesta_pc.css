@@ -1,266 +1,339 @@
-/* VARIABLES DE COLOR */
-:root {
-  --bg-card: #FFFFFF;
-  --bg-card-highlight: #F5EFE6;
-  --border-color: #E2D7C7;
-  --accent-color: #C19A82;
-  --text-dark: #222222;
-  --text-muted: #888888;
+/* ==========================================================================
+   ESTILOS GENERALES Y CONTENEDOR DE LA PÁGINA
+   ========================================================================== */
+.encuesta-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #212529;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
 }
 
-/* ESTILOS DE ENCABEZADO PROPIOS DEL MÓDULO PARA ASEGURAR CONSISTENCIA */
-.page-header {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  justify-content: flex-start !important;
-  text-align: left !important;
-  width: 100% !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
+/* ==========================================================================
+   ENCABEZADO
+   ========================================================================== */
+.encuesta-header {
+  text-align: center;
+  margin-bottom: 32px;
 }
 
-.page-header h1 {
-  font-family: 'Georgia', serif !important;
-  font-size: 26px !important;
-  margin: 0 !important;
-  font-weight: bold !important;
-  color: var(--text-dark) !important;
+.encuesta-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
 }
 
-.page-header p {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 10px !important;
-  letter-spacing: 1.2px !important;
-  color: var(--text-muted) !important;
-  margin-top: 3px !important;
-  font-weight: 600 !important;
-  text-transform: uppercase !important;
+.encuesta-header p {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6c757d;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
-/* TARJETA DE BLOQUEO CENTRALIZADA, COMPLETAMENTE CENTRADA Y ELEGANTE */
+/* ==========================================================================
+   TARJETAS COMUNES (CARD)
+   ========================================================================== */
+.card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 650px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+  padding: 40px;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+/* ==========================================================================
+   TEMPORIZADOR
+   ========================================================================== */
+.survey-timer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff8f0;
+  border: 1px solid #ffe5cc;
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  color: #d97706;
+}
+
+.survey-timer svg {
+  flex-shrink: 0;
+}
+
+.survey-timer strong {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.survey-timer span {
+  font-size: 0.85rem;
+  color: #b45309;
+}
+
+/* ==========================================================================
+   INTRODUCCIÓN DE LA ENCUESTA
+   ========================================================================== */
+.survey-intro {
+  margin-bottom: 30px;
+  text-align: left;
+}
+
+.survey-intro h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 6px;
+}
+
+.survey-intro p {
+  font-size: 0.95rem;
+  color: #4b5563;
+}
+
+/* ==========================================================================
+   PREGUNTAS Y ESTRELLAS
+   ========================================================================== */
+.survey-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.survey-question {
+  background: #f9fafb;
+  border: 1px solid #f3f4f6;
+  border-radius: 14px;
+  padding: 20px;
+  transition: border-color 0.2s ease;
+}
+
+.survey-question:hover {
+  border-color: #e5e7eb;
+}
+
+.survey-question h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 12px;
+}
+
+.stars-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.star-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #d1d5db;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.star-button:hover {
+  transform: scale(1.15);
+}
+
+.star-button.selected {
+  color: #f59e0b; /* Color ámbar/estrella brillante */
+}
+
+.rating-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+/* ==========================================================================
+   SECCIÓN DE COMENTARIOS
+   ========================================================================== */
+.survey-comment {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+}
+
+.survey-comment label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 4px;
+}
+
+.survey-comment p {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin-bottom: 12px;
+}
+
+.survey-comment textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 14px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #1f2937;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.survey-comment textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.character-count {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   BOTÓN DE ENVÍO
+   ========================================================================== */
+.survey-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: #111827;
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.survey-submit:hover:not(:disabled) {
+  background: #1f2937;
+}
+
+.survey-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.survey-submit:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   ESTADO DE ÉXITO
+   ========================================================================== */
+.encuesta-success {
+  text-align: center;
+  padding: 50px 30px;
+}
+
+.success-icon {
+  background: #ecfdf5;
+  color: #10b981;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
+}
+
+.encuesta-success h2 {
+  font-size: 1.8rem;
+  color: #111827;
+  margin-bottom: 12px;
+}
+
+.encuesta-success p {
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   ESTADO BLOQUEADO / CERRADO (LOCK CARD)
+   ========================================================================== */
 .lock-card {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important; /* Centrado vertical completo del contenido */
-  text-align: center !important;
-  padding: 60px 40px !important; /* Más espacio interno */
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.015) !important;
-  box-sizing: border-box !important;
-  width: 95% !important; /* Ocupa entre el 90% y 95% de la columna */
-  max-width: 100% !important;
-  justify-self: center !important; /* CENTRADO HORIZONTAL DENTRO DEL CONTENEDOR GRID */
-  margin: 32px auto 0 auto !important; /* Separación uniforme de 32px debajo del encabezado */
-  min-height: 60vh !important; /* Altura mínima del 65-70% del área visible */
-  height: auto !important;
+  text-align: center;
+  padding: 50px 30px;
 }
 
-/* ÍCONO DE CANDADO CIRCULAR */
 .lock-icon-wrapper {
-  background-color: var(--bg-card-highlight) !important;
-  padding: 18px !important;
-  border-radius: 50% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin-bottom: 24px !important; /* Separación equilibrada */
-  flex-shrink: 0 !important;
+  background: #fef2f2;
+  color: #ef4444;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
 }
 
-.lock-icon {
-  color: #8C6A48 !important; /* Color café claro de BarFest */
-}
-
-/* JERARQUÍA TIPOGRÁFICA UNIFICADA */
 .lock-card h2 {
-  font-family: 'Georgia', serif !important;
-  font-size: 20px !important;
-  font-weight: bold !important;
-  color: var(--text-dark) !important;
-  margin: 0 0 12px 0 !important;
+  font-size: 1.8rem;
+  color: #111827;
+  margin-bottom: 10px;
 }
 
 .lock-text {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  color: var(--text-muted) !important;
-  line-height: 1.55 !important;
-  margin: 0 0 28px 0 !important;
-  max-width: 420px !important; /* Mejor distribución de lectura */
+  color: #4b5563;
+  font-size: 0.95rem;
+  margin-bottom: 24px;
 }
 
-/* FECHA INFERIOR EN RECUADRO */
 .footer-info {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 11.5px !important;
-  color: #8C6A48 !important;
-  background-color: var(--bg-card-highlight) !important;
-  padding: 8px 16px !important;
-  border-radius: 20px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3f4f6;
+  padding: 10px 16px;
+  border-radius: 30px;
+  color: #374151;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .calendar-icon {
-  color: #B28359 !important;
+  color: #6b7280;
 }
 
-/* CONTENEDOR DE LA FUTURA ENCUESTA */
-.survey-container {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  padding: 32px !important;
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important;
-  width: 95% !important;
-  max-width: 100% !important;
-  justify-self: center !important;
-  margin: 32px auto 0 auto !important;
-  box-sizing: border-box !important;
-  text-align: left !important;
-}
-
-.survey-card-title {
-  font-family: 'Georgia', serif !important;
-  font-size: 20px !important;
-  font-weight: bold !important;
-  color: var(--text-dark) !important;
-  margin: 0 0 6px 0 !important;
-}
-
-.survey-card-subtitle {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  color: var(--text-muted) !important;
-  margin: 0 0 24px 0 !important;
-}
-
-.survey-question-group {
-  width: 100% !important;
-  margin-bottom: 24px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-}
-
-.survey-label {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  color: var(--text-dark) !important;
-  margin-bottom: 12px !important;
-  display: block !important;
-  text-align: left !important;
-}
-
-.survey-stars-row {
-  display: flex !important;
-  gap: 12px !important;
-  margin-bottom: 8px !important;
-}
-
-.survey-star-btn {
-  background: transparent !important;
-  border: none !important;
-  cursor: pointer !important;
-  padding: 4px !important;
-  transition: transform 0.2s ease !important;
-}
-
-.survey-star-btn:hover {
-  transform: scale(1.15) !important;
-}
-
-.survey-textarea {
-  width: 100% !important;
-  min-height: 120px !important;
-  padding: 12px !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 8px !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  color: var(--text-dark) !important;
-  resize: vertical !important;
-  box-sizing: border-box !important;
-  transition: border-color 0.2s ease !important;
-}
-
-.survey-textarea:focus {
-  outline: none !important;
-  border-color: var(--accent-color) !important;
-}
-
-.survey-error-alert {
-  background-color: #FDF2F2 !important;
-  border: 1px solid #FDE8E8 !important;
-  color: #E02424 !important;
-  padding: 12px 16px !important;
-  border-radius: 8px !important;
-  font-size: 13px !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  margin-bottom: 16px !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-}
-
-.survey-submit-btn {
-  background-color: var(--accent-color) !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  padding: 12px 28px !important;
-  border-radius: 8px !important;
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  font-weight: bold !important;
-  cursor: pointer !important;
-  transition: background-color 0.2s ease, transform 0.1s ease !important;
-}
-
-.survey-submit-btn:hover:not(:disabled) {
-  background-color: #8C6A48 !important;
-  transform: translateY(-1px) !important;
-}
-
-.survey-submit-btn:disabled {
-  background-color: var(--border-color) !important;
-  cursor: not-allowed !important;
-}
-
-.survey-thanks-card {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 60px 40px !important;
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important;
-  width: 95% !important;
-  margin: 32px auto 0 auto !important;
-  min-height: 50vh !important;
-  box-sizing: border-box !important;
-}
-
-.survey-thanks-card h2 {
-  font-family: 'Georgia', serif !important;
-  font-size: 22px !important;
-  color: var(--text-dark) !important;
-  margin: 0 0 12px 0 !important;
-}
-
-.survey-thanks-card p {
-  font-family: system-ui, -apple-system, sans-serif !important;
-  font-size: 13.5px !important;
-  color: var(--text-muted) !important;
-  margin: 0 0 24px 0 !important;
-  max-width: 400px !important;
-  line-height: 1.55 !important;
+/* ==========================================================================
+   RESPONSIVE DESIGN
+   ========================================================================== */
+@media (max-width: 640px) {
+  .encuesta-page {
+    padding: 20px 12px;
+  }
+  
+  .card {
+    padding: 24px 16px;
+    border-radius: 16px;
+  }
+  
+  .encuesta-header h1 {
+    font-size: 1.8rem;
+  }
 }

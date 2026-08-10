@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 import "./Cotizador.css";
 import PresupuestoPDF from "./PresupuestoPDF";
 
@@ -16,6 +20,8 @@ const API_URL = "http://localhost:4000";
 
 export default function Cotizador() {
   const [loading, setLoading] = useState(true);
+
+  const pdfRef = useRef(null);
 
   // ==============================
   // DATOS DE LA BASE DE DATOS
@@ -1199,15 +1205,29 @@ export default function Cotizador() {
                 </a>
 
                 <button
-                  type="button"
-                  className="btn-download-pdf"
-                  onClick={() =>
-                    alert("Generando PDF...")
-                  }
-                >
-                  <Download size={18} />
-                  DESCARGAR PDF
-                </button>
+  type="button"
+  className="btn-download-pdf"
+  onClick={() => {
+    if (!cotizacion) {
+      alert(
+        "Espera un momento mientras calculamos tu cotización."
+      );
+      return;
+    }
+
+    if (pdfRef.current) {
+      pdfRef.current.generarPDF();
+    } else {
+      alert("No se pudo preparar el PDF.");
+    }
+  }}
+  disabled={!cotizacion || calculando}
+>
+  <Download size={18} />
+  {calculando
+    ? "CALCULANDO..."
+    : "DESCARGAR PDF"}
+</button>
               </div>
 
               {/* INFORMACIÓN */}
@@ -1245,37 +1265,38 @@ export default function Cotizador() {
         }}
       >
         <PresupuestoPDF
-          datosCotizacion={{
-            cliente: nombre,
-            telefono: telefono,
-            fechaEvento: fecha,
+  ref={pdfRef}
+  datosCotizacion={{
+    cliente: nombre,
+    telefono: telefono,
+    fechaEvento: fecha,
 
-            ciudad:
-              ciudadSeleccionada?.nombre_ciudad || "",
+    ciudad:
+      ciudadSeleccionada?.nombre_ciudad || "",
 
-            invitados: invitados,
+    invitados: invitados,
 
-            tipoEvento: tipoEvento,
+    tipoEvento: tipoEvento,
 
-            mobiliarioSeleccionado:
-              mobiliarioSeleccionado?.titulo || "",
+    mobiliarioSeleccionado:
+      mobiliarioSeleccionado?.titulo || "",
 
-            paqueteSeleccionado:
-              paqueteSeleccionado?.nombre_paquete ||
-              "Sin paquete",
+    paqueteSeleccionado:
+      paqueteSeleccionado?.nombre_paquete ||
+      "Sin paquete",
 
-            modalidad:
-              modalidadSeleccionada?.nombre || "",
+    modalidad:
+      modalidadSeleccionada?.nombre || "",
 
-            horasElegidas: horasSeleccionadas,
+    horasElegidas: horasSeleccionadas,
 
-            esBienvenida: esBienvenida,
+    esBienvenida: esBienvenida,
 
-            subtotal: subtotal,
-            iva: iva,
-            total: total,
-          }}
-        />
+    subtotal: subtotal,
+    iva: iva,
+    total: total,
+  }}
+/>
       </div>
     </div>
   );

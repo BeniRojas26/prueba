@@ -1,32 +1,30 @@
 import express from "express";
 
-import { 
+import {
     getEncuestas,
+    getEncuestasPublicas,
     getEncuestaById,
     createEncuesta,
     updateEncuesta,
     deleteEncuesta
 } from "../controllers/encuestas.controller.js";
-
 import { verificarToken } from "../middlewares/auth.middleware.js";
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-// Obtener todas las encuestas
-router.get(
-    "/",
-    verificarToken,
-    verificarRol("admin"),
-    getEncuestas
-);
-// Crear encuesta
-router.post("/", verificarToken, verificarRol("admin"), createEncuesta);
-// Obtener encuesta por ID
+// 1. Rutas específicas / estáticas primero
+router.get("/publicas", getEncuestasPublicas);
+
+// 2. Obtener todas las encuestas
+router.get("/", getEncuestas);
+
+// 3. Crear encuesta
+router.post("/", verificarToken, createEncuesta);
+
+// 4. Rutas con parámetros dinámicos (/:id) al final para evitar conflictos
 router.get("/:id", verificarToken, verificarRol("admin"), getEncuestaById);
-// Actualizar encuesta
 router.put("/:id", verificarToken, verificarRol("admin"), updateEncuesta);
-// Eliminar encuesta
 router.delete("/:id", verificarToken, verificarRol("admin"), deleteEncuesta);
 
 export default router;

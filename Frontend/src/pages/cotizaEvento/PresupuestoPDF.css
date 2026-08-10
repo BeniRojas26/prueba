@@ -437,3 +437,64 @@
   letter-spacing: 3px;
   color: #bbb;
 }
+.presupuesto-pdf {
+  width: 100%;
+  background: #ffffff;
+}
+
+.pdf-container {
+  width: 210mm;
+  max-width: 210mm;
+  margin: 0 auto;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.pdf-card {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.pdf-header {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.pdf-footer-banner {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.pdf-card-info,
+.pdf-card-mobiliario,
+.pdf-card-experiencia,
+.pdf-card-comparativa,
+.pdf-card-marcas {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.pdf-table-comparativa {
+  page-break-inside: avoid;
+}
+
+.pdf-table-comparativa tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.btn-descargar-pdf {
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+@media print {
+  .btn-descargar-pdf {
+    display: none;
+  }
+}

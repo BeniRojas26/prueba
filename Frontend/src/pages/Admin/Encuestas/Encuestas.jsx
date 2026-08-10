@@ -60,33 +60,64 @@ export default function Encuestas() {
 
   // Eliminar encuesta conectando con el backend
   const handleDelete = async (id) => {
-    if (!window.confirm("¿Estás seguro de que deseas eliminar esta encuesta?")) return;
+  if (!window.confirm("¿Estás seguro de que deseas eliminar esta encuesta?")) {
+    return;
+  }
 
-    try {
-      await api.delete(`/encuestas/${id}`);
-      setEncuestas(encuestas.filter((item) => item.id !== id));
-    } catch (error) {
-      console.error("Error al eliminar la encuesta:", error);
-      alert("No se pudo eliminar la encuesta.");
-    }
-  };
+  try {
+    await api.delete(`/api/encuestas/${id}`);
+
+    setEncuestas((prev) =>
+      prev.filter((item) => item.id_encuesta !== id)
+    );
+  } catch (error) {
+    console.error("Error al eliminar la encuesta:", error);
+    alert("No se pudo eliminar la encuesta.");
+  }
+};hay
 
   // Cálculos dinámicos
   const totalRespuestas = encuestas.length;
-  const promedioCalificacion = totalRespuestas > 0 
-    ? (encuestas.reduce((acc, curr) => acc + Number(curr.estrellas), 0) / totalRespuestas).toFixed(1)
-    : "0.0";
+  const promedioCalificacion = totalRespuestas > 0
+  ? (
+      encuestas.reduce((acc, curr) => {
+        return (
+          acc +
+          Number(curr.puntualidad || 0) +
+          Number(curr.personal || 0) +
+          Number(curr.cocteles || 0) +
+          Number(curr.mobiliario || 0) +
+          Number(curr.servicio_general || 0)
+        );
+      }, 0) / (totalRespuestas * 5)
+    ).toFixed(1)
+  : "0.0";
 
   const porcentaje5Estrellas = totalRespuestas > 0
-    ? `${Math.round((encuestas.filter(e => Number(e.estrellas) === 5).length / totalRespuestas) * 100)}%`
-    : "0%";
+  ? `${Math.round(
+      (encuestas.filter(
+        (e) => Number(e.servicio_general) === 5
+      ).length / totalRespuestas) * 100
+    )}%`
+  : "0%";
 
   // Conteo dinámico por estrella
   const calificaciones = [5, 4, 3, 2, 1].map((numEstrellas) => {
-    const cantidad = encuestas.filter((e) => Number(e.estrellas) === numEstrellas).length;
-    const porcentaje = totalRespuestas > 0 ? `${(cantidad / totalRespuestas) * 100}%` : "0%";
-    return { estrellas: numEstrellas, cantidad, porcentaje };
-  });
+  const cantidad = encuestas.filter(
+    (e) => Number(e.servicio_general) === numEstrellas
+  ).length;
+
+  const porcentaje =
+    totalRespuestas > 0
+      ? `${(cantidad / totalRespuestas) * 100}%`
+      : "0%";
+
+  return {
+    estrellas: numEstrellas,
+    cantidad,
+    porcentaje,
+  };
+});
 
   return (
     <div className="admin-container">
@@ -138,9 +169,9 @@ export default function Encuestas() {
             <h3>Distribución de Calificaciones</h3>
             <div className="ratings-list">
               {calificaciones.map((item) => (
-                <div key={item.estrellas} className="rating-row">
+                <div key={item.estrella} className="rating-row">
                   <div className="star-label-box">
-                    <span>{item.estrellas}</span>
+                    <span>{item.calificacion}</span>
                     <StarFilled />
                   </div>
                   <div className="progress-bar-bg">
@@ -165,9 +196,16 @@ export default function Encuestas() {
                 <p className="no-data-text">No hay encuestas registradas aún.</p>
               ) : (
                 encuestas.map((item) => (
-                  <div key={item.id} className="comment-card" style={{ position: "relative" }}>
+                  <div key={item.id_encuesta} className="comment-card" style={{ position: "relative" }}>
+                    <div className="encuesta-detalles">
+  <p>⭐ Puntualidad: {item.puntualidad}/5</p>
+  <p>⭐ Personal: {item.personal}/5</p>
+  <p>⭐ Cócteles: {item.cocteles}/5</p>
+  <p>⭐ Mobiliario: {item.mobiliario}/5</p>
+  <p>⭐ Servicio general: {item.servicio_general}/5</p>
+</div>
                     <button 
-                      onClick={() => handleDelete(item.id)}
+                      onClick={() => handleDelete(item.id_encuesta)}
                       style={{
                         position: "absolute",
                         top: "15px",
@@ -185,15 +223,16 @@ export default function Encuestas() {
                     <div className="comment-header">
                       <strong>{item.nombre || "Cliente Anónimo"}</strong>
                       <div className="stars-row">
-                        {[...Array(Number(item.estrellas) || 0)].map((_, i) => (
-                          <StarFilled key={i} />
-                        ))}
+                        {[...Array(Math.round(Number(item.calificacion) || 0))].map((_, i) => (
+  <StarFilled key={i} />
+))}
                       </div>
                     </div>
                     <p className="comment-text">"{item.comentario}"</p>
                     <span className="comment-date">
-                      {item.fecha ? new Date(item.fecha).toLocaleDateString() : ""}
-                    </span>
+{item.fecha_encuesta
+  ? new Date(item.fecha_encuesta).toLocaleDateString()
+  : ""}                    </span>
                   </div>
                 ))
               )}

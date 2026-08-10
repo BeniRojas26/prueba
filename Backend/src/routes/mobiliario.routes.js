@@ -1,5 +1,7 @@
 import express from "express";
 
+import upload from "../middlewares/upload.middleware.js";
+
 import {
     getMobiliario,
     getMobiliarioById,
@@ -19,11 +21,21 @@ router.get("/", verificarToken, verificarRol("admin"), getMobiliario);
 
 
 // Obtener mobiliario por ID
-router.get("/:id", verificarToken, verificarRol("admin"), getMobiliarioById);
+router.post(
+    "/",
+    verificarToken,
+    verificarRol("admin"),
+    upload.single("imagen"),
+    createMobiliario
+);
 
-
-// Crear mobiliario
-router.post("/", verificarToken, verificarRol("admin"), createMobiliario);
+router.put(
+    "/:id",
+    verificarToken,
+    verificarRol("admin"),
+    upload.single("imagen"),
+    updateMobiliario
+);
 
 
 // Actualizar mobiliario

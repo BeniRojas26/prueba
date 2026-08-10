@@ -158,27 +158,52 @@ export const cambiarEstadoSolicitud = async (req, res) => {
         const { id } = req.params;
         const { estado } = req.body;
 
-        const sql = `
+        // Validar estado
+        const estadosPermitidos = ["pendiente", "aprobada", "rechazada"];
+
+        if (!estadosPermitidos.includes(estado)) {
+            return res.status(400).json({
+                mensaje: "Estado no válido."
+            });
+        }
+
+        // Verificar que exista la solicitud
+        const [solicitud] = await conexion.query(
+            `
+            SELECT id_solicitud_cambio
+            FROM solicitudes_cambios
+            WHERE id_solicitud_cambio = ?
+            `,
+            [id]
+        );
+
+        if (solicitud.length === 0) {
+            return res.status(404).json({
+                mensaje: "La solicitud de cambio no existe."
+            });
+        }
+
+        // Actualizar estado
+        await conexion.query(
+            `
             UPDATE solicitudes_cambios
             SET estado = ?,
                 fecha_respuesta = NOW()
             WHERE id_solicitud_cambio = ?
-        `;
+            `,
+            [estado, id]
+        );
 
-        await conexion.query(sql, [
-            estado,
-            id
-        ]);
-
-        res.json({
-            mensaje: "Estado actualizado correctamente"
+        return res.json({
+            mensaje: "Estado actualizado correctamente."
         });
 
     } catch (error) {
         console.error("Error cambiando estado:", error);
 
-        res.status(500).json({
-            mensaje: "Error al cambiar estado"
+        return res.status(500).json({
+            mensaje: "Error al cambiar estado.",
+            error: error.message
         });
     }
 };
