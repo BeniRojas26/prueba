@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./Sidebar.css";
 import logo from "../../../assets/images/Logo3.PNG";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -16,6 +16,7 @@ import {
   Settings,
   LogOut,
   ChevronDown,
+  ClipboardCheck,
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -30,8 +31,7 @@ export default function Sidebar() {
     opacity: 0,
   });
 
-  const usuarioGuardado =
-    JSON.parse(localStorage.getItem("usuario")) || {};
+  const usuarioGuardado = JSON.parse(localStorage.getItem("usuario")) || {};
 
   const menuItems = [
     {
@@ -58,6 +58,11 @@ export default function Sidebar() {
       label: "Cotizaciones",
       path: "/admin/cotizaciones",
       icon: <FileText size={20} />,
+    },
+    {
+      label: "Solicitudes de cambio",
+      path: "/admin/solicitudes-cambios",
+      icon: <ClipboardCheck size={20} />,
     },
     {
       label: "Cocteles",
@@ -89,16 +94,14 @@ export default function Sidebar() {
   const updateIndicatorPosition = (path, withAnimation = true) => {
     if (!menuRef.current) return;
 
-    const activeButton = menuRef.current.querySelector(
-      `[data-path="${path}"]`
-    );
+    const activeButton = menuRef.current.querySelector(`[data-path="${path}"]`);
 
     if (activeButton) {
       const buttonRect = activeButton.getBoundingClientRect();
       const containerRect = menuRef.current.getBoundingClientRect();
 
       const indicator = menuRef.current.querySelector(
-        ".glass-slider-indicator"
+        ".glass-slider-indicator",
       );
 
       if (indicator) {
@@ -135,26 +138,16 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
-
       {/* ================= LOGO ================= */}
 
       <div className="sidebar-brand">
-        <img
-          src={logo}
-          alt="BarFest Mixology"
-          className="sidebar-logo"
-        />
+        <img src={logo} alt="BarFest Mixology" className="sidebar-logo" />
 
-        <p className="admin-tag">
-          ADMIN PANEL
-        </p>
+        <p className="admin-tag">ADMIN PANEL</p>
       </div>
 
       {/* ================= MENU ================= */}
-      <nav
-        className="sidebar-menu"
-        ref={menuRef}
-      >
+      <nav className="sidebar-menu" ref={menuRef}>
         <div
           className="glass-slider-indicator"
           style={{
@@ -165,27 +158,18 @@ export default function Sidebar() {
         />
 
         {menuItems.map((item) => {
-          const isActive =
-            location.pathname === item.path;
+          const isActive = location.pathname === item.path;
 
           return (
             <button
               key={item.path}
               data-path={item.path}
-              className={`menu-item ${
-                isActive ? "active" : ""
-              }`}
-              onClick={() =>
-                handleMenuClick(item.path)
-              }
+              className={`menu-item ${isActive ? "active" : ""}`}
+              onClick={() => handleMenuClick(item.path)}
             >
-              <span className="menu-icon">
-                {item.icon}
-              </span>
+              <span className="menu-icon">{item.icon}</span>
 
-              <span className="menu-text">
-                {item.label}
-              </span>
+              <span className="menu-text">{item.label}</span>
             </button>
           );
         })}
@@ -194,52 +178,32 @@ export default function Sidebar() {
       {/* ================= FOOTER ================= */}
 
       <div className="sidebar-footer">
-
         <div className="user-profile">
-
           <div className="avatar-placeholder">
             {usuarioGuardado.usuario
-              ? usuarioGuardado.usuario
-                  .charAt(0)
-                  .toUpperCase()
+              ? usuarioGuardado.usuario.charAt(0).toUpperCase()
               : "A"}
           </div>
 
           <div className="user-info">
-
             <span className="user-name">
-              {usuarioGuardado.usuario ||
-                "Administrador"}
+              {usuarioGuardado.usuario || "Administrador"}
             </span>
 
             <span className="user-role">
-              {usuarioGuardado.rol ||
-                "Super Admin"}
+              {usuarioGuardado.rol || "Super Admin"}
             </span>
-
           </div>
 
-          <ChevronDown
-            size={18}
-            className="profile-arrow"
-          />
-
+          <ChevronDown size={18} className="profile-arrow" />
         </div>
 
-        <button
-          className="logout-btn"
-          onClick={handleLogout}
-        >
+        <button className="logout-btn" onClick={handleLogout}>
           <LogOut size={18} />
 
-          <span>
-            Cerrar sesión
-          </span>
-
+          <span>Cerrar sesión</span>
         </button>
-
       </div>
-
     </aside>
   );
 }

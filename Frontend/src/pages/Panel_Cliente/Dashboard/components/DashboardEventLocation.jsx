@@ -1,4 +1,3 @@
-import React from 'react';
 import { MapPin } from 'lucide-react';
 import './DashboardEventLocation.css';
 
@@ -81,3 +80,4 @@ export default function DashboardEventLocation({ locationData }) {
     </div>
   );
 }
+

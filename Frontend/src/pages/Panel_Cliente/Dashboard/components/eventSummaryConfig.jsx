@@ -1,4 +1,3 @@
-import React from 'react';
 import { ClipboardList, User, Armchair, Wine, Truck, CreditCard, MessageSquare } from 'lucide-react';
 
 export const EVENT_SUMMARY_ITEMS = [
@@ -52,3 +51,4 @@ export const EVENT_SUMMARY_ITEMS = [
     icon: <MessageSquare size={18} />
   }
 ];
+

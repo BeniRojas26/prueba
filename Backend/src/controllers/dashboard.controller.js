@@ -191,7 +191,11 @@ ORDER BY meses.numero_mes
 // GET /api/dashboard/cliente?id_evento=
 export const getDashboardCliente = async (req, res) => {
     try {
-        const id_cliente = req.usuario.id;
+        // An admin may inspect a specific customer's panel; customers stay scoped to their token.
+        const requestedClientId = Number(req.query.id_cliente);
+        const id_cliente = req.usuario.rol === "admin" && Number.isInteger(requestedClientId) && requestedClientId > 0
+            ? requestedClientId
+            : req.usuario.id;
         const requestedEventId = req.query.id_evento ? parseInt(req.query.id_evento, 10) : null;
 
         // 1. Obtener información básica del cliente
@@ -335,15 +339,20 @@ export const getDashboardCliente = async (req, res) => {
                 [id_evento]
             );
 
-            const historial = pagosDb.map(p => ({
+            const historial = pagosDb.map(p => {
+                const estadoPago = String(p.estado_pago || "").toLowerCase();
+                return ({
                 id: p.id_pago,
                 concepto: p.concepto || "Abono / Pago realizado",
-                estado: p.estado_pago || "approved",
+                estado: ["confirmado", "approved", "pagado", "paid"].includes(estadoPago) ? "paid" :
+                    ["procesando", "processing"].includes(estadoPago) ? "processing" :
+                    ["rechazado", "failed", "cancelado"].includes(estadoPago) ? "failed" : "pending",
                 fecha: p.fecha_pago ? new Date(p.fecha_pago).toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' }) : "Reciente",
                 referencia: p.referencia_pago || `REF-${p.id_pago}`,
                 metodo: p.metodo_pago || "Transferencia",
                 monto: parseFloat(p.monto)
-            }));
+                });
+            });
 
             pagos = {
                 totalEvento,
@@ -388,6 +397,7 @@ export const getDashboardCliente = async (req, res) => {
 
             eventoSeleccionado = {
                 id_evento: ev.id_evento,
+                id_paquete: ev.id_paquete,
                 fecha_evento: ev.fecha_evento,
                 ubicacion: ev.ubicacion || "Por definir",
                 numero_personas: ev.numero_personas || 0,

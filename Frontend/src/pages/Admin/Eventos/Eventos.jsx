@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Eventos.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import {
@@ -505,3 +505,4 @@ export default function Eventos() {
     </div>
   );
 }
+

@@ -1,4 +1,3 @@
-import React from 'react';
 import { HelpCircle } from 'lucide-react';
 import './InfoCard.css';
 
@@ -27,3 +26,4 @@ export default function InfoCard() {
     </div>
   );
 }
+

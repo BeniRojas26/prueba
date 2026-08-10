@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Save, Clock, CheckCircle2, XCircle, PhoneCall, History } from 'lucide-react';
 import InfoBanner from './components/InfoBanner';
 import Carousel from './components/Carousel';
@@ -232,3 +232,4 @@ export default function Mobiliario() {
     </div>
   );
 }
+

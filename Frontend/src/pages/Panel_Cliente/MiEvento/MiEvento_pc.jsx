@@ -1,144 +1,31 @@
-import React from "react";
-import {
-  Calendar,
-  MapPin,
-  Users,
-  Clock,
-  User,
-  GlassWater
-} from "lucide-react";
+import { Calendar, MapPin, Users, Clock, User, GlassWater, Loader2 } from "lucide-react";
+import { useClientEvent } from "../hooks/useClientEvent";
 import "./MiEvento_pc.css";
 
+const formatDate = (value) => value ? new Date(value).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) : "Por definir";
+
 export default function MiEvento() {
+  const { data, loading, error, reload } = useClientEvent();
+  const event = data?.eventoSeleccionado;
+  const client = data?.cliente;
 
-  return (
-      <main className="main-content">
-        
-        {/* Encabezado */}
-        <header className="page-header">
-          <h1>Mi Evento</h1>
-          <p>DETALLES DE TU EVENTO CONTRATADO</p>
-        </header>
+  if (loading) return <main className="main-content"><Loader2 className="spinner" /> Cargando tu evento...</main>;
+  if (error) return <main className="main-content"><p>{error}</p><button onClick={reload}>Reintentar</button></main>;
+  if (!event) return <main className="main-content"><header className="page-header"><h1>Mi Evento</h1></header><div className="card">Aún no tienes un evento activo.</div></main>;
 
-        {/* Tarjeta Estado del Evento */}
-        <div className="card status-card">
-          <div className="status-info">
-            <span className="label">Estado actual</span>
-            <h2>Evento Confirmado</h2>
-          </div>
-          <span className="badge-confirmed">Confirmado</span>
-        </div>
-
-        {/* Tarjeta Detalles del Evento */}
-        <div className="card details-card">
-          <h3>Detalles del Evento</h3>
-          <div className="grid-2-cols">
-            
-            <div className="detail-item">
-              <div className="icon-wrapper">
-                <Calendar size={18} />
-              </div>
-              <div>
-                <span className="label">Fecha</span>
-                <strong>15 de Marzo, 2025</strong>
-                <small>19:00 hrs</small>
-              </div>
-            </div>
-
-            <div className="detail-item">
-              <div className="icon-wrapper">
-                <MapPin size={18} />
-              </div>
-              <div>
-                <span className="label">Ubicación</span>
-                <strong>Jardín Las Palmas, Guadalajara</strong>
-              </div>
-            </div>
-
-            <div className="detail-item">
-              <div className="icon-wrapper">
-                <Users size={18} />
-              </div>
-              <div>
-                <span className="label">Invitados</span>
-                <strong>150 personas</strong>
-              </div>
-            </div>
-
-            <div className="detail-item">
-              <div className="icon-wrapper">
-                <Clock size={18} />
-              </div>
-              <div>
-                <span className="label">Horas de Servicio</span>
-                <strong>6 horas ilimitadas</strong>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Paquete y Tipo de Evento (Mismo tamaño al 50%/50%) */}
-        <div className="grid-2-cols gap-md">
-          
-          <div className="card simple-card">
-            <div className="icon-wrapper">
-              <GlassWater size={20} />
-            </div>
-            <div>
-              <span className="label">Paquete Contratado</span>
-              <strong className="font-serif">Premium</strong>
-            </div>
-          </div>
-
-          <div className="card simple-card">
-            <div className="icon-wrapper">
-              <Calendar size={20} />
-            </div>
-            <div>
-              <span className="label">Tipo de Evento</span>
-              <strong className="font-serif">Boda</strong>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Contacto Principal */}
-        <div className="card contact-card">
-          <h3>Contacto Principal</h3>
-          <div className="person-row">
-            <div className="icon-wrapper">
-              <User size={20} />
-            </div>
-            <div className="person-details">
-              <h4>Juan Pérez</h4>
-              <p>juan@email.com</p>
-              <p>33 1234 5678</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Asesor BarFest */}
-        <div className="card advisor-card">
-          <h3>Asesor BarFest Encargado de Tu Evento</h3>
-          
-          <div className="person-row">
-            <div className="avatar-placeholder advisor-avatar">
-              M
-            </div>
-            <div className="person-details">
-              <h4 className="advisor-name">Maria González</h4>
-              <p className="advisor-role">Asesora de Eventos</p>
-              <p>maria.gonzalez@barfest.mx</p>
-              <p>33 9876 5432</p>
-            </div>
-          </div>
-
-          <p className="advisor-footer">
-            Tu asesor está disponible para cualquier duda sobre tu evento.
-          </p>
-        </div>
-
-      </main>
-  );
+  return <main className="main-content">
+    <header className="page-header"><h1>Mi Evento</h1><p>DETALLES DE TU EVENTO CONTRATADO</p></header>
+    <div className="card status-card"><div className="status-info"><span className="label">Estado actual</span><h2>{event.estado_evento || "En planeación"}</h2></div><span className="badge-confirmed">{event.estado_evento || "Pendiente"}</span></div>
+    <div className="card details-card"><h3>Detalles del Evento</h3><div className="grid-2-cols">
+      <Detail icon={<Calendar size={18}/>} label="Fecha" value={formatDate(event.fecha_evento)} extra={event.hora_inicio}/>
+      <Detail icon={<MapPin size={18}/>} label="Ubicación" value={event.ubicacion || "Por definir"}/>
+      <Detail icon={<Users size={18}/>} label="Invitados" value={event.numero_personas ? `${event.numero_personas} personas` : "Por definir"}/>
+      <Detail icon={<Clock size={18}/>} label="Horas de servicio" value={event.horas_servicio ? `${event.horas_servicio} horas` : "Por definir"}/>
+    </div></div>
+    <div className="grid-2-cols gap-md"><div className="card simple-card"><div className="icon-wrapper"><GlassWater size={20}/></div><div><span className="label">Paquete contratado</span><strong className="font-serif">{event.paquete || "Por definir"}</strong></div></div></div>
+    <div className="card contact-card"><h3>Contacto Principal</h3><div className="person-row"><div className="icon-wrapper"><User size={20}/></div><div className="person-details"><h4>{[client?.nombre, client?.apellidos].filter(Boolean).join(" ") || "Por definir"}</h4><p>{client?.correo || "Sin correo registrado"}</p><p>{client?.telefono || "Sin teléfono registrado"}</p></div></div></div>
+  </main>;
 }
+
+function Detail({ icon, label, value, extra }) { return <div className="detail-item"><div className="icon-wrapper">{icon}</div><div><span className="label">{label}</span><strong>{value}</strong>{extra && <small>{extra}</small>}</div></div>; }
+

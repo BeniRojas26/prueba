@@ -327,3 +327,4 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     </div>
   );
 }
+

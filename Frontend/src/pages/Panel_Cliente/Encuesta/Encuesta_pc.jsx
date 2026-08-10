@@ -1,11 +1,16 @@
-import React from 'react';
 import { Calendar, Lock } from 'lucide-react';
+import { useClientEvent } from '../hooks/useClientEvent';
 import './Encuesta_pc.css';
 
 export default function EncuestaClient() {
-  // TODO: Obtener estadoEvento y fecha_evento desde GET /eventos/mi-evento
-  const estadoEvento = "Confirmado";
-  const fechaEvento = "15 de Marzo, 2025";
+  const { data, loading, error, reload } = useClientEvent();
+  if (loading) return <div className="card">Cargando información del evento...</div>;
+  if (error) return <div className="card"><p>{error}</p><button onClick={reload}>Reintentar</button></div>;
+  const evento = data?.eventoSeleccionado;
+  const estadoEvento = evento?.estado_evento || "Pendiente";
+  const fechaEvento = evento?.fecha_evento
+    ? new Date(evento.fecha_evento).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" })
+    : "por definir";
 
   return (
     <>
@@ -16,7 +21,7 @@ export default function EncuestaClient() {
       </header>
 
       {/* Condicional de pantalla de bloqueo */}
-      {estadoEvento === "Finalizado" ? (
+      {estadoEvento.toLowerCase() === "finalizado" ? (
         <div className="survey-container card">
           {/* Futura implementación de la encuesta */}
           <h2>Encuesta disponible</h2>
@@ -43,3 +48,4 @@ export default function EncuestaClient() {
     </>
   );
 }
+

@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function CarouselDots({ total, activeIndex, onDotClick }) {
   const dots = Array.from({ length: total });
@@ -16,3 +15,4 @@ export default function CarouselDots({ total, activeIndex, onDotClick }) {
     </div>
   );
 }
+

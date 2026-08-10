@@ -1,8 +1,13 @@
 import { DollarSign, CheckCircle2, Clock, Receipt, Lock, ShieldCheck } from 'lucide-react';
 import mercadoPagoCard from '../../../assets/pagos/mercado-pago-card.png';
+import { useClientEvent } from '../hooks/useClientEvent';
 import './Pagos_pc.css';
 
 export default function PagosClient() {
+  const { data, loading, error, reload } = useClientEvent();
+
+  if (loading) return <div className="card">Cargando pagos...</div>;
+  if (error) return <div className="card"><p>{error}</p><button onClick={reload}>Reintentar</button></div>;
   
   // TODO: Obtener información de pagos desde GET /pagos/mi-evento
   const pagosMock = {
@@ -48,24 +53,25 @@ export default function PagosClient() {
 
   // TEMPORAL DEV
   // TODO BACKEND: obtener resumen financiero real del evento.
-  const totalEvento = pagosMock.totalEvento;
-  const totalPagado = pagosMock.pagado;
+  const pagos = data?.pagos || pagosMock;
+  const totalEvento = Number(pagos.totalEvento || 0);
+  const totalPagado = Number(pagos.pagado || 0);
   
   // Relacionar anticipo y liquidación directamente con el movimiento del historial
   // TEMPORAL DEV: para alternar entre estados de los pagos, edita la propiedad 'estado' del primer movimiento del historial (id: 1) o del segundo (id: 2) en pagosMock arriba.
   // 'paid' -> Pagado
   // 'pending' -> Pendiente
-  const anticipoMov = pagosMock.historial.find(h => h.concepto.toLowerCase().includes('anticipo'));
-  const anticipoMonto = anticipoMov ? anticipoMov.monto : pagosMock.pagos.anticipo.monto;
-  const anticipoEstado = anticipoMov ? anticipoMov.estado : (pagosMock.pagos.anticipo.pagado ? 'paid' : 'pending');
+  const anticipoMov = pagos.historial?.find(h => h.concepto.toLowerCase().includes('anticipo'));
+  const anticipoMonto = anticipoMov ? anticipoMov.monto : pagos.pagos.anticipo.monto;
+  const anticipoEstado = anticipoMov ? anticipoMov.estado : (pagos.pagos.anticipo.pagado ? 'paid' : 'pending');
   const anticipoFecha = anticipoMov ? anticipoMov.fecha : '';
   const anticipoMetodo = anticipoMov ? anticipoMov.metodo : '';
   const anticipoRef = anticipoMov ? anticipoMov.referencia : '';
 
   // TODO BACKEND: Utilizar una propiedad "tipo" en vez de concepto.
   // 'deposit' | 'liquidation'
-  const liquidacionMov = pagosMock.historial.find(h => h.concepto.toLowerCase().includes('liquidación') || h.concepto.toLowerCase().includes('liquidacion'));
-  const liquidacionEstado = liquidacionMov ? liquidacionMov.estado : (pagosMock.pagos.liquidacion.pagado ? 'paid' : 'pending');
+  const liquidacionMov = pagos.historial?.find(h => h.concepto.toLowerCase().includes('liquidación') || h.concepto.toLowerCase().includes('liquidacion'));
+  const liquidacionEstado = liquidacionMov ? liquidacionMov.estado : (pagos.pagos.liquidacion.pagado ? 'paid' : 'pending');
   const liquidacionFecha = liquidacionMov ? liquidacionMov.fecha : '';
   const liquidacionMetodo = liquidacionMov ? liquidacionMov.metodo : '';
   const liquidacionRef = liquidacionMov ? liquidacionMov.referencia : '';
@@ -179,8 +185,8 @@ export default function PagosClient() {
         </div>
 
         <div className="payment-history-list">
-          {pagosMock.historial && pagosMock.historial.length > 0 ? (
-            pagosMock.historial.map((mov) => (
+          {pagos.historial && pagos.historial.length > 0 ? (
+            pagos.historial.map((mov) => (
               <div key={mov.id} className="payment-history-item">
                 <div className="payment-history-left">
                   <div className="payment-history-title-row">

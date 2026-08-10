@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Encuestas.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";

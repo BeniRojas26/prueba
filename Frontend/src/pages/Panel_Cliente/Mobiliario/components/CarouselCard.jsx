@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function CarouselCard({ item, onClick, cardClass, isSelected }) {
   const fullCardClass = `${cardClass} ${isSelected ? 'selected-card' : ''}`;
@@ -237,3 +236,4 @@ export default function CarouselCard({ item, onClick, cardClass, isSelected }) {
     </div>
   );
 }
+

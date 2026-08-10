@@ -49,7 +49,7 @@ export default function LandingPage() {
     fetchLandingData();
   }, []);
 
-  const fetchLandingData = async () => {
+  async function fetchLandingData() {
     setLoading(true);
     try {
       const [
@@ -80,7 +80,7 @@ export default function LandingPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const getColeccionActual = () => {
     switch (vistaActual) {

@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function HeaderSection() {
   return (
@@ -10,3 +9,4 @@ export default function HeaderSection() {
     </header>
   );
 }
+

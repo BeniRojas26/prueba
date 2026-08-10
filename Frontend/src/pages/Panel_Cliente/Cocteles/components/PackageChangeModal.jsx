@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Clock, HelpCircle } from 'lucide-react';
 
 export default function PackageChangeModal({ isOpen, onClose, onConfirm }) {
@@ -184,3 +183,4 @@ export default function PackageChangeModal({ isOpen, onClose, onConfirm }) {
     </div>
   );
 }
+

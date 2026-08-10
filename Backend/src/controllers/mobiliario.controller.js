@@ -12,7 +12,8 @@ export const getMobiliario = async (req, res) => {
                 tag AS disponibilidad,
                 description AS descripcion,
                 capacity AS capacidad_personas,
-                image_url AS imagen
+                image_url AS imagen,
+                costo AS costo
             FROM landing_furniture
             ORDER BY sort_order ASC, id ASC
         `;
@@ -40,7 +41,8 @@ export const getMobiliarioById = async (req, res) => {
                 tag AS disponibilidad,
                 description AS descripcion,
                 capacity AS capacidad_personas,
-                image_url AS imagen
+                image_url AS imagen,
+                costo AS costo
             FROM landing_furniture
             WHERE id = ?
         `;
@@ -65,6 +67,9 @@ export const getMobiliarioById = async (req, res) => {
 // ==========================================================
 // 3. POST - Crear nuevo mobiliario
 // ==========================================================
+// ==========================================================
+// 3. POST - Crear nuevo mobiliario
+// ==========================================================
 export const createMobiliario = async (req, res) => {
     try {
         const {
@@ -72,7 +77,8 @@ export const createMobiliario = async (req, res) => {
             descripcion,
             imagen,
             disponibilidad,
-            capacidad_personas
+            capacidad_personas,
+            costo
         } = req.body;
 
         const sql = `
@@ -83,19 +89,20 @@ export const createMobiliario = async (req, res) => {
                 description,
                 capacity,
                 image_url,
+                costo,
                 sort_order
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         `;
 
-        // Exactamente 6 valores correspondientes a los 6 marcadores (?)
         const [resultado] = await conexion.query(sql, [
             nombre,
             disponibilidad || "SUJETO A DISPONIBILIDAD",
             descripcion,
             capacidad_personas,
             imagen,
-            0 // Valor por defecto para sort_order
+            costo || 0.00,
+            0
         ]);
 
         return res.status(201).json({
@@ -123,7 +130,8 @@ export const updateMobiliario = async (req, res) => {
             descripcion,
             imagen,
             disponibilidad,
-            capacidad_personas
+            capacidad_personas,
+            costo
         } = req.body;
 
         const sql = `
@@ -133,17 +141,18 @@ export const updateMobiliario = async (req, res) => {
                 tag = ?,
                 description = ?,
                 capacity = ?,
-                image_url = ?
+                image_url = ?,
+                costo = ?
             WHERE id = ?
         `;
 
-        // Exactamente 6 parámetros que coinciden con los marcadores (?)
         const [resultado] = await conexion.query(sql, [
             nombre,
             disponibilidad,
             descripcion,
             capacidad_personas,
             imagen,
+            costo || 0.00,
             id
         ]);
 

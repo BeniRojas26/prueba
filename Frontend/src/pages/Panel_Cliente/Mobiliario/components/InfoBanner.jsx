@@ -1,4 +1,3 @@
-import React from 'react';
 import { Info } from 'lucide-react';
 
 export default function InfoBanner({ message }) {
@@ -9,3 +8,4 @@ export default function InfoBanner({ message }) {
     </div>
   );
 }
+

@@ -65,7 +65,7 @@ export default function Cotizador() {
     cargarDatosCotizador();
   }, []);
 
-  const cargarDatosCotizador = async () => {
+  async function cargarDatosCotizador() {
     try {
       setLoading(true);
 
@@ -126,7 +126,7 @@ export default function Cotizador() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   // ==============================
   // IDENTIFICAR MODALIDADES
@@ -171,7 +171,7 @@ export default function Cotizador() {
     invitados,
   ]);
 
-  const calcularCotizacionBackend = async () => {
+  async function calcularCotizacionBackend() {
     try {
       setCalculando(true);
 
@@ -207,7 +207,7 @@ export default function Cotizador() {
     } finally {
       setCalculando(false);
     }
-  };
+  }
 
   // ==============================
   // VALORES DEL RESULTADO

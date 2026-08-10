@@ -68,7 +68,8 @@ export const getEventosAdmin = async (req, res) => {
                 c.correo,
                 c.telefono,
 
-                p.nombre_paquete
+                p.nombre_paquete,
+                p.nombre_paquete AS paquete_nombre
 
             FROM eventos e
 
@@ -108,13 +109,15 @@ export const getEventosByCliente = async (req, res) => {
         const sql = `
             SELECT
                 e.id_evento,
+                e.id_paquete,
                 e.fecha_evento,
                 e.ubicacion,
                 e.numero_personas,
                 e.estado_evento,
                 e.anticipo_pagado,
 
-                p.nombre_paquete
+                p.nombre_paquete,
+                p.nombre_paquete AS paquete_nombre
 
             FROM eventos e
 

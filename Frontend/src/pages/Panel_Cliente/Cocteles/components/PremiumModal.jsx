@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Sparkles, AlertTriangle, Wine } from 'lucide-react';
 
 export default function PremiumModal({ 
@@ -358,8 +357,8 @@ export default function PremiumModal({
               {/* Opción 2: Adquirir individual */}
               <button className="option-button-card" onClick={onAddAdditional}>
                 <span className="option-title option-price-action">
-                  Agregar este cóctel por ${cocktail.precioAdicional.toLocaleString()} MXN
-                </span>
+Agregar este cóctel por ${(Number(cocktail.precioAdicional) || 0).toLocaleString()} MXN    
+            </span>
                 <span className="option-subtext">
                   Conserva tu paquete actual y añade esta selección con cargo adicional.
                 </span>
@@ -371,3 +370,4 @@ export default function PremiumModal({
     </div>
   );
 }
+

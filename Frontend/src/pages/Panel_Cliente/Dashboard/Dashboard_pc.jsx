@@ -1,4 +1,3 @@
-import React from 'react';
 import { Calendar, Users, GlassWater, Clock, Loader2 } from 'lucide-react';
 import DashboardHeader from './components/DashboardHeader';
 import EventSelector from './components/EventSelector';
@@ -9,6 +8,7 @@ import DashboardEventSummary from './components/DashboardEventSummary';
 import DashboardEventLocation from './components/DashboardEventLocation';
 import Countdown from './components/Countdown';
 import { useDashboard } from './hooks/useDashboard';
+import { useParams } from 'react-router-dom';
 import { TIMELINE_STATUS } from '../../../constants/timelineStatus';
 import { TIMELINE_STEPS } from './components/timelineConfig';
 import { PAYMENT_STATUS } from '../../../constants/paymentStatus';
@@ -16,7 +16,8 @@ import { EVENT_STATUS } from '../../../constants/eventStatus';
 import './Dashboard_pc.css';
 
 export default function DashboardClient() {
-  const { data, loading, error, selectedEventId, selectEvent, refresh } = useDashboard();
+  const { id_cliente: clientId } = useParams();
+  const { data, loading, error, selectedEventId, selectEvent, refresh } = useDashboard(null, clientId);
 
   if (loading) {
     return (
@@ -162,3 +163,4 @@ export default function DashboardClient() {
     </div>
   );
 }
+

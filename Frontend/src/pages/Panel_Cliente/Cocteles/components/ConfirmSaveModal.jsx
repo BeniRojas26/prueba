@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, CheckCircle2 } from 'lucide-react';
 
 export default function ConfirmSaveModal({
@@ -199,3 +198,4 @@ export default function ConfirmSaveModal({
     </div>
   );
 }
+

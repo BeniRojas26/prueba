@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./ClientesEditor.css";
 import { Trash2, Upload, ArrowLeft, Image as ImageIcon } from "lucide-react";
 import api from "../../../../api/axios.js";

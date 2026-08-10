@@ -1,4 +1,3 @@
-import React from 'react';
 import { Check } from 'lucide-react';
 import { EVENT_STATUS } from '../../../../constants/eventStatus';
 
@@ -37,3 +36,4 @@ export const getEventSummaryStatusConfig = (status) => {
       };
   }
 };
+

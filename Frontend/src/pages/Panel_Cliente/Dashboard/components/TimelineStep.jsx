@@ -1,4 +1,3 @@
-import React from 'react';
 import { getTimelineStatusInfo } from './timelineHelpers';
 import './TimelineStep.css';
 
@@ -20,3 +19,4 @@ export default function TimelineStep({ title, status }) {
     </div>
   );
 }
+

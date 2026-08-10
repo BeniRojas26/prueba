@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import Hero from "../../features/hero/hero.jsx";
 import Packages from "../../features/package/Packages.jsx";

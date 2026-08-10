@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function AdditionalSummary({ selectedList = [], totalAdicional = 0, requestStatus = 'draft' }) {
   const adicionales = selectedList.filter(item => item.esAdicional);
@@ -163,3 +162,4 @@ export default function AdditionalSummary({ selectedList = [], totalAdicional = 
     </div>
   );
 }
+

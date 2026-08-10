@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircle, Loader2 } from 'lucide-react';
 import './ConfirmationModal.css';
 
@@ -138,3 +138,4 @@ export default function ConfirmationModal({ item, isOpen, onClose, onConfirmSucc
     </div>
   );
 }
+

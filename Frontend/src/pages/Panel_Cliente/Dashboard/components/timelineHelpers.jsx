@@ -1,4 +1,3 @@
-import React from 'react';
 import { Check } from 'lucide-react';
 import { TIMELINE_STATUS } from '../../../../constants/timelineStatus';
 
@@ -25,3 +24,4 @@ export const getTimelineStatusInfo = (status) => {
       };
   }
 };
+

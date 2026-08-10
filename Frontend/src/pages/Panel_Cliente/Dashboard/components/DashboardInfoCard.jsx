@@ -1,4 +1,3 @@
-import React from 'react';
 import './DashboardInfoCard.css';
 
 export default function DashboardInfoCard({ icon, title, value }) {
@@ -14,3 +13,4 @@ export default function DashboardInfoCard({ icon, title, value }) {
     </div>
   );
 }
+

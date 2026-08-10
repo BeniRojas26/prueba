@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Clientes.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 
@@ -735,3 +735,4 @@ export default function Clientes() {
     </div>
   );
 }
+

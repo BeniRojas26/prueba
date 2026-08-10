@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Calendar } from 'lucide-react';
 
 export default function HistoryModal({ isOpen, onClose, historyLog = [] }) {
@@ -183,3 +182,4 @@ export default function HistoryModal({ isOpen, onClose, historyLog = [] }) {
     </div>
   );
 }
+

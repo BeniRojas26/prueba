@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { fetchDashboardData } from "../services/dashboardService";
 
-export function useDashboard(initialEventId = null) {
+export function useDashboard(initialEventId = null, clientId = null) {
   const [selectedEventId, setSelectedEventId] = useState(initialEventId);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -11,7 +11,7 @@ export function useDashboard(initialEventId = null) {
     try {
       setLoading(true);
       setError(null);
-      const res = await fetchDashboardData(selectedEventId);
+      const res = await fetchDashboardData(selectedEventId, clientId);
       setData(res);
     } catch (err) {
       console.error("[useDashboard] Error loading dashboard data:", err);
@@ -19,7 +19,7 @@ export function useDashboard(initialEventId = null) {
     } finally {
       setLoading(false);
     }
-  }, [selectedEventId]);
+  }, [selectedEventId, clientId]);
 
   useEffect(() => {
     loadData();

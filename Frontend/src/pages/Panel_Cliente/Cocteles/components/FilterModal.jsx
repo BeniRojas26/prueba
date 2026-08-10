@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Filter } from 'lucide-react';
 
 export default function FilterModal({ 
@@ -291,3 +291,4 @@ export default function FilterModal({
     </div>
   );
 }
+

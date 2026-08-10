@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./Cotizaciones.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import {
@@ -695,3 +695,4 @@ export default function Cotizaciones() {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Calendar, ChevronDown, Heart, Sparkles, Pencil } from 'lucide-react';
 import './EventSelector.css';
 
@@ -129,3 +129,4 @@ export default function EventSelector({ eventos = [], selectedEventId = null, on
     </div>
   );
 }
+

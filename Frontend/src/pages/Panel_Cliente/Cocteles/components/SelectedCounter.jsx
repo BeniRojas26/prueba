@@ -1,4 +1,3 @@
-import React from 'react';
 import SelectedCocktailCard from './SelectedCocktailCard';
 
 export default function SelectedCounter({ selectedList = [], maxIncluidos = 4, onRemove, requestStatus = 'draft' }) {
@@ -71,3 +70,4 @@ export default function SelectedCounter({ selectedList = [], maxIncluidos = 4, o
     </div>
   );
 }
+

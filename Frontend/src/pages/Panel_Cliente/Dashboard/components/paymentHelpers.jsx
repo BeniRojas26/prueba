@@ -1,4 +1,3 @@
-import React from 'react';
 import { CreditCard, CheckCircle2 } from 'lucide-react';
 import { PAYMENT_STATUS } from '../../../../constants/paymentStatus';
 
@@ -38,3 +37,4 @@ export const getPaymentSummaryConfig = (paymentSummary) => {
     buttonIcon
   };
 };
+

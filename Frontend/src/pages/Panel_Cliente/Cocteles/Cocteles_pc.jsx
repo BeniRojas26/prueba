@@ -1,264 +1,352 @@
-import React, { useState } from 'react';
-import { Save, Filter, Send, Clock, CheckCircle } from 'lucide-react';
-import HeaderSection from './components/HeaderSection';
-import SelectedCounter from './components/SelectedCounter';
-import IncludedCarousel from './components/IncludedCarousel';
-import FlavorModal from './components/FlavorModal';
-import FilterModal from './components/FilterModal';
-import PremiumModal from './components/PremiumModal';
-import AdditionalSummary from './components/AdditionalSummary';
-import ConfirmSaveModal from './components/ConfirmSaveModal';
-import RequestStatusCard from './components/RequestStatusCard';
-import HistoryModal from './components/HistoryModal';
-import EmptyPremiumMessage from './components/EmptyPremiumMessage';
-import PackageChangeModal from './components/PackageChangeModal';
-import { cocteles } from './data/cocteles';
-import './Cocteles_pc.css';
+import { useState, useEffect } from "react";
+import { Filter } from "lucide-react";
+import HeaderSection from "./components/HeaderSection";
+import SelectedCounter from "./components/SelectedCounter";
+import IncludedCarousel from "./components/IncludedCarousel";
+import FlavorModal from "./components/FlavorModal";
+import FilterModal from "./components/FilterModal";
+import PremiumModal from "./components/PremiumModal";
+import AdditionalSummary from "./components/AdditionalSummary";
+import ConfirmSaveModal from "./components/ConfirmSaveModal";
+import RequestStatusCard from "./components/RequestStatusCard";
+import HistoryModal from "./components/HistoryModal";
+import EmptyPremiumMessage from "./components/EmptyPremiumMessage";
+import PackageChangeModal from "./components/PackageChangeModal";
+import { useClientEvent } from "../hooks/useClientEvent";
+import api from "../../../api/axios";
+import "./Cocteles_pc.css";
 
-// Función auxiliar para normalizar el ingrediente base
-const getBaseFromIngredient = (ingredient) => {
-  const lower = ingredient.toLowerCase();
-  if (lower.includes('ron')) return 'Ron';
-  if (lower.includes('tequila')) return 'Tequila';
-  if (lower.includes('ginebra') || lower.includes('gin')) return 'Ginebra';
-  if (lower.includes('licor 43')) return 'Licor 43';
-  if (lower.includes('menta')) return 'Menta';
-  return ingredient;
+// IDs base del catálogo de paquetes. Se usan para relacionar los cócteles
+// devueltos por la API con el paquete contratado por el cliente.
+// IDs base del catálogo de paquetes. Se usan para relacionar los cócteles
+// devueltos por la API con el paquete contratado por el cliente.
+const PACKAGE_LIMITS = { basico: 4, medium: 4, premium: 4, diamante: 4 };
+const normalizePackageName = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/^basica$/, "basico");
+
+const normalizePackageIds = (value) => {
+  if (Array.isArray(value)) return value.map(Number).filter(Number.isFinite);
+  if (typeof value !== "string") return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed))
+      return parsed.map(Number).filter(Number.isFinite);
+  } catch {
+    // The API can return GROUP_CONCAT values such as "1,2,3".
+  }
+  return value
+    .split(",")
+    .map((id) => Number(id.trim()))
+    .filter(Number.isFinite);
 };
 
-export default function Cocteles() {
-  // TEMPORAL: reemplazar por paquete contratado obtenido del backend
-  const paqueteActual = 'basico';
-
-  // TODO BACKEND:
-  // selectedList deberá obtenerse posteriormente desde la selección guardada del evento.
+export default function Cocteles({ evento }) {
+  const { data: eventData } = useClientEvent();
+  const eventoActual = evento || eventData?.eventoSeleccionado;
+  const [cocteles, setCocteles] = useState([]);
+  const [paquetesPorId, setPaquetesPorId] = useState({});
+  const [paqueteActual, setPaqueteActual] = useState("");
   const [selectedList, setSelectedList] = useState([]);
-  const [activeCocktail, setActiveCocktail] = useState(null);
-  const [activePremiumCocktail, setActivePremiumCocktail] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Modales y Estados de UI
   const [flavorModalOpen, setFlavorModalOpen] = useState(false);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [premiumModalOpen, setPremiumModalOpen] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [packageChangeModalOpen, setPackageChangeModalOpen] = useState(false);
   const [notification, setNotification] = useState(null);
   const [packageChangeRequested, setPackageChangeRequested] = useState(false);
-  const [packageChangeModalOpen, setPackageChangeModalOpen] = useState(false);
 
-  // Estados de flujo (Fase 9)
-  // TEMPORAL: Para pruebas de desarrollo, cambiar el estado inicial aquí a:
-  // 'draft' | 'pending' | 'changes_required' | 'confirmed'
-  const [requestStatus, setRequestStatus] = useState('draft');
-  const [historyModalOpen, setHistoryModalOpen] = useState(false);
-  const [originalSelectionsCopy, setOriginalSelectionsCopy] = useState([]);
+  const [requestStatus, setRequestStatus] = useState("draft");
+  const [activeFilters, setActiveFilters] = useState({
+    tipo: "todos",
+    bases: [],
+    sabores: [],
+  });
+  const [activeCocktail, setActiveCocktail] = useState(null);
+  const [activePremiumCocktail, setActivePremiumCocktail] = useState(null);
   const [historyLog, setHistoryLog] = useState([
     {
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-      title: 'Selección creada',
-      desc: 'Se inició el borrador de selección de cócteles.'
-    }
+      timestamp: new Date().toLocaleTimeString(),
+      title: "Inicio",
+      desc: "Borrador iniciado",
+    },
   ]);
 
-  // Estado para los filtros activos
-  const [activeFilters, setActiveFilters] = useState({
-    tipo: 'todos',
-    bases: [],
-    sabores: []
-  });
+  useEffect(() => {
+    // Soportar múltiples nombres posibles que pueda traer el objeto evento
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [res, paquetesRes] = await Promise.all([
+          fetch("http://localhost:4000/cotizador/cocteles"),
+          fetch("http://localhost:4000/paquetes"),
+        ]);
 
-  // Clasificación de límites de paquete
+        if (!res.ok) {
+          throw new Error(`Error HTTP: ${res.status}`);
+        }
+
+        const data = await res.json();
+        setCocteles(Array.isArray(data) ? data : []);
+
+        if (paquetesRes.ok) {
+          const paquetes = await paquetesRes.json();
+          const mapaActualizado = Array.isArray(paquetes)
+            ? paquetes.reduce((mapa, paquete) => {
+                mapa[paquete.id_paquete] = normalizePackageName(
+                  paquete.nombre_paquete,
+                );
+                return mapa;
+              }, {})
+            : {};
+          setPaquetesPorId((prev) => {
+            const next = { ...prev, ...mapaActualizado };
+            return Object.keys(next).every((key) => next[key] === prev[key]) &&
+              Object.keys(prev).length === Object.keys(next).length
+              ? prev
+              : next;
+          });
+          const packageId =
+            eventoActual?.id_paquete ||
+            eventoActual?.paquete_id ||
+            eventoActual?.paqueteId;
+          const packageName =
+            eventoActual?.paquete_nombre ||
+            eventoActual?.nombre_paquete ||
+            eventoActual?.paquete;
+          setPaqueteActual(
+            mapaActualizado[packageId] || normalizePackageName(packageName),
+          );
+        }
+      } catch (error) {
+        console.error("Error al cargar cócteles:", error);
+        setCocteles([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [eventoActual]);
+
+  const isIncludedInPackage = (cocktail, pkg) => {
+    const pIds = normalizePackageIds(cocktail.paquetes_ids);
+    return pIds.some(
+      (id) =>
+        normalizePackageName(paquetesPorId[id]) === normalizePackageName(pkg),
+    );
+  };
+
   const getMaxIncluidos = (pkg) => {
-    switch (pkg) {
-      case 'basico': return 4;
-      case 'medium': return 6;
-      case 'premium': return 8;
-      case 'diamante': return cocteles.length;
-      default: return 4;
-    }
+    return PACKAGE_LIMITS[normalizePackageName(pkg)] ?? 0;
   };
 
   const maxIncluidos = getMaxIncluidos(paqueteActual);
+  const getPackageNames = (ids) => {
+    const packageIds = normalizePackageIds(ids);
+    return packageIds.map((id) => paquetesPorId[id]).filter(Boolean);
+  };
 
-  // Separar los cócteles incluidos y no incluidos según el paquete contratado
-  const coctelesIncluidos = cocteles.filter(c => c.paquetesIncluidos.includes(paqueteActual));
-  const coctelesNoIncluidos = cocteles.filter(c => !c.paquetesIncluidos.includes(paqueteActual));
+  const coctelesIncluidos = cocteles
+    .filter((c) => isIncludedInPackage(c, paqueteActual))
+    .map((c) => ({ ...c, paquetesIncluidos: getPackageNames(c.paquetes_ids) }));
 
-  // Opciones disponibles de bases alcohólicas oficiales y sabores generados dinámicamente
+  const coctelesNoIncluidosFiltrados = cocteles
+    .filter((c) => !isIncludedInPackage(c, paqueteActual))
+    .filter((c) => {
+      if (activeFilters.tipo === "conAlcohol" && !c.alcohol) {
+        return false;
+      }
+
+      if (activeFilters.tipo === "sinAlcohol" && c.alcohol) {
+        return false;
+      }
+
+      if (
+        activeFilters.bases.length > 0 &&
+        !activeFilters.bases.includes(c.baseAlcoholica)
+      ) {
+        return false;
+      }
+
+      if (activeFilters.sabores.length > 0) {
+        const saboresCocktail = Array.isArray(c.sabores)
+          ? c.sabores
+          : typeof c.sabores === "string"
+            ? c.sabores.split(",").map((s) => s.trim())
+            : [];
+
+        const tieneSabor = saboresCocktail.some((sabor) =>
+          activeFilters.sabores.includes(sabor),
+        );
+
+        if (!tieneSabor) {
+          return false;
+        }
+      }
+
+      return true;
+    })
+    .map((c) => {
+      let pIds = c.paquetes_ids || [];
+      if (typeof pIds === "string") {
+        try {
+          pIds = JSON.parse(pIds);
+        } catch {
+          pIds = pIds.split(",");
+        }
+      }
+      pIds = Array.isArray(pIds)
+        ? pIds.map(Number).filter(Number.isFinite)
+        : [];
+
+      const primerId = pIds.length > 0 ? pIds[0] : null;
+      const paqueteNombre =
+        primerId && paquetesPorId[primerId]
+          ? paquetesPorId[primerId]
+          : "Especial";
+      return {
+        ...c,
+        badgeText: `Incluido en ${paqueteNombre.charAt(0).toUpperCase() + paqueteNombre.slice(1)}`,
+        paquetesIncluidos: getPackageNames(pIds),
+      };
+    });
+
   const availableBases = [
     "Tequila",
     "Ginebra",
     "Ron",
     "Mezcal",
     "Whisky",
-    "Vodka"
+    "Vodka",
   ];
   const availableFlavors = Array.from(
-    new Set(cocteles.flatMap(c => c.sabores || []))
+    new Set(
+      cocteles.flatMap((c) => {
+        if (Array.isArray(c.sabores)) {
+          return c.sabores;
+        }
+
+        if (typeof c.sabores === "string") {
+          return c.sabores
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
+
+        return [];
+      }),
+    ),
   );
 
-  // Filtrado de la selección del segundo carrusel (No incluidos)
-  const coctelesNoIncluidosFiltrados = coctelesNoIncluidos.filter(c => {
-    // 1. Filtro Tipo
-    if (activeFilters.tipo === 'conAlcohol' && !c.alcohol) return false;
-    if (activeFilters.tipo === 'sinAlcohol' && c.alcohol) return false;
-    
-    // 2. Filtro Bases (comprobación por base alcohólica explícita)
-    if (activeFilters.bases.length > 0) {
-      if (!c.baseAlcoholica || !activeFilters.bases.includes(c.baseAlcoholica)) return false;
-    }
-    
-    // 3. Filtro Sabores
-    if (activeFilters.sabores.length > 0) {
-      if (!c.sabores) return false;
-      const hasMatchingFlavor = c.sabores.some(f => activeFilters.sabores.includes(f));
-      if (!hasMatchingFlavor) return false;
-    }
-    
-    return true;
-  });
-
-  // Contador de filtros activos
-  const activeFiltersCount = 
-    (activeFilters.tipo !== 'todos' ? 1 : 0) + 
-    activeFilters.bases.length + 
+  const activeFiltersCount =
+    (activeFilters.tipo !== "todos" ? 1 : 0) +
+    activeFilters.bases.length +
     activeFilters.sabores.length;
 
-  // Sumatoria local de costos adicionales (excluyendo cócteles con cambio requerido ya que están liberados)
   const totalAdicional = selectedList.reduce(
-    (acc, item) => (item.esAdicional && item.approvalStatus !== 'change_required' ? acc + item.precioAdicional : acc),
-    0
+    (acc, item) =>
+      item.approvalStatus !== "change_required"
+        ? acc + item.precioAdicional
+        : acc,
+    0,
   );
 
-  const showNotification = (msg, type = 'info') => {
+  const showNotification = (msg, type = "info") => {
     setNotification({ text: msg, type });
-    setTimeout(() => {
-      setNotification(null);
-    }, 3500);
+    setTimeout(() => setNotification(null), 3500);
   };
 
   const addHistoryLog = (title, desc) => {
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setHistoryLog(prev => [{ timestamp: time, title, desc }, ...prev]);
+    const time = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    setHistoryLog((prev) => [{ timestamp: time, title, desc }, ...prev]);
   };
 
-  const isSelectionLocked = requestStatus === 'pending' || requestStatus === 'confirmed';
+  const isSelectionLocked =
+    requestStatus === "pending" || requestStatus === "confirmed";
 
-  // Lógica de adición o reemplazo de cóctel
   const addOrReplaceCocktail = (newCocktail) => {
-    const rejectedIdx = selectedList.findIndex(c => c.approvalStatus === 'change_required');
-    
+    const rejectedIdx = selectedList.findIndex(
+      (c) => c.approvalStatus === "change_required",
+    );
     if (rejectedIdx !== -1) {
-      const oldCocktail = selectedList[rejectedIdx];
-      setSelectedList(prev => {
+      setSelectedList((prev) => {
         const copy = [...prev];
-        copy[rejectedIdx] = { ...newCocktail, approvalStatus: 'draft' };
+        copy[rejectedIdx] = { ...newCocktail, approvalStatus: "draft" };
         return copy;
       });
-      const logMsg = `"${oldCocktail.nombre}" fue reemplazado por "${newCocktail.nombre}"`;
-      addHistoryLog("Cóctel reemplazado", logMsg);
-      showNotification(logMsg, 'success');
+      showNotification(
+        `"${newCocktail.nombre}" reemplazado correctamente.`,
+        "success",
+      );
     } else {
-      setSelectedList(prev => [...prev, { ...newCocktail, approvalStatus: 'draft' }]);
-      showNotification(`"${newCocktail.nombre}" agregado correctamente.`, 'success');
+      if (selectedList.length >= maxIncluidos) {
+        showNotification(
+          `Solo puedes elegir ${maxIncluidos} cócteles. Elimina uno para seleccionar otro.`,
+          "info",
+        );
+        return;
+      }
+      setSelectedList((prev) => [
+        ...prev,
+        { ...newCocktail, approvalStatus: "draft" },
+      ]);
+      showNotification(
+        `"${newCocktail.nombre}" agregado correctamente.`,
+        "success",
+      );
     }
   };
 
   const handleSelectCocktail = (cocktail) => {
-    // Si la selección está bloqueada
-    if (isSelectionLocked) {
-      if (requestStatus === 'confirmed') return; // Evitar mostrar Toast si simplemente está consultando
-      showNotification(
-        requestStatus === 'pending'
-          ? "Tu selección está en revisión y no puede modificarse."
-          : "Tu selección ya está confirmada y no puede modificarse.",
-        "info"
-      );
-      return;
-    }
-
-    const hasRejectedItem = selectedList.some(c => c.approvalStatus === 'change_required');
-
-    if (requestStatus === 'changes_required' && !hasRejectedItem) {
-      showNotification("Ya reemplazaste el cóctel. Envía el cambio para continuar.", "warning");
-      return;
-    }
-
-    const isAlreadySelected = selectedList.some(item => item.id === cocktail.id && item.approvalStatus !== 'change_required');
-    if (isAlreadySelected) {
-      showNotification(`El cóctel "${cocktail.nombre}" ya fue agregado a tu selección.`, 'warning');
-      return;
-    }
-
-    // Si ya completó los slots y no hay ningún slot rechazado esperando cambio
-    if (selectedList.length >= maxIncluidos && !hasRejectedItem) {
-      showNotification("Ya seleccionaste el máximo de cócteles permitidos para tu paquete.", "error");
-      return;
-    }
+    if (isSelectionLocked) return;
+    const isAlreadySelected = selectedList.some(
+      (item) =>
+        item.id === cocktail.id && item.approvalStatus !== "change_required",
+    );
+    if (isAlreadySelected) return;
 
     if (cocktail.requiereSabor) {
       setActiveCocktail(cocktail);
       setFlavorModalOpen(true);
     } else {
-      const emoji = cocktail.nombre.toLowerCase().includes('mojito') ? '🍹' :
-                    cocktail.nombre.toLowerCase().includes('margarita') ? '🍸' :
-                    cocktail.nombre.toLowerCase().includes('piña') ? '🍍' :
-                    cocktail.nombre.toLowerCase().includes('gin') ? '🥤' : '☕';
-      
-      addOrReplaceCocktail({ ...cocktail, emoji });
+      addOrReplaceCocktail({ ...cocktail, emoji: "🍹" });
     }
   };
 
-  // Abre el PremiumModal para cócteles adicionales fuera del paquete
   const handleSelectOutOfPackage = (cocktail) => {
-    if (isSelectionLocked) {
-      if (requestStatus === 'confirmed') return; // Evitar mostrar Toast si simplemente está consultando
-      showNotification(
-        requestStatus === 'pending'
-          ? "Tu selección está en revisión y no puede modificarse."
-          : "Tu selección ya está confirmada y no puede modificarse.",
-        "info"
-      );
-      return;
-    }
-
-    const hasRejectedItem = selectedList.some(c => c.approvalStatus === 'change_required');
-
-    if (requestStatus === 'changes_required' && !hasRejectedItem) {
-      showNotification("Ya reemplazaste el cóctel. Envía el cambio para continuar.", "warning");
-      return;
-    }
-
-    const isAlreadySelected = selectedList.some(item => item.id === cocktail.id && item.approvalStatus !== 'change_required');
-    if (isAlreadySelected) {
-      showNotification(`El cóctel "${cocktail.nombre}" ya fue agregado a tu selección.`, 'warning');
-      return;
-    }
-
+    if (isSelectionLocked) return;
     setActivePremiumCocktail(cocktail);
     setPremiumModalOpen(true);
   };
 
-  // Callback de confirmación al presionar "Agregar este cóctel por $X MXN" en PremiumModal
   const handleAddPremiumAdditional = (cocktail) => {
     setPremiumModalOpen(false);
-
     if (cocktail.requiereSabor) {
-      // Configuramos el cóctel activo con las banderas de adicional para transferirlas al FlavorModal
       setActiveCocktail({
         ...cocktail,
         esAdicional: true,
-        precioAdicional: cocktail.precioAdicional
+        precioAdicional: cocktail.precioAdicional,
       });
       setFlavorModalOpen(true);
     } else {
-      const emoji = cocktail.nombre.toLowerCase().includes('mojito') ? '🍹' :
-                    cocktail.nombre.toLowerCase().includes('margarita') ? '🍸' :
-                    cocktail.nombre.toLowerCase().includes('piña') ? '🍍' :
-                    cocktail.nombre.toLowerCase().includes('gin') ? '🥤' : '☕';
-
       addOrReplaceCocktail({
         ...cocktail,
         esAdicional: true,
         precioAdicional: cocktail.precioAdicional,
-        emoji
+        emoji: "🍸",
       });
     }
     setActivePremiumCocktail(null);
@@ -266,157 +354,192 @@ export default function Cocteles() {
 
   const handleConfirmFlavor = (flavor) => {
     if (activeCocktail) {
-      const emoji = activeCocktail.nombre.toLowerCase().includes('mojito') ? '🍹' :
-                    activeCocktail.nombre.toLowerCase().includes('margarita') ? '🍸' :
-                    activeCocktail.nombre.toLowerCase().includes('piña') ? '🍍' :
-                    activeCocktail.nombre.toLowerCase().includes('gin') ? '🥤' : '☕';
-
-      addOrReplaceCocktail({ ...activeCocktail, sabor: flavor, emoji });
+      addOrReplaceCocktail({ ...activeCocktail, sabor: flavor, emoji: "🍹" });
       setActiveCocktail(null);
     }
   };
 
   const handleRemoveCocktail = (index) => {
     if (isSelectionLocked) return;
-    const removedItem = selectedList[index];
-    setSelectedList(prev => prev.filter((_, idx) => idx !== index));
-    showNotification(`"${removedItem.nombre}" eliminado de tu selección.`, 'info');
+    setSelectedList((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleSaveSelection = () => {
-    setSelectedList(prev => prev.map(c => ({ ...c, approvalStatus: 'pending' })));
-    setRequestStatus('pending');
-    setOriginalSelectionsCopy(selectedList);
+  const handleSaveSelection = async () => {
+    if (!eventoActual?.id_evento) {
+      showNotification(
+        "No se encontró el evento para enviar la selección.",
+        "error",
+      );
+      return;
+    }
 
-    addHistoryLog("Selección enviada", "La selección de cócteles fue enviada para revisión del equipo.");
-    showNotification("Tu selección fue enviada correctamente.", "success");
-  };
+    try {
+      const datosNuevos = selectedList.map((cocktail) => ({
+        id: cocktail.id,
+        nombre: cocktail.nombre,
+        sabor: cocktail.sabor || null,
+        esAdicional: cocktail.esAdicional || false,
+        precioAdicional: cocktail.precioAdicional || 0,
+      }));
 
-  const handleSendChange = () => {
-    setSelectedList(prev => prev.map(c => c.approvalStatus === 'draft' ? { ...c, approvalStatus: 'pending' } : c));
-    setRequestStatus('pending');
+      await api.post("/solicitudes-cambio", {
+        id_evento: eventoActual.id_evento,
+        tipo_cambio: "cocteles",
+        descripcion:
+          "El cliente realizó una selección de cócteles para su evento.",
+        datos_anteriores: JSON.stringify({}),
+        datos_nuevos: JSON.stringify(datosNuevos),
+      });
 
-    addHistoryLog("Cambio enviado", "El cóctel de reemplazo fue enviado para una nueva revisión.");
-    showNotification("Tu cambio fue enviado para revisión.", "success");
-  };
+      setSelectedList((prev) =>
+        prev.map((c) => ({
+          ...c,
+          approvalStatus: "pending",
+        })),
+      );
 
-  const handleSaveClick = () => {
-    if (totalAdicional > 0) {
-      setConfirmModalOpen(true);
-    } else {
-      handleSaveSelection();
+      setRequestStatus("pending");
+
+      addHistoryLog(
+        "Selección enviada",
+        "Tu selección de cócteles fue enviada para revisión.",
+      );
+
+      showNotification("Tu selección fue enviada correctamente.", "success");
+    } catch (error) {
+      console.error("Error enviando selección:", error);
+
+      showNotification(
+        "No se pudo enviar la selección. Inténtalo nuevamente.",
+        "error",
+      );
     }
   };
 
-  const handleApplyFilters = (filters) => {
-    setActiveFilters(filters);
-    showNotification("Filtros aplicados.", "success");
+  const handlePackageChangeRequest = async () => {
+    if (!eventoActual?.id_evento) {
+      showNotification(
+        "No se encontró el evento para solicitar el cambio de paquete.",
+        "error",
+      );
+      return;
+    }
+    try {
+      await api.post("/solicitudes-cambio", {
+        id_evento: eventoActual.id_evento,
+        tipo_cambio: "paquete",
+        descripcion: `Solicitud de cambio desde el paquete ${paqueteActual}.`,
+        datos_anteriores: JSON.stringify({ paquete: paqueteActual }),
+        datos_nuevos: JSON.stringify({}),
+      });
+      setPackageChangeRequested(true);
+      showNotification("Solicitud de cambio de paquete enviada.", "success");
+    } catch (error) {
+      console.error("Error al solicitar cambio de paquete:", error);
+      showNotification(
+        "No se pudo enviar la solicitud de cambio de paquete.",
+        "error",
+      );
+    }
   };
 
-  const handleClearFilters = () => {
-    setActiveFilters({
-      tipo: 'todos',
-      bases: [],
-      sabores: []
-    });
-    showNotification("Filtros limpiados.", "info");
-  };
+  const isDiamante = paqueteActual.toLowerCase() === "diamante";
 
-  const isSelectionComplete = selectedList.length === maxIncluidos;
-  const isDiamante = paqueteActual === 'diamante';
+  if (loading) {
+    return (
+      <div
+        className="cocteles-container"
+        style={{ textAlign: "center", padding: "60px" }}
+      >
+        Cargando catálogo...
+      </div>
+    );
+  }
 
-  // Determinar si debemos mostrar el botón de "Enviar cambio" en lugar de "Guardar cambios"
-  const hasPendingReplacedItem = requestStatus === 'changes_required' && selectedList.some(c => c.approvalStatus === 'draft');
-
-  // Conteo de elementos aprobados
-  const approvedCount = selectedList.filter(c => c.approvalStatus === 'approved').length;
+  if (!paqueteActual) {
+    return (
+      <div
+        className="cocteles-container"
+        style={{ textAlign: "center", padding: "60px" }}
+      >
+        No se encontró el paquete contratado para este evento.
+      </div>
+    );
+  }
 
   return (
     <div className="cocteles-container">
-      {/* Notificación Toast Flotante */}
       {notification && (
         <div className={`toast-notification toast-${notification.type}`}>
           <span>{notification.text}</span>
         </div>
       )}
 
-      {/* 1. Header */}
       <HeaderSection />
 
-      {/* Tarjeta de estado de solicitud (Fase 9) */}
-      {requestStatus !== 'draft' && (
-        <RequestStatusCard 
+      {requestStatus !== "draft" && (
+        <RequestStatusCard
           status={requestStatus}
-          approvedCount={approvedCount}
+          approvedCount={
+            selectedList.filter((c) => c.approvalStatus === "approved").length
+          }
           totalCount={selectedList.length}
           onOpenHistory={() => setHistoryModalOpen(true)}
         />
       )}
-      
-      {/* 2. Contador de selección */}
-      <SelectedCounter 
-        selectedList={selectedList} 
-        maxIncluidos={maxIncluidos} 
+
+      <SelectedCounter
+        selectedList={selectedList}
+        maxIncluidos={maxIncluidos}
         onRemove={handleRemoveCocktail}
         requestStatus={requestStatus}
       />
-      
-      {/* 3. Carrusel superior (Incluidos) */}
+
+      {requestStatus === "draft" && (
+        <div
+          className="filter-actions-row"
+          style={{ justifyContent: "flex-end" }}
+        >
+          <button
+            className="btn-filter-trigger active"
+            disabled={selectedList.length === 0}
+            onClick={() => setConfirmModalOpen(true)}
+          >
+            Enviar selección
+          </button>
+        </div>
+      )}
+
       <div className="catalogo-section">
         <h2 className="catalogo-title">
-          {requestStatus === 'confirmed' 
-            ? '¡Tu selección está confirmada!' 
-            : requestStatus === 'pending' 
-              ? '¡Tu selección está en revisión!' 
-              : '¡Personaliza tu barra!'}
+          Incluidos en tu paquete {paqueteActual.toUpperCase()}
         </h2>
         <p className="catalogo-subtitle">
-          {requestStatus === 'confirmed'
-            ? 'Estos son los cócteles confirmados de tu paquete.'
-            : 'Elige los cócteles que más te agraden de las opciones incluidas en tu paquete contratado.'}
+          Elige los cócteles incluidos en tu paquete contratado.
         </p>
-        <IncludedCarousel 
+        <IncludedCarousel
           coctelesList={coctelesIncluidos}
-          onSelectCocktail={handleSelectCocktail} 
-          selectedList={selectedList} 
+          onSelectCocktail={handleSelectCocktail}
+          selectedList={selectedList}
         />
       </div>
 
-      {/* Segundo carrusel (No incluidos / Fuera de tu paquete) */}
-      <div className="catalogo-section" style={{ marginTop: '24px' }}>
+      <div className="catalogo-section" style={{ marginTop: "24px" }}>
         <h2 className="catalogo-title">¿Buscas más opciones?</h2>
         <p className="catalogo-subtitle">
           Explora nuestra selección completa de cócteles
         </p>
-        {requestStatus === 'confirmed' && (
-          <p className="catalogo-confirmed-advisor-notice" style={{
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-            fontSize: '12.5px',
-            color: '#C19A82',
-            fontWeight: '600',
-            margin: '6px 0 0 0',
-            fontStyle: 'italic',
-            textAlign: 'center'
-          }}>
-            Tu selección ya fue confirmada. Si necesitas realizar un cambio, comunícate con tu asesor BarFest.
-          </p>
-        )}
-        
-        {/* Ocultar filtros si es Diamante */}
+
         {!isDiamante && (
           <div className="filter-actions-row">
-            <button 
-              className={`btn-filter-trigger ${activeFiltersCount > 0 ? 'active' : ''}`}
+            <button
+              className={`btn-filter-trigger ${activeFiltersCount > 0 ? "active" : ""}`}
               onClick={() => setFilterModalOpen(true)}
-              style={{
-                borderColor: activeFiltersCount > 0 ? '#C19A82' : '#E2D7C7',
-                backgroundColor: activeFiltersCount > 0 ? '#FAF6F0' : '#FFFFFF',
-                fontWeight: activeFiltersCount > 0 ? '700' : '600'
-              }}
             >
               <Filter size={14} />
               <span>
-                Filtros {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ''}
+                Filtros{" "}
+                {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ""}
               </span>
             </button>
           </div>
@@ -424,189 +547,23 @@ export default function Cocteles() {
 
         {isDiamante ? (
           <EmptyPremiumMessage />
-        ) : coctelesNoIncluidosFiltrados.length > 0 ? (
-          <IncludedCarousel 
+        ) : (
+          <IncludedCarousel
             coctelesList={coctelesNoIncluidosFiltrados}
-            onSelectCocktail={handleSelectOutOfPackage} 
+            onSelectCocktail={handleSelectOutOfPackage}
             selectedList={selectedList}
             isOutOfPackage={true}
           />
-        ) : (
-          <div className="no-filter-results-container">
-            <style>{`
-              .no-filter-results-container {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                padding: 40px 24px;
-                border: 1px dashed #E2D7C7;
-                border-radius: 16px;
-                background-color: #FAF8F5;
-                text-align: center;
-                gap: 12px;
-                max-width: 480px;
-                margin: 24px auto;
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-                animation: scaleIn 250ms ease-out;
-              }
-              .no-results-title {
-                font-family: 'Georgia', serif;
-                font-size: 16px;
-                font-weight: bold;
-                color: #222222;
-                margin: 0;
-              }
-              .no-results-text {
-                font-family: system-ui, -apple-system, sans-serif;
-                font-size: 13px;
-                color: #666666;
-                margin: 0;
-              }
-              .btn-clear-results {
-                background-color: #C19A82 !important;
-                color: #FFFFFF !important;
-                border: none !important;
-                border-radius: 20px !important;
-                padding: 8px 20px !important;
-                font-family: system-ui, -apple-system, sans-serif !important;
-                font-size: 12px !important;
-                font-weight: 600 !important;
-                cursor: pointer !important;
-                box-shadow: 0 4px 10px rgba(193, 154, 130, 0.2) !important;
-                transition: all 200ms ease !important;
-                margin-top: 8px;
-              }
-              .btn-clear-results:hover {
-                background-color: #B28B73 !important;
-                transform: translateY(-1px) !important;
-              }
-            `}</style>
-            <h3 className="no-results-title">No encontramos cócteles con estos filtros.</h3>
-            <p className="no-results-text">Prueba modificando o limpiando los filtros.</p>
-            <button className="btn-clear-results" onClick={handleClearFilters}>
-              Limpiar filtros
-            </button>
-          </div>
         )}
       </div>
 
-      {/* Resumen de adicionales (Fase 8) */}
-      <AdditionalSummary selectedList={selectedList} totalAdicional={totalAdicional} requestStatus={requestStatus} />
+      <AdditionalSummary
+        selectedList={selectedList}
+        totalAdicional={totalAdicional}
+        requestStatus={requestStatus}
+      />
 
-      {/* Indicador de cambio de paquete solicitado (Fase 11) */}
-      {packageChangeRequested && (
-        <div className="package-change-status-card">
-          <style>{`
-            .package-change-status-card {
-              display: flex;
-              align-items: center;
-              gap: 12px;
-              background-color: #FAF8F5;
-              border: 1px solid #E2D7C7;
-              border-radius: 12px;
-              padding: 12px 18px;
-              max-width: 480px;
-              margin: 16px auto;
-              box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-              text-align: left;
-            }
-            .status-card-icon-col {
-              color: #C19A82;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-            }
-            .status-card-text-col {
-              display: flex;
-              flex-direction: column;
-              gap: 2px;
-            }
-            .status-card-title {
-              font-family: 'Montserrat', sans-serif;
-              font-size: 12px;
-              font-weight: 700;
-              color: #222222;
-              text-transform: uppercase;
-              margin: 0;
-            }
-            .status-card-desc {
-              font-family: system-ui, -apple-system, sans-serif;
-              font-size: 11px;
-              color: #666666;
-              margin: 0;
-            }
-          `}</style>
-          <div className="status-card-icon-col">
-            <Clock size={20} />
-          </div>
-          <div className="status-card-text-col">
-            <h5 className="status-card-title">Solicitud de cambio de paquete enviada</h5>
-            <p className="status-card-desc">Pendiente de atención por tu asesor BarFest</p>
-          </div>
-        </div>
-      )}
-
-      {/* 4. Botón Guardar cambios / Enviar cambio */}
-      {requestStatus !== 'confirmed' && (
-        <div className="catalogo-actions">
-          {hasPendingReplacedItem ? (
-            <button 
-              className="btn-save-3d btn-send-change"
-              onClick={handleSendChange}
-            >
-              <Send size={16} />
-              <span>Enviar cambio</span>
-            </button>
-          ) : (
-            requestStatus === 'draft' && (
-              <button 
-                className="btn-save-3d" 
-                disabled={!isSelectionComplete}
-                onClick={handleSaveClick}
-                style={{ 
-                  cursor: isSelectionComplete ? 'pointer' : 'not-allowed', 
-                  opacity: isSelectionComplete ? 1 : 0.6 
-                }}
-              >
-                <Save size={16} />
-                <span>Guardar cambios</span>
-              </button>
-            )
-          )}
-        </div>
-      )}
-
-      {/* Indicador de confirmación definitivo (Fase 12) */}
-      {requestStatus === 'confirmed' && (
-        <div className="confirmed-indicator-row" style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: 8,
-          margin: '24px auto 0 auto',
-          padding: '12px 24px',
-          backgroundColor: '#FAF8F5',
-          border: '1px solid #E2D7C7',
-          borderRadius: '30px',
-          width: 'fit-content'
-        }}>
-          <CheckCircle size={16} style={{ color: '#C19A82' }} />
-          <span style={{
-            fontFamily: 'Montserrat',
-            fontSize: '12px',
-            fontWeight: '700',
-            color: '#222222',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px'
-          }}>
-            Selección confirmada por BarFest
-          </span>
-        </div>
-      )}
-
-      {/* Modal de selección de sabores */}
-      <FlavorModal 
+      <FlavorModal
         isOpen={flavorModalOpen}
         onClose={() => {
           setFlavorModalOpen(false);
@@ -616,19 +573,19 @@ export default function Cocteles() {
         cocktail={activeCocktail}
       />
 
-      {/* Modal de filtros */}
-      <FilterModal 
+      <FilterModal
         isOpen={filterModalOpen}
         onClose={() => setFilterModalOpen(false)}
-        onApply={handleApplyFilters}
-        onClear={handleClearFilters}
+        onApply={(filters) => setActiveFilters(filters)}
+        onClear={() =>
+          setActiveFilters({ tipo: "todos", bases: [], sabores: [] })
+        }
         currentFilters={activeFilters}
         availableBases={availableBases}
         availableFlavors={availableFlavors}
       />
 
-      {/* Modal Premium (Opción Adicional) */}
-      <PremiumModal 
+      <PremiumModal
         isOpen={premiumModalOpen}
         onClose={() => {
           setPremiumModalOpen(false);
@@ -641,11 +598,12 @@ export default function Cocteles() {
           setPremiumModalOpen(false);
           setPackageChangeModalOpen(true);
         }}
-        onAddAdditional={() => handleAddPremiumAdditional(activePremiumCocktail)}
+        onAddAdditional={() =>
+          handleAddPremiumAdditional(activePremiumCocktail)
+        }
       />
 
-      {/* Modal de Confirmación de Selección con adicionales */}
-      <ConfirmSaveModal 
+      <ConfirmSaveModal
         isOpen={confirmModalOpen}
         onClose={() => setConfirmModalOpen(false)}
         onConfirm={() => {
@@ -653,31 +611,20 @@ export default function Cocteles() {
           handleSaveSelection();
         }}
         totalCount={selectedList.length}
-        additionalCount={selectedList.filter(item => item.esAdicional).length}
+        additionalCount={selectedList.filter((item) => item.esAdicional).length}
         totalAdicional={totalAdicional}
       />
 
-      {/* Modal de Historial */}
-      <HistoryModal 
+      <HistoryModal
         isOpen={historyModalOpen}
         onClose={() => setHistoryModalOpen(false)}
         historyLog={historyLog}
       />
 
-      {/* Modal de Solicitud de Cambio de Paquete */}
       <PackageChangeModal
         isOpen={packageChangeModalOpen}
-        onClose={() => {
-          setPackageChangeModalOpen(false);
-          setActivePremiumCocktail(null);
-        }}
-        onConfirm={() => {
-          // TODO BACKEND:
-          // Crear solicitud de cambio de paquete asociada
-          // al evento y al asesor BarFest asignado.
-          setPackageChangeRequested(true);
-          showNotification("Solicitud enviada. Tu asesor BarFest dará seguimiento al cambio de paquete.", "success");
-        }}
+        onClose={() => setPackageChangeModalOpen(false)}
+        onConfirm={handlePackageChangeRequest}
       />
     </div>
   );

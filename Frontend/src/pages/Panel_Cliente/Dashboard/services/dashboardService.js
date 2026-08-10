@@ -1,26 +1,11 @@
-export const fetchDashboardData = async (id_evento = null) => {
-  const token = localStorage.getItem("token");
-  if (!token) {
-    throw new Error("No se encontró ningún token. El usuario no está autenticado.");
-  }
+import api from "../../../../api/axios";
 
-  let url = "/api/dashboard/cliente";
-  if (id_evento) {
-    url += `?id_evento=${id_evento}`;
-  }
-
-  const response = await fetch(url, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`
-    }
+export const fetchDashboardData = async (id_evento = null, id_cliente = null) => {
+  const response = await api.get("/api/dashboard/cliente", {
+    params: {
+      ...(id_evento ? { id_evento } : {}),
+      ...(id_cliente ? { id_cliente } : {}),
+    },
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.mensaje || `Error del servidor: ${response.status}`);
-  }
-
-  return await response.json();
+  return response.data;
 };

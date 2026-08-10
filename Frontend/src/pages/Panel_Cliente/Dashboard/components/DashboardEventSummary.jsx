@@ -1,4 +1,3 @@
-import React from 'react';
 import { EVENT_STATUS } from '../../../../constants/eventStatus';
 import { EVENT_SUMMARY_ITEMS } from './eventSummaryConfig';
 import DashboardEventSummaryItem from './DashboardEventSummaryItem';
@@ -58,3 +57,4 @@ export default function DashboardEventSummary({ eventSummaryState }) {
     </div>
   );
 }
+

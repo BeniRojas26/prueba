@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Countdown({ targetDate }) {
   const [timeLeft, setTimeLeft] = useState({
@@ -84,3 +84,4 @@ export default function Countdown({ targetDate }) {
     </div>
   );
 }
+

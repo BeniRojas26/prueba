@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Clock, CheckCircle2, XCircle, PhoneCall } from 'lucide-react';
 import './HistoryModal.css';
 
@@ -86,3 +85,4 @@ export default function HistoryModal({ isOpen, onClose }) {
     </div>
   );
 }
+

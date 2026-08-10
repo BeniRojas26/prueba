@@ -1,4 +1,3 @@
-import React from 'react';
 import { getEventSummaryStatusConfig } from './eventSummaryHelpers';
 import './DashboardEventSummaryItem.css';
 
@@ -26,3 +25,4 @@ export default function DashboardEventSummaryItem({ icon, title, subtitle, statu
     </div>
   );
 }
+

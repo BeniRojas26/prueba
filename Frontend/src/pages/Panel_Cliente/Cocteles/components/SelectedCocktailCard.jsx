@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, Check, Wine } from 'lucide-react';
 
 export default function SelectedCocktailCard({ item, onRemove, idx, isConfirmed = false }) {
@@ -89,3 +88,4 @@ export default function SelectedCocktailCard({ item, onRemove, idx, isConfirmed 
     </div>
   );
 }
+

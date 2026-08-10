@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function PremiumCarousel() {
   return (
@@ -7,3 +6,4 @@ export default function PremiumCarousel() {
     </div>
   );
 }
+

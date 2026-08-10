@@ -43,6 +43,7 @@ export default function Dashboard() {
   const [anioSeleccionado, setAnioSeleccionado] = useState(añoActual);
   const [anioComparar, setAnioComparar] = useState(añoActual - 1);
   const [loading, setLoading] = useState(true);
+  const [solicitudesCambios, setSolicitudesCambios] = useState([]);
 
   // PETICIÓN A LA BASE DE DATOS
   useEffect(() => {
@@ -70,6 +71,23 @@ export default function Dashboard() {
         setDataIngresos(data.ingresos);
 
         setLoading(false);
+
+        const resCambios = await fetch(
+          "http://localhost:4000/solicitudes-cambio",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        if (resCambios.ok) {
+          const cambios = await resCambios.json();
+
+          setSolicitudesCambios(
+            cambios.filter((cambio) => cambio.estado === "pendiente"),
+          );
+        }
       } catch (error) {
         console.error(error);
 
@@ -291,6 +309,29 @@ export default function Dashboard() {
               </select>
             </div>
           </div>
+
+          {solicitudesCambios.length > 0 && (
+            <div className="cambios-notificacion">
+              <div>
+                <strong>
+                  🔔 Tienes {solicitudesCambios.length} solicitud
+                  {solicitudesCambios.length > 1 ? "es" : ""} de cambio
+                  pendiente
+                  {solicitudesCambios.length > 1 ? "s" : ""}
+                </strong>
+
+                <p>Un cliente realizó un cambio que necesita revisión.</p>
+              </div>
+
+              <button
+                onClick={() => {
+                  window.location.href = "/admin/solicitudes-cambios";
+                }}
+              >
+                Revisar
+              </button>
+            </div>
+          )}
 
           <div style={{ width: "100%", height: 300 }}>
             {dataIngresos.length > 0 ? (

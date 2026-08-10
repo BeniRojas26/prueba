@@ -1,4 +1,3 @@
-import React from 'react';
 import { Clock, AlertTriangle, CheckCircle, FileText } from 'lucide-react';
 
 export default function RequestStatusCard({
@@ -158,3 +157,4 @@ export default function RequestStatusCard({
     </div>
   );
 }
+

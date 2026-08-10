@@ -1,4 +1,3 @@
-import React from 'react';
 import './DashboardHeader.css';
 
 export default function DashboardHeader({ nombreCliente = "Juan" }) {
@@ -10,3 +9,4 @@ export default function DashboardHeader({ nombreCliente = "Juan" }) {
     </div>
   );
 }
+

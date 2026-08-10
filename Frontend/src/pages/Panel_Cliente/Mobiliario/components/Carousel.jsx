@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import CarouselCard from './CarouselCard';
 import CarouselDots from './CarouselDots';
@@ -59,3 +58,4 @@ export default function Carousel({ items, activeIndex, selectedId, onCardClick, 
     </div>
   );
 }
+

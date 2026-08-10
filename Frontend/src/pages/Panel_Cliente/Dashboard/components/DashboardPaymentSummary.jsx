@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Wallet, Calendar } from 'lucide-react';
 import { PAYMENT_STATUS } from '../../../../constants/paymentStatus';
@@ -115,3 +114,4 @@ export default function DashboardPaymentSummary({ status = PAYMENT_STATUS.ANTICI
     </div>
   );
 }
+

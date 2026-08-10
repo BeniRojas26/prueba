@@ -1,7 +1,6 @@
-import React from 'react';
 import { Wine } from 'lucide-react';
 
-export default function CocktailCard({ item, cardClass, isSelected, isOutOfPackage, onClick }) {
+export default function CocktailCard({ item, cardClass, isSelected, onClick }) {
   const fullCardClass = `${cardClass} ${isSelected ? 'selected-card' : ''}`;
 
   return (
@@ -37,7 +36,7 @@ export default function CocktailCard({ item, cardClass, isSelected, isOutOfPacka
         <p className="cocktail-desc-centered">{item.descripcion}</p>
         
         {/* 5. Paquetes incluidos (Únicamente en el segundo carrusel de adicionales) */}
-        {isOutOfPackage && item.paquetesIncluidos && (
+        {item.paquetesIncluidos?.length > 0 && (
           <div className="card-packages-row">
             {item.paquetesIncluidos.map((pkg) => (
               <span key={pkg} className={`pkg-badge pkg-${pkg}`}>
@@ -57,3 +56,4 @@ export default function CocktailCard({ item, cardClass, isSelected, isOutOfPacka
     </div>
   );
 }
+

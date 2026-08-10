@@ -1,4 +1,3 @@
-import React from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -125,3 +124,4 @@ export default function ClientLayout() {
     </div>
   );
 }
+

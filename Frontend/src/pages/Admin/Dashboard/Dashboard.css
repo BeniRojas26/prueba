@@ -250,3 +250,40 @@
 .chart-empty {
   height: 100%;
 }
+
+.cambios-notificacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 18px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-left: 4px solid #f97316;
+  border-radius: 10px;
+}
+
+.cambios-notificacion strong {
+  font-size: 0.9rem;
+  color: #9a3412;
+}
+
+.cambios-notificacion p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #7c2d12;
+}
+
+.cambios-notificacion button {
+  border: none;
+  background: #f97316;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cambios-notificacion button:hover {
+  opacity: 0.9;
+}

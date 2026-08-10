@@ -1,4 +1,3 @@
-import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // Auth y Landing
@@ -20,6 +19,7 @@ import Configuracion from "../pages/Admin/Configuracion/Configuracion.jsx";
 
 //vista admin al cliente
 import AdminView from "../pages/Panel_Cliente/view/AdminView.jsx"
+import SolicitudesCambios from "../pages/Admin/solicitud_cambios/solicitud_cambio.jsx"
 
 // Vistas Públicas y de Cliente
 import Cotizador from "../pages/cotizaEvento/Cotizador.jsx";
@@ -52,28 +52,22 @@ export default function AppRouter() {
                 <Route path="/admin/encuestas" element={<ProtectedRoute rol="admin"><Encuestas /></ProtectedRoute>} />
                 <Route path="/admin/reportes" element={<ProtectedRoute rol="admin"><Reportes /></ProtectedRoute>} />
                 <Route path="/admin/configuracion" element={<ProtectedRoute rol="admin"><Configuracion /></ProtectedRoute>} />
+                <Route path="/admin/solicitudes-cambios" element={ <ProtectedRoute rol="admin"> <SolicitudesCambios /> </ProtectedRoute> } />
 
                 {/* vista del administrador al cliente */}
-                <Route 
-    path="/admin/cliente/:id_cliente"
-    element={
-        <ProtectedRoute rol="admin">
-            <AdminView />
-        </ProtectedRoute>
-    }
->
-    <Route path="dashboard" element={<DashboardClient />} />
-    <Route path="mi-evento" element={<MiEvento />} />
-    <Route path="logistica" element={<Logistica />} />
-    <Route path="mobiliario" element={<Mobiliario />} />
-    <Route path="cocteles" element={<CoctelesClient />} />
-    <Route path="pagos" element={<PagosClient />} />
-    <Route path="encuesta" element={<EncuestaClient />} />
-</Route>
+                <Route path="/admin/cliente/:id_cliente" element={<ProtectedRoute rol="admin"><AdminView /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<DashboardClient />} />
+                    <Route path="mi-evento" element={<MiEvento />} />
+                    <Route path="logistica" element={<Logistica />} />
+                    <Route path="mobiliario" element={<Mobiliario />} />
+                    <Route path="cocteles" element={<CoctelesClient />} />
+                    <Route path="pagos" element={<PagosClient />} />
+                    <Route path="encuesta" element={<EncuestaClient />} />
+                </Route>
                 {/* ----------------- Rutas Protegidas (Cliente) ----------------- */}
 
                 {/* Layout con barra de navegación del cliente */}
-                <Route element={<ClientLayout />}>
+                <Route element={<ProtectedRoute rol="cliente"><ClientLayout /></ProtectedRoute>}>
                     <Route path="/cliente/dashboard" element={<DashboardClient />} />
                     <Route path="/cliente/mi-evento" element={<MiEvento />} />
                     <Route path="/cliente/logistica" element={<Logistica />} />
@@ -86,3 +80,4 @@ export default function AppRouter() {
         </BrowserRouter>
     );
 }
+
