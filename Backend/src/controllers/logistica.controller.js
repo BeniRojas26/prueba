@@ -1,0 +1,248 @@
+import conexion from "../config/database.js";
+
+// Inicializar la tabla logistica de forma dinámica al importar el controlador
+const inicializarTablaLogistica = async () => {
+    try {
+        const sql = `
+            CREATE TABLE IF NOT EXISTS logistica (
+                id_logistica INT AUTO_INCREMENT PRIMARY KEY,
+                id_evento INT UNIQUE NOT NULL,
+                direccion_exacta VARCHAR(255) NOT NULL,
+                referencias TEXT NULL,
+                link_maps VARCHAR(255) NULL,
+                hora_inicio VARCHAR(20) NOT NULL,
+                hora_montaje VARCHAR(20) NOT NULL,
+                contacto_nombre VARCHAR(100) NOT NULL,
+                contacto_telefono VARCHAR(15) NOT NULL,
+                piso VARCHAR(30) NOT NULL DEFAULT 'Planta baja',
+                tiene_elevador ENUM('si', 'no', 'no_aplica') NOT NULL DEFAULT 'no_aplica',
+                tiene_estacionamiento ENUM('si', 'no') NOT NULL DEFAULT 'si',
+                comentarios TEXT NULL,
+                fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (id_evento) REFERENCES eventos(id_evento) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        `;
+        await conexion.query(sql);
+        console.log("Tabla 'logistica' verificada/creada exitosamente.");
+    } catch (error) {
+        console.error("Error al verificar/crear tabla 'logistica':", error);
+    }
+};
+
+inicializarTablaLogistica();
+
+// GET /api/logistica/:id_evento
+export const getLogisticaByEvento = async (req, res) => {
+    try {
+        const id_cliente = req.usuario.id;
+        const { id_evento } = req.params;
+
+        // 1. Verificar propiedad y existencia del evento
+        const [eventoRows] = await conexion.query(
+            `SELECT e.*, c.nombre, c.apellidos, c.telefono 
+             FROM eventos e
+             INNER JOIN clientes c ON e.id_cliente = c.id_cliente
+             WHERE e.id_evento = ? AND e.id_cliente = ?`,
+            [id_evento, id_cliente]
+        );
+
+        if (eventoRows.length === 0) {
+            return res.status(404).json({
+                mensaje: "El evento no existe o no pertenece a este cliente."
+            });
+        }
+
+        const ev = eventoRows[0];
+
+        // 2. Calcular isEditable (Editable si faltan más de 3 días / 72 horas para el evento)
+        const fechaEvento = new Date(ev.fecha_evento);
+        const hoy = new Date();
+        const diferenciaMs = fechaEvento.getTime() - hoy.getTime();
+        const diferenciaDias = diferenciaMs / (1000 * 60 * 60 * 24);
+        const isEditable = diferenciaDias > 3;
+
+        // 3. Buscar datos en la tabla logistica
+        const [logisticaRows] = await conexion.query(
+            "SELECT * FROM logistica WHERE id_evento = ?",
+            [id_evento]
+        );
+
+        if (logisticaRows.length > 0) {
+            return res.status(200).json({
+                existe: true,
+                logistica: logisticaRows[0],
+                isEditable
+            });
+        }
+
+        // Si no existe, retornar un objeto logistica con todos los campos vacíos
+        const defaultLogistica = {
+            id_evento: parseInt(id_evento, 10),
+            direccion_exacta: "",
+            referencias: "",
+            link_maps: "",
+            hora_inicio: "",
+            hora_montaje: "",
+            contacto_nombre: "",
+            contacto_telefono: "",
+            piso: "",
+            tiene_elevador: "no_aplica",
+            tiene_estacionamiento: "si",
+            comentarios: ""
+        };
+
+        return res.status(200).json({
+            existe: false,
+            logistica: defaultLogistica,
+            isEditable
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            mensaje: "Error al cargar la información logística"
+        });
+    }
+};
+
+// POST /api/logistica/:id_evento
+export const saveLogistica = async (req, res) => {
+    try {
+        const id_cliente = req.usuario.id;
+        const { id_evento } = req.params;
+
+        const {
+            direccion_exacta,
+            referencias,
+            link_maps,
+            hora_inicio,
+            hora_montaje,
+            contacto_nombre,
+            contacto_telefono,
+            piso,
+            tiene_elevador,
+            tiene_estacionamiento,
+            comentarios
+        } = req.body;
+
+        // 1. Verificar propiedad y existencia del evento
+        const [eventoRows] = await conexion.query(
+            "SELECT * FROM eventos WHERE id_evento = ? AND id_cliente = ?",
+            [id_evento, id_cliente]
+        );
+
+        if (eventoRows.length === 0) {
+            return res.status(404).json({
+                mensaje: "El evento no existe o no pertenece a este cliente."
+            });
+        }
+
+        const ev = eventoRows[0];
+
+        // 2. Calcular isEditable (Bloquear si faltan 3 días o menos)
+        const fechaEvento = new Date(ev.fecha_evento);
+        const hoy = new Date();
+        const diferenciaMs = fechaEvento.getTime() - hoy.getTime();
+        const diferenciaDias = diferenciaMs / (1000 * 60 * 60 * 24);
+
+        if (diferenciaDias <= 3) {
+            return res.status(400).json({
+                mensaje: "Las modificaciones de logística han sido bloqueadas ya que faltan 3 días o menos para el evento."
+            });
+        }
+
+        // 3. Validaciones básicas del backend
+        if (!direccion_exacta || !direccion_exacta.trim()) {
+            return res.status(400).json({ mensaje: "La dirección exacta es requerida." });
+        }
+        if (!contacto_nombre || !contacto_nombre.trim()) {
+            return res.status(400).json({ mensaje: "El nombre del contacto principal es requerido." });
+        }
+        if (!contacto_telefono || contacto_telefono.replace(/\s+/g, '').length !== 10) {
+            return res.status(400).json({ mensaje: "El teléfono debe contener exactamente 10 dígitos numéricos." });
+        }
+
+        // 4. Buscar si ya existe registro logístico
+        const [logisticaRows] = await conexion.query(
+            "SELECT id_logistica FROM logistica WHERE id_evento = ?",
+            [id_evento]
+        );
+
+        if (logisticaRows.length > 0) {
+            // Actualizar registro
+            const sqlUpdate = `
+                UPDATE logistica SET 
+                    direccion_exacta = ?, 
+                    referencias = ?, 
+                    link_maps = ?, 
+                    hora_inicio = ?, 
+                    hora_montaje = ?, 
+                    contacto_nombre = ?, 
+                    contacto_telefono = ?, 
+                    piso = ?, 
+                    tiene_elevador = ?, 
+                    tiene_estacionamiento = ?, 
+                    comentarios = ?
+                WHERE id_evento = ?
+            `;
+
+            await conexion.query(sqlUpdate, [
+                direccion_exacta.trim(),
+                referencias ? referencias.trim() : "",
+                link_maps ? link_maps.trim() : "",
+                hora_inicio,
+                hora_montaje,
+                contacto_nombre.trim(),
+                contacto_telefono.replace(/\s+/g, ''),
+                piso || "Planta baja",
+                tiene_elevador || "no_aplica",
+                tiene_estacionamiento || "si",
+                comentarios ? comentarios.trim() : "",
+                id_evento
+            ]);
+        } else {
+            // Crear registro
+            const sqlInsert = `
+                INSERT INTO logistica (
+                    id_evento, 
+                    direccion_exacta, 
+                    referencias, 
+                    link_maps, 
+                    hora_inicio, 
+                    hora_montaje, 
+                    contacto_nombre, 
+                    contacto_telefono, 
+                    piso, 
+                    tiene_elevador, 
+                    tiene_estacionamiento, 
+                    comentarios
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `;
+
+            await conexion.query(sqlInsert, [
+                id_evento,
+                direccion_exacta.trim(),
+                referencias ? referencias.trim() : "",
+                link_maps ? link_maps.trim() : "",
+                hora_inicio,
+                hora_montaje,
+                contacto_nombre.trim(),
+                contacto_telefono.replace(/\s+/g, ''),
+                piso || "Planta baja",
+                tiene_elevador || "no_aplica",
+                tiene_estacionamiento || "si",
+                comentarios ? comentarios.trim() : ""
+            ]);
+        }
+
+        return res.status(200).json({
+            mensaje: "Información logística guardada correctamente."
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            mensaje: "Error interno al guardar la información logística"
+        });
+    }
+};

@@ -1,4 +1,5 @@
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useDashboard } from '../pages/Panel_Cliente/Dashboard/hooks/useDashboard';
 import {
   LayoutDashboard,
   Calendar,
@@ -15,6 +16,9 @@ import './ClientLayout.css';
 export default function ClientLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Instanciar el hook de Dashboard una sola vez a nivel Layout
+  const { data: dashboardData, loading: dashboardLoading, error: dashboardError, selectedEventId, selectEvent, refresh: reloadDashboard } = useDashboard();
 
   // Load user info from localStorage
   const usuario = JSON.parse(localStorage.getItem("usuario")) || {
@@ -117,9 +121,8 @@ export default function ClientLayout() {
         </div>
       </aside>
 
-      {/* 2. MAIN CONTENT AREA */}
       <main className="main-content">
-        <Outlet />
+        <Outlet context={{ dashboardData, dashboardLoading, dashboardError, selectedEventId, setSelectedEventId: selectEvent, reloadDashboard }} />
       </main>
     </div>
   );

@@ -8,49 +8,68 @@ import {
   User, 
   Building2, 
   AlertTriangle,
-  Save
+  Save,
+  Loader2
 } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
+import { useLogistica } from './hooks/useLogistica';
 
 export default function Logistica() {
   const topRef = useRef(null);
 
-  // Load user info from localStorage
-  const usuario = JSON.parse(localStorage.getItem("usuario")) || {
-    nombre: "Juan",
-    apellidos: "Perez",
-    rol: "cliente"
-  };
+  // 1. Obtener el evento seleccionado activo del Dashboard
+  const { dashboardData, dashboardLoading } = useOutletContext();
+  const id_evento = dashboardData?.eventoSeleccionado?.id_evento || null;
 
-  // TODO:
-  // El backend determinará automáticamente si el formulario
-  // puede editarse según la fecha del evento.
-  //
-  // Si faltan 3 días o menos:
-  // isLocked = true -> isEditable = false
-  //
-  // Si faltan más de 3 días:
-  // isLocked = false -> isEditable = true
-  //
-  // El frontend únicamente recibirá este estado ya calculado (isLocked = true | false)
-  // y mostrará el formulario editable o bloqueado sin calcular fechas en el cliente.
-  const [isEditable, setIsEditable] = useState(true);
+  // 2. Obtener hook del backend de logística
+  const {
+    logistica,
+    loading: logisticaLoading,
+    saving,
+    error: hookError,
+    success: hookSuccess,
+    isEditable,
+    save,
+    setSuccess,
+    setError
+  } = useLogistica(id_evento);
 
-  // States for each form input
-  const [direccion, setDireccion] = useState("Av. Las Palmas #234, Col. Jardines del Valle, Querétaro, Qro.");
-  const [referencias, setReferencias] = useState("Frente al parque principal, portón negro con números dorados.");
-  const [linkMaps, setLinkMaps] = useState("https://maps.app.goo.gl/AbCdEFGhiJKLMnOpq");
-  
-  // TODO:
-  // En la integración con el backend, estos horarios (horaInicio y horaMontaje)
-  // serán obtenidos directamente desde la API (GET /cliente/evento).
+  // States for each form input (initialized empty, populated via API)
+  const [direccion, setDireccion] = useState("");
+  const [referencias, setReferencias] = useState("");
+  const [linkMaps, setLinkMaps] = useState("");
   const [horaInicio, setHoraInicio] = useState("05:00 p. m.");
   const [horaMontaje, setHoraMontaje] = useState("04:00 p. m.");
+  const [contactoNombre, setContactoNombre] = useState("");
+  const [contactoTelefono, setContactoTelefono] = useState("");
+  const [piso, setPiso] = useState("baja"); // "baja", "primero", "segundo"
+  const [tieneElevador, setTieneElevador] = useState("no_aplica"); // "si", "no", "no_aplica"
+  const [tieneEstacionamiento, setTieneEstacionamiento] = useState("si"); // "si", "no"
+  const [comentarios, setComentarios] = useState("");
+
+  const [localError, setLocalError] = useState("");
+
+  // Sync form states with loaded logistics record from backend
+  useEffect(() => {
+    if (logistica) {
+      setDireccion(logistica.direccion_exacta || "");
+      setReferencias(logistica.referencias || "");
+      setLinkMaps(logistica.link_maps || "");
+      setHoraInicio(logistica.hora_inicio || "05:00 p. m.");
+      setHoraMontaje(logistica.hora_montaje || "04:00 p. m.");
+      setContactoNombre(logistica.contacto_nombre || "");
+      setContactoTelefono(logistica.contacto_telefono || "");
+      setPiso(logistica.piso || "baja");
+      setTieneElevador(logistica.tiene_elevador || "no_aplica");
+      setTieneEstacionamiento(logistica.tiene_estacionamiento || "si");
+      setComentarios(logistica.comentarios || "");
+    }
+  }, [logistica]);
 
   // Helper para calcular la hora de montaje (1 hora antes de la hora de inicio)
   const calculateMontajeTime = (inicioStr) => {
     if (!inicioStr) return "";
     
-    // Soporta formatos: "05:00 p. m.", "05:00 PM", "17:00", "5:00 pm"
     const match = inicioStr.trim().match(/^(\d{1,2}):(\d{2})(?:\s*([apAP])(?:\.?\s*[mM]\.?)?)?$/);
     if (!match) return "";
     
@@ -67,10 +86,8 @@ export default function Logistica() {
       }
     }
 
-    // Restar exactamente 1 hora
     hours = (hours - 1 + 24) % 24;
 
-    // Re-formatear al formato original
     if (is12Hour) {
       let displayHours = hours % 12;
       if (displayHours === 0) displayHours = 12;
@@ -94,7 +111,6 @@ export default function Logistica() {
     }
   };
 
-  // Cálculo automático instantáneo en frontend
   useEffect(() => {
     const calculated = calculateMontajeTime(horaInicio);
     if (calculated) {
@@ -102,95 +118,81 @@ export default function Logistica() {
     }
   }, [horaInicio]);
 
-  // TODO:
-  // En la integración con el backend, esta lista de horas disponibles (availableHours)
-  // podrá obtenerse directamente desde la API (GET /api/configuracion/horas).
   const availableHours = [
-    "12:00 a. m.",
-    "01:00 a. m.",
-    "02:00 a. m.",
-    "03:00 a. m.",
-    "04:00 a. m.",
-    "05:00 a. m.",
-    "06:00 a. m.",
-    "07:00 a. m.",
-    "08:00 a. m.",
-    "09:00 a. m.",
-    "10:00 a. m.",
-    "11:00 a. m.",
-    "12:00 p. m.",
-    "01:00 p. m.",
-    "02:00 p. m.",
-    "03:00 p. m.",
-    "04:00 p. m.",
-    "05:00 p. m.",
-    "06:00 p. m.",
-    "07:00 p. m.",
-    "08:00 p. m.",
-    "09:00 p. m.",
-    "10:00 p. m.",
-    "11:00 p. m."
+    "12:00 a. m.", "01:00 a. m.", "02:00 a. m.", "03:00 a. m.", "04:00 a. m.", "05:00 a. m.",
+    "06:00 a. m.", "07:00 a. m.", "08:00 a. m.", "09:00 a. m.", "10:00 a. m.", "11:00 a. m.",
+    "12:00 p. m.", "01:00 p. m.", "02:00 p. m.", "03:00 p. m.", "04:00 p. m.", "05:00 p. m.",
+    "06:00 p. m.", "07:00 p. m.", "08:00 p. m.", "09:00 p. m.", "10:00 p. m.", "11:00 p. m."
   ];
-  
-  const [contactoNombre, setContactoNombre] = useState("María García");
-  const [contactoTelefono, setContactoTelefono] = useState("5512345678");
-  
-  // Access and floor states
-  const [piso, setPiso] = useState("baja"); // "baja", "primero", "segundo"
-  const [tieneElevador, setTieneElevador] = useState("si"); // "si", "no"
-  const [tieneEstacionamiento, setTieneEstacionamiento] = useState("si"); // "si", "no"
-  const [comentarios, setComentarios] = useState(
-    "El acceso al salón es por la puerta lateral.\nEl elevador se encuentra al fondo del estacionamiento.\nFavor de ingresar por la entrada principal del recinto."
-  );
 
-  // Success and validation states
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-
-
-
-  // Form submit handler with validation logic
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    setSuccessMessage("");
-    setErrorMessage("");
+    setLocalError("");
+    setError(null);
+    setSuccess(null);
 
     // Validation rules
     if (!direccion.trim()) {
-      setErrorMessage("La dirección exacta es requerida.");
+      setLocalError("La dirección exacta es requerida.");
       return;
     }
     if (!contactoNombre.trim()) {
-      setErrorMessage("El nombre del contacto principal es requerido.");
+      setLocalError("El nombre del contacto principal es requerido.");
       return;
     }
-    // Check if phone has exactly 10 digits
     const cleanedPhone = contactoTelefono.replace(/\s+/g, '');
     if (!/^\d{10}$/.test(cleanedPhone)) {
-      setErrorMessage("El teléfono debe contener exactamente 10 dígitos numéricos.");
+      setLocalError("El teléfono debe contener exactamente 10 dígitos numéricos.");
       return;
     }
 
-    // Success response simulation
-    setSuccessMessage("¡Información logística guardada correctamente!");
-    
-    // Smooth scroll specifically targeting topRef header
-    setTimeout(() => {
-      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+    const payload = {
+      direccion_exacta: direccion,
+      referencias,
+      link_maps: linkMaps,
+      hora_inicio: horaInicio,
+      hora_montaje: horaMontaje,
+      contacto_nombre: contactoNombre,
+      contacto_telefono: cleanedPhone,
+      piso,
+      tiene_elevador: tieneElevador,
+      tiene_estacionamiento: tieneEstacionamiento,
+      comentarios
+    };
 
-    setTimeout(() => {
-      setSuccessMessage("");
-    }, 4000);
+    const isSuccess = await save(payload);
+    if (isSuccess) {
+      setTimeout(() => {
+        topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 50);
+    }
   };
 
-  // Check if warning banner should render dynamically
   const showManiobrasWarning = (piso === "segundo" && tieneElevador === "no");
+  const displayError = localError || hookError;
+
+  if (dashboardLoading || logisticaLoading) {
+    return (
+      <div className="dashboard-page-container" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', gap: 16 }}>
+        <Loader2 className="spinner" size={40} color="#C19A82" style={{ animation: 'spin 1s linear infinite' }} />
+        <span style={{ fontSize: 14, color: '#8c6a48', fontWeight: 500 }}>Cargando información logística...</span>
+      </div>
+    );
+  }
+
+  if (!id_evento) {
+    return (
+      <div className="dashboard-page-container" style={{ padding: '64px 32px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+        <h2 style={{ fontFamily: 'Georgia, serif', color: '#6E5136', fontSize: '24px', fontWeight: 600 }}>Aún no tienes un evento asignado.</h2>
+        <p style={{ color: '#8c6a48', fontSize: 15, maxWidth: 500, lineHeight: 1.5 }}>
+          Cuando tu cotización sea aprobada podrás completar la información logística de tu evento.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>
-        
-        {/* Encabezado sin simulador de bloqueo temporal */}
         <header ref={topRef} className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
             <h1>Información Logística</h1>
@@ -209,8 +211,8 @@ export default function Logistica() {
         )}
 
         {/* Alertas de Éxito / Error */}
-        {successMessage && <div className="success-banner">{successMessage}</div>}
-        {errorMessage && <div className="alert-banner">{errorMessage}</div>}
+        {hookSuccess && <div className="success-banner">{hookSuccess}</div>}
+        {displayError && <div className="alert-banner">{displayError}</div>}
 
         <form onSubmit={handleSave} className="logistica-form">
           
@@ -227,7 +229,7 @@ export default function Logistica() {
                 type="text" 
                 value={direccion}
                 onChange={(e) => setDireccion(e.target.value)}
-                disabled={!isEditable}
+                disabled={!isEditable || saving}
                 placeholder="Dirección del jardín o salón"
               />
             </div>
@@ -238,7 +240,7 @@ export default function Logistica() {
                 rows="2" 
                 value={referencias}
                 onChange={(e) => setReferencias(e.target.value)}
-                disabled={!isEditable}
+                disabled={!isEditable || saving}
                 placeholder="Color de fachada, portón, entre qué calles se ubica"
               />
             </div>
@@ -249,7 +251,7 @@ export default function Logistica() {
                 type="url" 
                 value={linkMaps}
                 onChange={(e) => setLinkMaps(e.target.value)}
-                disabled={!isEditable}
+                disabled={!isEditable || saving}
                 placeholder="https://maps.app.goo.gl/..."
               />
               <small className="help-text">
@@ -272,8 +274,8 @@ export default function Logistica() {
                   <select
                     value={horaInicio}
                     onChange={(e) => setHoraInicio(e.target.value)}
-                    disabled={!isEditable}
-                    style={{ cursor: isEditable ? 'pointer' : 'default' }}
+                    disabled={!isEditable || saving}
+                    style={{ cursor: isEditable && !saving ? 'pointer' : 'default' }}
                   >
                     {availableHours.map((hour) => (
                       <option key={hour} value={hour}>
@@ -292,7 +294,7 @@ export default function Logistica() {
                   <input 
                     type="text" 
                     value={horaMontaje}
-                    readOnly={true} /* Bloqueado para edición directa por el cliente */
+                    readOnly={true}
                   />
                   <Clock size={16} className="field-icon" />
                 </div>
@@ -315,7 +317,7 @@ export default function Logistica() {
                   type="text" 
                   value={contactoNombre}
                   onChange={(e) => setContactoNombre(e.target.value)}
-                  disabled={!isEditable} 
+                  disabled={!isEditable || saving} 
                 />
               </div>
 
@@ -325,7 +327,7 @@ export default function Logistica() {
                   type="text" 
                   value={contactoTelefono}
                   onChange={(e) => setContactoTelefono(e.target.value)}
-                  disabled={!isEditable} 
+                  disabled={!isEditable || saving} 
                   maxLength={10}
                 />
               </div>
@@ -354,7 +356,7 @@ export default function Logistica() {
                     value="baja"
                     checked={piso === "baja"}
                     onChange={() => setPiso("baja")}
-                    disabled={!isEditable} 
+                    disabled={!isEditable || saving} 
                   />
                   <span>Planta baja</span>
                 </label>
@@ -365,7 +367,7 @@ export default function Logistica() {
                     value="primero"
                     checked={piso === "primero"}
                     onChange={() => setPiso("primero")}
-                    disabled={!isEditable} 
+                    disabled={!isEditable || saving} 
                   />
                   <span>Primer piso</span>
                 </label>
@@ -376,7 +378,7 @@ export default function Logistica() {
                     value="segundo"
                     checked={piso === "segundo"}
                     onChange={() => setPiso("segundo")}
-                    disabled={!isEditable} 
+                    disabled={!isEditable || saving} 
                   />
                   <span>Segundo piso o superior</span>
                 </label>
@@ -396,7 +398,7 @@ export default function Logistica() {
                       value="si"
                       checked={tieneElevador === "si"}
                       onChange={() => setTieneElevador("si")}
-                      disabled={!isEditable} 
+                      disabled={!isEditable || saving} 
                     />
                     <span>Sí</span>
                   </label>
@@ -407,7 +409,7 @@ export default function Logistica() {
                       value="no"
                       checked={tieneElevador === "no"}
                       onChange={() => setTieneElevador("no")}
-                      disabled={!isEditable} 
+                      disabled={!isEditable || saving} 
                     />
                     <span>No</span>
                   </label>
@@ -425,7 +427,7 @@ export default function Logistica() {
                       value="si"
                       checked={tieneEstacionamiento === "si"}
                       onChange={() => setTieneEstacionamiento("si")}
-                      disabled={!isEditable} 
+                      disabled={!isEditable || saving} 
                     />
                     <span>Sí</span>
                   </label>
@@ -436,7 +438,7 @@ export default function Logistica() {
                       value="no"
                       checked={tieneEstacionamiento === "no"}
                       onChange={() => setTieneEstacionamiento("no")}
-                      disabled={!isEditable} 
+                      disabled={!isEditable || saving} 
                     />
                     <span>No</span>
                   </label>
@@ -451,7 +453,7 @@ export default function Logistica() {
                 rows="3" 
                 value={comentarios}
                 onChange={(e) => setComentarios(e.target.value)}
-                disabled={!isEditable} 
+                disabled={!isEditable || saving} 
               />
             </div>
 
@@ -469,16 +471,20 @@ export default function Logistica() {
             )}
           </div>
 
-          {/* Botón Guardar Cambios (se oculta automáticamente al bloquearse) */}
+          {/* Botón Guardar Cambios */}
           {isEditable && (
             <div className="form-actions">
               <button 
                 type="submit" 
                 className="btn-save" 
-                disabled={!isEditable}
+                disabled={!isEditable || saving}
               >
-                <Save size={15} />
-                <span>Guardar Cambios</span>
+                {saving ? (
+                  <Loader2 className="spinner" size={15} style={{ animation: 'spin 1s linear infinite', marginRight: 6 }} />
+                ) : (
+                  <Save size={15} style={{ marginRight: 6 }} />
+                )}
+                <span>{saving ? "Guardando..." : "Guardar Cambios"}</span>
               </button>
             </div>
           )}

@@ -24,17 +24,17 @@ export default function DashboardEventSummary({ eventSummaryState }) {
   //
   // El componente deberá actualizar automáticamente los estados sin modificar el JSX.
 
-  const fallbackState = {
-    detallesEvento: EVENT_STATUS.COMPLETED,
-    contactoPrincipal: EVENT_STATUS.COMPLETED,
-    mobiliario: EVENT_STATUS.COMPLETED,
-    cocteles: EVENT_STATUS.COMPLETED,
-    logistica: EVENT_STATUS.CURRENT,
-    pagos: EVENT_STATUS.PENDING,
-    encuesta: EVENT_STATUS.PENDING
+  // Forzar que los módulos no implementados aparezcan en "Pendiente",
+  // mientras que Logística se lee de forma dinámica desde el backend.
+  const summaryState = {
+    detallesEvento: EVENT_STATUS.PENDING,     // Aún no existe
+    contactoPrincipal: EVENT_STATUS.PENDING,  // Aún no existe
+    mobiliario: EVENT_STATUS.PENDING,         // Aún no existe
+    cocteles: EVENT_STATUS.PENDING,           // Aún no existe
+    logistica: eventSummaryState?.logistica || EVENT_STATUS.PENDING, // Único dinámico en esta fase
+    pagos: EVENT_STATUS.PENDING,              // Aún no existe
+    encuesta: EVENT_STATUS.PENDING            // Aún no existe
   };
-
-  const summaryState = eventSummaryState || fallbackState;
 
   return (
     <div className="dashboard-card dashboard-event-summary-card">

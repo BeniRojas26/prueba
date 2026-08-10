@@ -8,7 +8,7 @@ import DashboardEventSummary from './components/DashboardEventSummary';
 import DashboardEventLocation from './components/DashboardEventLocation';
 import Countdown from './components/Countdown';
 import { useDashboard } from './hooks/useDashboard';
-import { useParams } from 'react-router-dom';
+import { useParams, useOutletContext } from 'react-router-dom';
 import { TIMELINE_STATUS } from '../../../constants/timelineStatus';
 import { TIMELINE_STEPS } from './components/timelineConfig';
 import { PAYMENT_STATUS } from '../../../constants/paymentStatus';
@@ -16,8 +16,19 @@ import { EVENT_STATUS } from '../../../constants/eventStatus';
 import './Dashboard_pc.css';
 
 export default function DashboardClient() {
+  const context = useOutletContext();
   const { id_cliente: clientId } = useParams();
-  const { data, loading, error, selectedEventId, selectEvent, refresh } = useDashboard(null, clientId);
+  
+  // Hook local utilizado para la vista del Administrador
+  const localDashboard = useDashboard(null, context ? null : clientId);
+
+  // Mapear los datos de forma condicional para soportar ambos Layouts sin duplicar llamadas en modo cliente
+  const data = context ? context.dashboardData : localDashboard.data;
+  const loading = context ? context.dashboardLoading : localDashboard.loading;
+  const error = context ? context.dashboardError : localDashboard.error;
+  const selectedEventId = context ? context.selectedEventId : localDashboard.selectedEventId;
+  const selectEvent = context ? context.setSelectedEventId : localDashboard.selectEvent;
+  const refresh = context ? context.reloadDashboard : localDashboard.refresh;
 
   if (loading) {
     return (
@@ -159,7 +170,7 @@ export default function DashboardClient() {
       </div>
 
       {/* Ubicación del Evento */}
-      <DashboardEventLocation />
+      <DashboardEventLocation id_evento={selectedEventId} />
     </div>
   );
 }
