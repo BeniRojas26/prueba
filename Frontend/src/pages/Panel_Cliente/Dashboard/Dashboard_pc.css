@@ -22,8 +22,8 @@
 
 /* TARJETA DE CUENTA REGRESIVA (CAFÉ INSTITUCIONAL) */
 .dashboard-countdown-card {
-  width: 95% !important;
-  max-width: 800px !important;
+  width: 100% !important;
+  max-width: 100% !important;
   background-color: var(--accent-color) !important; /* Café institucional BarFest sin degradado */
   border-radius: 20px !important; /* Bordes redondeados grandes */
   padding: 32px !important; /* Padding amplio */
@@ -83,16 +83,16 @@
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
   gap: 20px !important;
-  width: 95% !important;
-  max-width: 800px !important;
+  width: 100% !important;
+  max-width: 100% !important;
   margin-top: 24px !important; /* Separación vertical respecto a la cuenta regresiva */
   box-sizing: border-box !important;
 }
 
 /* SECCIÓN TIMELINE DEL EVENTO */
 .dashboard-timeline-card {
-  width: 95% !important;
-  max-width: 800px !important;
+  width: 100% !important;
+  max-width: 100% !important;
   background-color: #FFFFFF !important;
   border: 1px solid #E2D7C7 !important;
   border-radius: 12px !important;
@@ -144,8 +144,8 @@
   display: grid !important;
   grid-template-columns: 0.38fr 0.62fr !important; /* Proporciones del prototipo */
   gap: 24px !important;
-  width: 95% !important;
-  max-width: 800px !important;
+  width: 100% !important;
+  max-width: 100% !important;
   margin-top: 24px !important;
   box-sizing: border-box !important;
 }
