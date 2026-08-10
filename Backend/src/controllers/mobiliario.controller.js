@@ -13,7 +13,7 @@ export const getMobiliario = async (req, res) => {
                 description AS descripcion,
                 capacity AS capacidad_personas,
                 image_url AS imagen,
-                costo AS costo
+                costo AS precio_extra
             FROM landing_furniture
             ORDER BY sort_order ASC, id ASC
         `;
@@ -34,6 +34,7 @@ export const getMobiliario = async (req, res) => {
 export const getMobiliarioById = async (req, res) => {
     try {
         const { id } = req.params;
+
         const sql = `
             SELECT
                 id AS id_mobiliario,
@@ -42,10 +43,11 @@ export const getMobiliarioById = async (req, res) => {
                 description AS descripcion,
                 capacity AS capacidad_personas,
                 image_url AS imagen,
-                costo AS costo
+                costo AS precio_extra
             FROM landing_furniture
             WHERE id = ?
         `;
+
         const [resultado] = await conexion.query(sql, [id]);
 
         if (resultado.length === 0) {
@@ -55,8 +57,10 @@ export const getMobiliarioById = async (req, res) => {
         }
 
         return res.status(200).json(resultado[0]);
+
     } catch (error) {
         console.error("Error en getMobiliarioById:", error);
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
@@ -64,9 +68,6 @@ export const getMobiliarioById = async (req, res) => {
 };
 
 
-// ==========================================================
-// 3. POST - Crear nuevo mobiliario
-// ==========================================================
 // ==========================================================
 // 3. POST - Crear nuevo mobiliario
 // ==========================================================
@@ -78,7 +79,7 @@ export const createMobiliario = async (req, res) => {
             imagen,
             disponibilidad,
             capacidad_personas,
-            costo
+            precio_extra
         } = req.body;
 
         const sql = `
@@ -101,7 +102,7 @@ export const createMobiliario = async (req, res) => {
             descripcion,
             capacidad_personas,
             imagen,
-            costo || 0.00,
+            precio_extra || 0.00,
             0
         ]);
 
@@ -131,7 +132,7 @@ export const updateMobiliario = async (req, res) => {
             imagen,
             disponibilidad,
             capacidad_personas,
-            costo
+            precio_extra
         } = req.body;
 
         const sql = `
@@ -152,7 +153,7 @@ export const updateMobiliario = async (req, res) => {
             descripcion,
             capacidad_personas,
             imagen,
-            costo || 0.00,
+            precio_extra || 0.00,
             id
         ]);
 

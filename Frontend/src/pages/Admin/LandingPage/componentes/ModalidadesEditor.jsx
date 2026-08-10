@@ -39,8 +39,6 @@ export default function ModalidadesEditor({
 }) {
   const navigate = useNavigate();
 
-  console.log("apiBaseUrl:", apiBaseUrl);
-
   const handleGoBack = () => {
     if (onBack) {
       onBack();
@@ -67,23 +65,21 @@ export default function ModalidadesEditor({
   }, []);
 
   const fetchModalidades = async () => {
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    const response = await fetch("/api/landing/modalities");
+      const response = await api.get(apiBaseUrl);
 
-    const data = await response.json();
+      console.log("DATOS DE MODALIDADES:", response.data);
 
-    console.log("DATOS:", data);
-
-    setModalidades(data);
-
-  } catch (error) {
-    console.error(error);
-  } finally {
-    setLoading(false);
-  }
-};
+      const data = Array.isArray(response.data) ? response.data : [];
+      setModalidades(data);
+    } catch (error) {
+      console.error("Error cargando modalidades:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleOpenAdd = () => {
     setEditingId(null);
@@ -124,7 +120,7 @@ export default function ModalidadesEditor({
           const res = await api.put(`${apiBaseUrl}/${editingId}`, currentModalidad);
           if (res?.data?.data) updatedData = res.data.data;
         } catch (err) {
-          console.warn("No se actualizó en backend, actualizando local:", err);
+          console.warn("No se actualizó en backend, actualizando estado local:", err);
         }
 
         setModalidades((prev) =>
@@ -135,17 +131,16 @@ export default function ModalidadesEditor({
         let nuevaLocal = {
           id: Date.now(),
           ...currentModalidad,
-          image_url: currentModalidad.image_url || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
+          image_url:
+            currentModalidad.image_url ||
+            "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
         };
 
         try {
-          const res = await api.post(`${apiBaseUrl}`, currentModalidad);
+          const res = await api.post(apiBaseUrl, currentModalidad);
           if (res?.data?.data) nuevaLocal = res.data.data;
         } catch (err) {
-          console.error(err.response?.data);
-          console.error(err.response?.status);
-          console.error(err);
-          console.log("URL:", `${apiBaseUrl}`);
+          console.error("Error al crear modalidad:", err.response?.data || err.message);
         }
 
         setModalidades((prev) => [...prev, nuevaLocal]);
@@ -197,7 +192,16 @@ export default function ModalidadesEditor({
       </header>
 
       {message && (
-        <div className="success-banner-msg" style={{ margin: "1rem 0", padding: "0.75rem", background: "#d1fae5", color: "#065f46", borderRadius: "8px" }}>
+        <div
+          className="success-banner-msg"
+          style={{
+            margin: "1rem 0",
+            padding: "0.75rem",
+            background: "#d1fae5",
+            color: "#065f46",
+            borderRadius: "8px",
+          }}
+        >
           {message}
         </div>
       )}
@@ -219,7 +223,11 @@ export default function ModalidadesEditor({
               <div className="table-row-grid" key={mod.id}>
                 <div className="col-image">
                   <img
-                    src={mod.image_url || mod.imagen || "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"}
+                    src={
+                      mod.image_url ||
+                      mod.imagen ||
+                      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"
+                    }
                     alt={mod.title || mod.titulo}
                   />
                 </div>
@@ -230,10 +238,20 @@ export default function ModalidadesEditor({
                   <p>{mod.description || mod.descripcion}</p>
                 </div>
                 <div className="col-acciones">
-                  <button className="action-btn" onClick={() => handleOpenEdit(mod)} title="Editar" type="button">
+                  <button
+                    className="action-btn"
+                    onClick={() => handleOpenEdit(mod)}
+                    title="Editar"
+                    type="button"
+                  >
                     <Pencil size={18} />
                   </button>
-                  <button className="action-btn" onClick={() => handleDelete(mod.id)} title="Eliminar" type="button">
+                  <button
+                    className="action-btn"
+                    onClick={() => handleDelete(mod.id)}
+                    title="Eliminar"
+                    type="button"
+                  >
                     <Trash2 size={18} />
                   </button>
                 </div>
@@ -264,7 +282,9 @@ export default function ModalidadesEditor({
                 <input
                   type="text"
                   value={currentModalidad.title}
-                  onChange={(e) => setCurrentModalidad({ ...currentModalidad, title: e.target.value })}
+                  onChange={(e) =>
+                    setCurrentModalidad({ ...currentModalidad, title: e.target.value })
+                  }
                   placeholder="Ej. Cóctel de bienvenida"
                   required
                 />
@@ -274,14 +294,22 @@ export default function ModalidadesEditor({
                 <textarea
                   rows="3"
                   value={currentModalidad.description}
-                  onChange={(e) => setCurrentModalidad({ ...currentModalidad, description: e.target.value })}
+                  onChange={(e) =>
+                    setCurrentModalidad({ ...currentModalidad, description: e.target.value })
+                  }
                   placeholder="Ej. Sorprende a tus invitados desde su llegada..."
                 />
               </div>
               <div className="image-upload-grid">
                 <div>
                   <label>Imagen</label>
-                  <input type="file" accept="image/*" id="file-upload" onChange={handleImageMockUpload} style={{ display: "none" }} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="file-upload"
+                    onChange={handleImageMockUpload}
+                    style={{ display: "none" }}
+                  />
                   <label htmlFor="file-upload" className="upload-dropzone">
                     <Upload size={20} className="upload-icon" />
                     <span>Subir imagen</span>
@@ -300,7 +328,11 @@ export default function ModalidadesEditor({
                 </div>
               </div>
               <div className="modal-actions">
-                <button type="button" className="btn-modal-cancel" onClick={() => setIsModalOpen(false)}>
+                <button
+                  type="button"
+                  className="btn-modal-cancel"
+                  onClick={() => setIsModalOpen(false)}
+                >
                   Cancelar
                 </button>
                 <button type="submit" className="btn-modal-submit">

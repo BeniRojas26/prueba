@@ -47,15 +47,57 @@ export default function ClientesDestacadosEditor({
 
   // Manejo de carga de imágenes a Base64
   const handleImageUpload = (e, callback) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        callback(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("La imagen excede los 5MB permitidos.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = (event) => {
+    const img = new Image();
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+
+      const MAX_WIDTH = 800;
+      const scaleFactor = MAX_WIDTH / img.width;
+
+      if (scaleFactor < 1) {
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scaleFactor;
+      } else {
+        canvas.width = img.width;
+        canvas.height = img.height;
+      }
+
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(
+        img,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      const compressedBase64 = canvas.toDataURL(
+        "image/jpeg",
+        0.7
+      );
+
+      callback(compressedBase64);
+    };
+
+    img.src = event.target.result;
   };
+
+  reader.readAsDataURL(file);
+};
 
   const handleTituloChange = (id, valor) => {
     setItems((prev) =>

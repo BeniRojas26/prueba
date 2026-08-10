@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import "./FurnitureAndIncludes.css";
+import api from "../../api/axios"; // Ajusta la ruta a tu archivo axios si es necesario
 
 // Datos de la sección "Qué incluye nuestro servicio"
 const INCLUDES_DATA = [
   {
     id: 1,
-    title: "Bartenders profesionales"
+    title: "Bartenders profesionales",
   },
   {
     id: 2,
@@ -82,7 +83,7 @@ const UsersIcon = () => (
   >
     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
     <circle cx="9" cy="7" r="4" />
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M22 21v-2a4 4 0 0 1-3-3.87" />
     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
   </svg>
 );
@@ -115,6 +116,7 @@ const ChevronRightIcon = () => (
 
 export default function FurnitureAndIncludes({ onSeeMore }) {
   const [currentIndex, setCurrentIndex] = useState(1);
+  const [includesIndex, setIncludesIndex] = useState(0);
   const [includesData, setIncludesData] = useState([]);
   const [furnitureData, setFurnitureData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -122,35 +124,35 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
   useEffect(() => {
     const fetchLandingContent = async () => {
       try {
-        const [serviciosRes, modalidadesRes] = await Promise.all([
-          fetch("/api/landing/servicios"),
-          fetch("/api/landing/modalities"),
+        const [serviciosRes, mobiliarioRes] = await Promise.all([
+          api.get("/api/landing/servicios"),
+          api.get("/api/mobiliario"),
         ]);
-        
-        const serviciosData = await serviciosRes.json();
-        const modalidadesData = await modalidadesRes.json();
-        console.log("Modalidades:", modalidadesData);
-        console.log("Status:", modalidadesRes.status);
+
+        const serviciosData = serviciosRes.data;
+        const mobiliarioData = mobiliarioRes.data;
 
         const servicios = Array.isArray(serviciosData) ? serviciosData : [];
-        const modalidades = Array.isArray(modalidadesData) ? modalidadesData : [];
+        const mobiliario = Array.isArray(mobiliarioData) ? mobiliarioData : [];
 
         setIncludesData(
-          servicios.map((item) => ({ 
-            id: item.id, 
-            title: item.title || item.titulo, 
-            image: item.image_url || "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300" 
+          servicios.map((item) => ({
+            id: item.id,
+            title: item.title || item.titulo,
+            image:
+              item.image_url ||
+              "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
           }))
         );
 
         setFurnitureData(
-          modalidades.map((item) => ({
-            id: item.id,
-            name: item.title,
-            tag: "",
-            description: item.description,
-            capacity: "",
-            image: item.image_url,
+          mobiliario.map((item) => ({
+            id: item.id_mobiliario,
+            name: item.nombre,
+            tag: item.disponibilidad,
+            description: item.descripcion,
+            capacity: item.capacidad_personas,
+            image: item.imagen,
           }))
         );
       } catch (error) {
@@ -163,16 +165,42 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
     fetchLandingContent();
   }, []);
 
+  // Carrusel automático para Includes
+  useEffect(() => {
+    const data = loading ? INCLUDES_DATA : includesData;
+
+    if (data.length <= 6) return;
+
+    const interval = setInterval(() => {
+      setIncludesIndex((prev) => (prev === data.length - 1 ? 0 : prev + 1));
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [includesData, loading]);
+
+  // Funciones de navegación para Includes
+  const handleIncludesPrev = () => {
+    const data = loading ? INCLUDES_DATA : includesData;
+    if (!data.length) return;
+
+    setIncludesIndex((prev) => (prev === 0 ? data.length - 1 : prev - 1));
+  };
+
+  const handleIncludesNext = () => {
+    const data = loading ? INCLUDES_DATA : includesData;
+    if (!data.length) return;
+
+    setIncludesIndex((prev) => (prev === data.length - 1 ? 0 : prev + 1));
+  };
+
   const handlePrev = () => {
-    setCurrentIndex((prev) =>
-      prev === 0 ? furnitureData.length - 1 : prev - 1,
-    );
+    const list = loading ? FURNITURE_DATA : furnitureData;
+    setCurrentIndex((prev) => (prev === 0 ? list.length - 1 : prev - 1));
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) =>
-      prev === furnitureData.length - 1 ? 0 : prev + 1,
-    );
+    const list = loading ? FURNITURE_DATA : furnitureData;
+    setCurrentIndex((prev) => (prev === list.length - 1 ? 0 : prev + 1));
   };
 
   return (
@@ -187,32 +215,63 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             </p>
           </header>
 
-          <div className="includes-grid">
-            {loading ? (
-              <div className="empty-state-card">Cargando servicios...</div>
-            ) : includesData.length === 0 ? (
-              INCLUDES_DATA.map((item) => (
-                <div className="include-card" key={item.id}>
-                  <div className="include-image-wrapper">
-                    <img src={item.image} alt={item.title} />
-                  </div>
-                  <div className="include-info">
-                    <h3>{item.title}</h3>
-                  </div>
-                </div>
-              ))
-            ) : (
-              includesData.map((item) => (
-                <div className="include-card" key={item.id}>
-                  <div className="include-image-wrapper">
-                    <img src={item.image} alt={item.title} />
-                  </div>
-                  <div className="include-info">
-                    <h3>{item.title}</h3>
-                  </div>
-                </div>
-              ))
-            )}
+          <div className="includes-carousel">
+            <button
+              className="includes-arrow left"
+              onClick={handleIncludesPrev}
+              aria-label="Servicio anterior"
+            >
+              <ChevronLeftIcon />
+            </button>
+
+            <div className="includes-track-wrapper">
+              <div className="includes-track">
+                {(() => {
+                  const data = loading ? INCLUDES_DATA : includesData;
+
+                  if (!data.length) {
+                    return (
+                      <div className="empty-state-card">
+                        No hay servicios disponibles.
+                      </div>
+                    );
+                  }
+
+                  const visibleItems = [];
+
+                  for (let i = 0; i < Math.min(6, data.length); i++) {
+                    const index = (includesIndex + i) % data.length;
+                    visibleItems.push(data[index]);
+                  }
+
+                  return visibleItems.map((item) => (
+                    <article className="include-card" key={item.id}>
+                      <div className="include-image-wrapper">
+                        <img
+                          src={
+                            item.image ||
+                            "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300"
+                          }
+                          alt={item.title}
+                        />
+                      </div>
+
+                      <div className="include-info">
+                        <h3>{item.title}</h3>
+                      </div>
+                    </article>
+                  ));
+                })()}
+              </div>
+            </div>
+
+            <button
+              className="includes-arrow right"
+              onClick={handleIncludesNext}
+              aria-label="Siguiente servicio"
+            >
+              <ChevronRightIcon />
+            </button>
           </div>
         </div>
       </section>
@@ -242,24 +301,51 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             </button>
 
             <div className="carousel-cards-container">
-              {(loading ? FURNITURE_DATA : furnitureData).map((item, index) => {
-                let positionClass = "side-card";
-                if (index === currentIndex) {
-                  positionClass = "active-card";
-                }
+              {(() => {
+                const data = loading ? FURNITURE_DATA : furnitureData;
 
-                return (
+                if (!data.length) return null;
+
+                const total = data.length;
+
+                const previousIndex = (currentIndex - 1 + total) % total;
+                const nextIndex = (currentIndex + 1) % total;
+
+                const visibleItems = [
+                  {
+                    item: data[previousIndex],
+                    index: previousIndex,
+                    position: "side-card",
+                  },
+                  {
+                    item: data[currentIndex],
+                    index: currentIndex,
+                    position: "active-card",
+                  },
+                  {
+                    item: data[nextIndex],
+                    index: nextIndex,
+                    position: "side-card",
+                  },
+                ];
+
+                return visibleItems.map(({ item, index, position }) => (
                   <article
-                    key={item.id}
-                    className={`furniture-card ${positionClass}`}
+                    key={`${item.id}-${position}`}
+                    className={`furniture-card ${position}`}
                     onClick={() => setCurrentIndex(index)}
                   >
                     <div className="card-image-col">
                       <img src={item.image} alt={item.name} />
                     </div>
+
                     <div className="card-content-col">
                       <h3>{item.name}</h3>
-                      {item.tag && <span className="availability-tag">{item.tag}</span>}
+
+                      {item.tag && (
+                        <span className="availability-tag">{item.tag}</span>
+                      )}
+
                       <p className="description">{item.description}</p>
 
                       {item.capacity && (
@@ -270,8 +356,8 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
                       )}
                     </div>
                   </article>
-                );
-              })}
+                ));
+              })()}
             </div>
 
             <button

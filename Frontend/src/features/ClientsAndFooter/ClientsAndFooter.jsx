@@ -62,7 +62,6 @@ const ChevronRightIcon = () => (
 );
 
 export default function ClientsAndFooter() {
-  // Ajuste a 0 para prevenir desbordamientos si hay menos de 3 ítems en la BD
   const [clientIndex, setClientIndex] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [clientsData, setClientsData] = useState([]);
@@ -114,6 +113,19 @@ export default function ClientsAndFooter() {
     clientsData.length > 0 ? clientsData : CLIENTS_DATA;
   const displayedGallery =
     galleryData.length > 0 ? galleryData : GALLERY_DATA;
+
+  // Carrusel automático de clientes
+  useEffect(() => {
+    if (displayedClients.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setClientIndex((prev) =>
+        prev === displayedClients.length - 1 ? 0 : prev + 1
+      );
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [displayedClients]);
 
   return (
     <div className="bottom-sections-wrapper">

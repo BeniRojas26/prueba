@@ -4,7 +4,7 @@ const conexion = await mysql.createConnection({
     host: "localhost",
     user: "root",
     password: "",
-    database: "barfest_db",
+    database: "barfest",
     port: 3306
 
     
