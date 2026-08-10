@@ -188,7 +188,7 @@ export const createPago = async (req, res) => {
             [evento.id_cliente, evento.fecha_evento, evento.id_paquete]
         );
 
-        let totalEvento = 98500;
+        let totalEvento = 0;
         if (solicitudRows.length > 0) {
             totalEvento = parseFloat(solicitudRows[0].total_estimado || totalEvento);
         } else {

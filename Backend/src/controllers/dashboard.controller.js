@@ -254,14 +254,14 @@ export const getDashboardCliente = async (req, res) => {
 
         let eventoSeleccionado = null;
         let pagos = {
-            totalEvento: 98500,
+            totalEvento: 0,
             pagado: 0,
-            pendiente: 98500,
+            pendiente: 0,
             porcentaje: 0,
             historial: [],
             pagos: {
-                anticipo: { pagado: false, monto: 49250, descripcion: "50% del total contratado para confirmar la fecha del evento.", nota: "Pago pendiente." },
-                liquidacion: { pagado: false, monto: 49250, descripcion: "50% restante a liquidar antes de la fecha del evento.", nota: "Pago pendiente." }
+                anticipo: { pagado: false, monto: 0, descripcion: "50% del total contratado para confirmar la fecha del evento.", nota: "Pago pendiente." },
+                liquidacion: { pagado: false, monto: 0, descripcion: "50% restante a liquidar antes de la fecha del evento.", nota: "Pago pendiente." }
             }
         };
 
@@ -306,11 +306,7 @@ export const getDashboardCliente = async (req, res) => {
         if (ev) {
             const id_evento = ev.id_evento;
 
-// 4. Si el cliente tiene un evento activo, realizar los cálculos y consultas basados en el id_evento
-if (ev) {
-    const id_evento = ev.id_evento;
-
-    // Consultar si ya existe una respuesta de encuesta para este evento
+            // Consultar si ya existe una respuesta de encuesta para este evento
     const [encuestaRows] = await conexion.query(
         "SELECT COUNT(*) AS total FROM encuestas_satisfaccion WHERE id_evento = ?",
         [id_evento]
@@ -337,7 +333,7 @@ if (ev) {
         [id_evento]
     );
 
-    let totalEvento = 98500;
+    let totalEvento = 0;
 
     if (cotizacionRows.length > 0) {
         totalEvento = parseFloat(cotizacionRows[0].total || totalEvento);
@@ -375,28 +371,6 @@ if (ev) {
             }
         }
     }
-
-
-            let totalEvento = 98500;
-            if (cotizacionRows.length > 0) {
-                totalEvento = parseFloat(cotizacionRows[0].total || totalEvento);
-            } else {
-                const [solicitudRows] = await conexion.query(
-                    `SELECT total_estimado FROM solicitudes  WHERE id_cliente = ? AND estado = 'Aprobada' AND fecha_evento = ? AND id_paquete = ? ORDER BY id_solicitud DESC LIMIT 1`,
-                    [id_cliente, ev.fecha_evento, ev.id_paquete]
-                );
-                if (solicitudRows.length > 0) {
-                    totalEvento = parseFloat(solicitudRows[0].total_estimado || totalEvento);
-                } else {
-                    const [fallbackSolicitud] = await conexion.query(
-                        "SELECT total_estimado FROM solicitudes WHERE id_cliente = ? AND estado = 'Aprobada' ORDER BY id_solicitud DESC LIMIT 1",
-                        [id_cliente]
-                    );
-                    if (fallbackSolicitud.length > 0) {
-                        totalEvento = parseFloat(fallbackSolicitud[0].total_estimado || totalEvento);
-                    }
-                }
-            }
 
             const [pagosAcumuladosRows] = await conexion.query(
                 `SELECT IFNULL(SUM(CASE WHEN LOWER(COALESCE(estado_pago, '')) IN ('confirmado', 'confirmada', 'approved', 'aprobado', 'pagado', 'paid') THEN monto ELSE 0 END), 0) AS pagado
@@ -446,26 +420,7 @@ if (ev) {
                 pagado,
                 pendiente,
                 porcentaje,
-                historial: historial.length > 0 ? historial : [
-                    {
-                        id: 1,
-                        concepto: "Anticipo (50%)",
-                        estado: anticipoPagado ? "paid" : "pending",
-                        fecha: pagado > 0 ? "Reciente" : "Por definir",
-                        referencia: "REF-001",
-                        metodo: "Mercado Pago",
-                        monto: anticipoMonto
-                    },
-                    {
-                        id: 2,
-                        concepto: "Liquidación (50%)",
-                        estado: liquidacionPagada ? "paid" : "pending",
-                        fecha: pagado >= totalEvento ? "Reciente" : "Por definir",
-                        referencia: "REF-002",
-                        metodo: "Por definir",
-                        monto: liquidacionMonto
-                    }
-                ],
+                historial: historial,
                 pagos: {
                     anticipo: {
                         pagado: anticipoPagado,
