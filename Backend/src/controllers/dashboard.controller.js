@@ -86,12 +86,12 @@ export const getDashboard = async (req, res) => {
         await conexion.query("SET lc_time_names = 'es_ES'");
         const [ingresosGrafica] = await conexion.query(`
 
-SELECT 
+SELECT
     meses.numero_mes,
     meses.mes,
 
     IFNULL(SUM(
-        CASE 
+        CASE
             WHEN YEAR(p.fecha_pago) = ?
             THEN p.monto
             ELSE 0
@@ -100,7 +100,7 @@ SELECT
 
 
     IFNULL(SUM(
-        CASE 
+        CASE
             WHEN YEAR(p.fecha_pago) = ?
             THEN p.monto
             ELSE 0
@@ -306,52 +306,119 @@ export const getDashboardCliente = async (req, res) => {
         if (ev) {
             const id_evento = ev.id_evento;
 
-            // Consultar si ya existe una respuesta de encuesta para este evento
-            const [encuestaRows] = await conexion.query(
-                "SELECT COUNT(*) AS total FROM encuestas_satisfaccion WHERE id_evento = ?",
-                [id_evento]
+// 4. Si el cliente tiene un evento activo, realizar los cálculos y consultas basados en el id_evento
+if (ev) {
+    const id_evento = ev.id_evento;
+
+    // Consultar si ya existe una respuesta de encuesta para este evento
+    const [encuestaRows] = await conexion.query(
+        "SELECT COUNT(*) AS total FROM encuestas_satisfaccion WHERE id_evento = ?",
+        [id_evento]
+    );
+
+    const encuestaRespondida = encuestaRows[0].total > 0;
+    const encuestaHabilitada = ev.encuesta_habilitada === 1;
+
+    // Determinar estado dinámico de la encuesta
+    let estadoEncuesta = "pending";
+
+    if (encuestaHabilitada) {
+        estadoEncuesta = encuestaRespondida ? "completed" : "current";
+    }
+
+    eventSummaryState.encuesta = estadoEncuesta;
+    modules.encuesta = encuestaHabilitada && !encuestaRespondida;
+
+    // Buscar la cotización aprobada relacionada al evento para obtener el total real
+    const [cotizacionRows] = await conexion.query(
+        `SELECT total FROM cotizaciones
+         WHERE id_evento = ? AND estado = 'Aprobada'
+         ORDER BY id_cotizacion DESC LIMIT 1`,
+        [id_evento]
+    );
+
+    let totalEvento = 98500;
+
+    if (cotizacionRows.length > 0) {
+        totalEvento = parseFloat(cotizacionRows[0].total || totalEvento);
+    } else {
+        // Si no existe cotización aprobada, buscar el total estimado en solicitudes
+        const [solicitudRows] = await conexion.query(
+            `SELECT total_estimado FROM solicitudes
+             WHERE id_cliente = ?
+             AND estado = 'Aprobada'
+             AND fecha_evento = ?
+             AND id_paquete = ?
+             ORDER BY id_solicitud DESC LIMIT 1`,
+            [id_cliente, ev.fecha_evento, ev.id_paquete]
+        );
+
+        if (solicitudRows.length > 0) {
+            totalEvento = parseFloat(
+                solicitudRows[0].total_estimado || totalEvento
             );
-            const encuestaRespondida = encuestaRows[0].total > 0;
-            const encuestaHabilitada = ev.encuesta_habilitada === 1;
-
-            // Determinar estado dinámico de la encuesta
-            let estadoEncuesta = "pending";
-            if (encuestaHabilitada) {
-                estadoEncuesta = encuestaRespondida ? "completed" : "current";
-            }
-
-            eventSummaryState.encuesta = estadoEncuesta;
-            modules.encuesta = encuestaHabilitada && !encuestaRespondida;
-
-            // Buscar la cotización aprobada relacionada para obtener el total estimado del presupuesto
-            const [solicitudRows] = await conexion.query(
-                `SELECT total_estimado FROM solicitudes 
-                 WHERE id_cliente = ? AND estado = 'Aprobada' AND fecha_evento = ? AND id_paquete = ? 
+        } else {
+            // Último respaldo: buscar cualquier solicitud aprobada del cliente
+            const [fallbackSolicitud] = await conexion.query(
+                `SELECT total_estimado
+                 FROM solicitudes
+                 WHERE id_cliente = ?
+                 AND estado = 'Aprobada'
                  ORDER BY id_solicitud DESC LIMIT 1`,
-                [id_cliente, ev.fecha_evento, ev.id_paquete]
+                [id_cliente]
             );
+
+            if (fallbackSolicitud.length > 0) {
+                totalEvento = parseFloat(
+                    fallbackSolicitud[0].total_estimado || totalEvento
+                );
+            }
+        }
+    }
+
 
             let totalEvento = 98500;
-            if (solicitudRows.length > 0) {
-                totalEvento = parseFloat(solicitudRows[0].total_estimado);
+            if (cotizacionRows.length > 0) {
+                totalEvento = parseFloat(cotizacionRows[0].total || totalEvento);
             } else {
-                const [fallbackSolicitud] = await conexion.query(
-                    "SELECT total_estimado FROM solicitudes WHERE id_cliente = ? AND estado = 'Aprobada' ORDER BY id_solicitud DESC LIMIT 1",
-                    [id_cliente]
+                const [solicitudRows] = await conexion.query(
+                    `SELECT total_estimado FROM solicitudes  WHERE id_cliente = ? AND estado = 'Aprobada' AND fecha_evento = ? AND id_paquete = ? ORDER BY id_solicitud DESC LIMIT 1`,
+                    [id_cliente, ev.fecha_evento, ev.id_paquete]
                 );
-                if (fallbackSolicitud.length > 0) {
-                    totalEvento = parseFloat(fallbackSolicitud[0].total_estimado);
+                if (solicitudRows.length > 0) {
+                    totalEvento = parseFloat(solicitudRows[0].total_estimado || totalEvento);
+                } else {
+                    const [fallbackSolicitud] = await conexion.query(
+                        "SELECT total_estimado FROM solicitudes WHERE id_cliente = ? AND estado = 'Aprobada' ORDER BY id_solicitud DESC LIMIT 1",
+                        [id_cliente]
+                    );
+                    if (fallbackSolicitud.length > 0) {
+                        totalEvento = parseFloat(fallbackSolicitud[0].total_estimado || totalEvento);
+                    }
                 }
             }
 
-            const pagado = ev.anticipo_pagado ? parseFloat(ev.anticipo_pagado) : 0;
+            const [pagosAcumuladosRows] = await conexion.query(
+                `SELECT IFNULL(SUM(CASE WHEN LOWER(COALESCE(estado_pago, '')) IN ('confirmado', 'confirmada', 'approved', 'aprobado', 'pagado', 'paid') THEN monto ELSE 0 END), 0) AS pagado
+                 FROM pagos
+                 WHERE id_evento = ?`,
+                [id_evento]
+            );
+
+            const pagadoDb = parseFloat(pagosAcumuladosRows[0]?.pagado || 0);
+            const pagado = Math.min(totalEvento, Math.max(0, pagadoDb || (ev.anticipo_pagado ? parseFloat(ev.anticipo_pagado) : 0)));
             const pendiente = Math.max(0, totalEvento - pagado);
-            const porcentaje = totalEvento > 0 ? Math.round((pagado / totalEvento) * 100) : 0;
+            const porcentaje = totalEvento > 0 ? Math.min(100, Math.round((pagado / totalEvento) * 100)) : 0;
 
             const anticipoMonto = totalEvento * 0.5;
             const liquidacionMonto = totalEvento * 0.5;
             const anticipoPagado = pagado >= anticipoMonto;
             const liquidacionPagada = pagado >= totalEvento;
+
+            // Actualizar el estado del timeline según los pagos
+            timeline.anticipo = anticipoPagado ? "completed" : "current";
+            timeline.planeacion = anticipoPagado ? "current" : "pending";
+            eventSummaryState.pagos = anticipoPagado ? "completed" : "pending";
 
             // Obtener el historial de pagos asociados al id_evento
             const [pagosDb] = await conexion.query(
@@ -384,7 +451,7 @@ export const getDashboardCliente = async (req, res) => {
                         id: 1,
                         concepto: "Anticipo (50%)",
                         estado: anticipoPagado ? "paid" : "pending",
-                        fecha: ev.anticipo_pagado ? "Reciente" : "Por definir",
+                        fecha: pagado > 0 ? "Reciente" : "Por definir",
                         referencia: "REF-001",
                         metodo: "Mercado Pago",
                         monto: anticipoMonto
@@ -393,7 +460,7 @@ export const getDashboardCliente = async (req, res) => {
                         id: 2,
                         concepto: "Liquidación (50%)",
                         estado: liquidacionPagada ? "paid" : "pending",
-                        fecha: "Por definir",
+                        fecha: pagado >= totalEvento ? "Reciente" : "Por definir",
                         referencia: "REF-002",
                         metodo: "Por definir",
                         monto: liquidacionMonto

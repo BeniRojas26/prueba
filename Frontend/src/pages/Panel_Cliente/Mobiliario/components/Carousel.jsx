@@ -29,10 +29,11 @@ export default function Carousel({ items, activeIndex, selectedId, onCardClick, 
       <div className="carousel-3d-track">
         {items.map((item, index) => {
           const cardClass = getCardClass(index);
-          const isSelected = index === activeIndex && item.id === selectedId;
+          const itemId = item.id_mobiliario ?? item.id;
+          const isSelected = index === activeIndex && itemId === selectedId;
           return (
             <CarouselCard
-              key={item.id}
+              key={itemId}
               item={item}
               cardClass={cardClass}
               isSelected={isSelected}

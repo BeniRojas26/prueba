@@ -1,39 +1,10 @@
 import { X, Clock, CheckCircle2, XCircle, PhoneCall } from 'lucide-react';
 import './HistoryModal.css';
 
-export default function HistoryModal({ isOpen, onClose }) {
+export default function HistoryModal({ isOpen, onClose, historyData = [] }) {
   if (!isOpen) return null;
 
-  // Datos mockeados del historial de solicitudes
-  const historyData = [
-    {
-      id: 3,
-      date: "2026-07-31",
-      nombre: "BARRA \"BLACK ONYX\" (+100)",
-      statusLabel: "Pendiente de revisión",
-      status: "pendiente",
-      color: "#F39C12",
-      icon: Clock
-    },
-    {
-      id: 2,
-      date: "2026-07-15",
-      nombre: "BARRA \"SHADOW WOOD\"",
-      statusLabel: "No disponible",
-      status: "no_disponible",
-      color: "#E74C3C",
-      icon: XCircle
-    },
-    {
-      id: 1,
-      date: "2026-07-01",
-      nombre: "BARRA \"OASIS\" (20-70)",
-      statusLabel: "Confirmada (Inicial)",
-      status: "confirmada",
-      color: "#2ECC71",
-      icon: CheckCircle2
-    }
-  ];
+  const data = historyData;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -46,17 +17,40 @@ export default function HistoryModal({ isOpen, onClose }) {
         </div>
 
         <div className="history-timeline">
-          {historyData.map((item, index) => {
-            const IconComponent = item.icon;
+          {data.length === 0 ? (
+            <div className="history-empty-state">
+              <p>No hay historial de solicitudes de mobiliario para este evento.</p>
+            </div>
+          ) : data.map((item, index) => {
+            const status = item.estado || item.status || 'pendiente';
+            const statusLabel = item.estado === 'confirmada' ? 'Confirmada' :
+                item.estado === 'no_disponible' ? 'No disponible' :
+                item.estado === 'contacto' ? 'Requiere contacto' :
+                item.estado === 'pendiente' ? 'Pendiente de revisión' :
+                item.statusLabel || 'Pendiente de revisión';
+            const IconComponent = item.icon || (status === 'confirmada' ? CheckCircle2 : status === 'no_disponible' ? XCircle : status === 'contacto' ? PhoneCall : Clock);
+            const color = item.color || (status === 'confirmada' ? '#2ECC71' : status === 'no_disponible' ? '#E74C3C' : status === 'contacto' ? '#E67E22' : '#F39C12');
+            const itemDate = item.fecha_solicitud ? new Date(item.fecha_solicitud).toLocaleDateString('es-ES') : item.date;
+            const itemName = (() => {
+              if (item.datos_nuevos) {
+                try {
+                  const datos = JSON.parse(item.datos_nuevos);
+                  return datos.nombre || item.descripcion || item.nombre;
+                } catch {
+                  return item.descripcion || item.nombre;
+                }
+              }
+              return item.descripcion || item.nombre;
+            })();
             return (
-              <div key={item.id} className="timeline-item">
+              <div key={item.id_solicitud_cambio ?? item.id} className="timeline-item">
                 {/* Línea conectora vertical */}
-                {index < historyData.length - 1 && <div className="timeline-connector"></div>}
+                {index < data.length - 1 && <div className="timeline-connector"></div>}
                 
                 {/* Icono de estado */}
                 <div 
                   className="timeline-badge" 
-                  style={{ backgroundColor: `${item.color}15`, color: item.color, borderColor: item.color }}
+                  style={{ backgroundColor: `${color}15`, color: color, borderColor: color }}
                 >
                   <IconComponent size={16} />
                 </div>
@@ -64,12 +58,12 @@ export default function HistoryModal({ isOpen, onClose }) {
                 {/* Contenido del paso */}
                 <div className="timeline-body">
                   <div className="timeline-header-row">
-                    <span className="timeline-date">{item.date}</span>
-                    <span className="timeline-status-badge" style={{ backgroundColor: `${item.color}12`, color: item.color }}>
-                      {item.statusLabel}
+                    <span className="timeline-date">{itemDate}</span>
+                    <span className="timeline-status-badge" style={{ backgroundColor: `${color}12`, color: color }}>
+                      {statusLabel}
                     </span>
                   </div>
-                  <h4 className="timeline-item-title">{item.nombre}</h4>
+                  <h4 className="timeline-item-title">{itemName}</h4>
                 </div>
               </div>
             );

@@ -278,6 +278,28 @@ export default function Clientes() {
         throw new Error("No se pudo registrar el pago");
       }
 
+      if (selectedCliente?.id_cliente === clientePago?.id_cliente) {
+        try {
+          const pagosResponse = await fetch(
+            `http://localhost:4000/pagos/cliente/${clientePago.id_cliente}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          );
+
+          if (pagosResponse.ok) {
+            const pagosActualizados = await pagosResponse.json();
+            setSelectedCliente((prev) =>
+              prev ? { ...prev, historialPagos: pagosActualizados } : prev,
+            );
+          }
+        } catch (refreshError) {
+          console.error("Error refrescando historial de pagos:", refreshError);
+        }
+      }
+
       alert("Pago registrado correctamente");
 
       setMostrarModalPago(false);

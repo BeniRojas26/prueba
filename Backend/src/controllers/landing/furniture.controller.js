@@ -8,9 +8,9 @@ export const getMobiliario = async (req, res) => {
         const sql = `
             SELECT
                 id AS id_mobiliario,
-                titulo AS nombre,
-                descripcion,
-                imagen
+                name AS nombre,
+                description AS descripcion,
+                image_url AS imagen
             FROM landing_furniture
             ORDER BY id ASC
         `;
@@ -40,9 +40,9 @@ export const getMobiliarioById = async (req, res) => {
         const sql = `
             SELECT
                 id AS id_mobiliario,
-                titulo AS nombre,
-                descripcion,
-                imagen
+                name AS nombre,
+                description AS descripcion,
+                image_url AS imagen
             FROM landing_furniture
             WHERE id = ?
         `;
@@ -82,9 +82,9 @@ export const createMobiliario = async (req, res) => {
         const sql = `
             INSERT INTO landing_furniture
             (
-                titulo,
-                descripcion,
-                imagen
+                name,
+                description,
+                image_url
             )
             VALUES (?, ?, ?)
         `;
@@ -127,9 +127,9 @@ export const updateMobiliario = async (req, res) => {
         const sql = `
             UPDATE landing_furniture
             SET
-                titulo = COALESCE(?, titulo),
-                descripcion = COALESCE(?, descripcion),
-                imagen = COALESCE(?, imagen)
+                name = COALESCE(?, name),
+                description = COALESCE(?, description),
+                image_url = COALESCE(?, image_url)
             WHERE id = ?
         `;
 

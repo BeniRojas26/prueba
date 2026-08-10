@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { CheckCircle, Loader2 } from 'lucide-react';
 import './ConfirmationModal.css';
 
-export default function ConfirmationModal({ item, isOpen, onClose, onConfirmSuccess }) {
+export default function ConfirmationModal({ item, isOpen, onClose, onConfirm, onConfirmSuccess }) {
   const [status, setStatus] = useState('idle'); // 'idle', 'success'
   const [isSubmitting, setIsSubmitting] = useState(false); // controla el estado LOADING dentro del modal
 
@@ -33,15 +33,21 @@ export default function ConfirmationModal({ item, isOpen, onClose, onConfirmSucc
 
   if (!isOpen) return null;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      if (onConfirm) {
+        await onConfirm(item);
+      }
       setStatus('success');
       if (onConfirmSuccess) {
         onConfirmSuccess(item);
       }
-    }, 1200);
+    } catch (error) {
+      console.error('Error en confirmación de solicitud:', error);
+      setIsSubmitting(false);
+      return;
+    }
   };
 
   const handleOverlayClick = () => {

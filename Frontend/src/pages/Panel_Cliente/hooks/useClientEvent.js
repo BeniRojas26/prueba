@@ -23,7 +23,14 @@ export function useClientEvent() {
     }
   };
 
-  useEffect(() => { load(); }, [clientId]);
+  useEffect(() => {
+    load();
+    const intervalId = window.setInterval(() => {
+      load();
+    }, 15000);
+
+    return () => window.clearInterval(intervalId);
+  }, [clientId]);
 
   return { data, loading, error, reload: load };
 }

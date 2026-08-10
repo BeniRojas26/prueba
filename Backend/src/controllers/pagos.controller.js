@@ -156,18 +156,21 @@ export const createPago = async (req, res) => {
             estado_pago
         } = req.body;
 
+        const montoPago = Number(monto || 0);
+        const estadoNormalizado = String(estado_pago || "").trim().toLowerCase();
+        const esConfirmado = ["confirmado", "confirmada", "approved", "aprobado", "pagado", "paid"].includes(estadoNormalizado);
 
         // Verificar que exista el evento
-        const [evento] = await conexion.query(
+        const [eventoRows] = await conexion.query(
             `
-            SELECT id_evento
+            SELECT id_evento, id_cliente, id_paquete, fecha_evento, anticipo_pagado
             FROM eventos
             WHERE id_evento = ?
             `,
             [id_evento]
         );
 
-        if (evento.length === 0) {
+        if (eventoRows.length === 0) {
 
             return res.status(404).json({
                 mensaje: "El evento no existe"
@@ -175,6 +178,31 @@ export const createPago = async (req, res) => {
 
         }
 
+        const evento = eventoRows[0];
+
+        // Obtener el total estimado del evento a partir de la solicitud aprobada del cliente
+        const [solicitudRows] = await conexion.query(
+            `SELECT total_estimado FROM solicitudes
+             WHERE id_cliente = ? AND estado = 'Aprobada' AND fecha_evento = ? AND id_paquete = ?
+             ORDER BY id_solicitud DESC LIMIT 1`,
+            [evento.id_cliente, evento.fecha_evento, evento.id_paquete]
+        );
+
+        let totalEvento = 98500;
+        if (solicitudRows.length > 0) {
+            totalEvento = parseFloat(solicitudRows[0].total_estimado || totalEvento);
+        } else {
+            const [fallbackSolicitud] = await conexion.query(
+                "SELECT total_estimado FROM solicitudes WHERE id_cliente = ? AND estado = 'Aprobada' ORDER BY id_solicitud DESC LIMIT 1",
+                [evento.id_cliente]
+            );
+            if (fallbackSolicitud.length > 0) {
+                totalEvento = parseFloat(fallbackSolicitud[0].total_estimado || totalEvento);
+            }
+        }
+
+        const pagadoActual = Number(evento.anticipo_pagado || 0);
+        const nuevoPagado = esConfirmado ? Math.min(totalEvento, pagadoActual + montoPago) : pagadoActual;
 
         // Registrar el pago
         const sql = `
@@ -192,7 +220,7 @@ export const createPago = async (req, res) => {
 
         const [resultado] = await conexion.query(sql, [
             id_evento,
-            monto,
+            montoPago,
             metodo_pago,
             concepto,
             referencia_pago,
@@ -200,18 +228,20 @@ export const createPago = async (req, res) => {
         ]);
 
 
-        // Actualizar el anticipo acumulado del evento
-        await conexion.query(
-            `
-            UPDATE eventos
-            SET anticipo_pagado = IFNULL(anticipo_pagado, 0) + ?
-            WHERE id_evento = ?
-            `,
-            [
-                monto,
-                id_evento
-            ]
-        );
+        // Actualizar el acumulado del evento solo cuando el pago está confirmado/aprobado
+        if (esConfirmado) {
+            await conexion.query(
+                `
+                UPDATE eventos
+                SET anticipo_pagado = ?
+                WHERE id_evento = ?
+                `,
+                [
+                    nuevoPagado,
+                    id_evento
+                ]
+            );
+        }
 
 
         return res.status(201).json({
@@ -222,7 +252,7 @@ export const createPago = async (req, res) => {
 
             pago: {
                 id_evento,
-                monto,
+                monto: montoPago,
                 metodo_pago,
                 concepto,
                 estado_pago

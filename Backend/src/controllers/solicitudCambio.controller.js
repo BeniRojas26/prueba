@@ -79,6 +79,48 @@ export const crearSolicitudCambio = async (req, res) => {
     }
 };
 
+// Obtener solicitudes de cambio para un evento (cliente/admin)
+export const obtenerSolicitudesCambiosPorEvento = async (req, res) => {
+    try {
+        const { id_evento } = req.params;
+        const id_cliente = req.usuario?.id;
+
+        if (!id_evento) {
+            return res.status(400).json({
+                mensaje: "Falta el id_evento"
+            });
+        }
+
+        // Si es cliente, verificar que el evento le pertenece
+        if (req.usuario?.rol !== "admin") {
+            const [eventos] = await conexion.query(
+                `SELECT id_evento FROM eventos WHERE id_evento = ? AND id_cliente = ?`,
+                [id_evento, id_cliente]
+            );
+
+            if (eventos.length === 0) {
+                return res.status(403).json({
+                    mensaje: "No tienes permiso para ver estas solicitudes"
+                });
+            }
+        }
+
+        const sql = `
+            SELECT sc.*, e.fecha_evento, CONCAT(c.nombre, ' ', c.apellidos) AS cliente FROM solicitudes_cambios sc INNER JOIN eventos e ON sc.id_evento = e.id_evento
+            INNER JOIN clientes c ON sc.id_cliente = c.id_cliente WHERE sc.id_evento = ? ORDER BY sc.fecha_solicitud DESC
+        `;
+
+        const [resultado] = await conexion.query(sql, [id_evento]);
+
+        return res.status(200).json(resultado);
+    } catch (error) {
+        console.error("Error obteniendo solicitudes de cambio por evento:", error);
+        return res.status(500).json({
+            mensaje: "Error al obtener solicitudes de cambio"
+        });
+    }
+};
+
 
 // Obtener solicitudes de cambio (admin)
 export const obtenerSolicitudesCambios = async (req, res) => {
