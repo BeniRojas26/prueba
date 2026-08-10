@@ -272,6 +272,15 @@ body {
   border-radius: 12px !important;
 }
 
+.badge-pending {
+  background-color: #FEF3C7 !important; /* Soft amber/yellow */
+  color: #D97706 !important;            /* Dark orange/amber text */
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  border-radius: 12px !important;
+}
+
 /* Títulos de Tarjetas */
 .details-card h3, 
 .contact-card h3, 
@@ -294,6 +303,11 @@ body {
   align-items: start !important;
 }
 
+.details-grid {
+  grid-template-columns: 1.2fr 1.6fr 1fr 1.2fr !important; /* Distribución desigual para darle más espacio a Ciudad del Evento */
+  gap: 16px 48px !important; /* Incrementamos la separación horizontal entre las columnas */
+}
+
 .gap-md {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important; /* Mantiene 50%/50% para paquete y tipo */
@@ -303,7 +317,7 @@ body {
 
 .detail-item {
   display: flex !important;
-  align-items: center !important;
+  align-items: flex-start !important; /* Alineación al tope para soportar textos largos */
   gap: 12px !important; /* Mayor separación entre icono y textos */
   text-align: left !important;
 }

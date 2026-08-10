@@ -103,7 +103,7 @@ export default function DashboardClient() {
 
   return (
     <div className="dashboard-page-container">
-      <DashboardHeader />
+      <DashboardHeader nombreCliente={data?.cliente?.nombre} />
       <EventSelector 
         eventos={data?.eventos} 
         selectedEventId={selectedEventId} 
