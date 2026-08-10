@@ -80,6 +80,7 @@ export const getTarifasPorPaquete = async (req, res) => {
 
 
 // Actualizar tarifas de un paquete
+// Actualizar o crear tarifas de un paquete
 export const actualizarTarifas = async (req, res) => {
 
     try {
@@ -93,38 +94,35 @@ export const actualizarTarifas = async (req, res) => {
             });
         }
 
-
         for (const tarifa of tarifas) {
 
             const sql = `
-                UPDATE tarifas_paquetes
-                SET precio = ?
-                WHERE id_paquete = ?
-                AND horas = ?
+                INSERT INTO tarifas_paquetes
+                (id_paquete, horas, precio)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                precio = VALUES(precio)
             `;
 
             await conexion.query(sql, [
-                tarifa.precio,
                 id_paquete,
-                tarifa.horas
+                tarifa.horas,
+                tarifa.precio
             ]);
-
         }
-
 
         return res.status(200).json({
             mensaje: "Tarifas actualizadas correctamente"
         });
 
-
     } catch (error) {
 
-        console.error(error);
+        console.error("Error al actualizar tarifas:", error);
 
         return res.status(500).json({
-            mensaje: "Error al actualizar tarifas"
+            mensaje: "Error al actualizar tarifas",
+            error: error.message
         });
 
     }
-
 };

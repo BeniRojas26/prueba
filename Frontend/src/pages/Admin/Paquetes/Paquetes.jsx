@@ -147,15 +147,15 @@ export default function Paquetes() {
   const crearTarifasIniciales = async (id_paquete) => {
     try {
       const tarifasIniciales = [
-        { id_paquete, horas: 1, precio: 0 },
-        { id_paquete, horas: 2, precio: 0 },
-        { id_paquete, horas: 3, precio: 0 },
-        { id_paquete, horas: 5, precio: 0 },
-        { id_paquete, horas: 7, precio: 0 },
-        { id_paquete, horas: 8, precio: 0 },
-        { id_paquete, horas: 9, precio: 0 },
-        { id_paquete, horas: 10, precio: 0 },
-      ];
+    { id_paquete, horas: 1, precio: 0 },
+    { id_paquete, horas: 2, precio: 0 },
+    { id_paquete, horas: 3, precio: 0 },
+    { id_paquete, horas: 5, precio: 0 },
+    { id_paquete, horas: 7, precio: 0 },
+    { id_paquete, horas: 8, precio: 0 },
+    { id_paquete, horas: 9, precio: 0 },
+    { id_paquete, horas: 10, precio: 0 },
+];
 
       await api.post("/tarifas", tarifasIniciales);
     } catch (error) {
@@ -170,14 +170,25 @@ export default function Paquetes() {
       for (const paquete of listaPaquetes) {
         const response = await api.get(`/tarifas/${paquete.id_paquete}`);
 
+        console.log(
+          `TARIFAS DEL PAQUETE ${paquete.id_paquete}:`,
+          response.data
+        );
+
         tarifasTemp[paquete.id_paquete] = Array.isArray(response.data)
           ? response.data
           : [];
       }
 
+      console.log("TODAS LAS TARIFAS CARGADAS:", tarifasTemp);
+
       setTarifas(tarifasTemp);
     } catch (error) {
-      console.error("Error al cargar tarifas:", error);
+      console.error(
+        "ERROR CARGANDO TARIFAS:",
+        error.response?.data || error
+      );
+
       setTarifas({});
     }
   };
@@ -191,23 +202,45 @@ export default function Paquetes() {
       },
     }));
   };
+
   const guardarTarifas = async (id_paquete) => {
     try {
-      const datos = Object.entries(tarifasEditadas[id_paquete] || {}).map(
-        ([horas, precio]) => ({
-          horas: Number(horas),
-          precio: Number(precio),
-        }),
+      const datos = Object.entries(
+        tarifasEditadas[id_paquete] || {}
+      ).map(([horas, precio]) => ({
+        horas: Number(horas),
+        precio: Number(precio),
+      }));
+
+      console.log("GUARDANDO TARIFAS:", {
+        id_paquete,
+        datos,
+      });
+
+      if (datos.length === 0) {
+        console.log("No hay tarifas modificadas para este paquete.");
+        return;
+      }
+
+      const response = await api.put(
+        `/tarifas/${id_paquete}`,
+        datos
       );
 
-      if (datos.length > 0) {
-        await api.put(`/tarifas/${id_paquete}`, datos);
-      }
+      console.log(
+        "RESPUESTA DEL BACKEND:",
+        response.data
+      );
     } catch (error) {
-      console.error(error);
+      console.error(
+        "ERROR GUARDANDO TARIFAS:",
+        error.response?.data || error
+      );
+
       throw error;
     }
   };
+
   const cancelarEdicionTarifas = () => {
     setTarifasEditadas({});
     setEditandoTarifas(false);
@@ -221,17 +254,17 @@ export default function Paquetes() {
     formData.append("descripcion", nuevoPaquete.descripcion);
     formData.append(
       "precio_bienvenida",
-      Number(nuevoPaquete.precio_bienvenida) || 0,
+      Number(nuevoPaquete.precio_bienvenida) || 0
     );
     formData.append("precio_4_horas", Number(nuevoPaquete.precio_4_horas) || 0);
     formData.append("precio_6_horas", Number(nuevoPaquete.precio_6_horas) || 0);
     formData.append(
       "precio_hora_extra",
-      Number(nuevoPaquete.precio_hora_extra) || 0,
+      Number(nuevoPaquete.precio_hora_extra) || 0
     );
     formData.append(
       "porcentaje_copeo",
-      Number(nuevoPaquete.porcentaje_copeo) || 0,
+      Number(nuevoPaquete.porcentaje_copeo) || 0
     );
     formData.append("popular", Number(nuevoPaquete.popular) || 0);
     formData.append("estado", nuevoPaquete.estado);
@@ -263,7 +296,7 @@ export default function Paquetes() {
     } catch (error) {
       console.error("Error al guardar paquete:", error.response?.data || error);
       alert(
-        editandoId ? "Error al actualizar paquete" : "Error al crear paquete",
+        editandoId ? "Error al actualizar paquete" : "Error al crear paquete"
       );
     }
   };
@@ -483,7 +516,6 @@ export default function Paquetes() {
           )}
         </div>
 
-        {/* TABLA DE TARIFAS (REFLEJO DE LA HOJA DE EXCEL) */}
         {/* TABLA DE TARIFAS UNIFICADA */}
         <div className="tarifas-card-container">
           <div className="tarifas-header-text">
@@ -518,7 +550,7 @@ export default function Paquetes() {
                       const pkg = paquetes.find(
                         (p) =>
                           p.nombre_paquete.toLowerCase() ===
-                          catName.toLowerCase(),
+                          catName.toLowerCase()
                       );
                       return (
                         <th key={catName}>
@@ -537,7 +569,7 @@ export default function Paquetes() {
                           </div>
                         </th>
                       );
-                    },
+                    }
                   )}
                 </tr>
               </thead>
@@ -550,14 +582,14 @@ export default function Paquetes() {
                       const pkg = paquetes.find(
                         (p) =>
                           p.nombre_paquete.toLowerCase() ===
-                          catName.toLowerCase(),
+                          catName.toLowerCase()
                       );
                       return (
                         <td key={catName}>
                           ${Number(pkg?.precio_bienvenida || 0).toFixed(2)}
                         </td>
                       );
-                    },
+                    }
                   )}
                 </tr>
 
@@ -577,7 +609,7 @@ export default function Paquetes() {
                           const pkg = paquetes.find(
                             (p) =>
                               p.nombre_paquete.toLowerCase() ===
-                              catName.toLowerCase(),
+                              catName.toLowerCase()
                           );
                           if (!pkg) return <td key={catName}>$0.00</td>;
 
@@ -592,7 +624,7 @@ export default function Paquetes() {
                             valorCalculado = p6;
                           } else {
                             const tarifa = tarifas[pkg.id_paquete]?.find(
-                              (t) => Number(t.horas) === Number(hora),
+                              (t) => Number(t.horas) === Number(hora)
                             );
 
                             valorCalculado = Number(tarifa?.precio || 0);
@@ -611,7 +643,7 @@ export default function Paquetes() {
                                     cambiarTarifa(
                                       pkg.id_paquete,
                                       hora,
-                                      e.target.value,
+                                      e.target.value
                                     )
                                   }
                                 />
@@ -620,7 +652,7 @@ export default function Paquetes() {
                               )}
                             </td>
                           );
-                        },
+                        }
                       )}
                     </tr>
                   );
@@ -653,14 +685,14 @@ export default function Paquetes() {
                       const pkg = paquetes.find(
                         (p) =>
                           p.nombre_paquete.toLowerCase() ===
-                          catName.toLowerCase(),
+                          catName.toLowerCase()
                       );
                       return (
                         <td key={catName}>
                           ${Number(pkg?.precio_hora_extra || 0).toFixed(2)}
                         </td>
                       );
-                    },
+                    }
                   )}
                 </tr>
               </tfoot>
@@ -694,8 +726,14 @@ export default function Paquetes() {
 
                       setEditandoTarifas(false);
                       setTarifasEditadas({});
-                      cargarPaquetes();
+
+                      await cargarPaquetes();
                     } catch (error) {
+                      console.error(
+                        "ERROR AL GUARDAR TODAS LAS TARIFAS:",
+                        error
+                      );
+
                       alert("Error al actualizar tarifas");
                     }
                   }}
@@ -849,4 +887,3 @@ export default function Paquetes() {
     </div>
   );
 }
-
