@@ -36,10 +36,8 @@
 }
 
 .logo-box {
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
   padding: 15px !important;
   text-align: center !important;
-  border-radius: 4px !important;
 }
 
 .logo-title {
