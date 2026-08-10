@@ -1,39 +1,22 @@
+import { useNavigate } from 'react-router-dom';
 import { EVENT_STATUS } from '../../../../constants/eventStatus';
 import { EVENT_SUMMARY_ITEMS } from './eventSummaryConfig';
 import DashboardEventSummaryItem from './DashboardEventSummaryItem';
 import './DashboardEventSummary.css';
 
 export default function DashboardEventSummary({ eventSummaryState }) {
-  // TODO:
-  //
-  // Obtener el progreso del cliente desde:
-  //
-  // GET /cliente/resumen
-  //
-  // El backend devolverá:
-  //
-  // {
-  //    detallesEvento: "...",
-  //    contactoPrincipal: "...",
-  //    mobiliario: "...",
-  //    cocteles: "...",
-  //    logistica: "...",
-  //    pagos: "...",
-  //    encuesta: "..."
-  // }
-  //
-  // El componente deberá actualizar automáticamente los estados sin modificar el JSX.
+  const navigate = useNavigate();
 
   // Forzar que los módulos no implementados aparezcan en "Pendiente",
-  // mientras que Logística se lee de forma dinámica desde el backend.
+  // mientras que Logística y Encuesta se leen de forma dinámica.
   const summaryState = {
     detallesEvento: EVENT_STATUS.PENDING,     // Aún no existe
     contactoPrincipal: EVENT_STATUS.PENDING,  // Aún no existe
     mobiliario: EVENT_STATUS.PENDING,         // Aún no existe
     cocteles: EVENT_STATUS.PENDING,           // Aún no existe
-    logistica: eventSummaryState?.logistica || EVENT_STATUS.PENDING, // Único dinámico en esta fase
+    logistica: eventSummaryState?.logistica || EVENT_STATUS.PENDING,
     pagos: EVENT_STATUS.PENDING,              // Aún no existe
-    encuesta: EVENT_STATUS.PENDING            // Aún no existe
+    encuesta: eventSummaryState?.encuesta || EVENT_STATUS.PENDING
   };
 
   return (
@@ -44,15 +27,20 @@ export default function DashboardEventSummary({ eventSummaryState }) {
       </div>
 
       <div className="dashboard-event-summary-list">
-        {EVENT_SUMMARY_ITEMS.map((item) => (
-          <DashboardEventSummaryItem 
-            key={item.id}
-            icon={item.icon}
-            title={item.title}
-            subtitle={item.subtitle}
-            status={summaryState[item.key]}
-          />
-        ))}
+        {EVENT_SUMMARY_ITEMS.map((item) => {
+          const itemStatus = summaryState[item.key];
+          const isClickable = item.key === "encuesta" && (itemStatus === "current" || itemStatus === "completed");
+          return (
+            <DashboardEventSummaryItem 
+              key={item.id}
+              icon={item.icon}
+              title={item.title}
+              subtitle={item.subtitle}
+              status={itemStatus}
+              onClick={isClickable ? () => navigate("/cliente/encuesta") : undefined}
+            />
+          );
+        })}
       </div>
     </div>
   );

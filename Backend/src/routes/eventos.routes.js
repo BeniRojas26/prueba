@@ -7,7 +7,8 @@ import {
     updateEvento,
     deleteEvento,
     getEventosAdmin,
-    getEventosByCliente
+    getEventosByCliente,
+    habilitarEncuesta
 } from "../controllers/eventos.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
@@ -26,6 +27,9 @@ router.get("/:id", verificarToken, verificarRol("admin"), getEventoById);
 
 // Crear un evento
 router.post("/", verificarToken, verificarRol("admin"), createEvento);
+
+// Habilitar encuesta del evento
+router.put("/:id/encuesta/habilitar", verificarToken, verificarRol("admin"), habilitarEncuesta);
 
 // Actualizar un evento
 router.put("/:id", verificarToken, verificarRol("admin"), updateEvento);

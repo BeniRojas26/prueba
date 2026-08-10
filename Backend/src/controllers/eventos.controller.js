@@ -348,3 +348,41 @@ export const deleteEvento = async (req, res) => {
     }
 
 };
+
+// Habilitar encuesta de un evento realizado
+export const habilitarEncuesta = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // 1. Obtener datos del evento
+        const [eventRows] = await conexion.query("SELECT * FROM eventos WHERE id_evento = ?", [id]);
+        if (eventRows.length === 0) {
+            return res.status(404).json({
+                mensaje: "Evento no encontrado"
+            });
+        }
+
+        const evento = eventRows[0];
+
+        // 2. Normalizar y verificar estado del evento (debe estar finalizado/realizado)
+        const estadoKey = String(evento.estado_evento || "").trim().toLowerCase();
+        if (estadoKey !== "realizado" && estadoKey !== "completado" && estadoKey !== "finalizado") {
+            return res.status(400).json({
+                mensaje: "La encuesta solamente puede habilitarse después de que el evento haya sido realizado."
+            });
+        }
+
+        // 3. Habilitar la encuesta
+        await conexion.query("UPDATE eventos SET encuesta_habilitada = 1 WHERE id_evento = ?", [id]);
+
+        return res.status(200).json({
+            mensaje: "Encuesta habilitada correctamente para este evento."
+        });
+
+    } catch (error) {
+        console.error("[habilitarEncuesta] Error:", error);
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    }
+};

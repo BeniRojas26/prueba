@@ -306,6 +306,23 @@ export const getDashboardCliente = async (req, res) => {
         if (ev) {
             const id_evento = ev.id_evento;
 
+            // Consultar si ya existe una respuesta de encuesta para este evento
+            const [encuestaRows] = await conexion.query(
+                "SELECT COUNT(*) AS total FROM encuestas_satisfaccion WHERE id_evento = ?",
+                [id_evento]
+            );
+            const encuestaRespondida = encuestaRows[0].total > 0;
+            const encuestaHabilitada = ev.encuesta_habilitada === 1;
+
+            // Determinar estado dinámico de la encuesta
+            let estadoEncuesta = "pending";
+            if (encuestaHabilitada) {
+                estadoEncuesta = encuestaRespondida ? "completed" : "current";
+            }
+
+            eventSummaryState.encuesta = estadoEncuesta;
+            modules.encuesta = encuestaHabilitada && !encuestaRespondida;
+
             // Buscar la cotización aprobada relacionada para obtener el total estimado del presupuesto
             const [solicitudRows] = await conexion.query(
                 `SELECT total_estimado FROM solicitudes 

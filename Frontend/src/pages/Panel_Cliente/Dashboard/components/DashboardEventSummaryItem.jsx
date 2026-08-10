@@ -1,11 +1,15 @@
 import { getEventSummaryStatusConfig } from './eventSummaryHelpers';
 import './DashboardEventSummaryItem.css';
 
-export default function DashboardEventSummaryItem({ icon, title, subtitle, status }) {
+export default function DashboardEventSummaryItem({ icon, title, subtitle, status, onClick }) {
   const { text, cssClass, indicator } = getEventSummaryStatusConfig(status);
+  const isClickable = !!onClick;
 
   return (
-    <div className={`dashboard-summary-item ${cssClass}`}>
+    <div 
+      className={`dashboard-summary-item ${cssClass} ${isClickable ? 'clickable' : ''}`}
+      onClick={onClick}
+    >
       {/* Icono de la fila */}
       <div className="dashboard-summary-item-icon-wrapper">
         {icon}

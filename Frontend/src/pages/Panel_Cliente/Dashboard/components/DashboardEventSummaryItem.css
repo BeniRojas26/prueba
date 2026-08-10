@@ -109,3 +109,13 @@
   justify-content: center !important;
   margin-bottom: 2px !important;
 }
+
+.dashboard-summary-item.clickable {
+  cursor: pointer !important;
+  transition: background-color 0.2s ease, transform 0.2s ease !important;
+}
+
+.dashboard-summary-item.clickable:hover {
+  background-color: #FAF6F0 !important;
+  transform: translateX(4px) !important;
+}
