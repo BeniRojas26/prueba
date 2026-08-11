@@ -636,4 +636,21 @@
     transform: translateY(-2px) !important;
   }
 }
+/* =========================================
+   ESTADO DE LA SOLICITUD
+   MISMO ANCHO QUE "MI EVENTO"
+   ========================================= */
+
+.layout-container .main-content .request-status-section {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.layout-container .main-content .request-status-section .request-status-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
 
