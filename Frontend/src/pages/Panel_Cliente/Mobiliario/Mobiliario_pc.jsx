@@ -301,7 +301,7 @@ export default function Mobiliario() {
               </div>
               <div className="meta-field">
                 <span className="meta-field-label">Asesor asignado</span>
-                <span className="meta-field-value">{activeRequest?.advisor || 'Alejandro Ruiz'}</span>
+                <span className="meta-field-value">{eventoActual?.asesor_nombre || 'Por asignar'}</span>
               </div>
             </div>
 
