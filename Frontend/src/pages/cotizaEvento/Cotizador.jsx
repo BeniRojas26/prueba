@@ -135,7 +135,7 @@ export default function Cotizador() {
   }
 
   // ==============================
-  // IDENTIFICAR MODALIDADES
+  // IDENTIFICAR MODALIDADES Y SELECCIÓN
   // ==============================
 
   const esBienvenida =
@@ -143,12 +143,20 @@ export default function Cotizador() {
       ?.toLowerCase()
       .includes("bienvenida");
 
-  const seleccionarModalidad = (modalidad, horas = 4) => {
+  const seleccionarModalidad = (modalidad) => {
     setModalidadSeleccionada(modalidad);
 
-    if (!modalidad.nombre.toLowerCase().includes("bienvenida")) {
-      setHorasSeleccionadas(horas);
+    const nombreModalidad = modalidad.nombre.toLowerCase();
+
+    if (nombreModalidad.includes("bienvenida")) {
+      return;
     }
+
+    const horasEnNombre = nombreModalidad.match(/(\d+)\s*(hrs?|horas)/);
+
+    setHorasSeleccionadas(
+      horasEnNombre ? Number(horasEnNombre[1]) : 4
+    );
   };
 
   // ==============================

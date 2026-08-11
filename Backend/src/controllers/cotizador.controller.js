@@ -187,13 +187,16 @@ export const calcularCotizacion = async (req, res) => {
 
         if (nombreModalidad.includes("bienvenida")) {
             horasBusqueda = 0;
-        } else if (nombreModalidad.includes("barra libre")) {
+        } else if (
+            nombreModalidad.includes("coctelería") &&
+            nombreModalidad.includes("ilimitadas")
+        ) {
             if (!horas || Number(horas) < 3 || Number(horas) > 10) {
                 console.log("❌ FALLÓ VALIDACIÓN DE HORAS");
                 console.log("Horas recibidas:", horas);
 
                 return res.status(400).json({
-                    mensaje: "Para Barra Libre debes seleccionar entre 3 y 10 horas."
+                    mensaje: "Para esta modalidad debes seleccionar entre 3 y 10 horas."
                 });
             }
 
@@ -235,12 +238,19 @@ export const calcularCotizacion = async (req, res) => {
         }
 
         // ------------------------------------------------------------
-        // Precio por persona
+        // Precio por persona y cálculo según modalidad
         // ------------------------------------------------------------
 
         const precioPersona = Number(tarifa[0].precio);
         const cantidadInvitados = Number(cantidad_invitados);
-        const subtotalBebidas = precioPersona * cantidadInvitados;
+
+        const esBienvenida = nombreModalidad.includes("bienvenida");
+
+        const cantidadCobrada = esBienvenida
+          ? Math.max(50, cantidadInvitados)
+          : cantidadInvitados;
+
+        const subtotalBebidas = precioPersona * cantidadCobrada;
 
         // ------------------------------------------------------------
         // Buscar información del paquete
@@ -350,10 +360,9 @@ export const calcularCotizacion = async (req, res) => {
             servicio: {
                 paquete: paquete[0].nombre_paquete,
                 modalidad: modalidad[0].title,
-                horas: nombreModalidad.includes("bienvenida")
-                    ? "No aplica"
-                    : horasBusqueda,
-                precio_persona: precioPersona
+                horas: esBienvenida ? "No aplica" : horasBusqueda,
+                precio_persona: precioPersona,
+                cantidad_cobrada: cantidadCobrada
             },
             extras: {
                 transporte: {
