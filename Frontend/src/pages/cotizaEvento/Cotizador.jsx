@@ -14,9 +14,43 @@ import {
   MessageCircle,
   Download,
   ShieldCheck,
+  Martini,
 } from "lucide-react";
 
 const API_URL = "http://localhost:4000";
+
+const normalizarNombre = (valor = "") =>
+  valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+const ordenarPaquetes = (lista) => {
+  const orden = ["basico", "medium", "premium", "diamante"];
+
+  return [...lista].sort((a, b) => {
+    const indiceA = orden.findIndex((nombre) =>
+      normalizarNombre(a.nombre_paquete).includes(nombre)
+    );
+    const indiceB = orden.findIndex((nombre) =>
+      normalizarNombre(b.nombre_paquete).includes(nombre)
+    );
+
+    return (indiceA === -1 ? 99 : indiceA) - (indiceB === -1 ? 99 : indiceB);
+  });
+};
+
+const ordenarModalidades = (lista) => {
+  const prioridad = (modalidad) => {
+    const nombre = normalizarNombre(modalidad.nombre);
+    if (nombre.includes("bienvenida")) return 0;
+    if (nombre.includes("4 hrs") || nombre.includes("4 horas")) return 1;
+    if (nombre.includes("6 hrs") || nombre.includes("6 horas")) return 2;
+    return 99;
+  };
+
+  return [...lista].sort((a, b) => prioridad(a) - prioridad(b));
+};
 
 export default function Cotizador() {
   const [loading, setLoading] = useState(true);
@@ -62,6 +96,11 @@ export default function Cotizador() {
 
   const [cotizacion, setCotizacion] = useState(null);
   const [calculando, setCalculando] = useState(false);
+
+  const paquetesOrdenados = ordenarPaquetes(paquetes);
+  const modalidadesOrdenadas = ordenarModalidades(modalidades).filter(
+    (modalidad) => !normalizarNombre(modalidad.nombre).includes("personalizar")
+  );
 
   // ==============================
   // CARGAR DATOS DEL COTIZADOR
@@ -113,7 +152,7 @@ export default function Cotizador() {
 
       // Selecciones iniciales
       if (datosPaquetes.length > 0) {
-        setPaqueteSeleccionado(datosPaquetes[0]);
+        setPaqueteSeleccionado(ordenarPaquetes(datosPaquetes)[0]);
       }
 
       if (datosCiudades.length > 0) {
@@ -121,7 +160,11 @@ export default function Cotizador() {
       }
 
       if (datosModalidades.length > 0) {
-        setModalidadSeleccionada(datosModalidades[0]);
+        setModalidadSeleccionada(
+          ordenarModalidades(datosModalidades).find(
+            (modalidad) => !normalizarNombre(modalidad.nombre).includes("personalizar")
+          ) || datosModalidades[0]
+        );
       }
 
       if (datosMobiliario.length > 0) {
@@ -406,7 +449,13 @@ export default function Cotizador() {
       {/* HEADER */}
 
       <header className="cotizador-header">
-        <div className="cotizador-logo">BARFEST MIXOLOGY</div>
+        <div className="cotizador-logo" aria-label="Barfest Mixology">
+          <Martini className="cotizador-logo-icon" size={25} strokeWidth={1.6} />
+          <span>
+            <strong>BARFEST</strong>
+            <small>MIXOLOGY</small>
+          </span>
+        </div>
 
         <div className="cotizador-title">
           <h1>Cotiza tu evento</h1>
@@ -735,14 +784,7 @@ export default function Cotizador() {
   </h2>
 
   <div className="packages-grid-selector">
-    {[...paquetes]
-  .sort((a, b) => {
-    const orden = ["basic", "medium", "premium", "diamante"];
-    const indexA = orden.findIndex((o) => a.nombre_paquete?.toLowerCase().includes(o));
-    const indexB = orden.findIndex((o) => b.nombre_paquete?.toLowerCase().includes(o));
-    return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB);
-  })
-  .map((pkg) => (
+    {paquetesOrdenados.map((pkg) => (
       <div
         key={pkg.id_paquete}
         className={`package-select-card ${
@@ -818,10 +860,7 @@ export default function Cotizador() {
   </h2>
 
   <div className="modalidad-grid">
-    {modalidades
-      // Oculta visualmente la opción de "personalizar" sin afectar la BD
-      .filter((m) => !m.nombre?.toLowerCase().includes("personalizar"))
-      .map((modalidad) => {
+    {modalidadesOrdenadas.map((modalidad) => {
         const bienvenida = modalidad.nombre
           ?.toLowerCase()
           .includes("bienvenida");
@@ -1021,18 +1060,7 @@ export default function Cotizador() {
           Selecciona la calidad de tu experiencia
         </span>
         <div className="summary-toggle-buttons">
-          {[...paquetes]
-            .sort((a, b) => {
-              const orden = ["basic", "medium", "premium", "diamante"];
-              const indexA = orden.findIndex((o) =>
-                a.nombre_paquete?.toLowerCase().includes(o)
-              );
-              const indexB = orden.findIndex((o) =>
-                b.nombre_paquete?.toLowerCase().includes(o)
-              );
-              return (indexA === -1 ? 99 : indexA) - (indexB === -1 ? 99 : indexB);
-            })
-            .map((pkg) => {
+          {paquetesOrdenados.map((pkg) => {
               const activo =
                 paqueteSeleccionado?.id_paquete === pkg.id_paquete;
               return (
@@ -1058,11 +1086,7 @@ export default function Cotizador() {
         </span>
 
         <div className="summary-toggle-buttons vertical">
-          {modalidades
-            .filter(
-              (m) => !m.nombre?.toLowerCase().includes("personalizar")
-            )
-            .map((modalidad) => {
+          {modalidadesOrdenadas.map((modalidad) => {
               const activo =
                 modalidadSeleccionada?.id_modalidad ===
                 modalidad.id_modalidad;
