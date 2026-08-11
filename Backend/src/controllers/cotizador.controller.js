@@ -5,7 +5,6 @@ import db from "../config/database.js";
 // ============================================================
 
 export const obtenerPaquetes = async (req, res) => {
-
     const sql = `
         SELECT
             id_paquete,
@@ -22,62 +21,44 @@ export const obtenerPaquetes = async (req, res) => {
     `;
 
     try {
-
         const [resultado] = await db.query(sql);
-
         res.json(resultado);
-
     } catch (error) {
-
         res.status(500).json({
             mensaje: "Error al obtener paquetes",
             error: error.message
         });
-
     }
-
 };
-
 
 // ============================================================
 // Obtener ciudades disponibles
 // ============================================================
 
 export const obtenerCiudades = async (req, res) => {
-
     const sql = `
         SELECT
             id_ciudad,
             nombre_ciudad,
             costo_transporte
         FROM ciudades
-        WHERE estado = 'Activo'
-    `;
-
+        WHERE estado = 'Activo' `;
     try {
-
         const [resultado] = await db.query(sql);
-
         res.json(resultado);
-
     } catch (error) {
-
         res.status(500).json({
             mensaje: "Error al obtener ciudades",
             error: error.message
         });
-
     }
-
 };
-
 
 // ============================================================
 // Obtener modalidades disponibles
 // ============================================================
 
 export const obtenerModalidades = async (req, res) => {
-
     const sql = `
         SELECT
             id,
@@ -85,13 +66,9 @@ export const obtenerModalidades = async (req, res) => {
             description,
             image_url
         FROM landing_modalities
-        ORDER BY sort_order ASC
-    `;
-
+        ORDER BY sort_order ASC`;
     try {
-
         const [resultado] = await db.query(sql);
-
         // Mantenemos los nombres que espera el frontend
         const modalidades = resultado.map(modalidad => ({
             id_modalidad: modalidad.id,
@@ -99,27 +76,20 @@ export const obtenerModalidades = async (req, res) => {
             descripcion: modalidad.description,
             imagen: modalidad.image_url
         }));
-
         res.json(modalidades);
-
     } catch (error) {
-
         res.status(500).json({
             mensaje: "Error al obtener modalidades",
             error: error.message
         });
-
     }
-
 };
-
 
 // ============================================================
 // Obtener mobiliario
 // ============================================================
 
 export const obtenerMobiliario = async (req, res) => {
-
     const sql = `
         SELECT
             id_mobiliario,
@@ -134,29 +104,21 @@ export const obtenerMobiliario = async (req, res) => {
     `;
 
     try {
-
         const [resultado] = await db.query(sql);
-
         res.json(resultado);
-
     } catch (error) {
-
         res.status(500).json({
             mensaje: "Error al obtener mobiliario",
             error: error.message
         });
-
     }
-
 };
-
 
 // ============================================================
 // Calcular cotización
 // ============================================================
 
 export const calcularCotizacion = async (req, res) => {
-
     const {
         id_ciudad,
         id_paquete,
@@ -177,9 +139,7 @@ export const calcularCotizacion = async (req, res) => {
     });
     console.log("=====================================");
 
-
     try {
-
         // ------------------------------------------------------------
         // Validaciones básicas
         // ------------------------------------------------------------
@@ -198,24 +158,36 @@ export const calcularCotizacion = async (req, res) => {
                     id_mobiliario
                 }
             });
-
         }
 
+        // ------------------------------------------------------------
+        // Obtener modalidad y determinar las horas
+        // ------------------------------------------------------------
 
-        // ------------------------------------------------------------
-        // Determinar las horas
-        // Coctel de Bienvenida = 0 horas
-        // Barra Libre = horas seleccionadas
-        // ------------------------------------------------------------
+        const [modalidad] = await db.query(
+            `
+                SELECT id, title, description
+                FROM landing_modalities
+                WHERE id = ?
+            `,
+            [id_modalidad]
+        );
+
+        if (modalidad.length === 0) {
+            return res.status(404).json({
+                mensaje: "Modalidad no encontrada."
+            });
+        }
+
+        const nombreModalidad = modalidad[0].title
+            .trim()
+            .toLowerCase();
 
         let horasBusqueda;
 
-        if (Number(id_modalidad) === 1) {
-
+        if (nombreModalidad.includes("bienvenida")) {
             horasBusqueda = 0;
-
-        } else if (Number(id_modalidad) === 2) {
-
+        } else if (nombreModalidad.includes("barra libre")) {
             if (!horas || Number(horas) < 3 || Number(horas) > 10) {
                 console.log("❌ FALLÓ VALIDACIÓN DE HORAS");
                 console.log("Horas recibidas:", horas);
@@ -223,23 +195,16 @@ export const calcularCotizacion = async (req, res) => {
                 return res.status(400).json({
                     mensaje: "Para Barra Libre debes seleccionar entre 3 y 10 horas."
                 });
-
             }
 
             horasBusqueda = Number(horas);
-
-             console.log("❌ MODALIDAD NO VÁLIDA:", id_modalidad);
-
         } else {
-
             return res.status(400).json({
-                mensaje: "Modalidad no válida."
+                mensaje: "La modalidad seleccionada no puede cotizarse automáticamente."
             });
-
         }
 
         console.log("✅ HORAS PARA BUSCAR TARIFA:", horasBusqueda);
-
 
         // ------------------------------------------------------------
         // Buscar tarifa del paquete
@@ -261,27 +226,21 @@ export const calcularCotizacion = async (req, res) => {
         ]);
         console.log("🔎 RESULTADO TARIFA:", tarifa);
 
-
         if (tarifa.length === 0) {
             console.log("❌ NO SE ENCONTRÓ TARIFA");
 
             return res.status(404).json({
                 mensaje: "No se encontró una tarifa para el paquete, modalidad y horas seleccionadas."
             });
-
         }
-
 
         // ------------------------------------------------------------
         // Precio por persona
         // ------------------------------------------------------------
 
         const precioPersona = Number(tarifa[0].precio);
-
         const cantidadInvitados = Number(cantidad_invitados);
-
         const subtotalBebidas = precioPersona * cantidadInvitados;
-
 
         // ------------------------------------------------------------
         // Buscar información del paquete
@@ -296,39 +255,11 @@ export const calcularCotizacion = async (req, res) => {
 
         const [paquete] = await db.query(sqlPaquete, [id_paquete]);
 
-
         if (paquete.length === 0) {
-
             return res.status(404).json({
                 mensaje: "Paquete no encontrado."
             });
-
         }
-
-
-        // ------------------------------------------------------------
-        // Buscar información de la modalidad
-        // ------------------------------------------------------------
-
-        const sqlModalidad = `
-            SELECT
-                title,
-                description
-            FROM landing_modalities
-            WHERE id = ?
-        `;
-
-        const [modalidad] = await db.query(sqlModalidad, [id_modalidad]);
-
-
-        if (modalidad.length === 0) {
-
-            return res.status(404).json({
-                mensaje: "Modalidad no encontrada."
-            });
-
-        }
-
 
         // ------------------------------------------------------------
         // Buscar ciudad y transporte
@@ -345,18 +276,13 @@ export const calcularCotizacion = async (req, res) => {
 
         const [ciudad] = await db.query(sqlCiudad, [id_ciudad]);
 
-
         if (ciudad.length === 0) {
-
             return res.status(404).json({
                 mensaje: "Ciudad no encontrada o no disponible."
             });
-
         }
 
-
         const costoTransporte = Number(ciudad[0].costo_transporte);
-
 
         // ------------------------------------------------------------
         // Buscar mobiliario
@@ -379,24 +305,14 @@ export const calcularCotizacion = async (req, res) => {
             [id_mobiliario]
         );
 
-
         if (mobiliario.length === 0) {
-
             return res.status(404).json({
                 mensaje: "Mobiliario no encontrado o no disponible."
             });
-
         }
 
-
         const datosMobiliario = mobiliario[0];
-
         const costoMobiliario = Number(datosMobiliario.costo);
-
-
-    
-        
-
 
         // ------------------------------------------------------------
         // Mensaje de transporte
@@ -405,15 +321,10 @@ export const calcularCotizacion = async (req, res) => {
         let mensajeTransporte;
 
         if (costoTransporte === 0) {
-
             mensajeTransporte = "Transporte incluido";
-
         } else {
-
             mensajeTransporte = "El transporte se incluyó a la cuenta";
-
         }
-
 
         // ------------------------------------------------------------
         // Totales
@@ -425,83 +336,47 @@ export const calcularCotizacion = async (req, res) => {
             costoMobiliario;
 
         const iva = subtotal * 0.16;
-
         const total = subtotal + iva;
-
 
         // ------------------------------------------------------------
         // Respuesta
         // ------------------------------------------------------------
 
         res.json({
-
             evento: {
-
                 ciudad: ciudad[0].nombre_ciudad,
-
                 cantidad_invitados: cantidadInvitados
-
             },
-
             servicio: {
-
                 paquete: paquete[0].nombre_paquete,
-
                 modalidad: modalidad[0].title,
-
-                horas: Number(id_modalidad) === 1
+                horas: nombreModalidad.includes("bienvenida")
                     ? "No aplica"
                     : horasBusqueda,
-
                 precio_persona: precioPersona
-
             },
-
             extras: {
-
                 transporte: {
-
                     mensaje: mensajeTransporte
-
                 },
-
                 mobiliario: {
-
                     nombre: datosMobiliario.titulo,
-
                     capacidad_personas: datosMobiliario.capacidad_personas,
-
                     costo: costoMobiliario,
-
                     disponibilidad: datosMobiliario.disponibilidad
-
                 }
-
             },
-
             totales: {
-
                 subtotal: Number(subtotal.toFixed(2)),
-
                 iva: Number(iva.toFixed(2)),
-
                 total: Number(total.toFixed(2))
-
             }
-
         });
-
 
     } catch (error) {
-
         res.status(500).json({
-
             mensaje: "Error al calcular la cotización.",
-
             error: error.message
-
         });
-
     }
-
 };

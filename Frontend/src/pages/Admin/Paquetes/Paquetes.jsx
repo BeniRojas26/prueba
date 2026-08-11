@@ -107,6 +107,7 @@ export default function Paquetes() {
   const [activarMenu, setActivarMenu] = useState("paquetes");
   const [paquetes, setPaquetes] = useState([]);
   const [tarifas, setTarifas] = useState({});
+  const [modalidades, setModalidades] = useState([]);
   const [tarifasEditadas, setTarifasEditadas] = useState({});
   const [mostrarModal, setMostrarModal] = useState(false);
   const [editandoTarifas, setEditandoTarifas] = useState(false);
@@ -124,6 +125,26 @@ export default function Paquetes() {
     popular: 0,
     estado: "Activo",
   });
+
+  const cargarModalidades = async () => {
+    try {
+      const response = await api.get("/cotizador/modalidades");
+      setModalidades(response.data || []);
+      return response.data || [];
+    } catch (error) {
+      console.error("Error al cargar modalidades:", error);
+      return [];
+    }
+  };
+
+  const obtenerIdModalidad = (nombreModalidades, modsList = modalidades) => {
+    const mod = modsList.find((m) =>
+      nombreModalidades.some((nombre) =>
+        m.nombre?.toLowerCase().includes(nombre.toLowerCase())
+      )
+    );
+    return mod ? mod.id_modalidad : null;
+  };
 
   const cargarPaquetes = async () => {
     try {
@@ -144,18 +165,29 @@ export default function Paquetes() {
     }
   };
 
-  const crearTarifasIniciales = async (id_paquete) => {
+  const crearTarifasIniciales = async (id_paquete, datosFormulario, listaMods) => {
     try {
+      const idBienvenida = obtenerIdModalidad(["coctel", "bienvenida"], listaMods);
+      const idBarraLibre = obtenerIdModalidad(["barra", "libre"], listaMods);
+
+      const precioBienvenida = Number(datosFormulario.precio_bienvenida) || 0;
+      const precio4Horas = Number(datosFormulario.precio_4_horas) || 0;
+      const precio6Horas = Number(datosFormulario.precio_6_horas) || 0;
+
       const tarifasIniciales = [
-    { id_paquete, horas: 1, precio: 0 },
-    { id_paquete, horas: 2, precio: 0 },
-    { id_paquete, horas: 3, precio: 0 },
-    { id_paquete, horas: 5, precio: 0 },
-    { id_paquete, horas: 7, precio: 0 },
-    { id_paquete, horas: 8, precio: 0 },
-    { id_paquete, horas: 9, precio: 0 },
-    { id_paquete, horas: 10, precio: 0 },
-];
+        // Modalidad: Cóctel de bienvenida
+        { id_paquete, id_modalidad: idBienvenida, horas: 0, precio: precioBienvenida },
+
+        // Modalidad: Barra libre
+        { id_paquete, id_modalidad: idBarraLibre, horas: 3, precio: 0 },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 4, precio: precio4Horas },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 5, precio: 0 },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 6, precio: precio6Horas },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 7, precio: 0 },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 8, precio: 0 },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 9, precio: 0 },
+        { id_paquete, id_modalidad: idBarraLibre, horas: 10, precio: 0 },
+      ];
 
       await api.post("/tarifas", tarifasIniciales);
     } catch (error) {
@@ -170,17 +202,10 @@ export default function Paquetes() {
       for (const paquete of listaPaquetes) {
         const response = await api.get(`/tarifas/${paquete.id_paquete}`);
 
-        console.log(
-          `TARIFAS DEL PAQUETE ${paquete.id_paquete}:`,
-          response.data
-        );
-
         tarifasTemp[paquete.id_paquete] = Array.isArray(response.data)
           ? response.data
           : [];
       }
-
-      console.log("TODAS LAS TARIFAS CARGADAS:", tarifasTemp);
 
       setTarifas(tarifasTemp);
     } catch (error) {
@@ -193,50 +218,34 @@ export default function Paquetes() {
     }
   };
 
-  const cambiarTarifa = (id_paquete, horas, precio) => {
+  const cambiarTarifa = (id_paquete, id_modalidad, horas, precio) => {
     setTarifasEditadas((prev) => ({
       ...prev,
       [id_paquete]: {
         ...(prev[id_paquete] || {}),
-        [horas]: precio,
+        [`${id_modalidad}-${horas}`]: {
+          id_modalidad,
+          horas: Number(horas),
+          precio: Number(precio),
+        },
       },
     }));
   };
 
   const guardarTarifas = async (id_paquete) => {
     try {
-      const datos = Object.entries(
-        tarifasEditadas[id_paquete] || {}
-      ).map(([horas, precio]) => ({
-        horas: Number(horas),
-        precio: Number(precio),
-      }));
-
-      console.log("GUARDANDO TARIFAS:", {
-        id_paquete,
-        datos,
-      });
+      const datos = Object.values(tarifasEditadas[id_paquete] || {});
 
       if (datos.length === 0) {
-        console.log("No hay tarifas modificadas para este paquete.");
         return;
       }
 
-      const response = await api.put(
-        `/tarifas/${id_paquete}`,
-        datos
-      );
-
-      console.log(
-        "RESPUESTA DEL BACKEND:",
-        response.data
-      );
+      await api.put(`/tarifas/${id_paquete}`, datos);
     } catch (error) {
       console.error(
         "ERROR GUARDANDO TARIFAS:",
         error.response?.data || error
       );
-
       throw error;
     }
   };
@@ -284,10 +293,10 @@ export default function Paquetes() {
         await api.put(`/paquetes/${editandoId}`, formData, config);
       } else {
         const response = await api.post("/paquetes", formData, config);
-
         const nuevoIdPaquete = response.data.id_paquete;
 
-        await crearTarifasIniciales(nuevoIdPaquete);
+        const modsList = modalidades.length > 0 ? modalidades : await cargarModalidades();
+        await crearTarifasIniciales(nuevoIdPaquete, nuevoPaquete, modsList);
       }
 
       setMostrarModal(false);
@@ -341,7 +350,11 @@ export default function Paquetes() {
   };
 
   useEffect(() => {
-    cargarPaquetes();
+    const inicializar = async () => {
+      await cargarModalidades();
+      await cargarPaquetes();
+    };
+    inicializar();
   }, []);
 
   const handleDelete = async (id) => {
@@ -547,11 +560,6 @@ export default function Paquetes() {
                   </th>
                   {["Básico", "Medium", "Premium", "Diamante"].map(
                     (catName) => {
-                      const pkg = paquetes.find(
-                        (p) =>
-                          p.nombre_paquete.toLowerCase() ===
-                          catName.toLowerCase()
-                      );
                       return (
                         <th key={catName}>
                           <div className="th-content">
@@ -584,18 +592,48 @@ export default function Paquetes() {
                           p.nombre_paquete.toLowerCase() ===
                           catName.toLowerCase()
                       );
+                      if (!pkg) return <td key={catName}>$0.00</td>;
+
+                      const idBienvenida = obtenerIdModalidad(["coctel", "bienvenida"]);
+                      const tarifa = tarifas[pkg.id_paquete]?.find(
+                        (t) =>
+                          Number(t.horas) === 0 &&
+                          (idBienvenida ? t.id_modalidad === idBienvenida : true)
+                      );
+                      const valorCalculado = Number(tarifa?.precio ?? pkg.precio_bienvenida ?? 0);
+
                       return (
                         <td key={catName}>
-                          ${Number(pkg?.precio_bienvenida || 0).toFixed(2)}
+                          {editandoTarifas ? (
+                            <input
+                              type="number"
+                              value={
+                                tarifasEditadas[pkg.id_paquete]?.[`${idBienvenida}-0`]?.precio ??
+                                valorCalculado
+                              }
+                              onChange={(e) =>
+                                cambiarTarifa(
+                                  pkg.id_paquete,
+                                  idBienvenida,
+                                  0,
+                                  e.target.value
+                                )
+                              }
+                            />
+                          ) : (
+                            `$${valorCalculado.toFixed(2)}`
+                          )}
                         </td>
                       );
                     }
                   )}
                 </tr>
 
-                {/* Filas de 1 a 10 Horas */}
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
+                {/* Filas de 3 a 10 Horas */}
+                {[3, 4, 5, 6, 7, 8, 9, 10].map((hora) => {
                   const esDestacada = hora === 4 || hora === 6;
+                  const idBarraLibre = obtenerIdModalidad(["barra", "libre"]);
+
                   return (
                     <tr
                       key={hora}
@@ -613,35 +651,28 @@ export default function Paquetes() {
                           );
                           if (!pkg) return <td key={catName}>$0.00</td>;
 
-                          const p4 = Number(pkg.precio_4_horas || 0);
-                          const p6 = Number(pkg.precio_6_horas || 0);
+                          // Lectura general desde tarifas_paquetes sin excluir 4 ni 6 horas
+                          const tarifa = tarifas[pkg.id_paquete]?.find(
+                            (t) =>
+                              Number(t.horas) === Number(hora) &&
+                              (idBarraLibre ? t.id_modalidad === idBarraLibre : true)
+                          );
 
-                          let valorCalculado = 0;
-
-                          if (hora === 4) {
-                            valorCalculado = p4;
-                          } else if (hora === 6) {
-                            valorCalculado = p6;
-                          } else {
-                            const tarifa = tarifas[pkg.id_paquete]?.find(
-                              (t) => Number(t.horas) === Number(hora)
-                            );
-
-                            valorCalculado = Number(tarifa?.precio || 0);
-                          }
+                          const valorCalculado = Number(tarifa?.precio || 0);
 
                           return (
                             <td key={catName}>
-                              {editandoTarifas && hora !== 4 && hora !== 6 ? (
+                              {editandoTarifas ? (
                                 <input
                                   type="number"
                                   value={
-                                    tarifasEditadas[pkg.id_paquete]?.[hora] ??
+                                    tarifasEditadas[pkg.id_paquete]?.[`${idBarraLibre}-${hora}`]?.precio ??
                                     valorCalculado
                                   }
                                   onChange={(e) =>
                                     cambiarTarifa(
                                       pkg.id_paquete,
+                                      idBarraLibre,
                                       hora,
                                       e.target.value
                                     )
