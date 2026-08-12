@@ -83,7 +83,6 @@ app.use("/pagos", pagosRoutes);
 import cotizadorRoutes from "./routes/cotizador.routes.js";
 import ciudadesRoutes from "./routes/ciudades.routes.js";
 import mobiliarioRoutes from "./routes/mobiliario.routes.js";
-import modalidadesRoutes from "./routes/modalidades.routes.js";
 import logisticaRoutes from "./routes/logistica.routes.js";
 
 // Corrige o añade estas líneas para que incluyan el prefijo /api:
@@ -92,7 +91,6 @@ app.use("/api/cotizador", cotizadorRoutes); // <-- ¡ESTA ES LA CLAVE QUE FALTAB
 
 app.use("/api/ciudades", ciudadesRoutes);
 app.use("/api/mobiliario", mobiliarioRoutes);
-app.use("/api/modalidades", modalidadesRoutes);
 app.use("/api/logistica", logisticaRoutes);
 
 // ==============================
@@ -106,7 +104,7 @@ app.use("/api/dashboard", dashboardRoutes);
 // LANDING PAGE
 // ==============================
 import heroRoutes from "./routes/landing/hero.routes.js";
-import modaliRouter from "./routes/landing/modalities.routes.js";
+import landingModalidadesRoutes from "./routes/modalidades.routes.js";
 import serviciosRoutes from "./routes/landing/servicios.routes.js";
 import momentosRoutes from "./routes/landing/momentos.routes.js";
 import clientesLandingRoutes from "./routes/landing/clientes.routes.js";
@@ -114,7 +112,7 @@ import contactoRoutes from "./routes/landing/contacto.routes.js";
 import landingMobiliarioRoutes from "./routes/landing/mobiliario.routes.js";
 
 app.use("/api/landing/hero", heroRoutes);
-app.use("/api/landing/modalities", modaliRouter);
+app.use("/api/landing/modalities", landingModalidadesRoutes);
 app.use("/api/landing/mobiliario", landingMobiliarioRoutes);
 app.use("/api/landing/servicios", serviciosRoutes);
 app.use("/api/landing/momentos", momentosRoutes);

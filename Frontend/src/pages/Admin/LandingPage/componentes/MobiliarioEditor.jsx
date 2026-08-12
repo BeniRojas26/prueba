@@ -46,12 +46,12 @@ export default function MobiliarioEditor({ onBack }) {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-        alert("La imagen excede los 5MB permitidos.");
-        return;
+      alert("La imagen excede los 5MB permitidos.");
+      return;
     }
 
     callback(file);
-};
+  };
 
   const handleChange = (id, field, value) => {
     setItems((prev) =>
@@ -75,99 +75,99 @@ export default function MobiliarioEditor({ onBack }) {
   // A. BOTÓN AGREGAR CORREGIDO
   const handleAgregarNuevo = async () => {
     if (!nuevoMobiliario.nombre) {
-        alert("El nombre es obligatorio");
-        return;
+      alert("El nombre es obligatorio");
+      return;
     }
 
     try {
-        const formData = new FormData();
+      const formData = new FormData();
 
-        formData.append("nombre", nuevoMobiliario.nombre);
-        formData.append("descripcion", nuevoMobiliario.descripcion);
-        formData.append("disponibilidad", nuevoMobiliario.disponibilidad);
-        formData.append("capacidad_personas", nuevoMobiliario.capacidad_personas);
-        formData.append("precio_extra", nuevoMobiliario.precio_extra || 0);
+      formData.append("nombre", nuevoMobiliario.nombre);
+      formData.append("descripcion", nuevoMobiliario.descripcion);
+      formData.append("disponibilidad", nuevoMobiliario.disponibilidad);
+      formData.append("capacidad_personas", nuevoMobiliario.capacidad_personas);
+      formData.append("precio_extra", nuevoMobiliario.precio_extra || 0);
 
-        if (nuevoMobiliario.imagen instanceof File) {
-            formData.append("imagen", nuevoMobiliario.imagen);
-        }
+      if (nuevoMobiliario.imagen instanceof File) {
+        formData.append("imagen", nuevoMobiliario.imagen);
+      }
 
-        const response = await api.post("/api/mobiliario", formData);
+      const response = await api.post("/api/mobiliario", formData);
 
-        console.log("RESPUESTA:", response.data);
+      console.log("RESPUESTA:", response.data);
 
-        setModalAbierto(false);
+      setModalAbierto(false);
 
-        setNuevoMobiliario({
-            nombre: "",
-            descripcion: "",
-            imagen: "",
-            disponibilidad: "SUJETO A DISPONIBILIDAD",
-            capacidad_personas: "",
-            precio_extra: ""
-        });
+      setNuevoMobiliario({
+        nombre: "",
+        descripcion: "",
+        imagen: "",
+        disponibilidad: "SUJETO A DISPONIBILIDAD",
+        capacidad_personas: "",
+        precio_extra: ""
+      });
 
-        cargarMobiliario();
+      cargarMobiliario();
 
     } catch (error) {
-        console.log("========== ERROR EN POST ==========");
-        console.log(error);
-        console.log("STATUS:", error.response?.status);
-        console.log("DATA:", error.response?.data);
-        console.log("===================================");
+      console.log("========== ERROR EN POST ==========");
+      console.log(error);
+      console.log("STATUS:", error.response?.status);
+      console.log("DATA:", error.response?.data);
+      console.log("===================================");
 
-        alert("Error al guardar el mobiliario");
+      alert("Error al guardar el mobiliario");
     }
-};
+  };
 
   // B. BOTÓN GUARDAR CAMBIOS CORREGIDO
   const handleGuardarCambios = async () => {
     try {
-        const peticiones = items.map((item) => {
-            const formData = new FormData();
+      const peticiones = items.map((item) => {
+        const formData = new FormData();
 
-            formData.append("nombre", item.nombre || "");
-            formData.append("descripcion", item.descripcion || "");
-            formData.append(
-                "disponibilidad",
-                item.disponibilidad || "SUJETO A DISPONIBILIDAD"
-            );
-            formData.append(
-                "capacidad_personas",
-                item.capacidad_personas || ""
-            );
-            formData.append(
-                "precio_extra",
-                item.precio_extra || 0
-            );
+        formData.append("nombre", item.nombre || "");
+        formData.append("descripcion", item.descripcion || "");
+        formData.append(
+          "disponibilidad",
+          item.disponibilidad || "SUJETO A DISPONIBILIDAD"
+        );
+        formData.append(
+          "capacidad_personas",
+          item.capacidad_personas || ""
+        );
+        formData.append(
+          "precio_extra",
+          item.precio_extra || 0
+        );
 
-            // Si se seleccionó una imagen nueva
-            if (item.imagen instanceof File) {
-                formData.append("imagen", item.imagen);
-            } else if (typeof item.imagen === "string") {
-                // Conservamos la imagen anterior
-                formData.append("imagen", item.imagen);
-            }
+        // Si se seleccionó una imagen nueva
+        if (item.imagen instanceof File) {
+          formData.append("imagen", item.imagen);
+        } else if (typeof item.imagen === "string") {
+          // Conservamos la imagen anterior
+          formData.append("imagen", item.imagen);
+        }
 
-            return api.put(
-                `/api/mobiliario/${item.id_mobiliario}`,
-                formData
-            );
-        });
+        return api.put(
+          `/api/mobiliario/${item.id_mobiliario}`,
+          formData
+        );
+      });
 
-        await Promise.all(peticiones);
+      await Promise.all(peticiones);
 
-        alert("Cambios guardados correctamente");
+      alert("Cambios guardados correctamente");
 
-        cargarMobiliario();
+      cargarMobiliario();
 
     } catch (error) {
-        console.error("Error en PUT masivo:", error);
-        console.error("Respuesta:", error.response?.data);
+      console.error("Error en PUT masivo:", error);
+      console.error("Respuesta:", error.response?.data);
 
-        alert("Error al guardar cambios");
+      alert("Error al guardar cambios");
     }
-};
+  };
 
   return (
     <div className="mobiliario-editor-container">
@@ -192,24 +192,23 @@ export default function MobiliarioEditor({ onBack }) {
         {items?.map((item) => (
           <div key={item.id_mobiliario} className="mobiliario-card">
             <div
-    className="card-image-preview"
-    style={{
-        backgroundImage: item.imagen
-            ? `url(${
-                item.imagen instanceof File
+              className="card-image-preview"
+              style={{
+                backgroundImage: item.imagen
+                  ? `url(${item.imagen instanceof File
                     ? URL.createObjectURL(item.imagen)
                     : item.imagen.startsWith("http")
-                        ? item.imagen
-                        : `http://localhost:4000${item.imagen}`
-            })`
-            : "none",
-        backgroundColor: "#f1f5f9"
-    }}
->
-    {!item.imagen && (
-        <span className="no-img-text">Sin imagen</span>
-    )}
-</div>
+                      ? item.imagen
+                      : `http://localhost:4000${item.imagen}`
+                  })`
+                  : "none",
+                backgroundColor: "#f1f5f9"
+              }}
+            >
+              {!item.imagen && (
+                <span className="no-img-text">Sin imagen</span>
+              )}
+            </div>
 
             <div className="card-form">
               <div className="form-group">
@@ -376,20 +375,20 @@ export default function MobiliarioEditor({ onBack }) {
                 <div className="upload-preview-box">
                   <span className="preview-label">Vista previa</span>
                   <div
-    className="modal-preview-img"
-    style={{
-        backgroundImage: nuevoMobiliario.imagen instanceof File
-            ? `url(${URL.createObjectURL(nuevoMobiliario.imagen)})`
-            : "none",
-        backgroundColor: nuevoMobiliario.imagen
-            ? "transparent"
-            : "#f1f5f9"
-    }}
->
-    {!nuevoMobiliario.imagen && (
-        <span className="no-img-text">Sin imagen</span>
-    )}
-</div>
+                    className="modal-preview-img"
+                    style={{
+                      backgroundImage: nuevoMobiliario.imagen instanceof File
+                        ? `url(${URL.createObjectURL(nuevoMobiliario.imagen)})`
+                        : "none",
+                      backgroundColor: nuevoMobiliario.imagen
+                        ? "transparent"
+                        : "#f1f5f9"
+                    }}
+                  >
+                    {!nuevoMobiliario.imagen && (
+                      <span className="no-img-text">Sin imagen</span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

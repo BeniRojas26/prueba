@@ -10,28 +10,45 @@ import {
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
 import { verificarRol } from "../middlewares/role.middlewre.js";
+import upload from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
+// 1. GET PÚBLICO (Sin token ni rol, para que la Landing Page pueda cargar las modalidades)
+router.get("/", getModalidades);
 
-// Obtener todas las modalidades
-router.get("/", verificarToken, verificarRol("admin"), getModalidades);
+// 2. GET POR ID (Protegido para admin)
+router.get(
+    "/:id",
+    verificarToken,
+    verificarRol("admin"),
+    getModalidadById
+);
 
+// 3. POST /modalities (Protegido para admin con subida de imagen)
+router.post(
+    "/",
+    verificarToken,
+    verificarRol("admin"),
+    upload.single("imagen"),
+    createModalidad
+);
 
-// Obtener modalidad por ID
-router.get("/:id", verificarToken, verificarRol("admin"), getModalidadById);
+// 4. PUT /modalities/:id (Protegido para admin con subida de imagen)
+router.put(
+    "/:id",
+    verificarToken,
+    verificarRol("admin"),
+    upload.single("imagen"),
+    updateModalidad
+);
 
-
-// Crear modalidad
-router.post("/", verificarToken, verificarRol("admin"), createModalidad);
-
-
-// Actualizar modalidad
-router.put("/:id", verificarToken, verificarRol("admin"), updateModalidad);
-
-
-// Eliminar modalidad
-router.delete("/:id", verificarToken, verificarRol("admin"), deleteModalidad);
-
+// 5. DELETE /modalities/:id (Protegido para admin)
+router.delete(
+    "/:id",
+    verificarToken,
+    verificarRol("admin"),
+    deleteModalidad
+);
 
 export default router;

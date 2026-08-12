@@ -4,38 +4,11 @@ import "./ModalidadesEditor.css";
 import { ArrowLeft, Pencil, Trash2, Upload, X } from "lucide-react";
 import api from "../../../../api/axios.js";
 
-const DEFAULT_MODALIDADES = [
-  {
-    id: 1,
-    title: "Cóctel de bienvenida",
-    description: "Sorprende a tus invitados desde su llegada con un exclusivo cóctel de bienvenida elaborado por nuestros bartenders.",
-    image_url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=400",
-  },
-  {
-    id: 2,
-    title: "Coctelería 4 hrs ilimitadas",
-    description: "Disfruta de cuatro horas de servicio continuo con una amplia variedad de cócteles preparados al momento.",
-    image_url: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
-  },
-  {
-    id: 3,
-    title: "Coctelería 6 hrs ilimitadas",
-    description: "Mantén el ambiente de tu evento con 6 horas de servicio de coctelería ilimitada y una amplia selección de deliciosos cócteles.",
-    image_url: "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&q=80&w=400",
-  },
-  {
-    id: 4,
-    title: "Puedes personalizar tu servicio",
-    description: "Diseñamos un servicio personalizado para que tu evento sea exactamente como lo imaginas, combinando calidad, atención y detalles únicos para sorprender a tus invitados.",
-    image_url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=400",
-  },
-];
-
 export default function ModalidadesEditor({
   onBack,
   modalidadesData,
   onSave,
-  apiBaseUrl = "/api/landing/modalities"
+  apiBaseUrl = "/api/landing/modalidades"
 }) {
   const navigate = useNavigate();
 
@@ -47,7 +20,9 @@ export default function ModalidadesEditor({
     }
   };
 
-  const [modalidades, setModalidades] = useState(modalidadesData || DEFAULT_MODALIDADES);
+  const [modalidades, setModalidades] = useState(
+    Array.isArray(modalidadesData) ? modalidadesData : []
+  );
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -56,22 +31,13 @@ export default function ModalidadesEditor({
     title: "",
     description: "",
     image_url: "",
+    image_file: null
   });
-
-  useEffect(() => {
-    if (!modalidadesData) {
-      fetchModalidades();
-    }
-  }, []);
 
   const fetchModalidades = async () => {
     try {
       setLoading(true);
-
       const response = await api.get(apiBaseUrl);
-
-      console.log("DATOS DE MODALIDADES:", response.data);
-
       const data = Array.isArray(response.data) ? response.data : [];
       setModalidades(data);
     } catch (error) {
@@ -81,9 +47,20 @@ export default function ModalidadesEditor({
     }
   };
 
+  useEffect(() => {
+    if (!modalidadesData) {
+      fetchModalidades();
+    }
+  }, []);
+
   const handleOpenAdd = () => {
     setEditingId(null);
-    setCurrentModalidad({ title: "", description: "", image_url: "" });
+    setCurrentModalidad({
+      title: "",
+      description: "",
+      image_url: "",
+      image_file: null,
+    });
     setIsModalOpen(true);
   };
 
@@ -93,6 +70,7 @@ export default function ModalidadesEditor({
       title: mod.title || mod.titulo || "",
       description: mod.description || mod.descripcion || "",
       image_url: mod.image_url || mod.imagen || "",
+      image_file: null,
     });
     setIsModalOpen(true);
   };
@@ -101,65 +79,73 @@ export default function ModalidadesEditor({
     try {
       await api.delete(`${apiBaseUrl}/${id}`);
       setMessage("Modalidad eliminada.");
+      setModalidades((prev) => prev.filter((item) => item.id !== id));
     } catch (error) {
       console.warn("Error al eliminar en el servidor:", error);
-    } finally {
-      setModalidades((prev) => prev.filter((item) => item.id !== id));
+      alert("Error al eliminar la modalidad");
     }
   };
 
   const handleSaveModalidad = async (e) => {
     e.preventDefault();
-    if (!currentModalidad.title.trim()) return;
+
+    if (!currentModalidad.title.trim()) {
+      alert("El título es obligatorio");
+      return;
+    }
 
     try {
       setLoading(true);
-      if (editingId !== null) {
-        let updatedData = { ...currentModalidad };
-        try {
-          const res = await api.put(`${apiBaseUrl}/${editingId}`, currentModalidad);
-          if (res?.data?.data) updatedData = res.data.data;
-        } catch (err) {
-          console.warn("No se actualizó en backend, actualizando estado local:", err);
-        }
 
-        setModalidades((prev) =>
-          prev.map((item) => (item.id === editingId ? { ...item, ...updatedData } : item))
-        );
+      const formData = new FormData();
+      formData.append("title", currentModalidad.title);
+      formData.append("description", currentModalidad.description || "");
+
+      if (currentModalidad.image_file instanceof File) {
+        formData.append("imagen", currentModalidad.image_file);
+      }
+
+      if (editingId !== null) {
+        await api.put(`${apiBaseUrl}/${editingId}`, formData);
         setMessage("Modalidad actualizada correctamente.");
       } else {
-        let nuevaLocal = {
-          id: Date.now(),
-          ...currentModalidad,
-          image_url:
-            currentModalidad.image_url ||
-            "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400",
-        };
-
-        try {
-          const res = await api.post(apiBaseUrl, currentModalidad);
-          if (res?.data?.data) nuevaLocal = res.data.data;
-        } catch (err) {
-          console.error("Error al crear modalidad:", err.response?.data || err.message);
-        }
-
-        setModalidades((prev) => [...prev, nuevaLocal]);
+        await api.post(apiBaseUrl, formData);
         setMessage("Modalidad creada correctamente.");
       }
 
+      await fetchModalidades();
       setIsModalOpen(false);
-      if (onSave) onSave(modalidades);
+
+      if (onSave) {
+        onSave();
+      }
+    } catch (error) {
+      console.error("ERROR GUARDANDO MODALIDAD:", error);
+      alert(
+        error.response?.data?.message ||
+        error.response?.data?.mensaje ||
+        "Error al guardar modalidad"
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleImageMockUpload = (e) => {
+  const handleImageUpload = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setCurrentModalidad((prev) => ({ ...prev, image_url: imageUrl }));
+
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("La imagen excede los 5MB permitidos.");
+      return;
     }
+
+    setCurrentModalidad((prev) => ({
+      ...prev,
+      image_file: file,
+      image_url: URL.createObjectURL(file)
+    }));
   };
 
   return (
@@ -214,7 +200,7 @@ export default function ModalidadesEditor({
           <div className="text-right">Acciones</div>
         </div>
         <div className="table-body">
-          {loading ? (
+          {loading && modalidades.length === 0 ? (
             <div style={{ padding: "2rem", textAlign: "center" }}>Cargando modalidades...</div>
           ) : modalidades.length === 0 ? (
             <div style={{ padding: "2rem", textAlign: "center" }}>No hay modalidades registradas.</div>
@@ -224,9 +210,11 @@ export default function ModalidadesEditor({
                 <div className="col-image">
                   <img
                     src={
-                      mod.image_url ||
-                      mod.imagen ||
-                      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"
+                      mod.image_url
+                        ? (mod.image_url.startsWith("http") || mod.image_url.startsWith("blob")
+                          ? mod.image_url
+                          : `http://localhost:4000${mod.image_url}`)
+                        : "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"
                     }
                     alt={mod.title || mod.titulo}
                   />
@@ -307,7 +295,7 @@ export default function ModalidadesEditor({
                     type="file"
                     accept="image/*"
                     id="file-upload"
-                    onChange={handleImageMockUpload}
+                    onChange={handleImageUpload}
                     style={{ display: "none" }}
                   />
                   <label htmlFor="file-upload" className="upload-dropzone">
@@ -335,8 +323,8 @@ export default function ModalidadesEditor({
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="btn-modal-submit">
-                  {editingId !== null ? "Guardar cambios" : "Agregar modalidad"}
+                <button type="submit" className="btn-modal-submit" disabled={loading}>
+                  {loading ? "Guardando..." : (editingId !== null ? "Guardar cambios" : "Agregar modalidad")}
                 </button>
               </div>
             </form>

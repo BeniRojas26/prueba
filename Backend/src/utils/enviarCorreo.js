@@ -136,8 +136,5 @@ export const enviarNotificacionCambio = async ({
             error
         );
 
-        // Importante:
-        // No hacemos throw aquí para que un fallo del correo
-        // no impida guardar la solicitud en la BD.
     }
 };

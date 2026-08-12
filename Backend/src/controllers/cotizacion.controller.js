@@ -1,5 +1,53 @@
 import conexion from "../config/database.js";
 
+export const obtenerCotizaciones = async (req, res) => {
+    try {
+        const sql = `
+            SELECT
+                c.id_cotizacion,
+                c.id_solicitud,
+                c.id_cliente,
+                c.id_paquete,
+                c.subtotal,
+                c.iva,
+                c.costo_transporte,
+                c.total,
+                c.fecha_cotizacion,
+                c.estado,
+
+                s.nombre,
+                s.apellidos,
+                s.correo,
+                s.telefono,
+                s.cantidad_personas,
+                s.fecha_evento,
+
+                p.nombre_paquete
+
+            FROM cotizaciones c
+
+            LEFT JOIN solicitudes s
+                ON c.id_solicitud = s.id_solicitud
+
+            LEFT JOIN paquetes p
+                ON c.id_paquete = p.id_paquete
+
+            ORDER BY c.id_cotizacion DESC
+        `;
+
+        const [resultado] = await conexion.query(sql);
+
+        return res.status(200).json(resultado);
+
+    } catch (error) {
+        console.error("❌ Error obteniendo cotizaciones:", error);
+
+        return res.status(500).json({
+            mensaje: "Error al obtener cotizaciones",
+            error: error.message
+        });
+    }
+};
 export const generarCotizacion = async (req, res) => {
     try {
 

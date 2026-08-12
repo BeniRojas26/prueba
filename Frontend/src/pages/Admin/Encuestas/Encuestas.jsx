@@ -74,7 +74,7 @@ export default function Encuestas() {
     console.error("Error al eliminar la encuesta:", error);
     alert("No se pudo eliminar la encuesta.");
   }
-};hay
+};
 
   // Cálculos dinámicos
   const totalRespuestas = encuestas.length;

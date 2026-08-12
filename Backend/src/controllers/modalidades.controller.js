@@ -1,231 +1,209 @@
-import conexion from "../config/database.js";
+import db from "../config/database.js";
 
+const ensureLandingModalitiesTable = async () => {
+    await db.query(`
+    CREATE TABLE IF NOT EXISTS landing_modalities (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(255) NOT NULL,
+      description TEXT,
+      image_url VARCHAR(255),
+      sort_order INT DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+};
 
-// GET - Obtener todas las modalidades
 export const getModalidades = async (req, res) => {
-
     try {
+        await ensureLandingModalitiesTable();
 
-        const sql = "SELECT * FROM modalidades";
+        const [rows] = await db.query(`
+      SELECT *
+      FROM landing_modalities
+      ORDER BY sort_order ASC, id ASC
+    `);
 
-        const [resultado] = await conexion.query(sql);
-
-        return res.status(200).json(resultado);
-
+        res.status(200).json(rows);
     } catch (error) {
+        console.error("Error obteniendo las modalidades:", error);
 
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+        res.status(500).json({
+            message: "Error del servidor",
+            error: error.message
         });
-
     }
-
 };
 
-
-// GET POR ID
 export const getModalidadById = async (req, res) => {
-
     try {
+        await ensureLandingModalitiesTable();
 
         const { id } = req.params;
 
-        const sql = `
-            SELECT *
-            FROM modalidades
-            WHERE id_modalidad = ?
-        `;
+        const [rows] = await db.query(
+            "SELECT * FROM landing_modalities WHERE id = ?",
+            [id]
+        );
 
-        const [resultado] = await conexion.query(sql, [id]);
-
-
-        if (resultado.length === 0) {
-
+        if (rows.length === 0) {
             return res.status(404).json({
-                mensaje: "Modalidad no encontrada"
+                message: "Modalidad no encontrada"
             });
-
         }
 
-
-        return res.status(200).json(resultado[0]);
-
+        res.status(200).json(rows[0]);
 
     } catch (error) {
+        console.error("Error obteniendo modalidad:", error);
 
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+        res.status(500).json({
+            message: "Error del servidor",
+            error: error.message
         });
-
     }
-
 };
 
-
-// POST - Crear modalidad
 export const createModalidad = async (req, res) => {
-
     try {
+        await ensureLandingModalitiesTable();
 
         const {
-            nombre,
-            descripcion,
-            imagen,
-            precio_extra,
-            disponibilidad
-        } = req.body;
+            title,
+            description,
+            sort_order
+        } = req.body || {};
 
+        const image_url = req.file
+            ? `/uploads/${req.file.filename}`
+            : null;
 
-        const sql = `
-            INSERT INTO modalidades
-            (
-                nombre,
-                descripcion,
-                imagen,
-                precio_extra,
-                disponibilidad
-            )
-            VALUES (?,?,?,?,?)
-        `;
+        const [result] = await db.query(
+            `
+      INSERT INTO landing_modalities
+      (title, description, image_url, sort_order)
+      VALUES (?, ?, ?, ?)
+      `,
+            [
+                title,
+                description || "",
+                image_url,
+                sort_order || 0
+            ]
+        );
 
+        const [newRecord] = await db.query(
+            "SELECT * FROM landing_modalities WHERE id = ?",
+            [result.insertId]
+        );
 
-        const [resultado] = await conexion.query(sql, [
-            nombre,
-            descripcion,
-            imagen,
-            precio_extra,
-            disponibilidad
-        ]);
-
-
-        return res.status(201).json({
-            mensaje: "Modalidad creada correctamente",
-            id: resultado.insertId
+        res.status(201).json({
+            message: "Modalidad creada exitosamente",
+            data: newRecord[0]
         });
-
 
     } catch (error) {
+        console.error("Error creando la modalidad:", error);
 
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+        res.status(500).json({
+            message: "Error del servidor",
+            error: error.message
         });
-
     }
-
 };
 
-
-// PUT - Actualizar modalidad
 export const updateModalidad = async (req, res) => {
-
     try {
+        await ensureLandingModalitiesTable();
 
         const { id } = req.params;
-
 
         const {
-            nombre,
-            descripcion,
-            imagen,
-            precio_extra,
-            disponibilidad
-        } = req.body;
+            title,
+            description,
+            sort_order
+        } = req.body || {};
 
+        const [existing] = await db.query(
+            "SELECT image_url FROM landing_modalities WHERE id = ?",
+            [id]
+        );
 
-        const sql = `
-            UPDATE modalidades
-            SET
-                nombre = ?,
-                descripcion = ?,
-                imagen = ?,
-                precio_extra = ?,
-                disponibilidad = ?
-            WHERE id_modalidad = ?
-        `;
-
-
-        const [resultado] = await conexion.query(sql, [
-            nombre,
-            descripcion,
-            imagen,
-            precio_extra,
-            disponibilidad,
-            id
-        ]);
-
-
-        if (resultado.affectedRows === 0) {
-
+        if (existing.length === 0) {
             return res.status(404).json({
-                mensaje: "Modalidad no encontrada"
+                message: "Modalidad no encontrada"
             });
-
         }
 
+        const image_url = req.file
+            ? `/uploads/${req.file.filename}`
+            : existing[0].image_url;
 
-        return res.status(200).json({
-            mensaje: "Modalidad actualizada correctamente"
+        await db.query(
+            `
+      UPDATE landing_modalities
+      SET
+        title = COALESCE(?, title),
+        description = COALESCE(?, description),
+        image_url = COALESCE(?, image_url),
+        sort_order = COALESCE(?, sort_order)
+      WHERE id = ?
+      `,
+            [
+                title,
+                description,
+                image_url,
+                sort_order,
+                id
+            ]
+        );
+
+        const [updatedRecord] = await db.query(
+            "SELECT * FROM landing_modalities WHERE id = ?",
+            [id]
+        );
+
+        res.status(200).json({
+            message: "Modalidad actualizada correctamente",
+            data: updatedRecord[0]
         });
-
 
     } catch (error) {
+        console.error("Error actualizando modalidad:", error);
 
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+        res.status(500).json({
+            message: "Error del servidor",
+            error: error.message
         });
-
     }
-
 };
 
-
-// DELETE - Eliminar modalidad
 export const deleteModalidad = async (req, res) => {
-
     try {
+        await ensureLandingModalitiesTable();
 
         const { id } = req.params;
 
+        const [result] = await db.query(
+            "DELETE FROM landing_modalities WHERE id = ?",
+            [id]
+        );
 
-        const sql = `
-            DELETE FROM modalidades
-            WHERE id_modalidad = ?
-        `;
-
-
-        const [resultado] = await conexion.query(sql, [id]);
-
-
-        if (resultado.affectedRows === 0) {
-
+        if (result.affectedRows === 0) {
             return res.status(404).json({
-                mensaje: "Modalidad no encontrada"
+                message: "Modalidad no encontrada"
             });
-
         }
 
-
-        return res.status(200).json({
-            mensaje: "Modalidad eliminada correctamente"
+        res.status(200).json({
+            message: "Modalidad eliminada correctamente"
         });
-
 
     } catch (error) {
+        console.error("Error eliminando modalidad:", error);
 
-        console.error(error);
-
-        return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+        res.status(500).json({
+            message: "Error del servidor",
+            error: error.message
         });
-
     }
-
 };

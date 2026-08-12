@@ -55,68 +55,100 @@ export default function Cotizaciones() {
   const navigate = useNavigate();
 
   // CONSUMO DE API / BD
-  const fetchCotizaciones = async () => {
-    try {
-      setLoading(true);
-      const token = localStorage.getItem("token");
+const fetchCotizaciones = async () => {
+  try {
+    setLoading(true);
 
-      const url =
-        vista === "solicitudes"
-          ? "http://localhost:4000/solicitudes"
-          : "http://localhost:4000/cotizaciones";
+    const token = localStorage.getItem("token");
 
-      const res = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const url =
+      vista === "solicitudes"
+        ? "http://localhost:4000/solicitudes"
+        : "http://localhost:4000/cotizaciones";
 
-      const data = await res.json();
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-      const transformadas = data.map((item) => ({
-        id: vista === "solicitudes" ? item.id_solicitud : item.id_cotizacion,
+    // PRIMERO obtenemos los datos
+    const data = await res.json().catch(() => null);
 
-        id_cliente: item.id_cliente,
+    // AHORA sí podemos imprimirlos
+    console.log("Datos recibidos de la API:", data);
 
-        cliente: `${item.nombre || ""} ${item.apellidos || ""}`,
-
-        email: item.correo,
-
-        telefono: item.telefono,
-
-        evento: "Evento",
-
-        fechaEvento: item.fecha_evento,
-
-        personas: item.cantidad_personas,
-
-        paquete: item.nombre_paquete,
-
-        monto: vista === "solicitudes" ? item.total_estimado : item.total,
-
-        estado: item.estado?.trim() || "Pendiente",
-
-        fechaCreada:
-          vista === "solicitudes" ? item.created_at : item.fecha_cotizacion,
-
-        tieneCuenta: !!item.id_cliente,
-
-        id_admin: item.id_admin || null,
-
-        asesorNombre: item.asesor_nombre ? `${item.asesor_nombre} ${item.asesor_apellidos || ""}`.trim() : null,
-      }));
-
-      setCotizaciones(transformadas);
-    } catch (error) {
-      console.error("Error al obtener cotizaciones:", error);
-    } finally {
-      setLoading(false);
+    // Verificar si el servidor respondió con error
+    if (!res.ok) {
+      throw new Error(
+        data?.mensaje || "Error al obtener información del servidor"
+      );
     }
-  };
+
+    // Asegurarnos de tener un array
+    const arrayDatos = Array.isArray(data)
+      ? data
+      : (data?.cotizaciones || data?.solicitudes || []);
+
+    const transformadas = arrayDatos.map((item) => ({
+      id:
+        vista === "solicitudes"
+          ? item.id_solicitud
+          : item.id_cotizacion,
+
+      id_cliente: item.id_cliente,
+
+      cliente: `${item.nombre || ""} ${item.apellidos || ""}`.trim(),
+
+      email: item.correo,
+
+      telefono: item.telefono,
+
+      evento: item.tipo_evento || "Evento",
+
+      fechaEvento: item.fecha_evento,
+
+      personas: item.cantidad_personas,
+
+      paquete: item.nombre_paquete,
+
+      monto:
+        vista === "solicitudes"
+          ? item.total_estimado
+          : item.total,
+
+      estado: item.estado?.trim() || "Pendiente",
+
+      fechaCreada:
+        vista === "solicitudes"
+          ? item.fecha_solicitud
+          : item.fecha_cotizacion,
+
+      tieneCuenta: !!item.id_cliente,
+
+      id_admin: item.id_admin || null,
+
+      asesorNombre: item.asesor_nombre
+        ? `${item.asesor_nombre} ${
+            item.asesor_apellidos || ""
+          }`.trim()
+        : null,
+    }));
+
+    setCotizaciones(transformadas);
+
+  } catch (error) {
+    console.error("Error al obtener cotizaciones:", error);
+    setCotizaciones([]);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchCotizaciones();
   }, [vista]);
+
   // FILTRADO DINÁMICO
   const cotizacionesFiltradas = cotizaciones.filter((item) => {
     const clienteMatch = item.cliente
@@ -127,12 +159,10 @@ export default function Cotizaciones() {
       ?.toLowerCase()
       .includes(searchTerm.toLowerCase());
 
-    // BUSCADOR
     if (searchTerm && !clienteMatch && !emailMatch) {
       return false;
     }
 
-    // FILTRO DE FECHA
     const fecha = new Date(item.fechaEvento);
 
     if (isNaN(fecha.getTime())) {
@@ -152,8 +182,6 @@ export default function Cotizaciones() {
       }
     }
 
-    // FILTRO DE ESTADO
-    // Primero filtras por la vista
     if (vista === "solicitudes") {
       return item.estado === "Pendiente";
     }
@@ -167,9 +195,10 @@ export default function Cotizaciones() {
         return item.estado === "Rechazada";
       }
 
-      // En "Todas" muestra aprobadas y rechazadas
       return item.estado === "Aprobada" || item.estado === "Rechazada";
     }
+
+    return true;
   });
 
   // MÉTRICAS CALCULADAS DINÁMICAMENTE
@@ -191,7 +220,6 @@ export default function Cotizaciones() {
     setShowModal(true);
   };
 
-  // Aprobar directo para usuarios que YA tienen cuenta registrada
   const aprobarDirecto = async (item) => {
     try {
       const token = localStorage.getItem("token");
@@ -219,7 +247,6 @@ export default function Cotizaciones() {
 
       alert(data.mensaje || "Solicitud aprobada correctamente");
 
-      // Actualiza la solicitud en pantalla
       setCotizaciones((prev) =>
         prev.map((c) =>
           c.id === item.id
@@ -294,7 +321,6 @@ export default function Cotizaciones() {
     }
   };
 
-  // Tomar cotización / Asignarse como responsable
   const tomarCotizacion = async (item) => {
     try {
       const token = localStorage.getItem("token");
@@ -317,14 +343,13 @@ export default function Cotizaciones() {
 
       alert(data.mensaje || "Te has asignado correctamente a esta cotización.");
 
-      // Actualizar el estado local para reflejar la asignación en la UI
       setCotizaciones((prev) =>
         prev.map((c) =>
           c.id === item.id
             ? {
                 ...c,
-                id_admin: data.asesor.id_admin,
-                asesorNombre: data.asesor.nombre,
+                id_admin: data.asesor?.id_admin,
+                asesorNombre: data.asesor?.nombre,
               }
             : c
         )
@@ -335,10 +360,7 @@ export default function Cotizaciones() {
     }
   };
 
-  // Rechazar solicitud
   const rechazarSolicitud = async (item) => {
-    console.log("Rechazando:", item);
-
     try {
       const confirmar = window.confirm(
         "¿Seguro que deseas rechazar esta solicitud?",
@@ -362,15 +384,12 @@ export default function Cotizaciones() {
         },
       );
 
-      const data = await response.json();
-
-      console.log("Respuesta servidor:", data);
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.mensaje || "No se pudo rechazar");
       }
 
-      // ACTUALIZAR EN PANTALLA
       setCotizaciones((prev) =>
         prev.map((c) =>
           c.id === item.id
@@ -756,4 +775,3 @@ export default function Cotizaciones() {
     </div>
   );
 }
-

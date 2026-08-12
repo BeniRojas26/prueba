@@ -13,8 +13,11 @@ import {
 export const getSolicitudes = async (req, res) => {
     try {
         const sql = `
-            SELECT s.*, p.nombre_paquete,
-                   a.nombre AS asesor_nombre, a.apellidos AS asesor_apellidos
+            SELECT 
+                s.*, 
+                p.nombre_paquete,
+                a.nombre AS asesor_nombre, 
+                a.apellidos AS asesor_apellidos
             FROM solicitudes s
             LEFT JOIN paquetes p ON s.id_paquete = p.id_paquete
             LEFT JOIN clientes a ON s.id_admin = a.id_cliente
@@ -23,9 +26,11 @@ export const getSolicitudes = async (req, res) => {
         const [resultado] = await conexion.query(sql);
         return res.status(200).json(resultado);
     } catch (error) {
-        console.error(error);
+        console.error("❌ ERROR EN GET /solicitudes:", error);
         return res.status(500).json({
-            mensaje: "Error interno del servidor"
+            mensaje: "Error interno del servidor",
+            detalle: error.message,
+            sqlMessage: error.sqlMessage
         });
     }
 };
@@ -35,7 +40,7 @@ export const getSolicitudesById = async (req, res) => {
         const { id } = req.params;
         const sql = `
             SELECT s.*, p.nombre_paquete,
-                   a.nombre AS asesor_nombre, a.apellidos AS asesor_apellidos
+                a.nombre AS asesor_nombre, a.apellidos AS asesor_apellidos
             FROM solicitudes s
             LEFT JOIN paquetes p ON s.id_paquete = p.id_paquete
             LEFT JOIN clientes a ON s.id_admin = a.id_cliente
@@ -74,7 +79,7 @@ export const asignarSolicitud = async (req, res) => {
         }
 
         const sol = solicitud[0];
-        
+
         // 3. Reglas de Asignación: Si ya tiene asesor, no reemplazarlo automáticamente
         if (sol.id_admin) {
             if (sol.id_admin === id_admin) {
@@ -277,13 +282,18 @@ export const deleteSolicitud = async (req, res) => {
     }
 };
 // Aprobar solicitud, crear cliente y evento (Ajustado exactamente a tus tablas reales 'clientes' y 'eventos')
+// Aprobar solicitud, crear cliente, evento y cotización
 export const aprobarSolicitud = async (req, res) => {
     console.log("=== aprobarSolicitud ejecutándose ===");
+
     try {
         const { enviarCorreo, enviarWhatsapp } = req.body;
         const { id } = req.params;
 
-        // 1. Obtener datos de la solicitud
+        // =========================================================
+        // 1. OBTENER SOLICITUD
+        // =========================================================
+
         const [respuesta] = await conexion.query(
             "SELECT * FROM solicitudes WHERE id_solicitud = ?",
             [id]
@@ -296,25 +306,46 @@ export const aprobarSolicitud = async (req, res) => {
         }
 
         const solicitud = respuesta[0];
-        let id_cliente = null;
-        let contraseña = null;
-        let mensajeWhatsapp = null;
 
-        // 2. Buscar cliente por correo o usuario generado
-        const usuario = (
-            solicitud.nombre.toLowerCase().replace(/\s+/g, '') +
-            "." +
-            solicitud.apellidos.toLowerCase().replace(/\s+/g, '')
-        );
+        console.log("Solicitud encontrada:", solicitud);
+
+        // =========================================================
+        // 2. VALIDAR PAQUETE
+        // =========================================================
+
+        if (!solicitud.id_paquete) {
+            return res.status(400).json({
+                mensaje: "La solicitud no tiene un paquete seleccionado."
+            });
+        }
+
+        // =========================================================
+        // 3. GENERAR USUARIO
+        // =========================================================
+
+        const nombre = (solicitud.nombre || "")
+            .toLowerCase()
+            .replace(/\s+/g, "");
+
+        const apellidos = (solicitud.apellidos || "")
+            .toLowerCase()
+            .replace(/\s+/g, "");
+
+        const usuario = `${nombre}.${apellidos}`;
+
+        // =========================================================
+        // 4. BUSCAR CLIENTE EXISTENTE
+        // =========================================================
 
         const [clienteExiste] = await conexion.query(
             `
-    SELECT * 
-    FROM clientes 
-    WHERE correo = ?
-    OR telefono = ?
-    OR usuario = ?
-    `,
+            SELECT *
+            FROM clientes
+            WHERE correo = ?
+               OR telefono = ?
+               OR usuario = ?
+            LIMIT 1
+            `,
             [
                 solicitud.correo,
                 solicitud.telefono,
@@ -322,46 +353,85 @@ export const aprobarSolicitud = async (req, res) => {
             ]
         );
 
-        if (clienteExiste.length > 0) {
+        console.log("Cliente encontrado:", clienteExiste);
 
-            console.log("Cliente ya existe");
+        let id_cliente = null;
+        let contraseña = null;
+        let mensajeWhatsapp = null;
+
+        // =========================================================
+        // 5. SI EL CLIENTE YA EXISTE
+        // =========================================================
+
+        if (clienteExiste.length > 0) {
 
             id_cliente = clienteExiste[0].id_cliente;
 
-            console.log("Cliente encontrado:", clienteExiste[0]);
+            console.log(
+                "Cliente existente. ID:",
+                id_cliente
+            );
 
+            // Si el cliente ya existe y está inactivo,
+            // lo activamos.
+            await conexion.query(
+                `
+                UPDATE clientes
+                SET estado_cliente = 'Activo'
+                WHERE id_cliente = ?
+                `,
+                [id_cliente]
+            );
+
+            // Si el administrador pidió WhatsApp,
+            // utilizamos el mensaje para cliente existente.
+            if (enviarWhatsapp) {
+
+                mensajeWhatsapp = mensajeClienteExistenteWhatsapp({
+                    nombre: clienteExiste[0].nombre
+                });
+            }
+
+            // Si quieres avisar por correo al cliente existente,
+            // utilizamos la función correspondiente.
             if (enviarCorreo) {
+
                 await enviarCuentaActivada({
                     correo: clienteExiste[0].correo,
-                    nombre: clienteExiste[0].nombre,
-                    usuario: clienteExiste[0].usuario
+                    nombre: clienteExiste[0].nombre
                 });
             }
 
-            if (enviarWhatsapp) {
-                mensajeWhatsapp = mensajeClienteExistenteWhatsapp({
-                    nombre: clienteExiste[0].nombre,
-                    usuario: clienteExiste[0].usuario
-                });
-            }
-        }
+        } else {
 
-        console.log("id_cliente:", id_cliente);
-        console.log("clienteExiste:", clienteExiste);
-        console.log("clienteExiste.length:", clienteExiste.length);
-        // 3. Si no existe en la tabla clientes, lo creamos de forma automática
-        if (!id_cliente && clienteExiste.length === 0) {
-            console.log("Entró al if porque id_cliente vale:", id_cliente);
+            // =====================================================
+            // 6. CREAR NUEVO CLIENTE
+            // =====================================================
 
-            const numero = Math.floor(1000 + Math.random() * 9000);
+            const numero = Math.floor(
+                1000 + Math.random() * 9000
+            );
+
             contraseña = `Barfest${numero}`;
-            const passwordHash = await bcrypt.hash(contraseña, 10);
+
+            const passwordHash = await bcrypt.hash(
+                contraseña,
+                10
+            );
 
             const [nuevoCliente] = await conexion.query(
                 `
                 INSERT INTO clientes (
-                    nombre, apellidos, correo, telefono, usuario, contraseña, estado_cliente, rol
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    nombre,
+                    apellidos,
+                    correo,
+                    telefono,
+                    usuario,
+                    contraseña,
+                    estado_cliente,
+                    rol
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 `,
                 [
                     solicitud.nombre,
@@ -374,37 +444,90 @@ export const aprobarSolicitud = async (req, res) => {
                     "cliente"
                 ]
             );
+
             id_cliente = nuevoCliente.insertId;
 
-            await enviarCredenciales({
-                correo: solicitud.correo,
-                nombre: solicitud.nombre,
-                usuario,
-                password: contraseña
-            });
-            mensajeWhatsapp = mensajeCredencialesWhatsapp({
-                nombre: solicitud.nombre,
-                usuario,
-                password: contraseña
-            });
+            console.log(
+                "Nuevo cliente creado. ID:",
+                id_cliente
+            );
+
+            // =====================================================
+            // 7. CORREO DE CREDENCIALES
+            // =====================================================
+
+            if (enviarCorreo) {
+
+                await enviarCredenciales({
+                    correo: solicitud.correo,
+                    nombre: solicitud.nombre,
+                    usuario,
+                    password: contraseña
+                });
+
+                console.log("Correo de credenciales enviado");
+            }
+
+            // =====================================================
+            // 8. WHATSAPP DE CREDENCIALES
+            // =====================================================
+
+            if (enviarWhatsapp) {
+
+                mensajeWhatsapp = mensajeCredencialesWhatsapp({
+                    nombre: solicitud.nombre,
+                    usuario,
+                    password: contraseña
+                });
+
+                console.log("Mensaje de WhatsApp preparado");
+            }
         }
 
-        // 4. Actualizar la solicitud a estado 'Aprobada' y asociar el id_cliente correcto
+        // =========================================================
+        // 9. VALIDAR ID DEL CLIENTE
+        // =========================================================
+
+        if (!id_cliente) {
+            throw new Error(
+                "No se pudo obtener el id_cliente para aprobar la solicitud."
+            );
+        }
+
+        console.log("ID CLIENTE FINAL:", id_cliente);
+
+        // =========================================================
+        // 10. ACTUALIZAR SOLICITUD
+        // =========================================================
+
         await conexion.query(
-            "UPDATE solicitudes SET estado = 'Aprobada', id_cliente = ? WHERE id_solicitud = ?",
-            [id_cliente, id]
+            `
+            UPDATE solicitudes
+            SET
+                estado = 'Aprobada',
+                id_cliente = ?
+            WHERE id_solicitud = ?
+            `,
+            [
+                id_cliente,
+                id
+            ]
         );
 
-        // 5. Determinar id_paquete válido
-        if (!solicitud.id_paquete) {
-    return res.status(400).json({
-        mensaje: "La solicitud no tiene un paquete seleccionado."
-    });
-}
+        console.log("Solicitud actualizada correctamente");
 
-const idPaqueteValido = solicitud.id_paquete;
+        // =========================================================
+        // 11. CREAR EVENTO
+        // =========================================================
 
-        // 6. Crear el Evento en la tabla 'eventos'
+        const totalEstimado = Number(
+            solicitud.total_estimado || 0
+        );
+
+        const subtotal = totalEstimado / 1.16;
+
+        const iva = totalEstimado - subtotal;
+
         const [nuevoEvento] = await conexion.query(
             `
             INSERT INTO eventos (
@@ -415,66 +538,103 @@ const idPaqueteValido = solicitud.id_paquete;
                 numero_personas,
                 horas_servicio,
                 estado_evento,
-                anticipo_pagado,
-                id_admin
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                anticipo_pagado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 id_cliente,
-                idPaqueteValido,
+                solicitud.id_paquete,
                 solicitud.fecha_evento || new Date(),
                 "Por definir",
                 solicitud.cantidad_personas || 50,
                 solicitud.horas || null,
                 "Próximo",
-                0.00,
-                solicitud.id_admin || null
+                0.00
             ]
         );
-        // 7. Crear cotización aprobada
-        await conexion.query(
+
+        console.log(
+            "Evento creado. ID:",
+            nuevoEvento.insertId
+        );
+
+        // =========================================================
+        // 12. CREAR COTIZACIÓN
+        // =========================================================
+
+        const [nuevaCotizacion] = await conexion.query(
             `
-    INSERT INTO cotizaciones (
-        id_solicitud,
-        id_cliente,
-        id_paquete,
-        id_evento,
-        subtotal,
-        costo_transporte,
-        total,
-        fecha_cotizacion,
-        iva,
-        estado
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?)
-    `,
+            INSERT INTO cotizaciones (
+                id_solicitud,
+                id_cliente,
+                id_paquete,
+                id_evento,
+                subtotal,
+                costo_transporte,
+                total,
+                fecha_cotizacion,
+                iva,
+                estado
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?)
+            `,
             [
                 id,
                 id_cliente,
-                idPaqueteValido,
+                solicitud.id_paquete,
                 nuevoEvento.insertId,
-                solicitud.total_estimado / 1.16,
+                subtotal,
                 0,
-                solicitud.total_estimado,
-                solicitud.total_estimado - (solicitud.total_estimado / 1.16),
+                totalEstimado,
+                iva,
                 "Aprobada"
             ]
         );
 
+        console.log(
+            "Cotización creada. ID:",
+            nuevaCotizacion.insertId
+        );
+
+        // =========================================================
+        // 13. RESPUESTA
+        // =========================================================
+
         return res.status(200).json({
-            mensaje: "Solicitud aprobada y cuenta creada correctamente",
+            mensaje: "Solicitud aprobada correctamente",
             id_cliente,
             id_evento: nuevoEvento.insertId,
+            id_cotizacion: nuevaCotizacion.insertId,
             whatsapp: mensajeWhatsapp
         });
+
     } catch (error) {
-        console.error("Error al aprobar solicitud:", error);
+
+        console.error(
+            "❌ ERROR AL APROBAR SOLICITUD:",
+            error
+        );
+
+        console.error(
+            "❌ Mensaje MySQL:",
+            error.sqlMessage
+        );
+
+        console.error(
+            "❌ Código MySQL:",
+            error.code
+        );
+
         return res.status(500).json({
             mensaje: "Error interno del sistema",
-            detalle: error.message
+            detalle: error.message,
+            sqlMessage: error.sqlMessage,
+            code: error.code
         });
     }
 };
+
 
 
 export const cambiarEstadoSolicitud = async (req, res) => {

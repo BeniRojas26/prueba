@@ -1,5 +1,4 @@
 import express from "express";
-
 import upload from "../middlewares/upload.middleware.js";
 
 import {
@@ -15,12 +14,27 @@ import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
+// =====================================================
+// CATÁLOGO PARA CLIENTES
+// =====================================================
+
+router.get(
+    "/catalogo",
+    verificarToken,
+    getMobiliario
+);
+
+// =====================================================
+// ADMIN
+// =====================================================
 
 // Obtener todo el mobiliario
-router.get("/", verificarToken, verificarRol("admin"), getMobiliario);
+router.get(
+    "/",
+    getMobiliario
+);
 
-
-// Obtener mobiliario por ID
+// Crear mobiliario
 router.post(
     "/",
     verificarToken,
@@ -29,6 +43,7 @@ router.post(
     createMobiliario
 );
 
+// Actualizar mobiliario con imagen
 router.put(
     "/:id",
     verificarToken,
@@ -37,13 +52,12 @@ router.put(
     updateMobiliario
 );
 
-
-// Actualizar mobiliario
-router.put("/:id", verificarToken, verificarRol("admin"), updateMobiliario);
-
-
 // Eliminar mobiliario
-router.delete("/:id", verificarToken, verificarRol("admin"), deleteMobiliario);
-
+router.delete(
+    "/:id",
+    verificarToken,
+    verificarRol("admin"),
+    deleteMobiliario
+);
 
 export default router;

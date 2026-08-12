@@ -183,7 +183,9 @@ export default function Dashboard() {
 
           <div className="kpi-card">
             <div className="kpi-info">
-              <span className="kpi-value">{metrics.satisfaccion || 0}</span>
+              <span className="kpi-value">
+                {metrics.satisfaccion || 0}/5
+              </span>
               <span className="kpi-label">Promedio de Satisfacción</span>
               <span className="kpi-trend positive">
                 ↗{" "}
