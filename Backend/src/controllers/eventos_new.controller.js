@@ -61,6 +61,7 @@ export const crearEventoCompleto = async (req, res) => {
       cliente,
       evento,
       selectedMobiliarioIds,
+      selectedCocktailIds,
       cotizacion
     } = req.body;
 
@@ -105,7 +106,7 @@ export const crearEventoCompleto = async (req, res) => {
     // Calcular montos y validar total
     const subtotal = parseFloat(cotizacion.subtotal || 0);
     const iva = parseFloat(cotizacion.iva || 0);
-    const total = subtotal + iva;
+    const total = parseFloat(cotizacion.total || 0);
 
     // 2. Crear solicitud dummy de aprobación para cotizaciones.id_solicitud (NOT NULL)
     const [nuevaSolicitud] = await connection.query(
@@ -133,22 +134,24 @@ export const crearEventoCompleto = async (req, res) => {
     // 3. Crear evento
     const [nuevoEvento] = await connection.query(
       `INSERT INTO eventos (
-    id_cliente,
-    id_paquete,
-    fecha_evento,
-    ubicacion,
-    numero_personas,
-    horas_servicio,
-    estado_evento
-  )
-  VALUES (?, ?, ?, ?, ?, ?, 'Confirmado')`,
+        id_cliente,
+        id_paquete,
+        fecha_evento,
+        ubicacion,
+        numero_personas,
+        horas_servicio,
+        estado_evento,
+        tipo_evento
+      )
+      VALUES (?, ?, ?, ?, ?, ?, 'Confirmado', ?)`,
       [
         id_cliente,
         evento.id_paquete,
         evento.fecha_evento,
-        "Por definir",
+        evento.ubicacion || "",
         evento.numero_personas,
-        evento.horas_servicio
+        evento.horas_servicio,
+        evento.tipo_evento
       ]
     );
     const id_evento = nuevoEvento.insertId;
@@ -164,19 +167,31 @@ export const crearEventoCompleto = async (req, res) => {
       console.log(`[CrearEvento-New] Asociados ${selectedMobiliarioIds.length} mobiliarios.`);
     }
 
-    // 5. Crear cotización
+    // 5. Registrar múltiples cócteles si fueron seleccionados
+    if (Array.isArray(selectedCocktailIds) && selectedCocktailIds.length > 0) {
+      const values = selectedCocktailIds.map((id_coctel) => [id_evento, id_coctel]);
+      await connection.query(
+        "INSERT INTO evento_coctel (id_evento, id_coctel) VALUES ?",
+        [values]
+      );
+      console.log(`[CrearEvento-New] Asociados ${selectedCocktailIds.length} cócteles.`);
+    }
+
+    // 6. Crear cotización
     await connection.query(
-      `INSERT INTO cotizaciones (id_solicitud, id_cliente, id_paquete, id_evento, id_modalidad, subtotal, costo_transporte, iva, total, estado)
-       VALUES (?, ?, ?, ?, ?, ?, 0.00, ?, ?, 'Aprobada')`,
+      `INSERT INTO cotizaciones (id_solicitud, id_cliente, id_paquete, id_evento, id_modalidad, subtotal, costo_transporte, iva, costo_extra_coctel, costo_extra_mobiliario, total, estado)
+       VALUES (?, ?, ?, ?, ?, ?, 0.00, ?, ?, ?, ?, 'Aprobada')`,
       [
         id_solicitud,
         id_cliente,
         evento.id_paquete,
         id_evento,
         cotizacion.id_modalidad,
-        subtotal,
-        iva,
-        total
+        cotizacion.subtotal,
+        cotizacion.iva,
+        cotizacion.costo_extra_coctel,
+        cotizacion.costo_extra_mobiliario,
+        cotizacion.total
       ]
     );
     console.log("[CrearEvento-New] Cotización guardada.");
@@ -200,6 +215,250 @@ export const crearEventoCompleto = async (req, res) => {
     }
     return res.status(500).json({
       mensaje: "Error interno al crear el evento y guardar la información",
+      error: error.message
+    });
+  }
+};
+
+// GET /api/eventos-new/detalle/:id
+export const getEventoDetalleNew = async (req, res) => {
+  const { id } = req.params;
+  try {
+    // 1. Obtener datos del evento y su cliente
+    const [eventRows] = await conexionBarfestNew.query(
+      `SELECT 
+         e.id_evento, e.id_cliente, e.id_paquete, e.fecha_evento, e.ubicacion, 
+         e.numero_personas, e.horas_servicio, e.tipo_evento, e.estado_evento,
+         c.nombre, c.apellidos, c.correo, c.telefono, c.usuario
+       FROM eventos e
+       INNER JOIN clientes c ON e.id_cliente = c.id_cliente
+       WHERE e.id_evento = ?`,
+      [id]
+    );
+
+    if (eventRows.length === 0) {
+      return res.status(404).json({ mensaje: "Evento no encontrado" });
+    }
+
+    const eventData = eventRows[0];
+
+    // 2. Obtener cotización
+    const [cotizationRows] = await conexionBarfestNew.query(
+      `SELECT subtotal, iva, costo_extra_coctel, costo_extra_mobiliario, total, id_modalidad 
+       FROM cotizaciones 
+       WHERE id_evento = ?`,
+      [id]
+    );
+    const cotizacion = cotizationRows[0] || null;
+
+    // 3. Obtener mobiliarios seleccionados
+    const [mobiliarioRows] = await conexionBarfestNew.query(
+      `SELECT id_mobiliario FROM evento_mobiliario WHERE id_evento = ?`,
+      [id]
+    );
+    const selectedMobiliarioIds = mobiliarioRows.map(r => r.id_mobiliario);
+
+    // 4. Obtener cocteles seleccionados
+    const [coctelesRows] = await conexionBarfestNew.query(
+      `SELECT id_coctel FROM evento_coctel WHERE id_evento = ?`,
+      [id]
+    );
+    const selectedCocktailIds = coctelesRows.map(r => r.id_coctel);
+
+    return res.status(200).json({
+      id_evento: eventData.id_evento,
+      cliente: {
+        id_cliente: eventData.id_cliente,
+        nombre: eventData.nombre,
+        apellidos: eventData.apellidos,
+        correo: eventData.correo,
+        telefono: eventData.telefono,
+        usuario: eventData.usuario
+      },
+      evento: {
+        id_paquete: eventData.id_paquete,
+        fecha_evento: eventData.fecha_evento,
+        tipo_evento: eventData.tipo_evento,
+        numero_personas: eventData.numero_personas,
+        horas_servicio: eventData.horas_servicio,
+        ubicacion: eventData.ubicacion
+      },
+      selectedMobiliarioIds,
+      selectedCocktailIds,
+      cotizacion
+    });
+
+  } catch (error) {
+    console.error("Error en getEventoDetalleNew:", error);
+    return res.status(500).json({
+      mensaje: "Error al obtener los detalles del evento",
+      error: error.message
+    });
+  }
+};
+
+// PUT /api/eventos-new/actualizar/:id
+export const actualizarEventoNew = async (req, res) => {
+  const { id } = req.params;
+  const {
+    cliente,
+    evento,
+    selectedMobiliarioIds,
+    selectedCocktailIds,
+    cotizacion
+  } = req.body;
+
+  const connection = conexionBarfestNew;
+  try {
+    // Iniciar transacción
+    await connection.query("START TRANSACTION");
+
+    // 1. Obtener id_cliente actual asociado al evento
+    const [eventCheck] = await connection.query(
+      "SELECT id_cliente FROM eventos WHERE id_evento = ?",
+      [id]
+    );
+
+    if (eventCheck.length === 0) {
+      await connection.query("ROLLBACK");
+      return res.status(404).json({ mensaje: "Evento no encontrado" });
+    }
+
+    const { id_cliente } = eventCheck[0];
+
+    // 2. Actualizar datos del cliente
+    let clientUpdateQuery = `
+      UPDATE clientes 
+      SET nombre = ?, apellidos = ?, correo = ?, telefono = ?, usuario = ?
+    `;
+    const clientUpdateParams = [
+      cliente.nombre,
+      cliente.apellidos,
+      cliente.correo,
+      cliente.telefono,
+      cliente.usuario
+    ];
+
+    if (cliente.password && cliente.password.trim() !== "") {
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(cliente.password, salt);
+      clientUpdateQuery += `, contraseña = ?`;
+      clientUpdateParams.push(hashedPassword);
+    }
+
+    clientUpdateQuery += ` WHERE id_cliente = ?`;
+    clientUpdateParams.push(id_cliente);
+
+    await connection.query(clientUpdateQuery, clientUpdateParams);
+
+    // 3. Actualizar datos del evento
+    await connection.query(
+      `UPDATE eventos 
+       SET id_paquete = ?, fecha_evento = ?, tipo_evento = ?, numero_personas = ?, horas_servicio = ?, ubicacion = ?
+       WHERE id_evento = ?`,
+      [
+        evento.id_paquete,
+        evento.fecha_evento,
+        evento.tipo_evento,
+        evento.numero_personas,
+        evento.horas_servicio,
+        evento.ubicacion,
+        id
+      ]
+    );
+
+    // 4. Actualizar mobiliarios (Eliminar y Volver a Insertar)
+    await connection.query("DELETE FROM evento_mobiliario WHERE id_evento = ?", [id]);
+    if (Array.isArray(selectedMobiliarioIds) && selectedMobiliarioIds.length > 0) {
+      const values = selectedMobiliarioIds.map(mobId => [id, mobId]);
+      await connection.query(
+        "INSERT INTO evento_mobiliario (id_evento, id_mobiliario) VALUES ?",
+        [values]
+      );
+    }
+
+    // 5. Actualizar cócteles (Eliminar y Volver a Insertar)
+    await connection.query("DELETE FROM evento_coctel WHERE id_evento = ?", [id]);
+    if (Array.isArray(selectedCocktailIds) && selectedCocktailIds.length > 0) {
+      const values = selectedCocktailIds.map(coctelId => [id, coctelId]);
+      await connection.query(
+        "INSERT INTO evento_coctel (id_evento, id_coctel) VALUES ?",
+        [values]
+      );
+    }
+
+    // 6. Actualizar cotización
+    const [cotCheck] = await connection.query(
+      "SELECT id_cotizacion FROM cotizaciones WHERE id_evento = ?",
+      [id]
+    );
+
+    if (cotCheck.length > 0) {
+      await connection.query(
+        `UPDATE cotizaciones 
+         SET id_paquete = ?, id_modalidad = ?, subtotal = ?, iva = ?, costo_extra_coctel = ?, costo_extra_mobiliario = ?, total = ?
+         WHERE id_evento = ?`,
+        [
+          evento.id_paquete,
+          cotizacion.id_modalidad,
+          cotizacion.subtotal,
+          cotizacion.iva,
+          cotizacion.costo_extra_coctel,
+          cotizacion.costo_extra_mobiliario,
+          cotizacion.total,
+          id
+        ]
+      );
+    } else {
+      // Intentar obtener una solicitud válida asociada al cliente para mantener la FK
+      const [solCheck] = await connection.query(
+        "SELECT id_solicitud FROM solicitudes WHERE id_cliente = ? LIMIT 1",
+        [id_cliente]
+      );
+      let id_solicitud = null;
+      if (solCheck.length > 0) {
+        id_solicitud = solCheck[0].id_solicitud;
+      } else {
+        // Crear una solicitud ficticia para mantener la integridad de FK
+        const [solInsert] = await connection.query(
+          `INSERT INTO solicitudes (id_cliente, id_paquete, fecha_evento, cantidad_personas, estado) 
+           VALUES (?, ?, ?, ?, 'Aprobada')`,
+          [id_cliente, evento.id_paquete, evento.fecha_evento, evento.numero_personas]
+        );
+        id_solicitud = solInsert.insertId;
+      }
+
+      await connection.query(
+        `INSERT INTO cotizaciones (id_solicitud, id_cliente, id_paquete, id_evento, id_modalidad, subtotal, costo_transporte, iva, costo_extra_coctel, costo_extra_mobiliario, total, estado)
+         VALUES (?, ?, ?, ?, ?, ?, 0.00, ?, ?, ?, ?, 'Aprobada')`,
+        [
+          id_solicitud,
+          id_cliente,
+          evento.id_paquete,
+          id,
+          cotizacion.id_modalidad,
+          cotizacion.subtotal,
+          cotizacion.iva,
+          cotizacion.costo_extra_coctel,
+          cotizacion.costo_extra_mobiliario,
+          cotizacion.total
+        ]
+      );
+    }
+
+    // Confirmar transacción
+    await connection.query("COMMIT");
+    return res.status(200).json({ mensaje: "Evento actualizado exitosamente en barfest_new" });
+
+  } catch (error) {
+    console.error("Error en actualizarEventoNew:", error);
+    try {
+      await connection.query("ROLLBACK");
+    } catch (e) {
+      console.error("Error en ROLLBACK de actualizarEventoNew:", e);
+    }
+    return res.status(500).json({
+      mensaje: "Error interno al actualizar el evento",
       error: error.message
     });
   }

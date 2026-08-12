@@ -48,6 +48,7 @@ export default function AppRouter() {
                 <Route path="/admin/clientes" element={<ProtectedRoute rol="admin"><Clientes /></ProtectedRoute>} />
                 <Route path="/admin/eventos" element={<ProtectedRoute rol="admin"><Eventos /></ProtectedRoute>} />
                 <Route path="/admin/eventos/crear" element={<ProtectedRoute rol="admin"><CrearEvento /></ProtectedRoute>} />
+                <Route path="/admin/eventos/editar/:id" element={<ProtectedRoute rol="admin"><CrearEvento /></ProtectedRoute>} />
                 <Route path="/admin/cotizaciones" element={<ProtectedRoute rol="admin"><Cotizaciones /></ProtectedRoute>} />
                 <Route path="/admin/cocteles" element={<ProtectedRoute rol="admin"><Cocteles /></ProtectedRoute>} />
                 <Route path="/admin/paquetes" element={<ProtectedRoute rol="admin"><Paquetes /></ProtectedRoute>} />

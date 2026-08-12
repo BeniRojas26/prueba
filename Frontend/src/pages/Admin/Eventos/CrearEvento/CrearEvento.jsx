@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../../../features/Sidebar/Sidebar";
 import api from "../../../../api/axios";
 import {
@@ -20,6 +20,8 @@ import "./CrearEvento.css";
 
 export default function CrearEvento() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditMode = !!id;
   const [activarMenu, setActivarMenu] = useState("Eventos");
 
   // Form states (controlled inputs to allow visual typing testing)
@@ -110,7 +112,7 @@ export default function CrearEvento() {
     (selectedModality !== "horas" || selectedHours !== null) &&
     total !== "" &&
     usuario.trim() !== "" &&
-    password.trim() !== "";
+    (isEditMode || password.trim() !== "");
 
   const handleCreateEvent = async () => {
     try {
@@ -166,12 +168,17 @@ export default function CrearEvento() {
         }
       };
 
-      const response = await api.post("/api/eventos-new/crear", payload);
-      alert(response.data?.mensaje || "Evento creado exitosamente");
+      if (isEditMode) {
+        const response = await api.put(`/api/eventos-new/actualizar/${id}`, payload);
+        alert(response.data?.mensaje || "Evento actualizado exitosamente");
+      } else {
+        const response = await api.post("/api/eventos-new/crear", payload);
+        alert(response.data?.mensaje || "Evento creado exitosamente");
+      }
       navigate("/admin/eventos");
     } catch (error) {
-      console.error("Error al crear el evento:", error);
-      const errorMsg = error.response?.data?.mensaje || "Hubo un error al intentar crear el evento.";
+      console.error("Error al procesar el evento:", error);
+      const errorMsg = error.response?.data?.mensaje || "Hubo un error al intentar procesar el evento.";
       alert(errorMsg);
     }
   };
@@ -248,7 +255,7 @@ export default function CrearEvento() {
         );
         setPaquetes(activos);
 
-        if (activos.length > 0) {
+        if (activos.length > 0 && !isEditMode) {
           const basico = activos.find(
             (p) => normalizePackageName(p.nombre_paquete) === "basico"
           );
@@ -292,6 +299,66 @@ export default function CrearEvento() {
     }
   }, [selectedPackageId]);
 
+  useEffect(() => {
+    if (!isEditMode) return;
+
+    const fetchEventDetail = async () => {
+      try {
+        const response = await api.get(`/api/eventos-new/detalle/${id}`);
+        const data = response.data;
+        
+        // Cargar datos del cliente
+        setNombreCliente(`${data.cliente.nombre || ""} ${data.cliente.apellidos || ""}`.trim());
+        setTelefono(data.cliente.telefono || "");
+        setCorreo(data.cliente.correo || "");
+        setUsuario(data.cliente.usuario || "");
+        setPassword(""); // Dejar contraseña vacía por seguridad
+
+        // Cargar datos del evento
+        if (data.evento.fecha_evento) {
+          setFechaEvento(data.evento.fecha_evento.slice(0, 10));
+        }
+        setTipoEvento(data.evento.tipo_evento || "");
+        setNumeroInvitados(String(data.evento.numero_personas || ""));
+        setCiudadEvento(data.evento.ubicacion || "");
+        setSelectedPackageId(data.evento.id_paquete);
+
+        // Mapear modalidad y horas
+        const id_modalidad = data.cotizacion?.id_modalidad;
+        if (id_modalidad === 4) {
+          setSelectedModality("bienvenida");
+          setSelectedHours(null);
+        } else if (id_modalidad === 2) {
+          setSelectedModality("horas");
+          setSelectedHours("6");
+        } else if (id_modalidad === 3) {
+          setSelectedModality("horas");
+          setSelectedHours("4");
+        } else {
+          setSelectedModality("personalizar");
+          setSelectedHours(null);
+        }
+
+        // Cargar mobiliarios y cócteles seleccionados
+        setSelectedMobiliarioIds(data.selectedMobiliarioIds || []);
+        setSelectedCocktailIds(data.selectedCocktailIds || []);
+
+        // Cargar costos de la cotización
+        setSubtotal(data.cotizacion?.subtotal !== null && data.cotizacion?.subtotal !== undefined ? String(data.cotizacion.subtotal) : "");
+        setIva(data.cotizacion?.iva !== null && data.cotizacion?.iva !== undefined ? String(data.cotizacion.iva) : "");
+        setExtraCocktailCost(data.cotizacion?.costo_extra_coctel !== null && data.cotizacion?.costo_extra_coctel !== undefined ? String(data.cotizacion.costo_extra_coctel) : "");
+        setExtraFurnitureCost(data.cotizacion?.costo_extra_mobiliario !== null && data.cotizacion?.costo_extra_mobiliario !== undefined ? String(data.cotizacion.costo_extra_mobiliario) : "");
+        setTotal(data.cotizacion?.total !== null && data.cotizacion?.total !== undefined ? String(data.cotizacion.total) : "");
+
+      } catch (err) {
+        console.error("Error al cargar detalles del evento para editar:", err);
+        alert("Ocurrió un error al cargar los datos del evento.");
+      }
+    };
+
+    fetchEventDetail();
+  }, [id, isEditMode]);
+
   const coctelesFiltrados = cocteles.filter((c) => {
     if (filterPackageId === "todos") return true;
     return Array.isArray(c.paquetes_ids) && c.paquetes_ids.includes(Number(filterPackageId));
@@ -330,8 +397,8 @@ export default function CrearEvento() {
             <span>Volver a Eventos</span>
           </button>
           <div className="title-section">
-            <h1>Crear Evento</h1>
-            <p className="subtitle">Registra un nuevo evento para un cliente</p>
+            <h1>{isEditMode ? "Editar Evento" : "Crear Evento"}</h1>
+            <p className="subtitle">{isEditMode ? `Modificando detalles del evento #${id}` : "Registra un nuevo evento para un cliente"}</p>
           </div>
         </header>
 
@@ -1023,7 +1090,7 @@ export default function CrearEvento() {
                   disabled={!isFormValid}
                   onClick={handleCreateEvent}
                 >
-                  Crear evento
+                  {isEditMode ? "Guardar Cambios" : "Crear evento"}
                 </button>
 
                 {/* Botón Cancelar */}
@@ -1040,7 +1107,11 @@ export default function CrearEvento() {
                   <span className="note-icon-admin">⚠</span>
                   <div className="note-text-admin">
                     <h4>Nota importante</h4>
-                    <p>Verifica que todos los datos sean correctos antes de crear evento.</p>
+                    <p>
+                      {isEditMode
+                        ? "Verifica que todos los datos sean correctos antes de guardar los cambios."
+                        : "Verifica que todos los datos sean correctos antes de crear evento."}
+                    </p>
                   </div>
                 </div>
               </div>

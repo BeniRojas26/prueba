@@ -12,6 +12,7 @@ SELECT
     e.horas_servicio,
     e.estado_evento,
     e.anticipo_pagado,
+    e.tipo_evento,
 
     c.id_cliente,
     c.nombre,

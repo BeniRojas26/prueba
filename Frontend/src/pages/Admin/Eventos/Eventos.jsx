@@ -12,6 +12,8 @@ import {
   ChevronRight,
   Loader2,
   CalendarDays,
+  Pencil,
+  Eye,
 } from "lucide-react";
 
 const MESES = [
@@ -118,6 +120,8 @@ export default function Eventos() {
 
   const [selectedEventMap, setSelectedEventMap] = useState(null);
   const [selectedEventDetail, setSelectedEventDetail] = useState(null);
+  const [showConfirmEdit, setShowConfirmEdit] = useState(false);
+  const [eventToEdit, setEventToEdit] = useState(null);
 
   // Estado para la fecha navegable del calendario (Inicializado en el mes actual)
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -184,12 +188,23 @@ export default function Eventos() {
   const daysInMonth = Array.from({ length: daysInMonthCount }, (_, i) => i + 1);
   const emptyDays = Array.from({ length: firstDayIndex }, (_, i) => i);
 
+  const todayStr = new Date().toISOString().slice(0, 10);
+
   // Filtrado de la lista inferior
   const eventosFiltrados = eventos.filter((ev) => {
     if (filter === "Todos") return true;
-    if (filter === "Proximos") return ev.estado === "Próximo";
-    if (filter === "Realizados") return ev.estado === "Realizado";
-    if (filter === "Cancelados") return ev.estado === "Cancelado";
+    if (filter === "Proximos") {
+      return ev.estado !== "Cancelado" && ev.fecha >= todayStr;
+    }
+    if (filter === "Realizados") {
+      return ev.estado !== "Cancelado" && ev.fecha < todayStr;
+    }
+    if (filter === "Cancelados") {
+      return ev.estado === "Cancelado";
+    }
+    if (filter === "Creados") {
+      return ev.tipo_evento !== null && ev.tipo_evento !== undefined && ev.tipo_evento !== "";
+    }
     return true;
   });
 
@@ -357,20 +372,51 @@ export default function Eventos() {
         </div>
 
         {/* SECCIÓN INFERIOR: LISTA DE EVENTOS */}
-        <div className="list-card">
-          <div className="list-header">
+        <div className="list-card-admin">
+          <div className="list-header-admin">
             <h3>Lista de Eventos</h3>
-            <div className="filter-group">
-              <span className="year-badge">{year}</span>
-              {["Todos", "Proximos", "Realizados", "Cancelados"].map((tab) => (
-                <button
-                  key={tab}
-                  className={`filter-btn ${filter === tab ? "active" : ""}`}
-                  onClick={() => setFilter(tab)}
-                >
-                  {tab}
-                </button>
-              ))}
+            <div className="filter-group-admin">
+              <span className="year-badge-admin">{year}</span>
+              
+              <button
+                type="button"
+                className={`filter-btn-admin filter-todos-admin ${filter === "Todos" ? "active" : ""}`}
+                onClick={() => setFilter("Todos")}
+              >
+                Todos
+              </button>
+
+              <button
+                type="button"
+                className={`filter-btn-admin ${filter === "Proximos" ? "active" : ""}`}
+                onClick={() => setFilter("Proximos")}
+              >
+                Próximos
+              </button>
+
+              <button
+                type="button"
+                className={`filter-btn-admin ${filter === "Realizados" ? "active" : ""}`}
+                onClick={() => setFilter("Realizados")}
+              >
+                Realizados
+              </button>
+
+              <button
+                type="button"
+                className={`filter-btn-admin ${filter === "Cancelados" ? "active" : ""}`}
+                onClick={() => setFilter("Cancelados")}
+              >
+                Cancelados
+              </button>
+
+              <button
+                type="button"
+                className={`filter-btn-admin ${filter === "Creados" ? "active" : ""}`}
+                onClick={() => setFilter("Creados")}
+              >
+                Eventos creados
+              </button>
             </div>
           </div>
 
@@ -389,42 +435,74 @@ export default function Eventos() {
               </p>
             </div>
           ) : (
-            <div className="event-list">
-              {eventosFiltrados.map((item) => (
-                <div key={item._id || item.id} className="event-item">
-                  <div className="event-main-info">
-                    <div className="client-row">
-                      <strong>{item.cliente}</strong>
-                      <span
-                        className={`status-pill pill-${(item.estado || "proximo").toLowerCase()}`}
-                      >
-                        {item.estado || "Próximo"}
-                      </span>
+            <div className="event-list-horizontal-admin">
+              {eventosFiltrados.map((item) => {
+                const esManual = item.tipo_evento !== null && item.tipo_evento !== undefined && item.tipo_evento !== "";
+                return (
+                  <div key={item._id || item.id || item.id_evento} className="event-card-horizontal-admin">
+                    <div className="event-info-section-admin">
+                      {/* FILA 1: Nombre + Etiqueta */}
+                      <div className="event-title-row-admin">
+                        <strong className="event-client-name-admin">{item.cliente}</strong>
+                        {esManual && (
+                          <span className="manual-badge-admin">Creado manualmente</span>
+                        )}
+                        <span className={`status-pill-admin pill-${(item.estado || "proximo").toLowerCase()}`}>
+                          {item.estado || "Próximo"}
+                        </span>
+                      </div>
+
+                      {/* FILA 2: Nombre del Paquete */}
+                      <p className="event-package-name-admin">
+                        {item.nombre_paquete || "Personalizado"}
+                      </p>
+
+                      {/* FILA 3: Metadatos con iconos */}
+                      <div className="event-meta-row-admin">
+                        <span className="meta-item-admin">
+                          <CalendarIcon size={14} className="meta-icon-admin" />
+                          <span>{item.fecha || "Sin fecha"}</span>
+                        </span>
+                        <span className="meta-item-admin">
+                          <Clock size={14} className="meta-icon-admin" />
+                          <span>{item.hora || "—"} hrs</span>
+                        </span>
+                        <span className="meta-item-admin">
+                          <Users size={14} className="meta-icon-admin" />
+                          <span>{item.personas || "—"} personas</span>
+                        </span>
+                        <span className="meta-item-admin">
+                          <MapPin size={14} className="meta-icon-admin" />
+                          <span>{item.ubicacion || "Sin ubicación"}</span>
+                        </span>
+                      </div>
                     </div>
-                    <p className="event-type">{item.tipo}</p>
-                    <div className="event-meta">
-                      <span>
-                        <CalendarIcon size={14} /> {item.fecha}
-                      </span>
-                      <span>
-                        <Clock size={14} /> {item.hora} hrs
-                      </span>
-                      <span>
-                        <Users size={14} /> {item.personas} personas
-                      </span>
-                      <span>
-                        <MapPin size={14} /> {item.ubicacion}
-                      </span>
+
+                    {/* Extremo Derecho: Acciones */}
+                    <div className="event-actions-section-admin">
+                      <button
+                        type="button"
+                        className="action-btn-admin btn-editar-admin"
+                        onClick={() => {
+                          setEventToEdit(item);
+                          setShowConfirmEdit(true);
+                        }}
+                      >
+                        <Pencil size={14} />
+                        <span>Editar</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="action-btn-admin btn-detalles-admin"
+                        onClick={() => setSelectedEventDetail(item)}
+                      >
+                        <Eye size={14} />
+                        <span>Ver Detalles</span>
+                      </button>
                     </div>
                   </div>
-                  <button
-                    className="btn-detalles"
-                    onClick={() => setSelectedEventDetail(item)}
-                  >
-                    Ver Detalles
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -505,6 +583,46 @@ export default function Eventos() {
                   <div className="no-map-placeholder">Sin mapa registrado</div>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE CONFIRMACIÓN DE EDICIÓN */}
+      {showConfirmEdit && (
+        <div className="modal-overlay" style={{ zIndex: 1100 }}>
+          <div className="modal-content" style={{ padding: "24px", maxWidth: "400px" }}>
+            <h3 style={{ margin: "0 0 12px 0", fontSize: "18px", fontWeight: "700", color: "#333" }}>
+              Confirmar Edición
+            </h3>
+            <p style={{ margin: "0 0 24px 0", fontSize: "14px", color: "#666", lineHeight: "1.5" }}>
+              ¿Estás seguro de que deseas editar este evento?
+            </p>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
+              <button
+                type="button"
+                className="action-btn-admin btn-editar-admin"
+                style={{ padding: "8px 16px" }}
+                onClick={() => {
+                  setShowConfirmEdit(false);
+                  setEventToEdit(null);
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="action-btn-admin btn-detalles-admin"
+                style={{ padding: "8px 16px", backgroundColor: "#C19A82", color: "#FFF", borderColor: "#C19A82" }}
+                onClick={() => {
+                  const editId = eventToEdit.id_evento || eventToEdit.id || eventToEdit._id;
+                  setShowConfirmEdit(false);
+                  setEventToEdit(null);
+                  navigate(`/admin/eventos/editar/${editId}`);
+                }}
+              >
+                Sí, editar
+              </button>
             </div>
           </div>
         </div>

@@ -463,3 +463,256 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* LIST CARD ADMIN REDESIGN */
+.list-card-admin {
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  margin-top: 24px;
+}
+
+.list-header-admin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.list-header-admin h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  color: #222222;
+}
+
+.filter-group-admin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.year-badge-admin {
+  background-color: #FAF6F0;
+  color: #C19A82;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(193, 154, 130, 0.2);
+}
+
+.filter-btn-admin {
+  background: none;
+  border: 1px solid #E5E5E5;
+  color: #666666;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-btn-admin:hover {
+  background-color: #F9F9F9;
+  border-color: #CCCCCC;
+}
+
+/* FILTRO TODOS (CAFÉ/DORADO CUANDO ACTIVO) */
+.filter-btn-admin.active {
+  background-color: #FAF6F0;
+  border-color: #C19A82;
+  color: #C19A82;
+}
+
+.filter-todos-admin.active {
+  background-color: #C19A82;
+  border-color: #C19A82;
+  color: #FFFFFF;
+}
+
+.filter-todos-admin.active:hover {
+  background-color: #B28B73;
+}
+
+/* HORIZONTAL CARDS */
+.event-list-horizontal-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.event-card-horizontal-admin {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+  transition: all 250ms ease;
+}
+
+.event-card-horizontal-admin:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+  border-color: #E0E0E0;
+}
+
+.event-info-section-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+/* FILA 1: Nombre + Badges */
+.event-title-row-admin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.event-client-name-admin {
+  font-size: 16px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.manual-badge-admin {
+  font-size: 10px;
+  font-weight: 600;
+  color: #6F4EFA;
+  background-color: #F3EFFF;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid rgba(111, 78, 250, 0.15);
+}
+
+.status-pill-admin {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: capitalize;
+}
+
+.status-pill-admin.pill-próximo,
+.status-pill-admin.pill-proximo {
+  background-color: #FEF08A;
+  color: #854D0E;
+}
+
+.status-pill-admin.pill-confirmado {
+  background-color: #DBFFE8;
+  color: #15803D;
+}
+
+.status-pill-admin.pill-realizado {
+  background-color: #BBF7D0;
+  color: #166534;
+}
+
+.status-pill-admin.pill-cancelado {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+
+/* FILA 2: Nombre del Paquete */
+.event-package-name-admin {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #C19A82;
+}
+
+/* FILA 3: Metadatos con Iconos */
+.event-meta-row-admin {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.meta-item-admin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #666666;
+}
+
+.meta-icon-admin {
+  color: #999999;
+}
+
+/* EXTREDMO DERECHO: ACCIONES */
+.event-actions-section-admin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 20px;
+}
+
+.action-btn-admin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+  border: 1px solid #E5E5E5;
+}
+
+.btn-editar-admin {
+  background-color: #FFFFFF;
+  color: #666666;
+}
+
+.btn-editar-admin:hover {
+  background-color: #F9F9F9;
+  border-color: #CCCCCC;
+}
+
+.btn-detalles-admin {
+  background-color: #FAF6F0;
+  border-color: #C19A82;
+  color: #C19A82;
+}
+
+.btn-detalles-admin:hover {
+  background-color: #C19A82;
+  color: #FFFFFF;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .event-card-horizontal-admin {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .event-actions-section-admin {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+    border-top: 1px solid #F0F0F0;
+    padding-top: 12px;
+  }
+}
