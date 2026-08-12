@@ -13,7 +13,8 @@ import {
   Sparkles,
   ChevronDown,
   ChevronRight,
-  GlassWater
+  Martini,
+  MapPin
 } from "lucide-react";
 import "./CrearEvento.css";
 
@@ -28,6 +29,7 @@ export default function CrearEvento() {
   const [fechaEvento, setFechaEvento] = useState("");
   const [tipoEvento, setTipoEvento] = useState("");
   const [numeroInvitados, setNumeroInvitados] = useState("");
+  const [ciudadEvento, setCiudadEvento] = useState("");
   const [cocktailQuantity, setCocktailQuantity] = useState("");
 
   // Cócteles catalog states
@@ -36,6 +38,8 @@ export default function CrearEvento() {
   const [errorCocteles, setErrorCocteles] = useState(null);
   const [filterPackageId, setFilterPackageId] = useState("todos");
   const [carruselIndex, setCarruselIndex] = useState(0);
+  const [selectedCocktailIds, setSelectedCocktailIds] = useState([]);
+  const [mobiliarioCarruselIndex, setMobiliarioCarruselIndex] = useState(0);
 
   // Paquetes states
   const [paquetes, setPaquetes] = useState([]);
@@ -46,6 +50,7 @@ export default function CrearEvento() {
   // Modality states
   const [selectedModality, setSelectedModality] = useState(null);
   const [selectedHours, setSelectedHours] = useState(null);
+  const [modalidades, setModalidades] = useState([]);
 
   // Mobiliario states
   const [mobiliarios, setMobiliarios] = useState([]);
@@ -58,6 +63,7 @@ export default function CrearEvento() {
   const [iva, setIva] = useState("");
   const [extraCocktailCost, setExtraCocktailCost] = useState("");
   const [extraFurnitureCost, setExtraFurnitureCost] = useState("");
+  const [total, setTotal] = useState("");
   const [usuario, setUsuario] = useState("");
   const [password, setPassword] = useState("");
 
@@ -85,12 +91,11 @@ export default function CrearEvento() {
     }
   };
 
-  // Calculations
-  const numericSubtotal = subtotal === "" ? 0 : parseFloat(subtotal);
-  const numericIva = iva === "" ? 0 : parseFloat(iva);
-  const numericExtraCocktail = extraCocktailCost === "" ? 0 : parseFloat(extraCocktailCost);
-  const numericExtraFurniture = extraFurnitureCost === "" ? 0 : parseFloat(extraFurnitureCost);
-  const total = numericSubtotal + numericIva + numericExtraCocktail + numericExtraFurniture;
+  const handleTotalChange = (val) => {
+    if (val === "" || parseFloat(val) >= 0) {
+      setTotal(val);
+    }
+  };
 
   // Validation
   const isFormValid =
@@ -103,8 +108,7 @@ export default function CrearEvento() {
     selectedPackageId !== null &&
     selectedModality !== null &&
     (selectedModality !== "horas" || selectedHours !== null) &&
-    subtotal !== "" &&
-    iva !== "" &&
+    total !== "" &&
     usuario.trim() !== "" &&
     password.trim() !== "";
 
@@ -115,15 +119,21 @@ export default function CrearEvento() {
       const nombre = nameParts[0] || "";
       const apellidos = nameParts.slice(1).join(" ") || "";
 
-      // Determine modality ID
+      // Determine modality ID dynamically from loaded database modalities list
       let id_modalidad = 1; // "Puedes personalizar tu servicio"
       if (selectedModality === "bienvenida") {
-        id_modalidad = 4;
+        const found = modalidades.find(m => m.id === 4 || String(m.title).toLowerCase().includes("bienvenida"));
+        id_modalidad = found ? found.id : 4;
       } else if (selectedModality === "horas") {
         if (parseInt(selectedHours, 10) === 6) {
-          id_modalidad = 2;
+          const found = modalidades.find(m => m.id === 2 || String(m.title).includes("6"));
+          id_modalidad = found ? found.id : 2;
         } else if (parseInt(selectedHours, 10) === 4) {
-          id_modalidad = 3;
+          const found = modalidades.find(m => m.id === 3 || String(m.title).includes("4"));
+          id_modalidad = found ? found.id : 3;
+        } else {
+          const found = modalidades.find(m => m.id === 1 || String(m.title).toLowerCase().includes("personalizar"));
+          id_modalidad = found ? found.id : 1;
         }
       }
 
@@ -141,13 +151,17 @@ export default function CrearEvento() {
           fecha_evento: fechaEvento,
           tipo_evento: tipoEvento.trim(),
           numero_personas: parseInt(numeroInvitados, 10),
-          horas_servicio: selectedModality === "bienvenida" ? 0 : parseInt(selectedHours, 10)
+          horas_servicio: selectedModality === "bienvenida" ? 0 : parseInt(selectedHours, 10),
+          ubicacion: ciudadEvento.trim()
         },
         selectedMobiliarioIds,
+        selectedCocktailIds,
         cotizacion: {
-          subtotal: parseFloat(subtotal),
-          iva: parseFloat(iva),
-          total: parseFloat(subtotal) + parseFloat(iva),
+          subtotal: subtotal === "" ? null : parseFloat(subtotal),
+          iva: iva === "" ? null : parseFloat(iva),
+          costo_extra_coctel: extraCocktailCost === "" ? null : parseFloat(extraCocktailCost),
+          costo_extra_mobiliario: extraFurnitureCost === "" ? null : parseFloat(extraFurnitureCost),
+          total: parseFloat(total),
           id_modalidad
         }
       };
@@ -164,6 +178,12 @@ export default function CrearEvento() {
 
   const handleMobiliarioToggle = (id) => {
     setSelectedMobiliarioIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleCocktailSelection = (id) => {
+    setSelectedCocktailIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
@@ -187,6 +207,18 @@ export default function CrearEvento() {
       }
     };
     fetchMobiliarios();
+  }, []);
+
+  useEffect(() => {
+    const fetchModalidades = async () => {
+      try {
+        const response = await api.get("/api/eventos-new/modalidades");
+        setModalidades(response.data || []);
+      } catch (err) {
+        console.error("Error al obtener modalidades:", err);
+      }
+    };
+    fetchModalidades();
   }, []);
 
   const handleModalityChange = (modality) => {
@@ -410,6 +442,22 @@ export default function CrearEvento() {
                 />
               </div>
             </div>
+
+            {/* 7. CIUDAD DEL EVENTO */}
+            <div className="input-field input-field-full-width-admin">
+              <label htmlFor="ciudad">CIUDAD DEL EVENTO</label>
+              <div className="input-wrapper">
+                <MapPin size={18} className="input-icon" />
+                <input
+                  type="text"
+                  id="ciudad"
+                  className="crear-evento-input"
+                  placeholder="Ej. Ciudad de México, Guadalajara, Monterrey"
+                  value={ciudadEvento}
+                  onChange={(e) => setCiudadEvento(e.target.value)}
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -458,16 +506,16 @@ export default function CrearEvento() {
                     <div className="package-body-admin">
                       <div className="package-title-row-admin">
                         <h3>{p.nombre_paquete}</h3>
-                        <div className="package-radio-admin">
-                          <input
-                            type="radio"
-                            name="paquete_seleccionado"
-                            checked={isSelected}
-                            onChange={() => setSelectedPackageId(p.id_paquete)}
-                          />
-                        </div>
                       </div>
                       <p className="package-desc-admin">{p.descripcion}</p>
+                      <div className="package-radio-admin">
+                        <input
+                          type="radio"
+                          name="paquete_seleccionado"
+                          checked={isSelected}
+                          onChange={() => setSelectedPackageId(p.id_paquete)}
+                        />
+                      </div>
                     </div>
                   </div>
                 );
@@ -479,7 +527,7 @@ export default function CrearEvento() {
         {/* Tarjeta Cantidad de Cócteles */}
         <div className="form-card" style={{ marginTop: "24px" }}>
           <div className="form-card-header">
-            <GlassWater size={20} className="header-icon" />
+            <Martini size={20} className="header-icon" />
             <h2>Cantidad de cócteles</h2>
           </div>
           <div className="form-card-body-admin" style={{ padding: "8px 0 0 0" }}>
@@ -505,7 +553,7 @@ export default function CrearEvento() {
         <div className="form-card" style={{ marginTop: "24px" }}>
           <div className="form-card-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <GlassWater size={20} className="header-icon" />
+              <Martini size={20} className="header-icon" />
               <h2>Cócteles del paquete</h2>
             </div>
             
@@ -564,25 +612,37 @@ export default function CrearEvento() {
                         transform: `translateX(-${carruselIndex * 246}px)`
                       }}
                     >
-                      {coctelesFiltrados.map((c) => (
-                        <div key={c.id_coctel} className="cocktail-card-admin">
-                          <div className="cocktail-img-admin">
-                            <img
-                              src={
-                                c.imagen
-                                  ? `http://localhost:4000${c.imagen}`
-                                  : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=300"
-                              }
-                              alt={c.nombre_coctel}
-                            />
+                      {coctelesFiltrados.map((c) => {
+                        const isSelected = selectedCocktailIds.includes(c.id_coctel);
+                        return (
+                          <div
+                            key={c.id_coctel}
+                            className={`cocktail-card-admin ${isSelected ? "selected" : ""}`}
+                            onClick={() => toggleCocktailSelection(c.id_coctel)}
+                          >
+                            <div className="cocktail-img-admin">
+                              <img
+                                src={
+                                  c.imagen
+                                    ? `http://localhost:4000${c.imagen}`
+                                    : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=300"
+                                }
+                                alt={c.nombre_coctel}
+                              />
+                            </div>
+                            <div className="cocktail-info-admin">
+                              <h4>{c.nombre_coctel}</h4>
+                              <p className="cocktail-ingredients-admin">{c.ingredientes || "Ingredientes no especificados"}</p>
+                              {c.descripcion && <p className="cocktail-desc-admin">{c.descripcion}</p>}
+                              
+                              <div className="cocktail-select-control-admin">
+                                <div className={`cocktail-radio-circle-admin ${isSelected ? "selected" : ""}`} />
+                                <span>{isSelected ? "Seleccionado" : "Seleccionar"}</span>
+                              </div>
+                            </div>
                           </div>
-                          <div className="cocktail-info-admin">
-                            <h4>{c.nombre_coctel}</h4>
-                            <p className="cocktail-ingredients-admin">{c.ingredientes || "Ingredientes no especificados"}</p>
-                            {c.descripcion && <p className="cocktail-desc-admin">{c.descripcion}</p>}
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -609,6 +669,18 @@ export default function CrearEvento() {
                     ))}
                   </div>
                 )}
+
+                {/* Contador de seleccionados */}
+                <div className="selected-cocktails-counter-admin">
+                  <Martini size={16} className="counter-icon-admin" />
+                  <span>
+                    {selectedCocktailIds.length === 0
+                      ? "Ningún cóctel seleccionado"
+                      : selectedCocktailIds.length === 1
+                      ? "1 cóctel seleccionado"
+                      : `${selectedCocktailIds.length} cócteles seleccionados`}
+                  </span>
+                </div>
               </div>
             )}
           </div>
@@ -704,57 +776,105 @@ export default function CrearEvento() {
               <p>No hay mobiliarios disponibles.</p>
             </div>
           ) : (
-            <div className="packages-grid-admin">
-              {mobiliarios.map((m) => {
-                const isSelected = selectedMobiliarioIds.includes(m.id_mobiliario);
+            <div className="mobiliarios-carousel-section-admin">
+              <div className="carousel-controls-wrapper-admin">
+                <button
+                  type="button"
+                  className="carousel-arrow-btn-admin prev-btn"
+                  disabled={mobiliarioCarruselIndex === 0}
+                  onClick={() => setMobiliarioCarruselIndex((prev) => Math.max(prev - 1, 0))}
+                >
+                  <ChevronLeft size={20} />
+                </button>
 
-                return (
+                <div className="carousel-track-container-admin">
                   <div
-                    key={m.id_mobiliario}
-                    className={`package-card-admin ${isSelected ? "selected" : ""}`}
-                    onClick={() => handleMobiliarioToggle(m.id_mobiliario)}
+                    className="carousel-track-admin"
+                    style={{
+                      transform: `translateX(-${mobiliarioCarruselIndex * 246}px)`
+                    }}
                   >
-                    <div className="package-image-admin">
-                      <img
-                        src={
-                          m.imagen
-                            ? `http://localhost:4000${m.imagen}`
-                            : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
-                        }
-                        alt={m.nombre}
-                      />
-                    </div>
+                    {mobiliarios.map((m) => {
+                      const isSelected = selectedMobiliarioIds.includes(m.id_mobiliario);
 
-                    <div className="package-body-admin">
-                      <div className="package-title-row-admin">
-                        <h3>{m.nombre}</h3>
-                        <div className="package-checkbox-admin">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => handleMobiliarioToggle(m.id_mobiliario)}
-                            onClick={(e) => e.stopPropagation()}
-                          />
+                      return (
+                        <div
+                          key={m.id_mobiliario}
+                          className={`mobiliario-card-admin ${isSelected ? "selected" : ""}`}
+                          onClick={() => handleMobiliarioToggle(m.id_mobiliario)}
+                        >
+                          <div className="mobiliario-img-admin">
+                            <img
+                              src={
+                                m.imagen
+                                  ? `http://localhost:4000${m.imagen}`
+                                  : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
+                              }
+                              alt={m.nombre}
+                            />
+                          </div>
+
+                          <div className="mobiliario-info-admin">
+                            <h4>{m.nombre}</h4>
+                            <p className="mobiliario-desc-admin">
+                              Capacidad: {m.capacidad_personas} personas
+                            </p>
+                            <div className="mobiliario-price-status-admin">
+                              {parseFloat(m.precio_extra || 0) === 0 ? (
+                                <span className="price-included-badge-admin">Incluido</span>
+                              ) : (
+                                <span className="price-value-admin">
+                                  ${parseFloat(m.precio_extra).toLocaleString("es-MX")} MXN
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mobiliario-select-control-admin">
+                              <div className={`mobiliario-checkbox-circle-admin ${isSelected ? "selected" : ""}`} />
+                              <span>{isSelected ? "Seleccionado" : "Seleccionar"}</span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      
-                      <p className="package-desc-admin" style={{ margin: "4px 0" }}>
-                        Capacidad: {m.capacidad_personas} personas
-                      </p>
-
-                      <div className="furniture-price-status-admin">
-                        {parseFloat(m.precio_extra || 0) === 0 ? (
-                          <span className="price-included-badge-admin">Incluido</span>
-                        ) : (
-                          <span className="price-value-admin">
-                            ${parseFloat(m.precio_extra).toLocaleString("es-MX")} MXN
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                </div>
+
+                <button
+                  type="button"
+                  className="carousel-arrow-btn-admin next-btn"
+                  disabled={mobiliarioCarruselIndex >= mobiliarios.length - 1}
+                  onClick={() => setMobiliarioCarruselIndex((prev) => Math.min(prev + 1, mobiliarios.length - 1))}
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+
+              {/* Indicadores de carrusel (dots) */}
+              {mobiliarios.length > 1 && (
+                <div className="carousel-indicators-admin">
+                  {mobiliarios.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`indicator-dot-admin ${mobiliarioCarruselIndex === idx ? "active" : ""}`}
+                      onClick={() => setMobiliarioCarruselIndex(idx)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Contador de seleccionados */}
+              <div className="selected-furniture-counter-admin">
+                <Briefcase size={16} className="counter-icon-admin" />
+                <span>
+                  {selectedMobiliarioIds.length === 0
+                    ? "Ningún mobiliario seleccionado"
+                    : selectedMobiliarioIds.length === 1
+                    ? "1 mobiliario seleccionado"
+                    : `${selectedMobiliarioIds.length} mobiliarios seleccionados`}
+                </span>
+              </div>
             </div>
           )}
         </div>
@@ -849,12 +969,19 @@ export default function CrearEvento() {
 
                 {/* TOTAL */}
                 <div className="summary-field-admin total-field-admin">
-                  <label>TOTAL (MXN)</label>
+                  <label htmlFor="total-cotizacion">TOTAL (MXN)</label>
                   <div className="summary-input-wrapper-admin total-wrapper-admin">
                     <span className="currency-prefix-admin">$</span>
-                    <div className="summary-input-admin total-input-admin total-value-display-admin">
-                      {total.toFixed(2)}
-                    </div>
+                    <input
+                      type="number"
+                      id="total-cotizacion"
+                      className="summary-input-admin total-input-admin"
+                      placeholder="Ej. 12000.00"
+                      min="0"
+                      step="0.01"
+                      value={total}
+                      onChange={(e) => handleTotalChange(e.target.value)}
+                    />
                   </div>
                 </div>
 

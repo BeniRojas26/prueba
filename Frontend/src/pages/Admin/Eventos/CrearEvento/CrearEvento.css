@@ -176,8 +176,8 @@
 /* Tarjeta de Paquetes - Grid */
 .packages-grid-admin {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .package-card-admin {
@@ -191,7 +191,7 @@
   flex-direction: column;
   position: relative;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-  max-height: 140px;
+  min-height: 240px;
 }
 
 .package-card-admin:hover {
@@ -208,7 +208,7 @@
 
 .package-image-admin {
   width: 100%;
-  height: 65px;
+  height: 130px;
   overflow: hidden;
   background-color: #FAF6F0;
 }
@@ -225,10 +225,10 @@
 }
 
 .package-body-admin {
-  padding: 6px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   flex-grow: 1;
 }
 
@@ -251,6 +251,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: auto;
+  padding-top: 4px;
 }
 
 .package-radio-admin input[type="radio"] {
@@ -848,28 +850,45 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
-  max-height: 135px;
+  height: 280px;
+  transition: all 250ms ease;
+  cursor: pointer;
+}
+
+.cocktail-card-admin:hover {
+  transform: translateY(-2px);
+  border-color: #C19A82;
+  box-shadow: 0 8px 16px rgba(193, 154, 130, 0.08);
+}
+
+.cocktail-card-admin.selected {
+  border-color: #C19A82;
+  background-color: #FAF6F0;
+  box-shadow: 0 8px 16px rgba(193, 154, 130, 0.15);
 }
 
 .cocktail-img-admin {
-  height: 65px;
+  height: 150px;
   width: 100%;
   background-color: #F9F9F9;
   border-bottom: 1px solid #F0F0F0;
+  overflow: hidden;
 }
 
 .cocktail-img-admin img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
 .cocktail-info-admin {
-  padding: 8px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  flex: 1;
 }
 
 .cocktail-info-admin h4 {
@@ -897,6 +916,69 @@
   line-height: 1.2;
 }
 
+.cocktail-select-control-admin {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.cocktail-select-control-admin span {
+  font-size: 11px;
+  color: #666666;
+  font-weight: 500;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.cocktail-card-admin.selected .cocktail-select-control-admin span {
+  color: #C19A82;
+  font-weight: 600;
+}
+
+.cocktail-radio-circle-admin {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #CCCCCC;
+  display: inline-block;
+  transition: all 200ms ease;
+  position: relative;
+}
+
+.cocktail-radio-circle-admin.selected {
+  border-color: #C19A82;
+  background-color: #C19A82;
+}
+
+.cocktail-radio-circle-admin.selected::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+  background-color: #FFFFFF;
+  border-radius: 50%;
+}
+
+.selected-cocktails-counter-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.selected-cocktails-counter-admin .counter-icon-admin {
+  color: #C19A82;
+}
+
 .carousel-indicators-admin {
   display: flex;
   justify-content: center;
@@ -918,4 +1000,171 @@
 .indicator-dot-admin.active {
   background-color: #C19A82;
   transform: scale(1.2);
+}
+
+/* Mobiliario Carrusel y Tarjetas Verticales */
+.mobiliarios-carousel-section-admin {
+  position: relative;
+  width: 100%;
+}
+
+.mobiliario-card-admin {
+  flex-shrink: 0;
+  width: 230px;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  height: 280px;
+  transition: all 250ms ease;
+  cursor: pointer;
+}
+
+.mobiliario-card-admin:hover {
+  transform: translateY(-2px);
+  border-color: #C19A82;
+  box-shadow: 0 8px 16px rgba(193, 154, 130, 0.08);
+}
+
+.mobiliario-card-admin.selected {
+  border-color: #C19A82;
+  background-color: #FAF6F0;
+  box-shadow: 0 8px 16px rgba(193, 154, 130, 0.15);
+}
+
+.mobiliario-img-admin {
+  height: 150px;
+  width: 100%;
+  background-color: #F9F9F9;
+  border-bottom: 1px solid #F0F0F0;
+  overflow: hidden;
+}
+
+.mobiliario-img-admin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.mobiliario-info-admin {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.mobiliario-info-admin h4 {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.mobiliario-desc-admin {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  color: #666666;
+  line-height: 1.2;
+}
+
+.mobiliario-price-status-admin {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.mobiliario-price-status-admin .price-included-badge-admin {
+  font-size: 10px;
+  font-weight: 600;
+  color: #2E7D32;
+  background-color: #E8F5E9;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.mobiliario-price-status-admin .price-value-admin {
+  font-size: 11px;
+  font-weight: 600;
+  color: #C19A82;
+}
+
+.mobiliario-select-control-admin {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.mobiliario-select-control-admin span {
+  font-size: 11px;
+  color: #666666;
+  font-weight: 500;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.mobiliario-card-admin.selected .mobiliario-select-control-admin span {
+  color: #C19A82;
+  font-weight: 600;
+}
+
+.mobiliario-checkbox-circle-admin {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #CCCCCC;
+  display: inline-block;
+  transition: all 200ms ease;
+  position: relative;
+}
+
+.mobiliario-checkbox-circle-admin.selected {
+  border-color: #C19A82;
+  background-color: #C19A82;
+}
+
+.mobiliario-checkbox-circle-admin.selected::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+  background-color: #FFFFFF;
+  border-radius: 50%;
+}
+
+.selected-furniture-counter-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.selected-furniture-counter-admin .counter-icon-admin {
+  color: #C19A82;
+}
+
+.input-field-full-width-admin {
+  grid-column: span 3;
+}
+
+@media (max-width: 600px) {
+  .input-field-full-width-admin {
+    grid-column: span 1;
+  }
 }
