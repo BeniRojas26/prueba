@@ -10,6 +10,7 @@ import AdminLanding from "../pages/Admin/LandingPage/LandingPage.jsx";
 import Dashboard from "../pages/Admin/Dashboard/Dashboard.jsx";
 import Clientes from "../pages/Admin/Clientes/Clientes.jsx";
 import Eventos from "../pages/Admin/Eventos/Eventos.jsx";
+import CrearEvento from "../pages/Admin/Eventos/CrearEvento/CrearEvento.jsx";
 import Cotizaciones from "../pages/Admin/Cotizaciones/Cotizaciones.jsx";
 import Cocteles from "../pages/Admin/Cocteles/Cocteles.jsx";
 import Paquetes from "../pages/Admin/Paquetes/Paquetes.jsx";
@@ -46,6 +47,7 @@ export default function AppRouter() {
                 <Route path="/admin/dashboard" element={<ProtectedRoute rol="admin"><Dashboard /></ProtectedRoute>} />
                 <Route path="/admin/clientes" element={<ProtectedRoute rol="admin"><Clientes /></ProtectedRoute>} />
                 <Route path="/admin/eventos" element={<ProtectedRoute rol="admin"><Eventos /></ProtectedRoute>} />
+                <Route path="/admin/eventos/crear" element={<ProtectedRoute rol="admin"><CrearEvento /></ProtectedRoute>} />
                 <Route path="/admin/cotizaciones" element={<ProtectedRoute rol="admin"><Cotizaciones /></ProtectedRoute>} />
                 <Route path="/admin/cocteles" element={<ProtectedRoute rol="admin"><Cocteles /></ProtectedRoute>} />
                 <Route path="/admin/paquetes" element={<ProtectedRoute rol="admin"><Paquetes /></ProtectedRoute>} />

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Users,
   CalendarDays,
+  CalendarPlus,
   FileText,
   Martini,
   Package,
@@ -52,6 +53,11 @@ export default function Sidebar() {
       label: "Eventos",
       path: "/admin/eventos",
       icon: <CalendarDays size={20} />,
+    },
+    {
+      label: "Crear evento",
+      path: "/admin/eventos/crear",
+      icon: <CalendarPlus size={20} />,
     },
     {
       label: "Cotizaciones",

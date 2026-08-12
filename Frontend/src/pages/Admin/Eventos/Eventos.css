@@ -6,6 +6,13 @@
   color: #333;
 }
 
+.eventos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
 .eventos-header h1 {
   font-size: 28px;
   margin: 0;
@@ -15,8 +22,25 @@
 .subtitle {
   color: #666;
   margin-top: 4px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   font-size: 14px;
+}
+
+.btn-crear-evento {
+  background-color: #C19A82;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.btn-crear-evento:hover {
+  background-color: #B28B73;
 }
 
 /* GRID SUPERIOR */

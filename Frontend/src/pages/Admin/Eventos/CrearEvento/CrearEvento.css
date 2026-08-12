@@ -1,0 +1,921 @@
+/* Layout del Formulario */
+.crear-evento-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .crear-evento-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  }
+}
+
+.crear-evento-main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Encabezado */
+.crear-evento-header {
+  margin-bottom: 12px;
+}
+
+.crear-evento-header .back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: #666666;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: all 200ms;
+  margin-bottom: 12px;
+}
+
+.crear-evento-header .back-btn:hover {
+  background-color: #FAF6F0;
+  color: #222222;
+}
+
+.crear-evento-header h1 {
+  font-family: 'Georgia', serif;
+  font-size: 28px;
+  margin: 0;
+  color: #222222;
+}
+
+.crear-evento-header .subtitle {
+  color: #666666;
+  margin-top: 4px;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+/* Tarjeta Principal */
+.form-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px !important;
+}
+
+.form-card:first-of-type {
+  margin-top: 0 !important;
+}
+
+.form-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #E5E5E5;
+  padding-bottom: 6px;
+}
+
+.form-card-header .header-icon {
+  color: #C19A82;
+}
+
+.form-card-header h2 {
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  margin: 0;
+  color: #222222;
+}
+
+/* Form Grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+}
+
+.input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.input-field label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #888888;
+  letter-spacing: 0.05em;
+}
+
+.input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #C19A82;
+  pointer-events: none;
+}
+
+.input-wrapper input.crear-evento-input {
+  width: 100% !important;
+  height: 36px !important;
+  border-radius: 8px !important;
+  border: 1px solid #E5E5E5 !important;
+  padding: 0 12px 0 38px !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 13.5px !important;
+  color: #222222 !important;
+  background-color: #FFFFFF !important;
+  transition: all 200ms ease !important;
+  box-sizing: border-box !important;
+}
+
+.input-wrapper input.crear-evento-input::placeholder {
+  color: #BBBBBB !important;
+}
+
+.input-wrapper input.crear-evento-input:focus {
+  outline: none !important;
+  border-color: #C19A82 !important;
+  box-shadow: 0 0 0 4px rgba(193, 154, 130, 0.1) !important;
+  background-color: #FAF8F5 !important;
+}
+
+/* Date input specific visual style overrides if any */
+.input-wrapper input.crear-evento-input[type="date"] {
+  color: #222222 !important;
+  text-transform: uppercase !important;
+}
+
+/* Acciones */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid #E5E5E5;
+  padding-top: 24px;
+  margin-top: 8px;
+}
+
+
+
+/* Tarjeta de Paquetes - Grid */
+.packages-grid-admin {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.package-card-admin {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 250ms ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  max-height: 140px;
+}
+
+.package-card-admin:hover {
+  transform: translateY(-2px);
+  border-color: #C19A82;
+  box-shadow: 0 8px 24px rgba(193, 154, 130, 0.1);
+}
+
+.package-card-admin.selected {
+  border-color: #C19A82;
+  background-color: #FAF6F0;
+  box-shadow: 0 8px 24px rgba(193, 154, 130, 0.15);
+}
+
+.package-image-admin {
+  width: 100%;
+  height: 65px;
+  overflow: hidden;
+  background-color: #FAF6F0;
+}
+
+.package-image-admin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.package-card-admin:hover .package-image-admin img {
+  transform: scale(1.05);
+}
+
+.package-body-admin {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+}
+
+.package-title-row-admin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.package-title-row-admin h3 {
+  font-family: 'Georgia', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #222222;
+  margin: 0;
+}
+
+.package-radio-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.package-radio-admin input[type="radio"] {
+  width: 14px !important;
+  height: 14px !important;
+  accent-color: #C19A82;
+  cursor: pointer;
+  margin: 0;
+}
+
+.package-checkbox-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.package-checkbox-admin input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+  accent-color: #C19A82;
+  cursor: pointer;
+  margin: 0;
+}
+
+.package-desc-admin {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  color: #666666;
+  margin: 0;
+  line-height: 1.3;
+  flex-grow: 1;
+}
+
+
+
+/* Contenedores de Estado */
+.state-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  background-color: #FAF6F0;
+  border-radius: 12px;
+  border: 1px solid #E5E5E5;
+  color: #666666;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.state-container.error {
+  color: #DC2626;
+  background-color: #FEF2F2;
+  border-color: #FCA5A5;
+}
+
+/* Selecciona la Modalidad - Estilos */
+.modalities-grid-admin {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.modality-card-admin {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 250ms ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 50px;
+  box-sizing: border-box;
+}
+
+.modality-card-admin:hover {
+  border-color: #C19A82;
+  background-color: #FAFBF9;
+}
+
+.modality-card-admin.selected {
+  border-color: #C19A82;
+  background-color: #FAF6F0;
+  box-shadow: 0 4px 12px rgba(193, 154, 130, 0.1);
+}
+
+.modality-content-admin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.modality-radio-admin {
+  display: flex;
+  align-items: center;
+}
+
+.modality-radio-admin input[type="radio"] {
+  width: 14px !important;
+  height: 14px !important;
+  accent-color: #C19A82;
+  cursor: pointer;
+  margin: 0;
+}
+
+.modality-info-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-grow: 1;
+}
+
+.modality-info-admin h3 {
+  font-family: 'Georgia', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #222222;
+  margin: 0;
+}
+
+.modality-info-admin p {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  color: #666666;
+  margin: 0;
+}
+
+.modality-select-wrapper-admin {
+  margin-left: auto;
+  position: relative;
+  display: inline-block;
+  width: 160px;
+}
+
+.hours-select-admin {
+  width: 100%;
+  height: 34px;
+  padding: 0 30px 0 10px;
+  border-radius: 8px;
+  border: 1px solid #E5E5E5;
+  background-color: #FFFFFF;
+  color: #222222;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: all 200ms ease;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  position: relative;
+  z-index: 1;
+}
+
+.hours-select-admin:disabled {
+  background-color: #F5F5F5;
+  color: #A0A0A0;
+  cursor: not-allowed;
+  border-color: #E0E0E0;
+}
+
+.hours-select-admin:focus:not(:disabled) {
+  border-color: #C19A82;
+  box-shadow: 0 0 0 3px rgba(193, 154, 130, 0.1);
+}
+
+.hours-select-arrow-admin {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #C19A82;
+  z-index: 2;
+  transition: color 200ms ease;
+}
+
+.hours-select-admin:disabled + .hours-select-arrow-admin {
+  color: #A0A0A0;
+}
+
+
+
+/* RESPONSIVENESS */
+@media (max-width: 1100px) {
+  .packages-grid-admin {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .packages-grid-admin {
+    grid-template-columns: 1fr;
+  }
+  
+  .modalities-grid-admin {
+    grid-template-columns: 1fr;
+  }
+  
+  .modality-content-admin {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .modality-select-wrapper-admin {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 4px;
+    display: block;
+  }
+  
+  .hours-select-admin {
+    width: 100%;
+  }
+  
+
+}
+
+.furniture-price-status-admin {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+
+.price-included-badge-admin {
+  color: #10B981;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.price-value-admin {
+  color: #222222;
+}
+
+.crear-evento-summary-col {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.summary-card-admin {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  position: sticky;
+  top: 12px;
+}
+
+.summary-card-header-admin h2 {
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222222;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary-body-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-field-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-field-admin label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #888888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.summary-input-wrapper-admin {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currency-prefix-admin,
+.input-prefix-icon-admin {
+  position: absolute;
+  left: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: #888888;
+  pointer-events: none;
+}
+
+.summary-input-admin {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 20px;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  color: #222222;
+  outline: none;
+  transition: border-color 200ms ease;
+  box-sizing: border-box;
+}
+
+.summary-input-admin:focus {
+  border-color: #C19A82;
+}
+
+.total-field-admin label {
+  color: #C19A82;
+  font-weight: 800;
+}
+
+.total-input-admin {
+  font-weight: 700;
+  background-color: #FAF6F0;
+  border-color: #C19A82;
+  color: #C19A82;
+}
+
+.total-value-display-admin {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Ocultar flechas/spinners en inputs de tipo número */
+.summary-input-admin[type="number"]::-webkit-inner-spin-button,
+.summary-input-admin[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.summary-input-admin[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.summary-divider-admin {
+  height: 1px;
+  background-color: #E5E5E5;
+  margin: 4px 0;
+}
+
+.btn-create-event-admin {
+  height: 36px;
+  background-color: #C19A82;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 200ms ease;
+  margin-top: 4px;
+}
+
+.btn-create-event-admin:hover:not(:disabled) {
+  background-color: #A98067;
+}
+
+.btn-create-event-admin:disabled {
+  background-color: #E5E5E5;
+  color: #A0A0A0;
+  cursor: not-allowed;
+}
+
+.summary-helper-text-admin {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  color: #888888;
+  margin-top: 2px;
+}
+
+.summary-note-admin {
+  background-color: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  gap: 10px;
+  align-items: start;
+}
+
+.note-icon-admin {
+  color: #D97706;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.note-text-admin h4 {
+  margin: 0 0 2px 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #B45309;
+}
+
+.note-text-admin p {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  color: #B45309;
+  line-height: 1.3;
+}
+
+.no-prefix-input-admin {
+  padding-left: 12px !important;
+}
+
+.btn-cancel-summary-admin {
+  width: 100%;
+  height: 36px;
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #666666;
+  cursor: pointer;
+  transition: all 200ms ease;
+  margin-top: 4px;
+  box-sizing: border-box;
+}
+
+.btn-cancel-summary-admin:hover {
+  background-color: #FAF6F0;
+  color: #222222;
+  border-color: #C19A82;
+}
+
+/* Ocultar flechas/spinners en inputs de tipo número del formulario */
+.crear-evento-input[type="number"]::-webkit-inner-spin-button,
+.crear-evento-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.crear-evento-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Cócteles del Paquete - Filtro */
+.cocktail-filter-container-admin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-label-admin {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #888888;
+  text-transform: uppercase;
+}
+
+.filter-select-admin {
+  height: 32px;
+  padding: 0 32px 0 8px;
+  border: 1px solid #E5E5E5;
+  border-radius: 6px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: #222222;
+  outline: none;
+  cursor: pointer;
+  background-color: #FFFFFF;
+  transition: border-color 200ms ease;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.filter-select-admin:focus {
+  border-color: #C19A82;
+}
+
+.cocktail-filter-select-wrapper-admin {
+  position: relative;
+  display: inline-block;
+}
+
+.filter-select-arrow-admin {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #C19A82;
+  pointer-events: none;
+  transition: color 200ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-select-admin:disabled + .filter-select-arrow-admin {
+  color: #A0A0A0;
+}
+
+/* Carrusel de Cócteles */
+.cocktails-carousel-section-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.carousel-controls-wrapper-admin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.carousel-arrow-btn-admin {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666666;
+  transition: all 200ms ease;
+  flex-shrink: 0;
+}
+
+.carousel-arrow-btn-admin:hover:not(:disabled) {
+  border-color: #C19A82;
+  color: #C19A82;
+  background-color: #FAF6F0;
+}
+
+.carousel-arrow-btn-admin:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.carousel-track-container-admin {
+  overflow: hidden;
+  flex: 1;
+  padding: 6px 0;
+  min-width: 0;
+}
+
+.carousel-track-admin {
+  display: flex;
+  gap: 16px;
+  transition: transform 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  width: max-content;
+}
+
+.cocktail-card-admin {
+  flex-shrink: 0;
+  width: 230px;
+  border: 1px solid #E5E5E5;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  max-height: 135px;
+}
+
+.cocktail-img-admin {
+  height: 65px;
+  width: 100%;
+  background-color: #F9F9F9;
+  border-bottom: 1px solid #F0F0F0;
+}
+
+.cocktail-img-admin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cocktail-info-admin {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cocktail-info-admin h4 {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #222222;
+}
+
+.cocktail-ingredients-admin {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  color: #C19A82;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.cocktail-desc-admin {
+  margin: 2px 0 0 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  color: #666666;
+  line-height: 1.2;
+}
+
+.carousel-indicators-admin {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.indicator-dot-admin {
+  border: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #E5E5E5;
+  cursor: pointer;
+  transition: all 200ms ease;
+  padding: 0;
+}
+
+.indicator-dot-admin.active {
+  background-color: #C19A82;
+  transform: scale(1.2);
+}
