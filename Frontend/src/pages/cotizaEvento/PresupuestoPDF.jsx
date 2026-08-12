@@ -4,6 +4,22 @@ import React, {
   useImperativeHandle,
 } from "react";
 import html2pdf from "html2pdf.js";
+import {
+  Armchair,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  FileText,
+  Gem,
+  Info,
+  MapPin,
+  Martini,
+  PartyPopper,
+  Phone,
+  Scale,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import "./PresupuestoPDF.css";
 
 const PresupuestoPDF = forwardRef(
@@ -100,41 +116,52 @@ const PresupuestoPDF = forwardRef(
       fechaEmision = "20/06/2026",
 
       vigencia = "15 días",
+
+      subtotal = 0,
+      iva = 0,
+      total = 0,
     } = datosCotizacion || {};
+
+    const formatearMoneda = (valor) =>
+      Number(valor || 0).toLocaleString("es-MX", {
+        style: "currency",
+        currency: "MXN",
+        minimumFractionDigits: 2,
+      });
 
     // ==========================================
     // TARIFARIO
     // ==========================================
     const tarifario = {
-      BASICA: {
-        bienvenida: 52,
-        hrs4: 130,
-        hrs6: 165,
+      BASICO: {
+        bienvenida: 54,
+        hrs4: 135,
+        hrs6: 171,
       },
 
       MEDIUM: {
-        bienvenida: 72,
-        hrs4: 190,
-        hrs6: 240,
+        bienvenida: 75,
+        hrs4: 197,
+        hrs6: 248,
       },
 
       PREMIUM: {
-        bienvenida: 107,
-        hrs4: 290,
-        hrs6: 370,
+        bienvenida: 111,
+        hrs4: 300,
+        hrs6: 383,
       },
 
       DIAMANTE: {
         bienvenida: 160,
-        hrs4: 410,
+        hrs4: 480,
         hrs6: 660,
       },
     };
 
     const listaPaquetes = [
       {
-        key: "BASICA",
-        nombre: "BÁSICA",
+        key: "BASICO",
+        nombre: "BÁSICO",
       },
 
       {
@@ -150,7 +177,6 @@ const PresupuestoPDF = forwardRef(
       {
         key: "DIAMANTE",
         nombre: "DIAMANTE",
-        icon: "💎",
       },
     ];
 
@@ -160,6 +186,8 @@ const PresupuestoPDF = forwardRef(
     const paqueteActual =
       String(paqueteSeleccionado || "")
         .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .toUpperCase();
 
     // ==========================================
@@ -190,7 +218,7 @@ const PresupuestoPDF = forwardRef(
 
             <div className="pdf-logo-brand">
               <div className="pdf-logo-icon">
-                🍸
+                <Martini size={27} strokeWidth={1.6} />
               </div>
 
               <div className="pdf-logo-text">
@@ -206,16 +234,16 @@ const PresupuestoPDF = forwardRef(
 
             <div className="pdf-meta-info">
               <p>
-                📄 Folio:{" "}
+                <FileText size={12} /> Folio:{" "}
                 <strong>{folio}</strong>
               </p>
 
               <p>
-                📅 Emisión: {fechaEmision}
+                <CalendarDays size={12} /> Emisión: {fechaEmision}
               </p>
 
               <p>
-                ⏱️ Vigencia: {vigencia}
+                <Clock3 size={12} /> Vigencia: {vigencia}
               </p>
             </div>
 
@@ -237,7 +265,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-info-item">
                 <span className="pdf-info-icon">
-                  👤
+                  <UserRound size={17} />
                 </span>
 
                 <div>
@@ -248,7 +276,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-info-item">
                 <span className="pdf-info-icon">
-                  📅
+                  <CalendarDays size={17} />
                 </span>
 
                 <div>
@@ -261,7 +289,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-info-item">
                 <span className="pdf-info-icon">
-                  👥
+                  <UsersRound size={17} />
                 </span>
 
                 <div>
@@ -277,7 +305,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-info-item">
                 <span className="pdf-info-icon">
-                  📞
+                  <Phone size={17} />
                 </span>
 
                 <div>
@@ -291,7 +319,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-info-item">
                 <span className="pdf-info-icon">
-                  📍
+                  <MapPin size={17} />
                 </span>
 
                 <div>
@@ -310,7 +338,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-info-item">
                 <span className="pdf-info-icon">
-                  🎂
+                  <PartyPopper size={17} />
                 </span>
 
                 <div>
@@ -332,124 +360,22 @@ const PresupuestoPDF = forwardRef(
           ====================================== */}
 
           <section className="pdf-card pdf-card-mobiliario">
-
-            <div className="pdf-mob-left">
-
-              <div className="pdf-mob-title-row">
-                <span className="pdf-mob-icon">
-                  🪑
-                </span>
-
-                <h3>
-                  INFORMACIÓN DE MOBILIARIO
-                </h3>
+            <div className="pdf-mob-title-row">
+              <span className="pdf-mob-icon"><Armchair size={20} /></span>
+              <div>
+                <h3>MOBILIARIO SELECCIONADO</h3>
+                <p>Esta selección ya está considerada en tu cotización.</p>
               </div>
-
-              <p>
-                Todos los servicios incluyen
-                la Barra{" "}
-                <strong>
-                  Black Onyx sin costo adicional
-                </strong>.
-              </p>
-
-              <p className="pdf-mob-subtext">
-                Si deseas personalizar tu
-                evento, puedes seleccionar
-                cualquiera de nuestro
-                mobiliario premium:
-              </p>
-
             </div>
 
-            <div className="pdf-mob-right">
-
-              <table className="pdf-table-mob">
-
-                <thead>
-                  <tr>
-                    <th>MOBILIARIO</th>
-                    <th>COSTO ADICIONAL</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-
-                  <tr
-                    className={
-                      mobiliarioSeleccionado ===
-                      "Black Onyx"
-                        ? "selected-row"
-                        : ""
-                    }
-                  >
-                    <td>Black Onyx</td>
-                    <td className="text-green">
-                      Incluida
-                    </td>
-                  </tr>
-
-                  <tr
-                    className={
-                      mobiliarioSeleccionado ===
-                      "Carrito Nomad"
-                        ? "selected-row"
-                        : ""
-                    }
-                  >
-                    <td>Carrito Nomad</td>
-                    <td className="text-gold">
-                      +$500
-                    </td>
-                  </tr>
-
-                  <tr
-                    className={
-                      mobiliarioSeleccionado ===
-                      "Shadow Wood"
-                        ? "selected-row"
-                        : ""
-                    }
-                  >
-                    <td>Shadow Wood</td>
-                    <td className="text-gold">
-                      +$800
-                    </td>
-                  </tr>
-
-                  <tr
-                    className={
-                      mobiliarioSeleccionado ===
-                      "Oasis"
-                        ? "selected-row"
-                        : ""
-                    }
-                  >
-                    <td>Oasis</td>
-                    <td className="text-gold">
-                      +$1,500
-                    </td>
-                  </tr>
-
-                  <tr
-                    className={
-                      mobiliarioSeleccionado ===
-                      "White Moment"
-                        ? "selected-row"
-                        : ""
-                    }
-                  >
-                    <td>White Moment</td>
-                    <td className="text-gold">
-                      +$2,500
-                    </td>
-                  </tr>
-
-                </tbody>
-
-              </table>
-
+            <div className="pdf-mob-selected">
+              <span>CONFIRMADO PARA TU EVENTO</span>
+              <strong>{mobiliarioSeleccionado || "Por definir"}</strong>
             </div>
+
+            <p className="pdf-mob-subtext">
+              La disponibilidad se confirma al formalizar la reserva. Puedes solicitar cambios antes de la confirmación final.
+            </p>
 
           </section>
 
@@ -460,14 +386,14 @@ const PresupuestoPDF = forwardRef(
           <section className="pdf-card pdf-card-experiencia">
 
             <h3 className="pdf-card-title">
-              🍸 EXPERIENCIA SELECCIONADA
+              <Martini size={15} /> EXPERIENCIA SELECCIONADA
             </h3>
 
             <div className="pdf-exp-grid">
 
               <div className="pdf-exp-box">
 
-                <label>♦ CALIDAD</label>
+                <label><Gem size={11} /> CALIDAD</label>
 
                 <div className="pdf-pills-row">
 
@@ -498,7 +424,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-exp-box">
 
-                <label>⏱️ MODALIDAD</label>
+                <label><Clock3 size={11} /> MODALIDAD</label>
 
                 <div className="pdf-badge-dark">
                   {textoModalidad}
@@ -508,7 +434,7 @@ const PresupuestoPDF = forwardRef(
 
               <div className="pdf-exp-box">
 
-                <label>📋 INCLUYE</label>
+                <label><CheckCircle2 size={11} /> INCLUYE</label>
 
                 <ul className="pdf-check-list">
                   <li>✓ Bartenders</li>
@@ -516,14 +442,24 @@ const PresupuestoPDF = forwardRef(
                   <li>✓ Insumos</li>
                   <li>✓ Hielo</li>
                   <li>✓ Garnituras</li>
-                  <li>✓ Mezcladores</li>
-                  <li>✓ Alcohol Premium</li>
                 </ul>
 
               </div>
 
             </div>
 
+          </section>
+
+          <section className="pdf-card pdf-card-totales">
+            <div>
+              <h3 className="pdf-card-title">RESUMEN DE INVERSIÓN</h3>
+              <p>Importes calculados con la selección actual de paquete, modalidad, ciudad y mobiliario.</p>
+            </div>
+            <div className="pdf-totales-grid">
+              <div><span>SUBTOTAL</span><strong>{formatearMoneda(subtotal)}</strong></div>
+              <div><span>IVA (16%)</span><strong>{formatearMoneda(iva)}</strong></div>
+              <div className="pdf-total-final"><span>TOTAL ESTIMADO</span><strong>{formatearMoneda(total)}</strong></div>
+            </div>
           </section>
 
           {/* =====================================
@@ -534,7 +470,7 @@ const PresupuestoPDF = forwardRef(
 
             <div className="pdf-comp-header">
               <span className="pdf-comp-icon">
-                ⚖️
+                <Scale size={18} />
               </span>
 
               <h3>
@@ -631,13 +567,9 @@ const PresupuestoPDF = forwardRef(
 
                               {isSelectedPkg && (
                                 <div className="badge-selected">
-                                  ✓ SELECCIONADO
+                                  <CheckCircle2 size={10} /> SELECCIONADO
                                 </div>
                               )}
-
-                              {pkg.icon
-                                ? `${pkg.icon} `
-                                : ""}
 
                               {pkg.nombre}
 
@@ -849,7 +781,7 @@ const PresupuestoPDF = forwardRef(
           <section className="pdf-card pdf-card-marcas">
 
             <h3 className="pdf-card-title">
-              ⭐ MARCAS DE ALCOHOL INCLUIDAS
+              <Gem size={15} /> MARCAS DE ALCOHOL INCLUIDAS
             </h3>
 
             <div className="pdf-marcas-grid">
@@ -894,7 +826,7 @@ const PresupuestoPDF = forwardRef(
               <div className="pdf-marca-col">
 
                 <div className="pdf-marca-header dark-gray">
-                  💎 DIAMANTE
+                  DIAMANTE
                 </div>
 
                 <div className="pdf-diamante-subcols">
@@ -902,7 +834,7 @@ const PresupuestoPDF = forwardRef(
                   <div>
 
                     <span className="sub-title">
-                      🍸 COCTELERÍA
+                      <Martini size={10} /> COCTELERÍA
                     </span>
 
                     <ul>
@@ -924,7 +856,7 @@ const PresupuestoPDF = forwardRef(
                   <div>
 
                     <span className="sub-title">
-                      🥃 COPEO DE CUBA
+                      <Martini size={10} /> COPEO DE CUBA
                     </span>
 
                     <ul>
@@ -944,8 +876,9 @@ const PresupuestoPDF = forwardRef(
             </div>
 
             <div className="pdf-info-banner">
+              <Info size={13} />
               <span>
-                ℹ️ Puedes personalizar tu
+                Puedes personalizar tu
                 cotización con marcas preferidas.
               </span>
             </div>
