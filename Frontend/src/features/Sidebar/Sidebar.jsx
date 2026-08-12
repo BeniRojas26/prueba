@@ -12,7 +12,6 @@ import {
   Martini,
   Package,
   ClipboardList,
-  BarChart3,
   Settings,
   LogOut,
   ChevronDown,
@@ -78,11 +77,6 @@ export default function Sidebar() {
       label: "Encuestas",
       path: "/admin/encuestas",
       icon: <ClipboardList size={20} />,
-    },
-    {
-      label: "Reportes",
-      path: "/admin/reportes",
-      icon: <BarChart3 size={20} />,
     },
     {
       label: "Configuración",
