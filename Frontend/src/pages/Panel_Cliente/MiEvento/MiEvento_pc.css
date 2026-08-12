@@ -169,313 +169,410 @@ body {
   background-color: rgba(255, 143, 143, 0.1) !important;
 }
 
-/* 3. CONTENIDO PRINCIPAL */
+/* =========================================
+   CONTENIDO PRINCIPAL
+   ========================================= */
+
 .layout-container .main-content {
-  flex: 1 !important;
-  padding: 24px 32px !important;
-  max-width: 100% !important;
-  width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 16px !important; /* Separación vertical moderada para respirar mejor */
-  box-sizing: border-box !important;
-  position: relative !important;
-  align-items: stretch !important; /* Estira horizontalmente, pero no verticalmente */
-  justify-content: flex-start !important;
-  min-height: auto !important;
+  flex: 1;
+  width: auto;
+  max-width: 1400px;
+  padding: 32px 40px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  margin: 0 auto;
+  align-items: stretch;
+  justify-content: flex-start;
 }
 
-/* ENCABEZADO */
+
+/* =========================================
+   ENCABEZADO
+   ========================================= */
+
 .layout-container .page-header {
-  display: flex !important;
-  flex-direction: column !important;
-  margin: 0 !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0 0 4px 0;
 }
 
 .layout-container .page-header h1 {
-  font-family: 'Georgia', serif !important;
-  font-size: 26px !important;
-  margin: 0 !important;
-  font-weight: bold !important;
-  text-align: left !important;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  line-height: 1.1;
+  margin: 0;
+  font-weight: bold;
+  text-align: left;
 }
 
 .layout-container .page-header p {
-  font-size: 10px !important;
-  letter-spacing: 1.2px !important;
-  color: var(--text-muted) !important;
-  margin-top: 3px !important;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  margin: 5px 0 0;
   font-weight: 600;
-  text-align: left !important;
+  text-align: left;
 }
 
-/* REFINAMIENTO DE LAS TARJETAS MÓDULO MI EVENTO (ESTILO DASHBOARD, MÁS ESPACIO) */
-.status-card, 
-.details-card, 
-.contact-card, 
-.advisor-card, 
+
+/* =========================================
+   TARJETAS GENERALES
+   ========================================= */
+
+.status-card,
+.details-card,
+.contact-card,
+.advisor-card,
 .simple-card {
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 12px !important; 
-  padding: 24px !important; /* Incrementado para dar más aire */
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015) !important; 
-  box-sizing: border-box !important;
-  width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  position: relative !important;
-  justify-content: center !important; /* Centrar verticalmente */
-  align-items: flex-start !important; /* Alineado a la izquierda */
-  text-align: left !important;
-  height: auto !important;
-  min-height: 120px !important; /* Mayor presencia con altura mínima */
-  max-height: none !important;
-  flex-grow: 0 !important;
-  flex-shrink: 1 !important;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 22px 28px;
+  box-sizing: border-box;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.025);
+
+  width: 100%;
+  position: relative;
+
+  margin: 0;
 }
 
-/* Tarjeta Estado */
+
+/* =========================================
+   TARJETA DE ESTADO
+   ========================================= */
+
 .status-card {
-  background-color: var(--bg-card-highlight) !important;
-  flex-direction: row !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  padding: 20px 24px !important; 
-  min-height: 80px !important; /* Altura mínima menor específica para el estado */
+  background-color: var(--bg-card-highlight);
+
+  min-height: 96px;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .status-info {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .status-info h2 {
-  font-family: 'Georgia', serif !important;
-  font-size: 16px !important;
-  margin: 1px 0 0 0 !important;
-  text-align: left !important;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  line-height: 1.1;
+  margin: 2px 0 0;
+}
+
+
+/* =========================================
+   BADGES
+   ========================================= */
+
+.badge-confirmed,
+.badge-pending {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  padding: 5px 13px;
+  border-radius: 20px;
 }
 
 .badge-confirmed {
-  background-color: var(--bg-green) !important;
-  color: var(--text-green) !important;
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  padding: 3px 10px !important;
-  border-radius: 12px !important;
+  background-color: var(--bg-green);
+  color: var(--text-green);
 }
 
 .badge-pending {
-  background-color: #FEF3C7 !important; /* Soft amber/yellow */
-  color: #D97706 !important;            /* Dark orange/amber text */
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  padding: 3px 10px !important;
-  border-radius: 12px !important;
+  background-color: #FEF3C7;
+  color: #D97706;
 }
 
-/* Títulos de Tarjetas */
-.details-card h3, 
-.contact-card h3, 
+
+/* =========================================
+   TÍTULOS DE TARJETAS
+   ========================================= */
+
+.details-card h3,
+.contact-card h3,
 .advisor-card h3 {
-  font-family: 'Georgia', serif !important;
-  font-size: 14px !important; /* Ligeramente superior */
-  margin-top: 0 !important;
-  margin-bottom: 16px !important; /* Mayor separación entre título e información */
-  text-align: left !important;
-  width: 100% !important;
-  font-weight: bold !important;
+  font-family: Georgia, serif;
+  font-size: 16px;
+
+  margin: 0 0 20px;
+
+  width: 100%;
+  text-align: left;
+  font-weight: bold;
 }
 
-/* GRILLAS Y DETALLES EN FILA */
-.grid-2-cols {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important; /* Distribuye en fila horizontal en desktop */
-  gap: 16px 20px !important;
-  width: 100% !important;
-  align-items: start !important;
+
+/* =========================================
+   DETALLES DEL EVENTO
+   ========================================= */
+
+.details-card {
+  min-height: 160px;
 }
 
 .details-grid {
-  grid-template-columns: 1.2fr 1.6fr 1fr 1.2fr !important; /* Distribución desigual para darle más espacio a Ciudad del Evento */
-  gap: 16px 48px !important; /* Incrementamos la separación horizontal entre las columnas */
-}
+  display: grid;
 
-.gap-md {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important; /* Mantiene 50%/50% para paquete y tipo */
-  gap: 16px !important;
-  align-items: start !important;
+  grid-template-columns:
+    minmax(150px, 1.1fr)
+    minmax(170px, 1.4fr)
+    minmax(130px, 1fr)
+    minmax(150px, 1.1fr);
+
+  gap: 22px;
+
+  width: 100%;
+  align-items: start;
 }
 
 .detail-item {
-  display: flex !important;
-  align-items: flex-start !important; /* Alineación al tope para soportar textos largos */
-  gap: 12px !important; /* Mayor separación entre icono y textos */
-  text-align: left !important;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  min-width: 0;
+
+  text-align: left;
 }
 
-.detail-item div {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
+.detail-item > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  min-width: 0;
 }
 
 .detail-item strong {
-  font-size: 12px !important;
-  color: var(--text-dark) !important;
-  line-height: 1.2 !important;
+  font-size: 13px;
+  color: var(--text-dark);
+  line-height: 1.25;
 }
 
 .detail-item small {
-  font-size: 10px !important;
-  color: var(--text-muted) !important;
-  margin-top: 2px !important;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 3px;
 }
 
-/* Iconos de las Tarjetas */
+
+/* =========================================
+   ICONOS
+   ========================================= */
+
+.detail-item .icon-wrapper,
+.simple-card .icon-wrapper,
+.person-row .icon-wrapper {
+  background-color: var(--bg-card-highlight);
+  color: #666;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
 .detail-item .icon-wrapper {
-  background-color: var(--bg-card-highlight) !important;
-  color: #666 !important;
-  padding: 8px !important; /* Incrementado */
-  border-radius: 50% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .detail-item .icon-wrapper svg {
-  width: 18px !important; /* Iconos más grandes estilo dashboard */
-  height: 18px !important;
+  width: 18px;
+  height: 18px;
 }
 
-/* Tarjetas Simples de Paquete / Tipo (Alineación Mejorada) */
+
+/* =========================================
+   PAQUETE / TIPO DE EVENTO
+   ========================================= */
+
+.gap-md {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+
+  width: 100%;
+}
+
 .simple-card {
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 16px !important; /* Mayor espacio */
-  padding: 24px !important;
-  min-height: 110px !important;
+  min-height: 105px;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 16px;
 }
 
 .simple-card .icon-wrapper {
-  border-radius: 8px !important;
-  padding: 8px !important; /* Incrementado */
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background-color: var(--bg-card-highlight) !important;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 9px;
 }
 
 .simple-card .icon-wrapper svg {
-  width: 18px !important;
-  height: 18px !important;
+  width: 19px;
+  height: 19px;
 }
 
-.simple-card div {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
+.simple-card > div:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .simple-card strong {
-  display: block !important;
-  font-size: 14px !important;
-  margin-top: 3px !important;
+  display: block;
+
+  font-family: Georgia, serif;
+  font-size: 16px;
+
+  margin-top: 3px;
 }
 
 .simple-card .label {
-  font-size: 9.5px !important;
+  font-size: 10px;
 }
 
-.font-serif {
-  font-family: 'Georgia', serif !important;
+
+/* =========================================
+   CONTACTO / ASESOR
+   ========================================= */
+
+.contact-card,
+.advisor-card {
+  min-height: 145px;
 }
 
-/* INFORMACIÓN DE CONTACTO Y ASESOR */
 .person-row {
-  display: flex !important;
-  align-items: center !important;
-  gap: 16px !important; /* Mayor espacio */
-  width: 100% !important;
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+  width: 100%;
 }
 
 .person-row .icon-wrapper {
-  border-radius: 8px !important;
-  padding: 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center;
-  background-color: var(--bg-card-highlight) !important;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 9px;
 }
 
 .person-row .icon-wrapper svg {
-  width: 20px !important; /* Icono mayor */
-  height: 20px !important;
+  width: 20px;
+  height: 20px;
 }
 
 .person-details {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .person-details h4 {
-  margin: 0 !important;
-  font-size: 13.5px !important;
-  text-align: left !important;
+  margin: 0;
+  font-size: 14px;
+  text-align: left;
 }
 
 .person-details p {
-  margin: 2px 0 0 0 !important;
-  font-size: 11px !important;
-  color: var(--text-muted) !important;
-  text-align: left !important;
-  line-height: 1.3 !important;
+  margin: 2px 0 0;
+
+  font-size: 11px;
+  line-height: 1.3;
+
+  color: var(--text-muted);
+  text-align: left;
 }
 
+
+/* =========================================
+   ASESOR
+   ========================================= */
+
 .advisor-avatar {
-  background-color: var(--accent-color) !important;
-  color: #FFFFFF !important;
-  width: 42px !important; /* Avatar más grande */
-  height: 42px !important;
-  border-radius: 50% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-weight: 700 !important;
-  font-size: 15px !important;
-  flex-shrink: 0 !important;
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  background-color: var(--accent-color);
+  color: #FFFFFF;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: 700;
+  font-size: 15px;
+
+  flex-shrink: 0;
+}
+
+.advisor-name {
+  font-size: 14px;
 }
 
 .advisor-role {
-  color: #555 !important;
-  font-weight: 500 !important;
+  color: #555;
+  font-weight: 500;
 }
 
-/* MENSAJE INFORMATIVO ASESOR */
 .advisor-footer {
-  margin: 12px 0 0 58px !important; /* Ajustado al avatar (42px) + gap (16px) */
-  padding-top: 10px !important;
-  border-top: 1px solid #FAF6F0 !important;
-  font-size: 10.5px !important;
-  color: var(--text-muted) !important;
-  text-align: left !important;
-  width: calc(100% - 58px) !important;
+  margin: 14px 0 0 57px;
+
+  padding-top: 10px;
+
+  border-top: 1px solid #F3ECE3;
+
+  font-size: 10.5px;
+  line-height: 1.4;
+
+  color: var(--text-muted);
+
+  text-align: left;
+
+  width: calc(100% - 57px);
 }
+
+
+/* =========================================
+   LABELS
+   ========================================= */
 
 .label {
-  font-size: 10px !important;
-  color: var(--text-muted) !important;
-  display: block !important;
-  text-align: left !important;
+  display: block;
+
+  font-size: 10px;
+  line-height: 1.2;
+
+  color: var(--text-muted);
+
+  text-align: left;
 }
 
 /* RESPONSIVE DESIGN (MEDIA QUERIES) */
@@ -504,4 +601,47 @@ body {
   .gap-md {
     grid-template-columns: 1fr !important;
   }
+}
+/* =========================================
+   ALINEACIÓN GENERAL DE TARJETAS
+   ========================================= */
+
+/* El contenido ocupa todo el espacio disponible */
+.layout-container .main-content {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+
+/* Todas las tarjetas principales deben ocupar
+   exactamente el mismo ancho */
+.layout-container .main-content > .status-card,
+.layout-container .main-content > .details-card,
+.layout-container .main-content > .contact-card,
+.layout-container .main-content > .advisor-card {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+
+/* La fila de Paquete + Tipo de Evento
+   mantiene sus dos tarjetas al 50% */
+.layout-container .main-content > .gap-md {
+  width: 100% !important;
+  max-width: none !important;
+
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+
+  gap: 18px !important;
+  box-sizing: border-box !important;
+}
+
+
+/* Las dos tarjetas conservan el mismo tamaño */
+.layout-container .main-content > .gap-md > .simple-card {
+  width: 100% !important;
+  box-sizing: border-box !important;
 }

@@ -7,12 +7,17 @@ export const getMobiliario = async (req, res) => {
     try {
         const sql = `
             SELECT
-                id AS id_mobiliario,
-                name AS nombre,
-                description AS descripcion,
-                image_url AS imagen
-            FROM landing_furniture
-            ORDER BY id ASC
+                id_mobiliario,
+                titulo AS nombre,
+                descripcion,
+                imagen,
+                capacidad_personas,
+                costo AS precioExtra,
+                disponibilidad,
+                estado
+            FROM landing_mobiliario
+            WHERE estado = 'Activo'
+            ORDER BY id_mobiliario ASC
         `;
 
         const [resultado] = await conexion.query(sql);
@@ -39,12 +44,16 @@ export const getMobiliarioById = async (req, res) => {
 
         const sql = `
             SELECT
-                id AS id_mobiliario,
-                name AS nombre,
-                description AS descripcion,
-                image_url AS imagen
-            FROM landing_furniture
-            WHERE id = ?
+                id_mobiliario,
+                titulo AS nombre,
+                descripcion,
+                imagen,
+                capacidad_personas,
+                costo AS precioExtra,
+                disponibilidad,
+                estado
+            FROM landing_mobiliario
+            WHERE id_mobiliario = ?
         `;
 
         const [resultado] = await conexion.query(sql, [id]);
@@ -76,23 +85,37 @@ export const createMobiliario = async (req, res) => {
         const {
             nombre,
             descripcion,
-            imagen
+            capacidad_personas,
+            precio_extra,
+            disponibilidad
         } = req.body;
 
+        const imagen = req.file
+            ? `/uploads/${req.file.filename}`
+            : null;
+
         const sql = `
-            INSERT INTO landing_furniture
+            INSERT INTO landing_mobiliario
             (
-                name,
-                description,
-                image_url
+                titulo,
+                descripcion,
+                imagen,
+                capacidad_personas,
+                costo,
+                disponibilidad,
+                estado
             )
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         `;
 
         const [resultado] = await conexion.query(sql, [
             nombre,
             descripcion,
-            imagen
+            imagen,
+            capacidad_personas,
+            precio_extra || 0,
+            disponibilidad || "Sujeto a disponibilidad",
+            "Activo"
         ]);
 
         return res.status(201).json({
@@ -121,22 +144,34 @@ export const updateMobiliario = async (req, res) => {
         const {
             nombre,
             descripcion,
-            imagen
+            capacidad_personas,
+            precio_extra,
+            disponibilidad
         } = req.body;
 
+        const imagen = req.file
+            ? `/uploads/${req.file.filename}`
+            : req.body.imagen;
+
         const sql = `
-            UPDATE landing_furniture
+            UPDATE landing_mobiliario
             SET
-                name = COALESCE(?, name),
-                description = COALESCE(?, description),
-                image_url = COALESCE(?, image_url)
-            WHERE id = ?
+                titulo = ?,
+                descripcion = ?,
+                imagen = ?,
+                capacidad_personas = ?,
+                costo = ?,
+                disponibilidad = ?
+            WHERE id_mobiliario = ?
         `;
 
         const [resultado] = await conexion.query(sql, [
             nombre,
             descripcion,
             imagen,
+            capacidad_personas,
+            precio_extra || 0,
+            disponibilidad,
             id
         ]);
 
@@ -169,8 +204,8 @@ export const deleteMobiliario = async (req, res) => {
         const { id } = req.params;
 
         const sql = `
-            DELETE FROM landing_furniture
-            WHERE id = ?
+            DELETE FROM landing_mobiliario
+            WHERE id_mobiliario = ?
         `;
 
         const [resultado] = await conexion.query(sql, [id]);
@@ -189,8 +224,7 @@ export const deleteMobiliario = async (req, res) => {
         console.error("Error en deleteMobiliario:", error);
 
         return res.status(500).json({
-            mensaje: "Error al eliminar mobiliario",
-            error: error.message
+            mensaje: "Error al eliminar mobiliario"
         });
     }
 };

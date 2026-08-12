@@ -224,10 +224,12 @@ export default function CarouselCard({ item, onClick, cardClass, isSelected }) {
 
         <div className="card-meta">
           <div className="card-capacity">
-            <span className="meta-icon">👥</span> {item.capacidad}
+            Ideal para: {item.capacidad_personas} personas
           </div>
           <div className="card-price">
-            <span className="meta-icon">💰</span> {item.precioExtra === 0 ? "Incluida en tu paquete" : `+$${item.precioExtra.toLocaleString()} MXN`}
+            Precio extra: {Number(item.precioExtra) === 0
+      ? "Incluido en tu paquete"
+      : `$${Number(item.precioExtra).toLocaleString()} MXN`}
           </div>
         </div>
       </div>

@@ -444,3 +444,20 @@ input[readonly] {
     margin-top: 4px !important;
   }
 }
+/* =========================================
+   CENTRAR TARJETAS DE LOGÍSTICA
+   ========================================= */
+
+.layout-container .main-content .logistica-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Mantener todas las tarjetas del mismo tamaño */
+.layout-container .main-content .logistica-form > .card {
+  width: 100%;
+  max-width: 900px; /* mismo tamaño de las tarjetas */
+  box-sizing: border-box;
+}

@@ -5,6 +5,7 @@ import conexion from "../config/database.js";
 // ==========================================================
 export const getMobiliario = async (req, res) => {
     try {
+        
         const sql = `
             SELECT
                 id_mobiliario,

@@ -1017,15 +1017,8 @@ export default function Mobiliario() {
               </div>
 
               <div className="meta-field">
-                <span className="meta-field-label">
-                  Asesor asignado
-                </span>
-
-                <span className="meta-field-value">
-                  {activeRequest?.advisor ||
-                    activeRequest?.asesor ||
-                    "Alejandro Ruiz"}
-                </span>
+                <span className="meta-field-label">Asesor asignado</span>
+                <span className="meta-field-value">{activeRequest?.advisor || 'Alejandro Ruiz'}</span>
               </div>
             </div>
 

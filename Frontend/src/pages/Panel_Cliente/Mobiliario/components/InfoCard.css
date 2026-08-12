@@ -60,3 +60,29 @@
     margin: 20px auto;
   }
 }
+.info-card-container {
+  display: flex;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-color, #E2D7C7);
+  border-radius: 16px;
+  padding: 32px;
+  margin: 32px auto 20px auto;
+
+  /* Mismo ancho y centrado */
+  width: 100%;
+  max-width: 900px;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+  box-sizing: border-box;
+}
+/* =========================================
+   INFO CARD - MISMO ANCHO QUE MI EVENTO
+   ========================================= */
+
+.layout-container .main-content .info-card-container {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}

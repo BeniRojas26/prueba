@@ -386,3 +386,67 @@ export const habilitarEncuesta = async (req, res) => {
         });
     }
 };
+
+// GET /api/eventos/:id/cocteles (Obtener los cocteles de un evento)
+export const getCoctelesByEvento = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const id_cliente = req.usuario?.id;
+        const rol = req.usuario?.rol;
+
+        if (!id) {
+            return res.status(400).json({
+                mensaje: "El ID del evento es obligatorio"
+            });
+        }
+
+        // 1. Obtener y verificar el evento
+        const [eventRows] = await conexion.query(
+            "SELECT id_evento, id_cliente FROM eventos WHERE id_evento = ?",
+            [id]
+        );
+
+        if (eventRows.length === 0) {
+            return res.status(404).json({
+                mensaje: "Evento no encontrado"
+            });
+        }
+
+        const evento = eventRows[0];
+
+        // 2. Si no es admin, verificar propiedad
+        if (rol !== "admin") {
+            if (Number(evento.id_cliente) !== Number(id_cliente)) {
+                return res.status(403).json({
+                    mensaje: "No tienes permiso para ver los cócteles de este evento"
+                });
+            }
+        }
+
+        // 3. Consultar cocteles asociados en el evento
+        const sql = `
+            SELECT 
+                ec.id_evento_coctel,
+                ec.id_evento,
+                ec.id_coctel,
+                c.nombre_coctel,
+                c.descripcion,
+                c.imagen,
+                ec.sabor,
+                ec.es_adicional,
+                ec.precio_adicional
+            FROM evento_coctel ec
+            INNER JOIN cocteles c ON ec.id_coctel = c.id_coctel
+            WHERE ec.id_evento = ?
+        `;
+        const [cocteles] = await conexion.query(sql, [id]);
+
+        return res.status(200).json(cocteles);
+
+    } catch (error) {
+        console.error("[getCoctelesByEvento] Error:", error);
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
+    }
+};

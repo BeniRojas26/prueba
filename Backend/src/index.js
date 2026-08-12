@@ -45,6 +45,7 @@ import solicitudCambioRoute from "./routes/solicitudCambio.routes.js";
 
 app.use("/solicitudes", solicitudesRoute);
 app.use("/solicitudes-cambio", solicitudCambioRoute);
+app.use("/api/solicitudes-cambio", solicitudCambioRoute);
 
 // ==============================
 // EVENTOS
@@ -52,6 +53,7 @@ app.use("/solicitudes-cambio", solicitudCambioRoute);
 import eventosRoutes from "./routes/eventos.routes.js";
 
 app.use("/eventos", eventosRoutes);
+app.use("/api/eventos", eventosRoutes);
 
 // ==============================
 // COTIZACIONES
@@ -72,6 +74,7 @@ import categoriaRoutes from "./routes/categorias.routes.js";
 import pagosRoutes from "./routes/pagos.routes.js";
 
 app.use("/paquetes", paquetesRoutes);
+app.use("/api/cocteles", coctelesRouter);
 app.use("/tarifas", tarifasRoutes);
 app.use("/cocteles", coctelesRouter);
 app.use("/categorias", categoriaRoutes);

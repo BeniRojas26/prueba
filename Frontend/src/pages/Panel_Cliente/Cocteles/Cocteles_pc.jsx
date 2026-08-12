@@ -67,7 +67,7 @@ const normalizePackageIds = (value) => {
 
   return value
     .split(",")
-    .map((id) => Number(id.trim()))
+    .map(Number)
     .filter(Number.isFinite);
 };
 
@@ -78,8 +78,7 @@ const normalizePackageIds = (value) => {
 export default function Cocteles({ evento }) {
   const { data: eventData } = useClientEvent();
 
-  const eventoActual =
-    evento || eventData?.eventoSeleccionado;
+  const eventoActual = evento || eventData?.eventoSeleccionado;
 
   // ===================================================
   // DATOS DEL CATÁLOGO
@@ -89,50 +88,34 @@ export default function Cocteles({ evento }) {
   const [paquetesPorId, setPaquetesPorId] = useState({});
   const [paqueteActual, setPaqueteActual] = useState("");
   const [selectedList, setSelectedList] = useState([]);
-
+  const [initialList, setInitialList] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // ===================================================
   // MODALES
   // ===================================================
 
-  const [flavorModalOpen, setFlavorModalOpen] =
-    useState(false);
-
-  const [filterModalOpen, setFilterModalOpen] =
-    useState(false);
-
-  const [premiumModalOpen, setPremiumModalOpen] =
-    useState(false);
-
-  const [confirmModalOpen, setConfirmModalOpen] =
-    useState(false);
-
-  const [historyModalOpen, setHistoryModalOpen] =
-    useState(false);
-
-  const [packageChangeModalOpen, setPackageChangeModalOpen] =
-    useState(false);
+  const [flavorModalOpen, setFlavorModalOpen] = useState(false);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+  const [premiumModalOpen, setPremiumModalOpen] = useState(false);
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [packageChangeModalOpen, setPackageChangeModalOpen] = useState(false);
 
   // ===================================================
   // NOTIFICACIONES
   // ===================================================
 
-  const [notification, setNotification] =
-    useState(null);
+  const [notification, setNotification] = useState(null);
 
-  const [packageChangeRequested, setPackageChangeRequested] =
-    useState(false);
+  const [packageChangeRequested, setPackageChangeRequested] = useState(false);
 
   // ===================================================
   // ESTADO DE SOLICITUD
   // ===================================================
 
-  const [requestStatus, setRequestStatus] =
-    useState("draft");
-
-  const [solicitudCambio, setSolicitudCambio] =
-    useState(null);
+  const [requestStatus, setRequestStatus] = useState("draft");
+  const [solicitudCambio, setSolicitudCambio] = useState(null);
 
   // ===================================================
   // FILTROS
@@ -148,11 +131,8 @@ export default function Cocteles({ evento }) {
   // CÓCTEL ACTIVO
   // ===================================================
 
-  const [activeCocktail, setActiveCocktail] =
-    useState(null);
-
-  const [activePremiumCocktail, setActivePremiumCocktail] =
-    useState(null);
+  const [activeCocktail, setActiveCocktail] = useState(null);
+  const [activePremiumCocktail, setActivePremiumCocktail] = useState(null);
 
   // ===================================================
   // HISTORIAL
@@ -222,107 +202,264 @@ export default function Cocteles({ evento }) {
       try {
         setLoading(true);
 
-        console.log(
-          "Cargando catálogo para evento:",
-          eventoActual
-        );
+        // =================================================
+        // 1. CARGAR CÓCTELES Y PAQUETES
+        // =================================================
 
-        // -----------------------------------------------
-        // 1. CARGAR CÓCTELES
-        // -----------------------------------------------
+        const [coctelesRes, paquetesRes] = await Promise.all([
+          api.get("/api/cocteles"),
+          api.get("/paquetes"),
+        ]);
 
-        const resCocteles = await api.get("/cocteles");
+        // =================================================
+        // 2. MAPEAR PAQUETES
+        // =================================================
 
-        console.log(
-          "Respuesta /cocteles:",
-          resCocteles.data
-        );
+        let mapaActualizado = {};
 
-        const listaCocteles = Array.isArray(
-          resCocteles.data
-        )
-          ? resCocteles.data
-          : [];
+        if (
+          paquetesRes.data &&
+          Array.isArray(paquetesRes.data)
+        ) {
+          mapaActualizado = paquetesRes.data.reduce(
+            (mapa, paquete) => {
+              mapa[paquete.id_paquete] =
+                normalizePackageName(
+                  paquete.nombre_paquete
+                );
 
-        setCocteles(listaCocteles);
-
-        // -----------------------------------------------
-        // 2. CARGAR PAQUETES
-        // -----------------------------------------------
-
-        const resPaquetes = await api.get("/paquetes");
-
-        console.log(
-          "Respuesta /paquetes:",
-          resPaquetes.data
-        );
-
-        const listaPaquetes = Array.isArray(
-          resPaquetes.data
-        )
-          ? resPaquetes.data
-          : [];
-
-        // -----------------------------------------------
-        // 3. CREAR MAPA DE PAQUETES
-        // -----------------------------------------------
-
-        const mapaPaquetes = {};
-
-        listaPaquetes.forEach((paquete) => {
-          mapaPaquetes[
-            Number(paquete.id_paquete)
-          ] = paquete.nombre_paquete;
-        });
-
-        console.log(
-          "Mapa de paquetes:",
-          mapaPaquetes
-        );
-
-        setPaquetesPorId(mapaPaquetes);
-
-        // -----------------------------------------------
-        // 4. ENCONTRAR PAQUETE DEL EVENTO
-        // -----------------------------------------------
-
-        if (eventoActual?.id_paquete) {
-          const paqueteContratado =
-            listaPaquetes.find(
-              (paquete) =>
-                Number(paquete.id_paquete) ===
-                Number(eventoActual.id_paquete)
-            );
-
-          console.log(
-            "Paquete contratado:",
-            paqueteContratado
+              return mapa;
+            },
+            {}
           );
 
-          if (paqueteContratado) {
-            const nombrePaquete =
-              normalizePackageName(
-                paqueteContratado.nombre_paquete
-              );
+          setPaquetesPorId(mapaActualizado);
+        }
 
-            setPaqueteActual(nombrePaquete);
-          } else {
-            console.warn(
-              "No se encontró el paquete del evento."
-            );
+        // =================================================
+        // 3. IDENTIFICAR PAQUETE ACTUAL
+        // =================================================
 
-            setPaqueteActual("");
+        const packageId =
+          eventoActual?.id_paquete ||
+          eventoActual?.paquete_id ||
+          eventoActual?.paqueteId;
+
+        const packageName =
+          eventoActual?.paquete_nombre ||
+          eventoActual?.nombre_paquete ||
+          eventoActual?.paquete;
+
+        setPaqueteActual(
+          mapaActualizado[packageId] ||
+            normalizePackageName(packageName)
+        );
+
+        // =================================================
+        // 4. PROCESAR CÓCTELES
+        // =================================================
+
+        if (
+          coctelesRes.data &&
+          Array.isArray(coctelesRes.data)
+        ) {
+          const derivedCocteles = coctelesRes.data.map(
+            (c) => {
+              let ingredientesArray = [];
+
+              if (Array.isArray(c.ingredientes)) {
+                ingredientesArray = c.ingredientes;
+              } else if (
+                typeof c.ingredientes === "string"
+              ) {
+                try {
+                  ingredientesArray = JSON.parse(
+                    c.ingredientes
+                  );
+                } catch {
+                  ingredientesArray =
+                    c.ingredientes
+                      .split(",")
+                      .map((i) => i.trim());
+                }
+              }
+
+              let saboresArray = [];
+
+              if (Array.isArray(c.sabores)) {
+                saboresArray = c.sabores;
+              } else if (
+                typeof c.sabores === "string"
+              ) {
+                try {
+                  saboresArray = JSON.parse(c.sabores);
+                } catch {
+                  saboresArray = c.sabores
+                    .split(",")
+                    .map((s) => s.trim());
+                }
+              }
+
+              const desc = String(
+                c.descripcion || ""
+              ).toLowerCase();
+
+              const name = String(
+                c.nombre_coctel || ""
+              ).toLowerCase();
+
+              const isSinAlcohol =
+                desc.includes("sin alcohol") ||
+                name.includes("mocktail") ||
+                desc.includes("mocktail");
+
+              const alcohol = !isSinAlcohol;
+
+              let baseAlcoholica = null;
+
+              const combinedText =
+                `${name} ${desc} ${ingredientesArray.join(
+                  " "
+                )}`.toLowerCase();
+
+              if (combinedText.includes("ron")) {
+                baseAlcoholica = "Ron";
+              } else if (
+                combinedText.includes("tequila")
+              ) {
+                baseAlcoholica = "Tequila";
+              } else if (
+                combinedText.includes("ginebra") ||
+                combinedText.includes("gin ")
+              ) {
+                baseAlcoholica = "Ginebra";
+              } else if (
+                combinedText.includes("mezcal")
+              ) {
+                baseAlcoholica = "Mezcal";
+              } else if (
+                combinedText.includes("whisky") ||
+                combinedText.includes("whiskey")
+              ) {
+                baseAlcoholica = "Whisky";
+              } else if (
+                combinedText.includes("vodka")
+              ) {
+                baseAlcoholica = "Vodka";
+              }
+
+              return {
+                ...c,
+                id: c.id || c.id_coctel,
+                nombre: c.nombre_coctel,
+                ingredientes: ingredientesArray,
+                sabores: saboresArray,
+                alcohol,
+                baseAlcoholica,
+                requiereSabor:
+                  saboresArray.length > 0,
+                precioAdicional: null,
+              };
+            }
+          );
+
+          setCocteles(derivedCocteles);
+        }
+
+        // =================================================
+        // 5. OBTENER SELECCIÓN EXISTENTE DEL EVENTO
+        // =================================================
+
+        try {
+          const selectionRes = await api.get(
+            `/api/eventos/${eventoActual.id_evento}/cocteles`
+          );
+
+          if (
+            selectionRes.data &&
+            Array.isArray(selectionRes.data)
+          ) {
+            const mappedSelection =
+              selectionRes.data.map((c) => ({
+                ...c,
+                id: c.id_coctel,
+                nombre: c.nombre_coctel,
+                sabor: c.sabor,
+                esAdicional:
+                  c.es_adicional === 1,
+                precioAdicional: null,
+              }));
+
+            setSelectedList(mappedSelection);
+            setInitialList(mappedSelection);
           }
-        } else {
+        } catch (selectionError) {
           console.warn(
-            "El evento no tiene id_paquete."
+            "No se pudo cargar la selección existente:",
+            selectionError
+          );
+        }
+
+        // =================================================
+        // 6. CARGAR HISTORIAL DE SOLICITUDES
+        // =================================================
+
+        try {
+          const historyRes = await api.get(
+            `/api/solicitudes-cambio/evento/${eventoActual.id_evento}`
           );
 
-          setPaqueteActual("");
+          if (
+            historyRes.data &&
+            Array.isArray(historyRes.data)
+          ) {
+            const mappedHistory =
+              historyRes.data.map((h) => ({
+                timestamp: new Date(
+                  h.fecha_solicitud
+                ).toLocaleTimeString("es-MX", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+                title:
+                  h.tipo_cambio === "cocteles"
+                    ? "Selección de Cócteles"
+                    : "Cambio de Paquete",
+                desc:
+                  h.descripcion ||
+                  `Estado: ${h.estado}`,
+                estado: h.estado,
+              }));
+
+            setHistoryLog(mappedHistory);
+
+            if (historyRes.data.length > 0) {
+              const lastReq =
+                historyRes.data[0];
+
+              const statusMap = {
+                Pendiente: "pending",
+                Aprobada: "approved",
+                Rechazada: "change_required",
+              };
+
+              setRequestStatus(
+                statusMap[lastReq.estado] ||
+                  "draft"
+              );
+            } else {
+              setRequestStatus("draft");
+            }
+          }
+        } catch (historyError) {
+          console.warn(
+            "No se pudo cargar el historial:",
+            historyError
+          );
         }
       } catch (error) {
         console.error(
-          "Error cargando catálogo de cócteles:",
+          "Error al cargar datos de cócteles:",
           error
         );
 
@@ -350,16 +487,12 @@ export default function Cocteles({ evento }) {
 
       try {
         const res = await api.get(
-          `/solicitudes-cambio/evento/${eventoActual.id_evento}`
+          `/api/solicitudes-cambio/evento/${eventoActual.id_evento}`
         );
 
         const solicitudes = Array.isArray(res.data)
           ? res.data
           : [];
-
-        // -----------------------------------------------
-        // BUSCAR ÚLTIMA SOLICITUD DE CÓCTELES
-        // -----------------------------------------------
 
         const solicitudCocteles = solicitudes
           .filter(
@@ -389,15 +522,6 @@ export default function Cocteles({ evento }) {
         )
           .trim()
           .toLowerCase();
-
-        console.log(
-          "Estado solicitud cócteles:",
-          estado
-        );
-
-        // ===============================================
-        // SOLICITUD APROBADA
-        // ===============================================
 
         if (estado === "aprobada") {
           setRequestStatus("confirmed");
@@ -434,10 +558,6 @@ export default function Cocteles({ evento }) {
             coctelesAprobados
           );
 
-          // ---------------------------------------------
-          // NOTIFICACIÓN UNA SOLA VEZ
-          // ---------------------------------------------
-
           if (
             ultimaSolicitudNotificada.current !==
             solicitudCocteles.id_solicitud
@@ -454,10 +574,6 @@ export default function Cocteles({ evento }) {
           return;
         }
 
-        // ===============================================
-        // SOLICITUD RECHAZADA
-        // ===============================================
-
         if (estado === "rechazada") {
           setRequestStatus("draft");
 
@@ -471,10 +587,6 @@ export default function Cocteles({ evento }) {
 
           return;
         }
-
-        // ===============================================
-        // SOLICITUD PENDIENTE
-        // ===============================================
 
         if (
           estado === "pendiente" ||
@@ -500,7 +612,6 @@ export default function Cocteles({ evento }) {
 
     consultarSolicitud();
 
-    // Revisar cada 5 segundos
     const intervalo = setInterval(() => {
       consultarSolicitud();
     }, 5000);
@@ -588,10 +699,6 @@ export default function Cocteles({ evento }) {
           )
       )
       .filter((c) => {
-        // ---------------------------------------------
-        // TIPO DE ALCOHOL
-        // ---------------------------------------------
-
         if (
           activeFilters.tipo ===
             "conAlcohol" &&
@@ -608,10 +715,6 @@ export default function Cocteles({ evento }) {
           return false;
         }
 
-        // ---------------------------------------------
-        // BASE ALCOHÓLICA
-        // ---------------------------------------------
-
         if (
           activeFilters.bases.length >
             0 &&
@@ -621,10 +724,6 @@ export default function Cocteles({ evento }) {
         ) {
           return false;
         }
-
-        // ---------------------------------------------
-        // SABORES
-        // ---------------------------------------------
 
         if (
           activeFilters.sabores.length >
@@ -787,10 +886,6 @@ export default function Cocteles({ evento }) {
           "change_required"
       );
 
-    // -----------------------------------------------
-    // REEMPLAZAR RECHAZADO
-    // -----------------------------------------------
-
     if (rejectedIdx !== -1) {
       setSelectedList((prev) => {
         const copy = [...prev];
@@ -811,10 +906,6 @@ export default function Cocteles({ evento }) {
       return;
     }
 
-    // -----------------------------------------------
-    // LÍMITE DE CÓCTELES
-    // -----------------------------------------------
-
     if (
       selectedList.length >=
       maxIncluidos
@@ -826,10 +917,6 @@ export default function Cocteles({ evento }) {
 
       return;
     }
-
-    // -----------------------------------------------
-    // AGREGAR
-    // -----------------------------------------------
 
     setSelectedList((prev) => [
       ...prev,
@@ -1009,18 +1096,14 @@ export default function Cocteles({ evento }) {
           selectedList.map(
             (cocktail) => ({
               id: cocktail.id,
-
               nombre:
                 cocktail.nombre,
-
               sabor:
                 cocktail.sabor ||
                 null,
-
               esAdicional:
                 cocktail.esAdicional ||
                 false,
-
               precioAdicional:
                 Number(
                   cocktail.precioAdicional ||
@@ -1030,7 +1113,7 @@ export default function Cocteles({ evento }) {
           );
 
         await api.post(
-          "/solicitudes-cambio",
+          "/api/solicitudes-cambio",
           {
             id_evento:
               eventoActual.id_evento,
@@ -1042,7 +1125,9 @@ export default function Cocteles({ evento }) {
               "El cliente realizó una selección de cócteles para su evento.",
 
             datos_anteriores:
-              JSON.stringify({}),
+              JSON.stringify(
+                initialList
+              ),
 
             datos_nuevos:
               JSON.stringify(
@@ -1105,7 +1190,7 @@ export default function Cocteles({ evento }) {
 
       try {
         await api.post(
-          "/solicitudes-cambio",
+          "/api/solicitudes-cambio",
           {
             id_evento:
               eventoActual.id_evento,
