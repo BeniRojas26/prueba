@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Eventos.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import {
@@ -108,6 +109,7 @@ const estadoClase = (estado) => {
 };
 
 export default function Eventos() {
+  const navigate = useNavigate();
   const [activarMenu, setActivarMenu] = useState("eventos");
   const [filter, setFilter] = useState("Todos");
   const [eventos, setEventos] = useState([]);
@@ -207,12 +209,17 @@ export default function Eventos() {
 
       <div className="dashboard-content">
         <header className="eventos-header">
-          <h1>Eventos</h1>
-          <p className="subtitle">
-            {loading
-              ? "Cargando calendario y eventos..."
-              : "Calendario y gestión de eventos"}
-          </p>
+          <div className="header-titles">
+            <h1>Eventos</h1>
+            <p className="subtitle">
+              {loading
+                ? "Cargando calendario y eventos..."
+                : "Calendario y gestión de eventos"}
+            </p>
+          </div>
+          <button className="btn-crear-evento" onClick={() => navigate("/admin/eventos/crear")}>
+            Crear Evento
+          </button>
         </header>
 
         {/* SECCIÓN SUPERIOR: CALENDARIO Y KPIS */}

@@ -8,11 +8,11 @@ import {
   LayoutDashboard,
   Users,
   CalendarDays,
+  CalendarPlus,
   FileText,
   Martini,
   Package,
   ClipboardList,
-  BarChart3,
   Settings,
   LogOut,
   ChevronDown,
@@ -55,6 +55,11 @@ export default function Sidebar() {
       icon: <CalendarDays size={20} />,
     },
     {
+      label: "Crear evento",
+      path: "/admin/eventos/crear",
+      icon: <CalendarPlus size={20} />,
+    },
+    {
       label: "Cotizaciones",
       path: "/admin/cotizaciones",
       icon: <FileText size={20} />,
@@ -78,11 +83,6 @@ export default function Sidebar() {
       label: "Encuestas",
       path: "/admin/encuestas",
       icon: <ClipboardList size={20} />,
-    },
-    {
-      label: "Reportes",
-      path: "/admin/reportes",
-      icon: <BarChart3 size={20} />,
     },
     {
       label: "Configuración",

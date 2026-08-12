@@ -97,6 +97,12 @@ app.use("/api/mobiliario", mobiliarioRoutes);
 app.use("/api/logistica", logisticaRoutes);
 
 // ==============================
+// EVENTOS NUEVOS (BARFEST_NEW)
+// ==============================
+import eventosNewRoutes from "./routes/eventos_new.routes.js";
+app.use("/api/eventos-new", eventosNewRoutes);
+
+// ==============================
 // DASHBOARD
 // ==============================
 import dashboardRoutes from "./routes/dashboard.routes.js";
