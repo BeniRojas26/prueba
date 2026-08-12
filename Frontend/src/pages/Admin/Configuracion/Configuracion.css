@@ -40,23 +40,6 @@
   font-weight: 400;
 }
 
-.btn-guardar-principal {
-  background-color: #1e242d;
-  color: #ffffff;
-  border: none;
-  padding: 10px 22px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-}
-
-.btn-guardar-principal:hover {
-  background-color: #333d4b;
-}
-
 .config-cards-wrapper {
   display: flex;
   flex-direction: column;
@@ -77,10 +60,6 @@
   gap: 10px;
 }
 
-.mb-16 {
-  margin-bottom: 16px;
-}
-
 .config-card h2 {
   margin: 0 !important;
   font-size: 18px !important;
@@ -93,78 +72,6 @@
   font-size: 13px !important;
   color: #64748b !important;
   font-weight: 400 !important;
-}
-
-/* SWITCHES Y TOGGLES */
-.card-header-toggle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-}
-
-.toggle-switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.toggle-label {
-  font-size: 13px;
-  color: #475569;
-  font-weight: 500;
-}
-
-.toggle-switch input[type="checkbox"] {
-  accent-color: #1e242d;
-  width: 16px;
-  height: 16px;
-  cursor: pointer;
-}
-
-/* INPUTS CON UNIDADES */
-.input-with-unit {
-  display: flex;
-  align-items: center;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 0 14px;
-  transition: border-color 0.2s;
-}
-
-.input-with-unit:focus-within {
-  border-color: #94a3b8;
-}
-
-.input-with-unit.width-small {
-  width: 140px;
-}
-
-.input-with-unit input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  padding: 10px 0;
-  font-size: 14px;
-  color: #1e242d;
-  font-weight: 500;
-  outline: none;
-}
-
-.unit {
-  color: #64748b;
-  font-size: 13px;
-  margin-left: 6px;
-  font-weight: 400;
-}
-
-.unit-left {
-  color: #64748b;
-  font-size: 13px;
-  margin-right: 6px;
-  font-weight: 400;
 }
 
 /* GRIDS GENÉRICOS */
@@ -188,28 +95,7 @@ label {
   font-weight: 500;
 }
 
-/* PAQUETES LIMPIOS (FONDO BLANCO) */
-.paquetes-clean-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.paquete-clean-item {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 18px 20px;
-}
-
-.paquete-clean-item h3 {
-  margin: 0 0 14px 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1e242d;
-}
-
-/* SECCIÓN DE ADMINISTRADORES */
+/* SECCIÓN DE FORMULARIOS Y LISTAS */
 .add-admin-form {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
