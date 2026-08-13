@@ -24,6 +24,7 @@ export default function Sidebar() {
   const location = useLocation();
 
   const menuRef = useRef(null);
+  const profileMenuRef = useRef(null);
 
   const [indicatorStyle, setIndicatorStyle] = useState({
     top: 0,
@@ -31,7 +32,10 @@ export default function Sidebar() {
     opacity: 0,
   });
 
-  const usuarioGuardado = JSON.parse(localStorage.getItem("usuario")) || {};
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+
+  const usuarioGuardado =
+    JSON.parse(localStorage.getItem("usuario")) || {};
 
   const menuItems = [
     {
@@ -91,18 +95,27 @@ export default function Sidebar() {
     },
   ];
 
-  const updateIndicatorPosition = (path, withAnimation = true) => {
+  const updateIndicatorPosition = (
+    path,
+    withAnimation = true
+  ) => {
     if (!menuRef.current) return;
 
-    const activeButton = menuRef.current.querySelector(`[data-path="${path}"]`);
+    const activeButton = menuRef.current.querySelector(
+      `[data-path="${path}"]`
+    );
 
     if (activeButton) {
-      const buttonRect = activeButton.getBoundingClientRect();
-      const containerRect = menuRef.current.getBoundingClientRect();
+      const buttonRect =
+        activeButton.getBoundingClientRect();
 
-      const indicator = menuRef.current.querySelector(
-        ".glass-slider-indicator",
-      );
+      const containerRect =
+        menuRef.current.getBoundingClientRect();
+
+      const indicator =
+        menuRef.current.querySelector(
+          ".glass-slider-indicator"
+        );
 
       if (indicator) {
         indicator.style.transition = withAnimation
@@ -111,15 +124,22 @@ export default function Sidebar() {
       }
 
       setIndicatorStyle({
-        top: buttonRect.top - containerRect.top,
+        top:
+          buttonRect.top -
+          containerRect.top,
+
         height: buttonRect.height,
+
         opacity: 1,
       });
     }
   };
 
   useEffect(() => {
-    updateIndicatorPosition(location.pathname, false);
+    updateIndicatorPosition(
+      location.pathname,
+      false
+    );
   }, [location.pathname]);
 
   const handleMenuClick = (path) => {
@@ -133,21 +153,71 @@ export default function Sidebar() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
-    navigate("/login", { replace: true });
+
+    navigate("/login", {
+      replace: true,
+    });
   };
+
+  /*
+    Cerrar el menú si se hace clic fuera
+  */
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(
+          event.target
+        )
+      ) {
+        setAdminMenuOpen(false);
+      }
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
+  }, []);
 
   return (
     <aside className="sidebar">
-      {/* ================= LOGO ================= */}
+
+      {/* ================================================================ */}
+      {/* LOGO                                                             */}
+      {/* ================================================================ */}
 
       <div className="sidebar-brand">
-        <img src={logo} alt="BarFest Mixology" className="sidebar-logo" />
 
-        <p className="admin-tag">ADMIN PANEL</p>
+        <img
+          src={logo}
+          alt="BarFest Mixology"
+          className="sidebar-logo"
+        />
+
+        <p className="admin-tag">
+          ADMIN PANEL
+        </p>
+
       </div>
 
-      {/* ================= MENU ================= */}
-      <nav className="sidebar-menu" ref={menuRef}>
+
+      {/* ================================================================ */}
+      {/* MENU                                                             */}
+      {/* ================================================================ */}
+
+      <nav
+        className="sidebar-menu"
+        ref={menuRef}
+      >
+
         <div
           className="glass-slider-indicator"
           style={{
@@ -158,52 +228,124 @@ export default function Sidebar() {
         />
 
         {menuItems.map((item) => {
-          const isActive = location.pathname === item.path;
+
+          const isActive =
+            location.pathname === item.path;
 
           return (
             <button
               key={item.path}
               data-path={item.path}
-              className={`menu-item ${isActive ? "active" : ""}`}
-              onClick={() => handleMenuClick(item.path)}
+              className={`menu-item ${
+                isActive ? "active" : ""
+              }`}
+              onClick={() =>
+                handleMenuClick(item.path)
+              }
             >
-              <span className="menu-icon">{item.icon}</span>
 
-              <span className="menu-text">{item.label}</span>
+              <span className="menu-icon">
+                {item.icon}
+              </span>
+
+              <span className="menu-text">
+                {item.label}
+              </span>
+
             </button>
           );
         })}
+
       </nav>
 
-      {/* ================= FOOTER ================= */}
+
+      {/* ================================================================ */}
+      {/* ADMIN                                                             */}
+      {/* ================================================================ */}
 
       <div className="sidebar-footer">
-        <div className="user-profile">
-          <div className="avatar-placeholder">
-            {usuarioGuardado.usuario
-              ? usuarioGuardado.usuario.charAt(0).toUpperCase()
-              : "A"}
-          </div>
 
-          <div className="user-info">
-            <span className="user-name">
-              {usuarioGuardado.usuario || "Administrador"}
-            </span>
+        <div
+          className="admin-profile-wrapper"
+          ref={profileMenuRef}
+        >
 
-            <span className="user-role">
-              {usuarioGuardado.rol || "Super Admin"}
-            </span>
-          </div>
+          {/* BOTÓN ADMIN */}
 
-          <ChevronDown size={18} className="profile-arrow" />
+          <button
+            type="button"
+            className="user-profile"
+            onClick={() =>
+              setAdminMenuOpen(
+                !adminMenuOpen
+              )
+            }
+          >
+
+            <div className="avatar-placeholder">
+              {usuarioGuardado.usuario
+                ? usuarioGuardado.usuario
+                    .charAt(0)
+                    .toUpperCase()
+                : "A"}
+            </div>
+
+            <div className="user-info">
+
+              <span className="user-name">
+                {usuarioGuardado.usuario ||
+                  "Administrador"}
+              </span>
+
+              <span className="user-role">
+                {usuarioGuardado.rol ||
+                  "Super Admin"}
+              </span>
+
+            </div>
+
+            <ChevronDown
+              size={15}
+              className={`profile-arrow ${
+                adminMenuOpen
+                  ? "rotated"
+                  : ""
+              }`}
+            />
+
+          </button>
+
+
+          {/* ============================================================ */}
+          {/* DROPDOWN                                                      */}
+          {/* ============================================================ */}
+
+          {adminMenuOpen && (
+
+            <div className="admin-dropdown">
+
+              <button
+                type="button"
+                className="dropdown-logout"
+                onClick={handleLogout}
+              >
+
+                <LogOut size={17} />
+
+                <span>
+                  Cerrar sesión
+                </span>
+
+              </button>
+
+            </div>
+
+          )}
+
         </div>
 
-        <button className="logout-btn" onClick={handleLogout}>
-          <LogOut size={18} />
-
-          <span>Cerrar sesión</span>
-        </button>
       </div>
+
     </aside>
   );
 }
