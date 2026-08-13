@@ -110,6 +110,10 @@ export const createCocteles = async (req, res) => {
             ? `/uploads/${req.file.filename}`
             : "";
 
+        // La base de datos usa TINYINT (1/0), mientras que el formulario usa
+        // las etiquetas "Activo" e "Inactivo".
+        const disponibilidad = estado === "Activo" || estado === "1" || estado === 1 || estado === true ? 1 : 0;
+
         const sql = `
             INSERT INTO cocteles
             (nombre_coctel, descripcion, ingredientes, categoria, imagen, disponibilidad, sabores)
@@ -121,7 +125,7 @@ export const createCocteles = async (req, res) => {
             ingredientes || "",
             categoria || "General",
             imagen || "",
-            estado || "Activo",
+            disponibilidad,
             sabores || ""
         ]);
         const idCoctel = resultado.insertId;
@@ -172,6 +176,9 @@ export const updateCocteles = async (req, res) => {
             ? `/uploads/${req.file.filename}`
             : req.body.imagen || "";
 
+        // Evita enviar el texto "Activo" a la columna TINYINT de MySQL.
+        const disponibilidad = estado === "Activo" || estado === "1" || estado === 1 || estado === true ? 1 : 0;
+
         const sql = `
             UPDATE cocteles
             SET
@@ -191,7 +198,7 @@ export const updateCocteles = async (req, res) => {
             ingredientes,
             categoria,
             imagen,
-            estado,
+            disponibilidad,
             sabores || "",
             id
         ]);

@@ -9,13 +9,24 @@ const ServicioModal = ({ isOpen, onClose, onSave, servicioActual, setServicioAct
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("La imagen excede los 5MB permitidos.");
+      return;
+    }
+
+    // Una URL blob solo existe mientras esta pestaña está abierta. Convertimos
+    // el archivo a Base64 para que el backend pueda guardarlo en la base de datos.
+    const reader = new FileReader();
+    reader.onload = (event) => {
       setImageFile(file);
       setServicioActual({
         ...servicioActual,
-        image_url: URL.createObjectURL(file),
+        image_url: event.target.result,
       });
-    }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSave = (e) => {
