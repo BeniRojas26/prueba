@@ -935,3 +935,15 @@
     min-width: 23px;
   }
 }
+
+/* ========================================================= */
+/* NAVEGACIÓN ENTRE SECCIONES                                */
+/* ========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.landing-section-anchor {
+  scroll-margin-top: 90px;
+}
