@@ -20,7 +20,8 @@ SELECT
     c.telefono,
     c.correo,
 
-    p.nombre_paquete
+    p.nombre_paquete,
+    l.link_maps
 
 FROM eventos e
 
@@ -29,6 +30,9 @@ ON e.id_cliente = c.id_cliente
 
 LEFT JOIN paquetes p
 ON e.id_paquete = p.id_paquete
+
+LEFT JOIN logistica l
+ON e.id_evento = l.id_evento
 
 ORDER BY e.fecha_evento ASC
 `;

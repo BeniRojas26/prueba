@@ -573,12 +573,19 @@ export default function Eventos() {
 
               <div className="modal-map-container">
                 <h4>Ubicación en Mapa</h4>
-                {selectedEventDetail.mapUrl ? (
-                  <img
-                    src={selectedEventDetail.mapUrl}
-                    alt="Mapa del evento"
-                    className="modal-map-img"
-                  />
+                {selectedEventDetail.link_maps ? (
+                  <a
+                    href={selectedEventDetail.link_maps}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="modal-map-link"
+                  >
+                    <div className="modal-map-marker">
+                      <MapPin size={28} className="modal-map-pin" />
+                      <div className="modal-map-pulse"></div>
+                    </div>
+                    <span className="modal-map-text">Ver en Google Maps</span>
+                  </a>
                 ) : (
                   <div className="no-map-placeholder">Sin mapa registrado</div>
                 )}

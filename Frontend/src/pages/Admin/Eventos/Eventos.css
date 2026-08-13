@@ -716,3 +716,83 @@
     padding-top: 12px;
   }
 }
+
+/* Estilos para el mapa en el modal, inspirados en el Dashboard de Cliente */
+.modal-map-link {
+  width: 100%;
+  height: 180px;
+  background-color: #FAF6F0;
+  border: 1px solid #E2D7C7;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 200ms ease;
+}
+
+.modal-map-link:hover {
+  background-color: #FAF0E6;
+}
+
+.modal-map-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-map-pin {
+  color: #C19A82;
+  z-index: 2;
+}
+
+.modal-map-pulse {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: rgba(193, 154, 130, 0.3);
+  animation: modalMarkerPulse 1.8s infinite ease-in-out;
+  z-index: 1;
+}
+
+.modal-map-text {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #888888;
+}
+
+@keyframes modalMarkerPulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.no-map-placeholder {
+  width: 100%;
+  height: 180px;
+  background-color: #FAF6F0;
+  border: 1px dashed #E2D7C7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: #8c6a48;
+  font-weight: 500;
+  box-sizing: border-box;
+}
