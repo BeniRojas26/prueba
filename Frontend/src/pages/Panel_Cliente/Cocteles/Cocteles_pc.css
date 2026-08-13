@@ -985,3 +985,96 @@
     transform: translateY(-2px) !important;
   }
 }
+
+/* =====================================================
+   SECCIÓN: SOLICITAR MÁS CÓCTELES
+   Bloque informativo con botón de solicitud al final
+   del panel de cócteles del cliente.
+===================================================== */
+
+.mas-cocteles-section {
+  width: 100%;
+  background-color: #FFFFFF;
+  border: 1px solid #E2D7C7;
+  border-radius: 16px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.mas-cocteles-texto {
+  flex: 1;
+  min-width: 180px;
+}
+
+.mas-cocteles-texto h3 {
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  font-weight: normal;
+  color: #222222;
+  margin: 0 0 4px;
+}
+
+.mas-cocteles-texto p {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  color: #888888;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.btn-solicitar-mas-cocteles {
+  flex-shrink: 0;
+  padding: 11px 22px;
+  border-radius: 22px;
+  border: 1.5px solid #C19A82;
+  background-color: #FFFFFF;
+  color: #C19A82;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: all 200ms;
+  white-space: nowrap;
+}
+
+.btn-solicitar-mas-cocteles:hover:not(:disabled) {
+  background-color: #C19A82;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(193, 154, 130, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-solicitar-mas-cocteles:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-solicitar-mas-cocteles.bloqueado,
+.btn-solicitar-mas-cocteles:disabled {
+  border-color: #D4C4B5;
+  color: #B8A898;
+  background-color: #FAF8F5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .mas-cocteles-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .btn-solicitar-mas-cocteles {
+    width: 100%;
+    text-align: center;
+  }
+}
+

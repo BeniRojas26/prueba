@@ -381,25 +381,21 @@ export default function SolicitudesCambios() {
     paquete: {
       id: "paquete",
       titulo: "Paquetes",
-      icono: "📦",
       clase: "grupo-paquetes"
     },
     mobiliario: {
       id: "mobiliario",
       titulo: "Mobiliario",
-      icono: "🪑",
       clase: "grupo-mobiliario"
     },
     cocteles_cantidad: {
       id: "cocteles_cantidad",
       titulo: "Cantidad de Cócteles",
-      icono: "🍸",
       clase: "grupo-cantidad"
     },
     cocteles_costo: {
       id: "cocteles_costo",
       titulo: "Cócteles con costo adicional",
-      icono: "💲",
       clase: "grupo-costo"
     }
   };
@@ -519,7 +515,6 @@ export default function SolicitudesCambios() {
                     onClick={() => setGruposExpandidos(prev => ({ ...prev, [cat]: !prev[cat] }))}
                   >
                     <div className="grupo-header-left">
-                      <span className="grupo-avatar-icono">{config.icono}</span>
                       <div className="grupo-textos">
                         <h4>{config.titulo}</h4>
                         <span className="grupo-sublabel">{items.length} {items.length === 1 ? 'solicitud' : 'solicitudes'}</span>

@@ -504,10 +504,7 @@
   font-family: 'Playfair Display', serif;
 }
 
-/* ============================================================
-   CÓCTELES COMPACTOS (SOLO IMÁGENES AL ESTILO PROTOTIPO)
-   ============================================================ */
-
+/* CÓCTELES COMPACTOS */
 .cocteles-preview-section {
   margin-top: 18px;
   padding-top: 10px;
@@ -522,7 +519,6 @@
   text-transform: uppercase;
 }
 
-/* Fila horizontal con scroll suave */
 .cocteles-horizontal-list {
   display: flex;
   gap: 10px;
@@ -531,7 +527,6 @@
   scroll-behavior: smooth;
 }
 
-/* Ocultar barra de scroll en navegadores modernos */
 .cocteles-horizontal-list::-webkit-scrollbar {
   height: 4px;
 }
@@ -540,10 +535,9 @@
   border-radius: 4px;
 }
 
-/* Tarjeta contenedora de la imagen */
 .coctel-thumb-card {
-  flex: 0 0 75px; /* Ancho fijo de 75px para cada imagen */
-  height: 75px;   /* Altura fija cuadrada */
+  flex: 0 0 75px;
+  height: 75px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -557,7 +551,7 @@
 .coctel-thumb-card img {
   width: 100%;
   height: 100%;
-  object-fit: contain; /* Ajusta el cóctel sin deformarlo ni cortarlo */
+  object-fit: contain;
 }
 
 .cocteles-empty-text {
@@ -611,7 +605,6 @@
   margin-top: 0.15rem;
 }
 
-/* Bloque "+ Más Horas" */
 .mas-horas-container {
   margin-top: 1.5rem;
   padding-top: 1rem;
@@ -836,7 +829,6 @@
   margin-bottom: 0.4rem;
 }
 
-/* Botones de selección rápida (Horizontal y Vertical) */
 .summary-toggle-buttons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -889,7 +881,6 @@
   color: #333;
 }
 
-/* Subtotal & Totales */
 .summary-subtotal-box {
   background: #fbf6ed;
   padding: 14px 16px;
@@ -945,7 +936,6 @@
   line-height: 1.3;
 }
 
-/* Botones de Acción (Reserva, WhatsApp, PDF) */
 .summary-actions-stack {
   display: flex;
   flex-direction: column;
@@ -1053,77 +1043,6 @@
   line-height: 1.3;
 }
 
-/* ===================================================
-   12. RESPONSIVE / ADAPTACIONES A PANTALLAS PEQUEÑAS
-   =================================================== */
-@media (max-width: 1024px) {
-  .cotizador-layout {
-    grid-template-columns: 1fr;
-  }
-  
-  .packages-grid-selector,
-  .mobiliario-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .modalidad-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .summary-card-sticky {
-    position: relative;
-    top: 0;
-    margin-top: 20px;
-  }
-}
-
-@media (max-width: 640px) {
-  .cotizador-page {
-    padding: 20px 12px;
-  }
-
-  .cotizador-header {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    text-align: center;
-    padding: 15px;
-  }
-
-  .cotizador-logo, .btn-volver {
-    justify-self: center;
-  }
-
-  .cotizador-main-header h1 {
-    font-size: 26px;
-  }
-
-  .form-card {
-    padding: 16px;
-  }
-
-  .inputs-grid,
-  .modalidad-grid,
-  .packages-grid-selector,
-  .mobiliario-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .chips-row {
-    gap: 8px;
-  }
-
-  .chip-btn {
-    padding: 8px 14px;
-    font-size: 12px;
-    flex: 1 1 auto;
-    text-align: center;
-  }
-
-  .cocteles-vertical-list {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .cotizar-action-container {
   margin-top: 24px;
   text-align: center;
@@ -1145,4 +1064,204 @@
 
 .btn-cotizar-submit:hover {
   background-color: #333333;
+}
+
+/* ===================================================
+   12. RESPONSIVE / ADAPTACIONES A PANTALLAS PEQUEÑAS
+   =================================================== */
+
+/* TABLETS (<= 1024px) */
+@media (max-width: 1024px) {
+  .cotizador-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .packages-grid-selector,
+  .mobiliario-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modalidad-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .summary-card-sticky {
+    position: relative;
+    top: 0;
+    margin-top: 20px;
+  }
+}
+
+/* MOVILES (<= 640px) */
+@media (max-width: 640px) {
+  .cotizador-page {
+    padding: 12px 8px;
+  }
+
+  /* Header Móvil Flex */
+  .cotizador-header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    border-radius: 12px;
+    min-height: auto;
+  }
+
+  .cotizador-logo {
+    justify-content: center;
+  }
+
+  .cotizador-title h1 {
+    font-size: 24px;
+  }
+
+  .cotizador-title p {
+    white-space: normal; /* Rompe el texto para no ensanchar la pantalla */
+    font-size: 11px;
+  }
+
+  .btn-volver {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cotizador-main-header h1 {
+    font-size: 24px;
+  }
+
+  .form-card {
+    padding: 16px 12px;
+  }
+
+  /* Paso 1: Campos a 1 sola columna */
+  .inputs-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Chips de Tipo de Evento */
+  .chips-row {
+    gap: 8px;
+  }
+
+  .chip-btn {
+    padding: 8px 12px;
+    font-size: 11px;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  /* Ciudades en 2 columnas */
+  .cities-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .city-btn {
+    padding: 10px 6px;
+    font-size: 10px;
+  }
+
+  /* Paquetes en 2 columnas compactas */
+  .packages-grid-selector {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .pkg-img-wrapper {
+    height: 95px;
+  }
+
+  .package-select-card h3 {
+    font-size: 15px;
+  }
+
+  .pkg-price-tag strong {
+    font-size: 15px;
+  }
+
+  /* Modalidad a 1 columna y Pills de Horas */
+  .modalidad-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .modalidad-card {
+    padding: 12px;
+  }
+
+  .horas-pills {
+    justify-content: center;
+  }
+
+  .pill-btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  /* Mobiliario en 2 columnas compactas */
+  .mobiliario-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .mob-img-wrapper {
+    height: 90px;
+  }
+
+  .mob-info {
+    padding: 8px;
+  }
+
+  .mob-info h4 {
+    font-size: 0.75rem;
+  }
+
+  .cocteles-vertical-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Card de Resumen abajo */
+  .summary-card-sticky {
+    padding: 16px 12px;
+    border-radius: 12px;
+  }
+
+  .total-amount-left {
+    font-size: 22px !important;
+  }
+
+  .subtotal-amount {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+
+  /* 1. Hacer que el contenedor ocupe todo el ancho */
+  .cotizador-page {
+    padding: 10px 8px !important;
+  }
+
+  .cotizador-layout,
+  .cotizador-header {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* 2. Quitar márgenes rígidos en el header */
+  .cotizador-header {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 12px;
+    margin: 0 0 16px 0;
+  }
+
+  /* 3. Asegurar que las tarjetas de formulario abarquen todo el ancho disponible */
+  .form-card {
+    padding: 16px 12px;
+    width: 100%;
+  }
 }

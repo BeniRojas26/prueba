@@ -13,6 +13,7 @@ import RequestStatusCard from "./components/RequestStatusCard";
 import HistoryModal from "./components/HistoryModal";
 import EmptyPremiumMessage from "./components/EmptyPremiumMessage";
 import PackageChangeModal from "./components/PackageChangeModal";
+import SolicitarMasCoctelesModal from "./components/SolicitarMasCoctelesModal";
 
 import { useClientEvent } from "../hooks/useClientEvent";
 import api from "../../../api/axios";
@@ -101,6 +102,8 @@ export default function Cocteles({ evento }) {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [packageChangeModalOpen, setPackageChangeModalOpen] = useState(false);
+  const [moreCoctelesModalOpen, setMoreCoctelesModalOpen] = useState(false);
+  const [loadingSolicitudMas, setLoadingSolicitudMas] = useState(false);
 
   // ===================================================
   // NOTIFICACIONES
@@ -872,6 +875,10 @@ export default function Cocteles({ evento }) {
     requestStatus === "pending" ||
     requestStatus === "confirmed";
 
+  // Solo se bloquea cuando la solicitud está pendiente.
+  // Si ya fue aprobada (confirmed) el cliente puede solicitar más.
+  const isMasCoctelesLocked = requestStatus === "pending";
+
   // =====================================================
   // AGREGAR / REEMPLAZAR CÓCTEL
   // =====================================================
@@ -1237,6 +1244,92 @@ export default function Cocteles({ evento }) {
     };
 
   // =====================================================
+  // SOLICITAR MÁS CÓCTELES
+  // =====================================================
+
+  const handleSolicitarMasCocteles = async ({
+    cantidadAdicional,
+    cantidadSolicitada,
+    coctelesDeseados,
+    comentario,
+  }) => {
+    if (!eventoActual?.id_evento) {
+      showNotification(
+        "No se encontró el evento para enviar la solicitud.",
+        "error"
+      );
+      return;
+    }
+
+    try {
+      setLoadingSolicitudMas(true);
+
+      const cantidadActual = selectedList.length;
+      // cantidadSolicitada y cantidadAdicional vienen calculados desde el modal
+
+      // Representación legible de los cócteles deseados (sin datos innecesarios)
+      const coctelesIndicados = coctelesDeseados.map((c) => ({
+        id: c.id,
+        nombre: c.nombre,
+      }));
+
+      // PAYLOAD — compatible con solicitudCambio.controller.js:
+      // - id_cliente viene del JWT (req.usuario.id), no se envía explícitamente
+      // - datos_nuevos es un OBJETO (no array) → admin clasifica como cocteles_cantidad
+      // - ant.cantidad y nue.cantidad son leídos por obtenerDetallesCambio en el admin
+      await api.post("/api/solicitudes-cambio", {
+        id_evento: eventoActual.id_evento,
+
+        tipo_cambio: "cocteles",
+
+        descripcion: `El cliente solicita ${
+          cantidadAdicional
+        } cóctel${cantidadAdicional !== 1 ? "es" : ""} adicional${cantidadAdicional !== 1 ? "es" : ""}${
+          comentario ? `: ${comentario}` : "."
+        }`,
+
+        datos_anteriores: JSON.stringify({
+          cantidad: `${cantidadActual} cócteles`,
+        }),
+
+        datos_nuevos: JSON.stringify({
+          cantidad: `${cantidadSolicitada} cócteles`,
+          cantidad_actual: cantidadActual,
+          cantidad_solicitada: cantidadSolicitada,
+          cocteles_solicitados: coctelesIndicados,
+          comentario: comentario || null,
+        }),
+      });
+
+      setMoreCoctelesModalOpen(false);
+
+      // Actualizar estado local inmediatamente, el polling lo confirmará
+      setRequestStatus("pending");
+
+      addHistoryLog(
+        "Solicitud de más cócteles",
+        `Solicitados ${cantidadSolicitada} cócteles en total.`
+      );
+
+      showNotification(
+        "Solicitud enviada. Tu asesor revisará la petición.",
+        "success"
+      );
+    } catch (error) {
+      console.error(
+        "Error enviando solicitud de más cócteles:",
+        error
+      );
+      showNotification(
+        "No se pudo enviar la solicitud. Inténtalo nuevamente.",
+        "error"
+      );
+    } finally {
+      setLoadingSolicitudMas(false);
+    }
+  };
+
+  // =====================================================
   // PAQUETE DIAMANTE
   // =====================================================
 
@@ -1500,6 +1593,41 @@ export default function Cocteles({ evento }) {
       />
 
       {/* ================================================
+          SOLICITAR MÁS CÓCTELES
+      ================================================= */}
+
+      <div className="mas-cocteles-section">
+
+        <div className="mas-cocteles-texto">
+          <h3>¿Quieres más cócteles?</h3>
+          <p>
+            Tu paquete incluye una cantidad determinada de cócteles.
+            Si deseas ampliar la cantidad para tu evento, puedes
+            solicitar cócteles adicionales.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className={`btn-solicitar-mas-cocteles${
+            isMasCoctelesLocked || loadingSolicitudMas
+              ? " bloqueado"
+              : ""
+          }`}
+          disabled={
+            isMasCoctelesLocked || loadingSolicitudMas
+          }
+          onClick={() =>
+            setMoreCoctelesModalOpen(true)
+          }
+        >
+          {isMasCoctelesLocked
+            ? "Solicitud pendiente"
+            : "Solicitar cócteles adicionales"}
+        </button>
+      </div>
+
+      {/* ================================================
           MODAL SABOR
       ================================================= */}
 
@@ -1645,6 +1773,22 @@ export default function Cocteles({ evento }) {
         }
       />
 
+      {/* ================================================
+          MODAL: SOLICITAR MÁS CÓCTELES
+      ================================================= */}
+
+      <SolicitarMasCoctelesModal
+        isOpen={moreCoctelesModalOpen}
+        onClose={() =>
+          setMoreCoctelesModalOpen(false)
+        }
+        onConfirm={handleSolicitarMasCocteles}
+        coctelesDisponibles={cocteles}
+        cantidadActual={selectedList.length}
+        loading={loadingSolicitudMas}
+      />
+
     </div>
+
   );
 }

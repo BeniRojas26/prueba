@@ -170,6 +170,18 @@ export default function CrearEvento() {
 
       if (isEditMode) {
         const response = await api.put(`/api/eventos-new/actualizar/${id}`, payload);
+        
+        // Conservar contexto y auto-aprobar la solicitud de cambio correspondiente si existe
+        const id_solicitud_cambio = new URLSearchParams(window.location.search).get("id_solicitud_cambio");
+        if (id_solicitud_cambio) {
+          try {
+            await api.put(`/solicitudes-cambio/${id_solicitud_cambio}/estado`, { estado: "aprobada" });
+            console.log(`Solicitud de cambio ${id_solicitud_cambio} aprobada automáticamente.`);
+          } catch (solError) {
+            console.error("Error al actualizar estado de la solicitud:", solError);
+          }
+        }
+        
         alert(response.data?.mensaje || "Evento actualizado exitosamente");
       } else {
         const response = await api.post("/api/eventos-new/crear", payload);
@@ -397,8 +409,20 @@ export default function CrearEvento() {
             <span>Volver a Eventos</span>
           </button>
           <div className="title-section">
-            <h1>{isEditMode ? "Editar Evento" : "Crear Evento"}</h1>
-            <p className="subtitle">{isEditMode ? `Modificando detalles del evento #${id}` : "Registra un nuevo evento para un cliente"}</p>
+            <h1>
+              {isEditMode 
+                ? (new URLSearchParams(window.location.search).has("id_solicitud_cambio") 
+                    ? "Editar Evento (Solicitud de Cambio)" 
+                    : "Editar Evento") 
+                : "Crear Evento"}
+            </h1>
+            <p className="subtitle">
+              {isEditMode 
+                ? (new URLSearchParams(window.location.search).has("id_solicitud_cambio")
+                    ? `Atendiendo y modificando detalles del evento #${id}`
+                    : `Modificando detalles del evento #${id}`) 
+                : "Registra un nuevo evento para un cliente"}
+            </p>
           </div>
         </header>
 

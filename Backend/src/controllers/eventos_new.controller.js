@@ -666,6 +666,7 @@ export const getEventosNew = async (req, res) => {
     console.error(
       "Error en getEventosNew:",
       error
+
     );
 
 
@@ -801,6 +802,7 @@ export const buscarClienteNew = async (req, res) => {
       existe: true,
 
       cliente
+
 
     });
 
