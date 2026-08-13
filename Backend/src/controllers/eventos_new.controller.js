@@ -229,9 +229,16 @@ export const getEventoDetalleNew = async (req, res) => {
       `SELECT 
          e.id_evento, e.id_cliente, e.id_paquete, e.fecha_evento, e.ubicacion, 
          e.numero_personas, e.horas_servicio, e.tipo_evento, e.estado_evento,
-         c.nombre, c.apellidos, c.correo, c.telefono, c.usuario
+         c.nombre, c.apellidos, c.correo, c.telefono, c.usuario,
+         p.nombre_paquete,
+         m.title AS nombre_modalidad,
+         l.link_maps
        FROM eventos e
        INNER JOIN clientes c ON e.id_cliente = c.id_cliente
+       LEFT JOIN paquetes p ON e.id_paquete = p.id_paquete
+       LEFT JOIN cotizaciones cot ON e.id_evento = cot.id_evento
+       LEFT JOIN landing_modalities m ON cot.id_modalidad = m.id
+       LEFT JOIN logistica l ON e.id_evento = l.id_evento
        WHERE e.id_evento = ?`,
       [id]
     );
@@ -251,19 +258,27 @@ export const getEventoDetalleNew = async (req, res) => {
     );
     const cotizacion = cotizationRows[0] || null;
 
-    // 3. Obtener mobiliarios seleccionados
+    // 3. Obtener mobiliarios seleccionados con nombres
     const [mobiliarioRows] = await conexionBarfestNew.query(
-      `SELECT id_mobiliario FROM evento_mobiliario WHERE id_evento = ?`,
+      `SELECT em.id_mobiliario, lm.titulo AS nombre 
+       FROM evento_mobiliario em
+       INNER JOIN landing_mobiliario lm ON em.id_mobiliario = lm.id_mobiliario
+       WHERE em.id_evento = ?`,
       [id]
     );
     const selectedMobiliarioIds = mobiliarioRows.map(r => r.id_mobiliario);
+    const selectedMobiliarios = mobiliarioRows.map(r => ({ id: r.id_mobiliario, nombre: r.nombre }));
 
-    // 4. Obtener cocteles seleccionados
+    // 4. Obtener cocteles seleccionados con nombres
     const [coctelesRows] = await conexionBarfestNew.query(
-      `SELECT id_coctel FROM evento_coctel WHERE id_evento = ?`,
+      `SELECT ec.id_coctel, c.nombre_coctel 
+       FROM evento_coctel ec
+       INNER JOIN cocteles c ON ec.id_coctel = c.id_coctel
+       WHERE ec.id_evento = ?`,
       [id]
     );
     const selectedCocktailIds = coctelesRows.map(r => r.id_coctel);
+    const selectedCocteles = coctelesRows.map(r => ({ id: r.id_coctel, nombre: r.nombre_coctel }));
 
     return res.status(200).json({
       id_evento: eventData.id_evento,
@@ -277,6 +292,9 @@ export const getEventoDetalleNew = async (req, res) => {
       },
       evento: {
         id_paquete: eventData.id_paquete,
+        nombre_paquete: eventData.nombre_paquete || "No registrado",
+        nombre_modalidad: eventData.nombre_modalidad || "No registrada",
+        link_maps: eventData.link_maps || null,
         fecha_evento: eventData.fecha_evento,
         tipo_evento: eventData.tipo_evento,
         numero_personas: eventData.numero_personas,
@@ -284,7 +302,9 @@ export const getEventoDetalleNew = async (req, res) => {
         ubicacion: eventData.ubicacion
       },
       selectedMobiliarioIds,
+      selectedMobiliarios,
       selectedCocktailIds,
+      selectedCocteles,
       cotizacion
     });
 
