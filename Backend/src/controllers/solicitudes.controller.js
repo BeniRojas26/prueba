@@ -342,8 +342,8 @@ export const aprobarSolicitud = async (req, res) => {
             SELECT *
             FROM clientes
             WHERE correo = ?
-               OR telefono = ?
-               OR usuario = ?
+                OR telefono = ?
+                OR usuario = ?
             LIMIT 1
             `,
             [
