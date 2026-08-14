@@ -1024,11 +1024,28 @@ html, body, #root {
   }
 
   .coverage-container {
+    width: 100%;
     padding: 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .coverage-bar {
+    padding: 1rem;
+  }
+
+  .coverage-group {
+    flex-wrap: wrap;
+    gap: 0.8rem;
   }
 
   .cities-list {
     gap: 0.8rem;
+  }
+
+  .coverage-vertical-divider {
+    display: none;
   }
 }
 

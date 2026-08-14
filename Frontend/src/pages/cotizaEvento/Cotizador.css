@@ -1085,6 +1085,12 @@
   .cotizador-layout {
     grid-template-columns: 1fr;
   }
+
+  /* Permite que las columnas se reduzcan sin forzar scroll horizontal. */
+  .cotizador-form-section,
+  .cotizador-summary-section {
+    min-width: 0;
+  }
   
   .packages-grid-selector,
   .mobiliario-grid {

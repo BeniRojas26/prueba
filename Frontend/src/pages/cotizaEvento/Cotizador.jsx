@@ -789,9 +789,7 @@ export default function Cotizador() {
                     </p>
                   ) : (
                     <p>
-                      <strong>Transporte considerado:</strong>{" "}
-                      Se aplica cargo por viáticos de traslado a{" "}
-                      {ciudadSeleccionada.nombre_ciudad}.
+                      <strong>Transporte considerado</strong>
                     </p>
                   )}
                 </div>
@@ -1067,7 +1065,7 @@ export default function Cotizador() {
 
                 {ciudadSeleccionada &&
                   !esOtraCiudad && Number(ciudadSeleccionada.costo_transporte) > 0 && (
-                    <span> (Transporte incluido en la cuenta)</span>
+                    <span> (Transporte considerado)</span>
                   )}
               </p>
             </div>
@@ -1075,11 +1073,12 @@ export default function Cotizador() {
             <div className="summary-block">
               <span className="summary-section-title">TRANSPORTE</span>
               <div className="summary-flex-row">
-                <span>{esOtraCiudad ? "Por confirmar" : "Costo de traslado"}</span>
                 <strong className={esOtraCiudad ? "transport-cost-pending" : ""}>
                   {esOtraCiudad
-                    ? "Contáctanos"
-                    : `$${costoTransporte.toLocaleString("es-MX", { minimumFractionDigits: 2 })}`}
+                    ? "Transporte por confirmar"
+                    : costoTransporte === 0
+                      ? "Transporte incluido"
+                      : "Transporte considerado"}
                 </strong>
               </div>
             </div>

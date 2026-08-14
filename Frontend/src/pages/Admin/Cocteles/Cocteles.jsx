@@ -319,7 +319,10 @@ export default function Cocteles() {
   });
 
   const totalCocteles = cocteles.length;
-  const coctelesActivos = cocteles.filter((c) => c.estado === "Activo").length;
+  const coctelesActivos = cocteles.filter((c) => {
+    const estado = String(c.estado ?? "").trim().toLowerCase();
+    return estado === "activo" || estado === "1" || c.estado === true;
+  }).length;
   const totalCategorias = categorias.length;
 
   return (
