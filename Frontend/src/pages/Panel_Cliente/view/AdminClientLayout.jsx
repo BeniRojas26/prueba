@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { Outlet, useNavigate, useLocation, useParams } from "react-router-dom";
+
 import {
     LayoutDashboard,
     Calendar,
@@ -10,58 +10,42 @@ import {
     MessageSquare,
     LogOut,
 } from "lucide-react";
+
 import logoOficial from "../../../../assets/images/logo-oficial.png";
 import "../../../features/ClientLayout.css";
-import api from "../../../api/axios.js";
 
 export default function AdminClientLayout() {
     const navigate = useNavigate();
     const location = useLocation();
+
+    // Cliente que el administrador está visualizando
     const { id_cliente } = useParams();
-    const [dashboardData, setDashboardData] = useState(null);
-    const [dashboardLoading, setDashboardLoading] = useState(true);
 
-    useEffect(() => {
-        const cargarEventoCliente = async () => {
-            try {
-                setDashboardLoading(true);
+    // =========================================================
+    // USUARIO ADMINISTRADOR
+    // =========================================================
+    let usuario = null;
 
-                const response = await api.get(`/eventos-new/cliente/${id_cliente}`);
+    try {
+        usuario = JSON.parse(localStorage.getItem("usuario"));
+    } catch (error) {
+        console.error(
+            "[AdminClientLayout] Error leyendo usuario:",
+            error
+        );
+    }
 
-                console.log("ID CLIENTE ADMIN:", id_cliente);
-                console.log("RESPUESTA EVENTO:", response.data);
-
-                setDashboardData({
-                    eventoSeleccionado: response.data
-                });
-
-            } catch (error) {
-                console.error(
-                    "[AdminClientLayout] Error al obtener evento:",
-                    error
-                );
-
-                setDashboardData({
-                    eventoSeleccionado: null
-                });
-            } finally {
-                setDashboardLoading(false);
-            }
+    if (!usuario) {
+        usuario = {
+            nombre: "Administrador",
+            apellidos: "",
+            rol: "admin",
         };
+    }
 
-        if (id_cliente) {
-            cargarEventoCliente();
-        }
-    }, [id_cliente]);
-
-    // Load user info from localStorage
-    const usuario = JSON.parse(localStorage.getItem("usuario")) || {
-        nombre: "Juan",
-        apellidos: "Perez",
-        rol: "cliente",
-    };
-
-    // Sidebar Menu Items for Client
+    // =========================================================
+    // MENÚ DEL ESPEJO DEL CLIENTE
+    // =========================================================
     const menuItems = [
         {
             label: "DASHBOARD",
@@ -100,82 +84,140 @@ export default function AdminClientLayout() {
         },
     ];
 
-    // Logout handler
-    const handleLogout = () => {
-        navigate("/admin/clientes");
-    };
-
-    // Safe navigation mapping
+    // =========================================================
+    // NAVEGACIÓN
+    // =========================================================
     const handleNavigation = (path) => {
-        console.log("[AdminClientLayout] navigate:", path);
+        console.log(
+            "[AdminClientLayout] Navegando:",
+            path
+        );
+
         navigate(path);
     };
 
+    // =========================================================
+    // VOLVER A CLIENTES
+    // =========================================================
+    const handleBackToClients = () => {
+        navigate("/admin/clientes");
+    };
+
+    // =========================================================
+    // RENDER
+    // =========================================================
     return (
         <div className="layout-container">
-            {/* 1. SIDEBAR (CLIENT PANEL) */}
+
+            {/* =====================================================
+                SIDEBAR
+            ===================================================== */}
             <aside className="sidebar">
+
+                {/* LOGO */}
                 <div className="logo-box">
-                    {/* TODO: Reemplazar por la imagen definitiva del proyecto si es necesario. */}
                     <img
                         src={logoOficial}
                         alt="BarFest Mixology Logo"
                         className="sidebar-logo-img"
                     />
                 </div>
+
+                {/* =================================================
+                    MENÚ
+                ================================================= */}
                 <nav className="nav-menu">
+
                     {menuItems.map((item) => {
-                        const isActive = location.pathname === item.path;
-                        console.log(
-                            `[ClientLayout] Rendering item: ${item.label}, path: ${item.path}`,
-                        );
+
+                        const isActive =
+                            location.pathname === item.path ||
+                            location.pathname.startsWith(
+                                `${item.path}/`
+                            );
+
                         return (
                             <button
                                 key={item.label}
-                                className={`nav-item ${isActive ? "active" : ""}`}
-                                onClick={() => {
-                                    console.log(`[ClientLayout] Click event triggered for: ${item.label}, item.path: ${item.path}`,
-                                    );
-                                    handleNavigation(item.path);
-                                }}
+                                type="button"
+                                className={`nav-item ${
+                                    isActive ? "active" : ""
+                                }`}
+                                onClick={() =>
+                                    handleNavigation(item.path)
+                                }
                             >
                                 {item.icon}
-                                <span>{item.label}</span>
+
+                                <span>
+                                    {item.label}
+                                </span>
                             </button>
                         );
                     })}
+
                 </nav>
 
-                {/* Sidebar Footer with user info & logout */}
+                {/* =================================================
+                    FOOTER
+                ================================================= */}
                 <div className="sidebar-footer">
+
                     <div className="user-profile">
+
                         <div className="avatar-placeholder">
-                            {usuario.nombre ? usuario.nombre.charAt(0).toUpperCase() : "U"}
+                            {usuario?.nombre
+                                ? usuario.nombre
+                                    .charAt(0)
+                                    .toUpperCase()
+                                : "A"}
                         </div>
+
                         <div className="user-info">
+
                             <span className="user-name">
-                                {usuario.nombre} {usuario.apellidos || ""}
+                                {usuario?.nombre || "Administrador"}{" "}
+                                {usuario?.apellidos || ""}
                             </span>
-                            <span className="user-role">Vista administrador</span>
+
+                            <span className="user-role">
+                                Vista administrador
+                            </span>
+
                         </div>
+
                     </div>
-                    <button className="logout-btn" onClick={handleLogout}>
+
+                    <button
+                        type="button"
+                        className="logout-btn"
+                        onClick={handleBackToClients}
+                    >
                         <LogOut size={16} />
-                        <span>Volver clientes</span>
+
+                        <span>
+                            Volver clientes
+                        </span>
                     </button>
+
                 </div>
+
             </aside>
 
-            {/* 2. MAIN CONTENT AREA */}
+            {/* =====================================================
+                CONTENIDO
+            ===================================================== */}
             <main className="main-content">
+
                 <Outlet
                     context={{
-                        dashboardData,
-                        dashboardLoading
+                        id_cliente,
+                        esVistaAdmin: true,
                     }}
                 />
+
             </main>
+
         </div>
     );
 }
-

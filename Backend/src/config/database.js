@@ -1,13 +1,16 @@
 import mysql from "mysql2/promise";
 
-const conexion = await mysql.createConnection({
-    host: "localhost",
+const conexion = mysql.createPool({
+    host: "127.0.0.1",
     user: "root",
     password: "",
     database: "barfest_nueva",
-    port: 3306
+    port: 3306,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
-console.log("Conectado a la base de datos MySQL");
+console.log("✅ MYSQL CONECTADO CORRECTAMENTE");
 
 export default conexion;

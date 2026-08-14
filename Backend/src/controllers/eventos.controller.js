@@ -393,11 +393,21 @@ export const habilitarEncuesta = async (req, res) => {
 };
 
 // GET /api/eventos/:id/cocteles (Obtener los cocteles de un evento)
+// GET /api/eventos/:id/cocteles
+// Obtener los cócteles seleccionados de un evento
 export const getCoctelesByEvento = async (req, res) => {
     try {
         const { id } = req.params;
+
         const id_cliente = req.usuario?.id;
         const rol = req.usuario?.rol;
+
+        console.log("=================================");
+        console.log("[getCoctelesByEvento]");
+        console.log("ID evento:", id);
+        console.log("ID usuario:", id_cliente);
+        console.log("Rol:", rol);
+        console.log("=================================");
 
         if (!id) {
             return res.status(400).json({
@@ -405,9 +415,18 @@ export const getCoctelesByEvento = async (req, res) => {
             });
         }
 
-        // 1. Obtener y verificar el evento
+        // ============================================
+        // 1. BUSCAR EVENTO
+        // ============================================
+
         const [eventRows] = await conexion.query(
-            "SELECT id_evento, id_cliente FROM eventos WHERE id_evento = ?",
+            `
+            SELECT 
+                id_evento,
+                id_cliente
+            FROM eventos
+            WHERE id_evento = ?
+            `,
             [id]
         );
 
@@ -419,39 +438,93 @@ export const getCoctelesByEvento = async (req, res) => {
 
         const evento = eventRows[0];
 
-        // 2. Si no es admin, verificar propiedad
+        // ============================================
+        // 2. VALIDAR PROPIETARIO
+        // ============================================
+
         if (rol !== "admin") {
-            if (Number(evento.id_cliente) !== Number(id_cliente)) {
+
+            if (!id_cliente) {
+                return res.status(401).json({
+                    mensaje: "Usuario no autenticado"
+                });
+            }
+
+            if (
+                Number(evento.id_cliente) !==
+                Number(id_cliente)
+            ) {
                 return res.status(403).json({
-                    mensaje: "No tienes permiso para ver los cócteles de este evento"
+                    mensaje:
+                        "No tienes permiso para ver los cócteles de este evento"
                 });
             }
         }
 
-        // 3. Consultar cocteles asociados en el evento
+        // ============================================
+        // 3. OBTENER CÓCTELES
+        // ============================================
+
         const sql = `
-            SELECT 
+            SELECT
                 ec.id_evento_coctel,
                 ec.id_evento,
                 ec.id_coctel,
+
                 c.nombre_coctel,
                 c.descripcion,
                 c.imagen,
+
                 ec.sabor,
                 ec.es_adicional,
                 ec.precio_adicional
+
             FROM evento_coctel ec
-            INNER JOIN cocteles c ON ec.id_coctel = c.id_coctel
+
+            INNER JOIN cocteles c
+                ON ec.id_coctel = c.id_coctel
+
             WHERE ec.id_evento = ?
+
+            ORDER BY ec.id_evento_coctel ASC
         `;
-        const [cocteles] = await conexion.query(sql, [id]);
+
+        console.log(
+            "[getCoctelesByEvento] Ejecutando consulta para evento:",
+            id
+        );
+
+        const [cocteles] = await conexion.query(
+            sql,
+            [id]
+        );
+
+        console.log(
+            "[getCoctelesByEvento] Cócteles encontrados:",
+            cocteles.length
+        );
 
         return res.status(200).json(cocteles);
 
     } catch (error) {
-        console.error("[getCoctelesByEvento] Error:", error);
+
+        console.error(
+            "================================="
+        );
+
+        console.error(
+            "[getCoctelesByEvento] ERROR COMPLETO:"
+        );
+
+        console.error(error);
+
+        console.error(
+            "================================="
+        );
+
         return res.status(500).json({
-            mensaje: "Error interno en el servidor"
+            mensaje: "Error interno al obtener los cócteles del evento",
+            error: error.message
         });
     }
 };

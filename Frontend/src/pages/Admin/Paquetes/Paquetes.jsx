@@ -3,14 +3,6 @@ import "./Paquetes.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
 
-const PAQUETE_COLORES = {
-  Básico: "#ccebc5",
-  Medium: "#fdf1cc",
-  Premium: "#f3d1d1",
-  Diamante: "#c2e7f0",
-  default: "#ffffff",
-};
-
 const ORDEN_JERARQUIA = {
   Básico: 1,
   Medium: 2,
@@ -116,6 +108,7 @@ export default function Paquetes() {
   const [nuevoPaquete, setNuevoPaquete] = useState({
     nombre_paquete: "Básico",
     descripcion: "",
+    color: "#ccebc5",
     precio_bienvenida: "",
     precio_4_horas: "",
     precio_6_horas: "",
@@ -261,6 +254,7 @@ export default function Paquetes() {
     const formData = new FormData();
     formData.append("nombre_paquete", nuevoPaquete.nombre_paquete);
     formData.append("descripcion", nuevoPaquete.descripcion);
+    formData.append("color", nuevoPaquete.color);
     formData.append(
       "precio_bienvenida",
       Number(nuevoPaquete.precio_bienvenida) || 0
@@ -321,6 +315,7 @@ export default function Paquetes() {
     setNuevoPaquete({
       nombre_paquete: paquete.nombre_paquete,
       descripcion: paquete.descripcion || "",
+      color: paquete.color || "#ffffff",
       precio_bienvenida: paquete.precio_bienvenida || "",
       precio_4_horas: paquete.precio_4_horas || "",
       precio_6_horas: paquete.precio_6_horas || "",
@@ -337,6 +332,7 @@ export default function Paquetes() {
     setNuevoPaquete({
       nombre_paquete: "Básico",
       descripcion: "",
+      color: "#ccebc5",
       precio_bienvenida: "",
       precio_4_horas: "",
       precio_6_horas: "",
@@ -369,20 +365,6 @@ export default function Paquetes() {
     }
   };
 
-  const obtenerClaseColor = (nombre) => {
-    switch (nombre) {
-      case "Básico":
-        return "card-basico";
-      case "Medium":
-        return "card-medium";
-      case "Premium":
-        return "card-premium";
-      case "Diamante":
-        return "card-diamante";
-      default:
-        return "";
-    }
-  };
 
   return (
     <div className="admin-container">
@@ -451,14 +433,13 @@ export default function Paquetes() {
           ) : (
             <div className="paquetes-grid">
               {paquetes.map((paquete) => {
-                const colorFondo =
-                  PAQUETE_COLORES[paquete.nombre_paquete] ||
-                  PAQUETE_COLORES.default;
                 return (
                   <div
                     key={paquete.id_paquete}
-                    className={`paquete-card ${obtenerClaseColor(paquete.nombre_paquete)}`}
-                    style={{ backgroundColor: colorFondo }}
+                    className="paquete-card"
+                    style={{
+                      backgroundColor: paquete.color || "#ffffff",
+                    }}
                   >
                     <div className="paquete-img-container">
                       {paquete.imagen ? (
@@ -794,8 +775,9 @@ export default function Paquetes() {
             <form onSubmit={guardarPaquete} className="modal-form-p">
               <div className="form-group-p">
                 <label htmlFor="nombre-paquete-select">Tipo de paquete</label>
-                <select
-                  id="nombre-paquete-select"
+                <input
+                  type="text"
+                  id="nombre-paquete"
                   value={nuevoPaquete.nombre_paquete}
                   onChange={(e) =>
                     setNuevoPaquete({
@@ -803,13 +785,9 @@ export default function Paquetes() {
                       nombre_paquete: e.target.value,
                     })
                   }
+                  placeholder="Nombre del paquete"
                   required
-                >
-                  <option value="Básico">Básico</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Premium">Premium</option>
-                  <option value="Diamante">Diamante</option>
-                </select>
+                />
               </div>
 
               <div className="form-group-p">
@@ -825,6 +803,64 @@ export default function Paquetes() {
                     })
                   }
                 />
+              </div>
+
+              <div className="form-group-p">
+                <label>Color del paquete</label>
+
+                <div className="color-selector-p">
+                  <input
+                    type="color"
+                    value={
+                      /^#[0-9A-Fa-f]{6}$/.test(nuevoPaquete.color)
+                        ? nuevoPaquete.color
+                        : "#ffffff"
+                    }
+                    onChange={(e) =>
+                      setNuevoPaquete((prev) => ({
+                        ...prev,
+                        color: e.target.value.toUpperCase(),
+                      }))
+                    }
+                  />
+
+                  <input
+                    type="text"
+                    value={nuevoPaquete.color}
+                    onChange={(e) => {
+                      let valor = e.target.value.toUpperCase();
+
+                      if (valor && !valor.startsWith("#")) {
+                        valor = "#" + valor;
+                      }
+
+                      // Solo permitir # + máximo 6 caracteres hexadecimales
+                      if (/^#[0-9A-F]{0,6}$/.test(valor)) {
+                        setNuevoPaquete((prev) => ({
+                          ...prev,
+                          color: valor,
+                        }));
+                      }
+                    }}
+                    placeholder="#CCEBC5"
+                    maxLength={7}
+                  />
+
+                  <span
+                    style={{
+                      width: "30px",
+                      height: "30px",
+                      borderRadius: "6px",
+                      backgroundColor: /^#[0-9A-Fa-f]{6}$/.test(nuevoPaquete.color)
+                        ? nuevoPaquete.color
+                        : "#ffffff",
+                      border: "1px solid #ccc",
+                      display: "inline-block",
+                    }}
+                  />
+
+                  <span>{nuevoPaquete.color}</span>
+                </div>
               </div>
 
               <div className="form-group-p">

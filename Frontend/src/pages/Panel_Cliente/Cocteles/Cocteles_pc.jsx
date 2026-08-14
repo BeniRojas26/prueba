@@ -87,10 +87,12 @@ export default function Cocteles({ evento }) {
 
   const [cocteles, setCocteles] = useState([]);
   const [paquetesPorId, setPaquetesPorId] = useState({});
+  const [coloresPaquetePorId, setColoresPaquetePorId] = useState({});
   const [paqueteActual, setPaqueteActual] = useState("");
   const [selectedList, setSelectedList] = useState([]);
   const [initialList, setInitialList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [maxCocteles, setMaxCocteles] = useState(null);
 
   // ===================================================
   // MODALES
@@ -154,6 +156,16 @@ export default function Cocteles({ evento }) {
   // ===================================================
 
   const ultimaSolicitudNotificada = useRef(null);
+
+  const getSolicitudNotificada = () => {
+    if (!eventoActual?.id_evento) {
+      return null;
+    }
+
+    return sessionStorage.getItem(
+      `solicitud_cocteles_notificada_${eventoActual.id_evento}`
+    );
+  };
 
   // ===================================================
   // NOTIFICACIÓN
@@ -219,6 +231,7 @@ export default function Cocteles({ evento }) {
         // =================================================
 
         let mapaActualizado = {};
+        let coloresActualizados = {};
 
         if (
           paquetesRes.data &&
@@ -236,7 +249,20 @@ export default function Cocteles({ evento }) {
             {}
           );
 
+          coloresActualizados = paquetesRes.data.reduce(
+            (mapa, paquete) => {
+              mapa[paquete.id_paquete] =
+                paquete.color_paquete ||
+                paquete.color ||
+                "#cccccc";
+
+              return mapa;
+            },
+            {}
+          );
+
           setPaquetesPorId(mapaActualizado);
+          setColoresPaquetePorId(coloresActualizados);
         }
 
         // =================================================
@@ -255,7 +281,7 @@ export default function Cocteles({ evento }) {
 
         setPaqueteActual(
           mapaActualizado[packageId] ||
-            normalizePackageName(packageName)
+          normalizePackageName(packageName)
         );
 
         // =================================================
@@ -448,7 +474,7 @@ export default function Cocteles({ evento }) {
 
               setRequestStatus(
                 statusMap[lastReq.estado] ||
-                  "draft"
+                "draft"
               );
             } else {
               setRequestStatus("draft");
@@ -527,51 +553,106 @@ export default function Cocteles({ evento }) {
           .toLowerCase();
 
         if (estado === "aprobada") {
-          setRequestStatus("confirmed");
-
-          let coctelesAprobados = [];
-
           try {
             const datos =
-              typeof solicitudCocteles.datos_nuevos ===
-              "string"
-                ? JSON.parse(
-                    solicitudCocteles.datos_nuevos
-                  )
+              typeof solicitudCocteles.datos_nuevos === "string"
+                ? JSON.parse(solicitudCocteles.datos_nuevos)
                 : solicitudCocteles.datos_nuevos;
 
-            if (Array.isArray(datos)) {
-              coctelesAprobados = datos.map(
+            // ==========================================
+            // SOLICITUD DE MÁS CÓCTELES
+            // ==========================================
+            const esSolicitudCantidad =
+              datos &&
+              !Array.isArray(datos) &&
+              (
+                datos.cantidad_solicitada !== undefined ||
+                datos.cantidad_actual !== undefined ||
+                datos.cocteles_solicitados !== undefined
+              );
+
+            if (esSolicitudCantidad) {
+
+              const nuevaCantidad = Number(
+                datos.cantidad_solicitada
+              );
+
+              if (
+                Number.isFinite(nuevaCantidad) &&
+                nuevaCantidad > 0
+              ) {
+                setMaxCocteles(nuevaCantidad);
+              }
+
+              console.log(
+                "Solicitud de cantidad de cócteles aprobada:",
+                datos
+              );
+
+              // IMPORTANTE:
+              // NO reemplazar selectedList.
+              // La selección actual debe mantenerse.
+
+              setSelectedList((prev) =>
+                prev.map((cocktail) => ({
+                  ...cocktail,
+                  approvalStatus: "approved",
+                }))
+              );
+
+              // La solicitud ya terminó.
+              // El cliente puede seguir trabajando.
+              setRequestStatus("confirmed");
+
+            } else if (Array.isArray(datos)) {
+
+              // ==========================================
+              // SOLICITUD NORMAL DE SELECCIÓN
+              // ==========================================
+
+              const coctelesAprobados = datos.map(
                 (cocktail) => ({
                   ...cocktail,
                   approvalStatus: "approved",
-                  emoji:
-                    cocktail.emoji || "🍹",
+                  emoji: cocktail.emoji || "🍹",
                 })
               );
+
+              setSelectedList(coctelesAprobados);
+
+              setRequestStatus("confirmed");
             }
+
           } catch (error) {
+
             console.error(
-              "Error procesando cócteles aprobados:",
+              "Error procesando solicitud aprobada:",
               error
             );
           }
 
-          setSelectedList(
-            coctelesAprobados
+          const solicitudId = Number(
+            solicitudCocteles.id_solicitud
           );
 
+          const solicitudNotificada = getSolicitudNotificada();
+
           if (
-            ultimaSolicitudNotificada.current !==
-            solicitudCocteles.id_solicitud
+            solicitudNotificada !== String(solicitudId)
           ) {
             showNotification(
-              "¡Tu selección de cócteles fue aprobada!",
+              "¡Tu solicitud fue aprobada!",
               "success"
             );
 
-            ultimaSolicitudNotificada.current =
-              solicitudCocteles.id_solicitud;
+            // Guardar en memoria del componente
+            ultimaSolicitudNotificada.current = solicitudId;
+
+            // Guardar aunque el componente se vuelva a montar
+            sessionStorage.setItem(
+              `solicitud_cocteles_notificada_${eventoActual.id_evento}`,
+              String(solicitudId)
+            );
           }
 
           return;
@@ -617,7 +698,7 @@ export default function Cocteles({ evento }) {
 
     const intervalo = setInterval(() => {
       consultarSolicitud();
-    }, 5000);
+    }, 500000);
 
     return () => {
       clearInterval(intervalo);
@@ -648,13 +729,15 @@ export default function Cocteles({ evento }) {
   const getMaxIncluidos = (pkg) => {
     return (
       PACKAGE_LIMITS[
-        normalizePackageName(pkg)
+      normalizePackageName(pkg)
       ] ?? 0
     );
   };
 
   const maxIncluidos =
-    getMaxIncluidos(paqueteActual);
+    maxCocteles !== null
+      ? maxCocteles
+      : getMaxIncluidos(paqueteActual);
 
   const getPackageNames = (ids) => {
     const packageIds =
@@ -666,6 +749,21 @@ export default function Cocteles({ evento }) {
           paquetesPorId[id]
       )
       .filter(Boolean);
+  };
+
+  const getPackageColors = (ids) => {
+    const packageIds =
+      normalizePackageIds(ids);
+
+    return packageIds
+      .map((id) => ({
+        id,
+        nombre: paquetesPorId[id],
+        color:
+          coloresPaquetePorId[id] ||
+          "#cccccc",
+      }))
+      .filter((paquete) => paquete.nombre);
   };
 
   // =====================================================
@@ -682,8 +780,14 @@ export default function Cocteles({ evento }) {
       )
       .map((c) => ({
         ...c,
+
         paquetesIncluidos:
           getPackageNames(
+            c.paquetes_ids
+          ),
+
+        paquetesColores:
+          getPackageColors(
             c.paquetes_ids
           ),
       }));
@@ -704,7 +808,7 @@ export default function Cocteles({ evento }) {
       .filter((c) => {
         if (
           activeFilters.tipo ===
-            "conAlcohol" &&
+          "conAlcohol" &&
           !c.alcohol
         ) {
           return false;
@@ -712,7 +816,7 @@ export default function Cocteles({ evento }) {
 
         if (
           activeFilters.tipo ===
-            "sinAlcohol" &&
+          "sinAlcohol" &&
           c.alcohol
         ) {
           return false;
@@ -720,7 +824,7 @@ export default function Cocteles({ evento }) {
 
         if (
           activeFilters.bases.length >
-            0 &&
+          0 &&
           !activeFilters.bases.includes(
             c.baseAlcoholica
           )
@@ -730,19 +834,19 @@ export default function Cocteles({ evento }) {
 
         if (
           activeFilters.sabores.length >
-            0
+          0
         ) {
           const saboresCocktail =
             Array.isArray(c.sabores)
               ? c.sabores
               : typeof c.sabores ===
-                  "string"
+                "string"
                 ? c.sabores
-                    .split(",")
-                    .map((s) =>
-                      s.trim()
-                    )
-                    .filter(Boolean)
+                  .split(",")
+                  .map((s) =>
+                    s.trim()
+                  )
+                  .filter(Boolean)
                 : [];
 
           const tieneSabor =
@@ -773,24 +877,25 @@ export default function Cocteles({ evento }) {
 
         const paqueteNombre =
           primerId &&
-          paquetesPorId[primerId]
+            paquetesPorId[primerId]
             ? paquetesPorId[
-                primerId
-              ]
+            primerId
+            ]
             : "Especial";
 
         return {
           ...c,
 
-          badgeText: `Incluido en ${
-            paqueteNombre
-              .charAt(0)
-              .toUpperCase() +
+          badgeText: `Incluido en ${paqueteNombre
+            .charAt(0).toUpperCase() +
             paqueteNombre.slice(1)
-          }`,
+            }`,
 
           paquetesIncluidos:
             getPackageNames(pIds),
+
+          paquetesColores:
+            getPackageColors(pIds),
         };
       });
 
@@ -836,7 +941,7 @@ export default function Cocteles({ evento }) {
 
   const activeFiltersCount =
     (activeFilters.tipo !==
-    "todos"
+      "todos"
       ? 1
       : 0) +
     activeFilters.bases.length +
@@ -860,7 +965,7 @@ export default function Cocteles({ evento }) {
           acc +
           Number(
             item.precioAdicional ||
-              0
+            0
           )
         );
       },
@@ -872,8 +977,7 @@ export default function Cocteles({ evento }) {
   // =====================================================
 
   const isSelectionLocked =
-    requestStatus === "pending" ||
-    requestStatus === "confirmed";
+    requestStatus === "pending";
 
   // Solo se bloquea cuando la solicitud está pendiente.
   // Si ya fue aprobada (confirmed) el cliente puede solicitar más.
@@ -955,7 +1059,7 @@ export default function Cocteles({ evento }) {
         (item) =>
           item.id === cocktail.id &&
           item.approvalStatus !==
-            "change_required"
+          "change_required"
       );
 
     if (isAlreadySelected) {
@@ -1114,7 +1218,7 @@ export default function Cocteles({ evento }) {
               precioAdicional:
                 Number(
                   cocktail.precioAdicional ||
-                    0
+                  0
                 ),
             })
           );
@@ -1282,11 +1386,9 @@ export default function Cocteles({ evento }) {
 
         tipo_cambio: "cocteles",
 
-        descripcion: `El cliente solicita ${
-          cantidadAdicional
-        } cóctel${cantidadAdicional !== 1 ? "es" : ""} adicional${cantidadAdicional !== 1 ? "es" : ""}${
-          comentario ? `: ${comentario}` : "."
-        }`,
+        descripcion: `El cliente solicita ${cantidadAdicional
+          } cóctel${cantidadAdicional !== 1 ? "es" : ""} adicional${cantidadAdicional !== 1 ? "es" : ""}${comentario ? `: ${comentario}` : "."
+          }`,
 
         datos_anteriores: JSON.stringify({
           cantidad: `${cantidadActual} cócteles`,
@@ -1533,11 +1635,10 @@ export default function Cocteles({ evento }) {
           <div className="filter-actions-row">
 
             <button
-              className={`btn-filter-trigger ${
-                activeFiltersCount > 0
-                  ? "active"
-                  : ""
-              }`}
+              className={`btn-filter-trigger ${activeFiltersCount > 0
+                ? "active"
+                : ""
+                }`}
               onClick={() =>
                 setFilterModalOpen(true)
               }
@@ -1609,11 +1710,10 @@ export default function Cocteles({ evento }) {
 
         <button
           type="button"
-          className={`btn-solicitar-mas-cocteles${
-            isMasCoctelesLocked || loadingSolicitudMas
-              ? " bloqueado"
-              : ""
-          }`}
+          className={`btn-solicitar-mas-cocteles${isMasCoctelesLocked || loadingSolicitudMas
+            ? " bloqueado"
+            : ""
+            }`}
           disabled={
             isMasCoctelesLocked || loadingSolicitudMas
           }

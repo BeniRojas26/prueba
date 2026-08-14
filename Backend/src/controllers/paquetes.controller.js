@@ -5,7 +5,7 @@ import path from "path";
 // Configuración de Multer para guardar imágenes en la carpeta /uploads
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, "uploads/"); // Asegúrate de tener esta carpeta creada en tu backend
+        cb(null, "uploads/");
     },
     filename: (req, file, cb) => {
         cb(null, Date.now() + path.extname(file.originalname));
@@ -63,20 +63,10 @@ export const getPaqueteById = async (req, res) => {
 export const createPaquete = async (req, res) => {
     try {
 
-        // Validar máximo de paquetes permitidos
-        const [cantidad] = await conexion.query(
-            "SELECT COUNT(*) AS total FROM paquetes"
-        );
-
-        if (cantidad[0].total >= 4) {
-            return res.status(400).json({
-                mensaje: "Solo se permiten 4 paquetes registrados"
-            });
-        }
-        
         const {
             nombre_paquete,
             descripcion,
+            color,
             precio_bienvenida,
             precio_4_horas,
             precio_6_horas,
@@ -106,14 +96,16 @@ export const createPaquete = async (req, res) => {
                 precio_6_horas,
                 precio_hora_extra,
                 imagen,
+                color,
                 popular,
                 estado
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 nombre_paquete || "Básico",
                 descripcion || "",
+                color || "#ffffff",
                 precioBienvenida,
                 precio4,
                 precio6,
@@ -191,6 +183,7 @@ export const updatePaquete = async (req, res) => {
         const {
             nombre_paquete,
             descripcion,
+            color,
             precio_bienvenida,
             precio_4_horas,
             precio_6_horas,
@@ -202,6 +195,7 @@ export const updatePaquete = async (req, res) => {
         let queryParams = [
             nombre_paquete || "Básico",
             descripcion || "",
+            color || "#ccebc5",
             precio_bienvenida !== "" && precio_bienvenida !== undefined ? Number(precio_bienvenida) : 0,
             precio_4_horas !== "" && precio_4_horas !== undefined ? Number(precio_4_horas) : 0,
             precio_6_horas !== "" && precio_6_horas !== undefined ? Number(precio_6_horas) : 0,
@@ -223,6 +217,7 @@ export const updatePaquete = async (req, res) => {
             SET
                 nombre_paquete = ?,
                 descripcion = ?,
+                color = ?,
                 precio_bienvenida = ?,
                 precio_4_horas = ?,
                 precio_6_horas = ?,

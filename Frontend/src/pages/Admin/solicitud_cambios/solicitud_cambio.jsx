@@ -82,7 +82,7 @@ export default function SolicitudesCambios() {
       setLoading(true);
       const token = localStorage.getItem("token");
       const res = await fetch(
-        "http://localhost:4000/solicitudes-cambio",
+        "http://localhost:4000/api/solicitudes-cambio",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -151,7 +151,7 @@ export default function SolicitudesCambios() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `http://localhost:4000/solicitudes-cambio/${id}/estado`,
+        `http://localhost:4000/api/solicitudes-cambio/${id}/estado`,
         {
           method: "PUT",
           headers: {

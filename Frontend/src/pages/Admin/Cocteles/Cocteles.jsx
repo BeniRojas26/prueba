@@ -127,7 +127,7 @@ export default function Cocteles() {
     setFormData((prev) => {
       const currentIds = Array.isArray(prev.paquetes_ids) ? prev.paquetes_ids.map(Number) : [];
       const yaExiste = currentIds.includes(idNum);
-      
+
       const nuevosIds = yaExiste
         ? currentIds.filter((id) => id !== idNum)
         : [...currentIds, idNum];
@@ -164,7 +164,7 @@ export default function Cocteles() {
   // ABRIR MODAL EDITAR CON MAPEO SEGURO
   const handleOpenEdit = (coctel) => {
     setEditingCoctel(coctel);
-    
+
     let formattedIds = [];
     if (Array.isArray(coctel.paquetes_ids) && coctel.paquetes_ids.length > 0) {
       formattedIds = coctel.paquetes_ids.map(Number);
@@ -458,11 +458,15 @@ export default function Cocteles() {
                           (p) => Number(p.id_paquete) === Number(idPkg)
                         );
                         if (!paqueteEncontrado) return null;
-
-                        const badgeClass = getBadgeClass(paqueteEncontrado.nombre_paquete);
-
+                        
                         return (
-                          <span key={idPkg} className={`paquete-badge ${badgeClass}`}>
+                          <span
+                            key={idPkg}
+                            className="paquete-badge"
+                            style={{
+                              backgroundColor: paqueteEncontrado.color || "#ffffff",
+                            }}
+                          >
                             {paqueteEncontrado.nombre_paquete}
                           </span>
                         );

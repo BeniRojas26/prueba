@@ -158,51 +158,202 @@ export const cambiarEstadoSolicitud = async (req, res) => {
         const { id } = req.params;
         const { estado } = req.body;
 
-        // Validar estado
-        const estadosPermitidos = ["pendiente", "aprobada", "rechazada"];
+        // =====================================================
+        // NORMALIZAR ESTADO
+        // =====================================================
 
-        if (!estadosPermitidos.includes(estado)) {
+        const estadoNormalizado = String(estado || "")
+            .trim()
+            .toLowerCase();
+
+        const estadosPermitidos = {
+            pendiente: "Pendiente",
+            aprobada: "Aprobada",
+            rechazada: "Rechazada"
+        };
+
+        if (!estadosPermitidos[estadoNormalizado]) {
             return res.status(400).json({
                 mensaje: "Estado no válido."
             });
         }
 
-        // Verificar que exista la solicitud
-        const [solicitud] = await conexion.query(
+        const estadoBD = estadosPermitidos[estadoNormalizado];
+
+        console.log("=================================");
+        console.log("CAMBIANDO SOLICITUD");
+        console.log("ID:", id);
+        console.log("Estado:", estadoBD);
+        console.log("=================================");
+
+        // =====================================================
+        // OBTENER SOLICITUD
+        // =====================================================
+
+        const [solicitudes] = await conexion.query(
             `
-            SELECT id_solicitud_cambio
+            SELECT
+                id_solicitud_cambio,
+                id_evento,
+                id_cliente,
+                tipo_cambio,
+                datos_anteriores,
+                datos_nuevos,
+                estado
             FROM solicitudes_cambios
             WHERE id_solicitud_cambio = ?
             `,
             [id]
         );
 
-        if (solicitud.length === 0) {
+        if (solicitudes.length === 0) {
             return res.status(404).json({
                 mensaje: "La solicitud de cambio no existe."
             });
         }
 
-        // Actualizar estado
+        const solicitud = solicitudes[0];
+
+        console.log("SOLICITUD ENCONTRADA:", solicitud);
+
+        // =====================================================
+        // SI SE APRUEBA UNA SOLICITUD DE CÓCTELES
+        // =====================================================
+
+        if (
+            estadoBD === "Aprobada" &&
+            solicitud.tipo_cambio === "cocteles"
+        ) {
+            let datosNuevos = solicitud.datos_nuevos;
+
+            // Convertir JSON
+            if (typeof datosNuevos === "string") {
+                try {
+                    datosNuevos = JSON.parse(datosNuevos);
+                } catch (error) {
+                    return res.status(400).json({
+                        mensaje:
+                            "Los datos de la solicitud de cócteles no tienen un formato válido."
+                    });
+                }
+            }
+
+            // =================================================
+            // CASO 1: SELECCIÓN NORMAL DE CÓCTELES
+            // =================================================
+
+            if (Array.isArray(datosNuevos)) {
+
+                const idsCocteles = datosNuevos
+                    .map(coctel =>
+                        Number(
+                            coctel.id ||
+                            coctel.id_coctel
+                        )
+                    )
+                    .filter(idCoctel =>
+                        Number.isInteger(idCoctel) &&
+                        idCoctel > 0
+                    );
+
+                console.log(
+                    "CÓCTELES SELECCIONADOS:",
+                    idsCocteles
+                );
+
+                // Actualizar cantidad
+                await conexion.query(
+                    `
+                    UPDATE eventos
+                    SET cantidad_cocteles = ?
+                    WHERE id_evento = ?
+                    `,
+                    [
+                        idsCocteles.length,
+                        solicitud.id_evento
+                    ]
+                );
+            }
+
+            // =================================================
+            // CASO 2: SOLICITUD DE MÁS CÓCTELES
+            // =================================================
+
+            else if (
+                datosNuevos &&
+                typeof datosNuevos === "object"
+            ) {
+
+                const cantidadSolicitada =
+                    Number(
+                        datosNuevos.cantidad_solicitada
+                    );
+
+                console.log(
+                    "CANTIDAD SOLICITADA:",
+                    cantidadSolicitada
+                );
+
+                if (
+                    Number.isFinite(
+                        cantidadSolicitada
+                    )
+                ) {
+                    await conexion.query(
+                        `
+                        UPDATE eventos
+                        SET cantidad_cocteles = ?
+                        WHERE id_evento = ?
+                        `,
+                        [
+                            cantidadSolicitada,
+                            solicitud.id_evento
+                        ]
+                    );
+                }
+            }
+        }
+
+        // =====================================================
+        // ACTUALIZAR ESTADO DE SOLICITUD
+        // =====================================================
+
         await conexion.query(
             `
             UPDATE solicitudes_cambios
-            SET estado = ?,
+            SET
+                estado = ?,
                 fecha_respuesta = NOW()
             WHERE id_solicitud_cambio = ?
             `,
-            [estado, id]
+            [
+                estadoBD,
+                id
+            ]
         );
 
+        // =====================================================
+        // RESPUESTA
+        // =====================================================
+
         return res.json({
-            mensaje: "Estado actualizado correctamente."
+            mensaje:
+                estadoBD === "Aprobada"
+                    ? "Solicitud aprobada y cambios aplicados correctamente."
+                    : "Estado actualizado correctamente.",
+            estado: estadoBD
         });
 
     } catch (error) {
-        console.error("Error cambiando estado:", error);
+
+        console.error(
+            "Error cambiando estado de solicitud:",
+            error
+        );
 
         return res.status(500).json({
-            mensaje: "Error al cambiar estado.",
+            mensaje:
+                "Error al cambiar estado de la solicitud.",
             error: error.message
         });
     }
