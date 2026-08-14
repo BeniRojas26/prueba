@@ -62,16 +62,6 @@ export default function CocktailCatalog() {
     fetchData();
   }, []);
 
-  // Función auxiliar para obtener la clase de color según el nombre del paquete
-  const getBadgeClass = (nombre) => {
-    const n = (nombre || "").toLowerCase();
-    if (n.includes("básico") || n.includes("basico")) return "badge-basic";
-    if (n.includes("medium") || n.includes("medio")) return "badge-medium";
-    if (n.includes("premium")) return "badge-premium";
-    if (n.includes("diamante") || n.includes("diamond")) return "badge-diamante";
-    return "badge-basic";
-  };
-
   // Filtrar cócteles según la categoría seleccionada
   const filteredCocktails = cocktails.filter(
     (drink) => !activeCategory || drink.categoria === activeCategory
@@ -181,10 +171,14 @@ export default function CocktailCatalog() {
                           );
                           if (!paqueteEncontrado) return null;
 
-                          const badgeClass = getBadgeClass(paqueteEncontrado.nombre_paquete);
-
                           return (
-                            <span key={idPkg} className={`pkg-badge ${badgeClass}`}>
+                            <span
+                              key={idPkg}
+                              className="pkg-badge"
+                              style={{
+                                "--package-color": paqueteEncontrado.color || "#ccebc5",
+                              }}
+                            >
                               {paqueteEncontrado.nombre_paquete}
                             </span>
                           );
