@@ -48,8 +48,8 @@ const LocationPinIcon = () => (
 
 const ChurchIcon = () => (
   <svg
-    width="22"
-    height="22"
+    width="24"
+    height="24"
     viewBox="0 0 24 24"
     fill="none"
     stroke="#B89357"
@@ -84,6 +84,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("#inicio");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [coverageCities, setCoverageCities] = useState([]);
   const [heroData, setHeroData] = useState({
     tagline: "",
     title: "",
@@ -107,6 +108,30 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
         console.log("Error cargando hero:", error);
       });
   }, []);
+
+  useEffect(() => {
+    fetch("/api/ciudades")
+      .then((res) => {
+        if (!res.ok) throw new Error("No se pudieron cargar las ciudades.");
+        return res.json();
+      })
+      .then((data) => setCoverageCities(Array.isArray(data) ? data : []))
+      .catch((error) => {
+        console.log("Error cargando ciudades de cobertura:", error);
+        setCoverageCities([]);
+      });
+  }, []);
+
+  const isOtherCity = (city) =>
+    city.nombre_ciudad?.trim().toLocaleLowerCase("es-MX") === "otro";
+
+  const activeCoverageCities = coverageCities.filter(
+    (city) => city.estado === "Activo" && !isOtherCity(city)
+  );
+
+  const upcomingCoverageCities = coverageCities.filter(
+    (city) => city.estado === "Inactivo" && !isOtherCity(city)
+  );
 
   const handleNav = (target, e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -300,36 +325,35 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
               <span>COBERTURA</span>
             </div>
             <div className="cities-list">
-              {[
-                "Puebla",
-                "San Andrés Cholula",
-                "San Pedro Cholula",
-                "Atlixco",
-                "Tlaxcala",
-              ].map((city) => (
-                <div className="city-item" key={city}>
+              {activeCoverageCities.map((city) => (
+                <div className="city-item" key={city.id_ciudad}>
                   <ChurchIcon />
-                  <span>{city}</span>
+                  <span>{city.nombre_ciudad}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="coverage-vertical-divider" />
+          {upcomingCoverageCities.length > 0 && (
+            <>
+              <div className="coverage-vertical-divider" />
 
-          <div className="coverage-group upcoming-coverage">
-            <div className="coverage-header upcoming">
-              <span>✦ PRÓXIMAMENTE</span>
-            </div>
-            <div className="cities-list">
-              {["Querétaro", "CDMX"].map((city) => (
-                <div className="city-item" key={city}>
-                  <ChurchIcon />
-                  <span>{city}</span>
+              <div className="coverage-group upcoming-coverage">
+                <div className="coverage-header upcoming">
+                  <Sparkles size={14} />
+                  <span>PRÓXIMAMENTE</span>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="cities-list">
+                  {upcomingCoverageCities.map((city) => (
+                    <div className="city-item" key={city.id_ciudad}>
+                      <ChurchIcon />
+                      <span>{city.nombre_ciudad}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </section>
     </div>
