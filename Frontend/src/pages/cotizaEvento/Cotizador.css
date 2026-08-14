@@ -408,6 +408,16 @@
   color: #92400e;
 }
 
+.transport-notice.notice-alert {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.transport-cost-pending {
+  color: #b91c1c;
+}
+
 .notice-icon {
   width: 20px;
   height: 20px;
@@ -1075,6 +1085,12 @@
   .cotizador-layout {
     grid-template-columns: 1fr;
   }
+
+  /* Permite que las columnas se reduzcan sin forzar scroll horizontal. */
+  .cotizador-form-section,
+  .cotizador-summary-section {
+    min-width: 0;
+  }
   
   .packages-grid-selector,
   .mobiliario-grid {
@@ -1264,4 +1280,8 @@
     padding: 16px 12px;
     width: 100%;
   }
+}
+ 
+.horas-extra-activa {
+  color: #b4874a;
 }

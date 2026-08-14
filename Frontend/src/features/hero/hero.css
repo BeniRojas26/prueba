@@ -402,14 +402,14 @@ html, body, #root {
 .coverage-group {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.7rem;
 }
 
 .coverage-header {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--text-gold);
@@ -419,15 +419,15 @@ html, body, #root {
 .cities-list {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.7rem;
   flex-wrap: wrap;
 }
 
 .city-item {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.72rem;
+  gap: 0.5rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-dark);
 }
@@ -1024,11 +1024,28 @@ html, body, #root {
   }
 
   .coverage-container {
+    width: 100%;
     padding: 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .coverage-bar {
+    padding: 1rem;
+  }
+
+  .coverage-group {
+    flex-wrap: wrap;
+    gap: 0.8rem;
   }
 
   .cities-list {
     gap: 0.8rem;
+  }
+
+  .coverage-vertical-divider {
+    display: none;
   }
 }
 

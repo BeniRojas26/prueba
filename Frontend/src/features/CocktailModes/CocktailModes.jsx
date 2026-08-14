@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./CocktailModes.css";
 
-export default function CocktailModes({ onSelectMode }) {
+export default function CocktailModes() {
   const [modesData, setModesData] = useState([]);
   const [selectedMode, setSelectedMode] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,17 +22,8 @@ export default function CocktailModes({ onSelectMode }) {
           ? data.map((item, index) => ({
               id: item.id ?? index + 1,
               title: item.title || "Modalidad",
-              subtitle: item.description
-                ? item.description.slice(0, 60)
-                : "Servicio premium",
               description:
                 item.description || "Experiencia personalizada para tu evento.",
-              duration: "Servicio a medida",
-              includes: [
-                "Diseño personalizado según tu evento",
-                "Atención premium",
-                "Servicio exclusivo",
-              ],
               image:
                 item.image_url ||
                 "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
@@ -92,9 +83,7 @@ export default function CocktailModes({ onSelectMode }) {
 
                 <div className="mode-content">
                   <div>
-                    <p className="mode-card-kicker">Servicio premium</p>
                     <h3>{formatTitle(mode.title)}</h3>
-                    <p className="mode-card-copy">{mode.description}</p>
                   </div>
 
                   <button
@@ -122,26 +111,7 @@ export default function CocktailModes({ onSelectMode }) {
 
             <div className="modal-body">
               <h3>{formatTitle(selectedMode.title)}</h3>
-              <span className="modal-subtitle">{selectedMode.subtitle} • {selectedMode.duration}</span>
-              
               <p className="modal-description">{selectedMode.description}</p>
-
-              <div className="modal-includes-title">¿Qué incluye esta modalidad?</div>
-              <ul className="modal-includes-list">
-                {selectedMode.includes.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-
-              <button 
-                className="modal-cotizar-btn"
-                onClick={() => {
-                  handleCloseModal();
-                  if (onSelectMode) onSelectMode(selectedMode);
-                }}
-              >
-                Cotizar Esta Modalidad →
-              </button>
             </div>
           </div>
         </div>

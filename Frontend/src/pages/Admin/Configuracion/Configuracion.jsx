@@ -24,7 +24,7 @@ export default function Configuracion() {
   const [nuevaCiudad, setNuevaCiudad] = useState({
     nombre_ciudad: "",
     costo_transporte: "",
-    estado: 1,
+    estado: "Activo",
   });
 
   const cargarAdmins = async () => {
@@ -98,7 +98,7 @@ export default function Configuracion() {
       const payload = {
         nombre_ciudad: nuevaCiudad.nombre_ciudad,
         costo_transporte: Number(nuevaCiudad.costo_transporte),
-        estado: Number(nuevaCiudad.estado),
+        estado: nuevaCiudad.estado,
       };
 
       if (editandoCiudadId) {
@@ -109,7 +109,7 @@ export default function Configuracion() {
         alert("Ciudad registrada con éxito");
       }
 
-      setNuevaCiudad({ nombre_ciudad: "", costo_transporte: "", estado: 1 });
+      setNuevaCiudad({ nombre_ciudad: "", costo_transporte: "", estado: "Activo" });
       setEditandoCiudadId(null);
       cargarCiudades();
     } catch (error) {
@@ -123,7 +123,7 @@ export default function Configuracion() {
     setNuevaCiudad({
       nombre_ciudad: ciu.nombre_ciudad || ciu.nombre,
       costo_transporte: ciu.costo_transporte,
-      estado: ciu.estado !== undefined ? Number(ciu.estado) : (ciu.disponible !== undefined ? Number(ciu.disponible) : 1),
+      estado: ciu.estado !== undefined ? ciu.estado : (ciu.disponible !== undefined ? ciu.disponible : "Activo"),
     });
   };
 
@@ -191,12 +191,12 @@ export default function Configuracion() {
                   <select
                     value={nuevaCiudad.estado}
                     onChange={(e) =>
-                      setNuevaCiudad({ ...nuevaCiudad, estado: Number(e.target.value) })
+                      setNuevaCiudad({ ...nuevaCiudad, estado: e.target.value })
                     }
                     style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #ccc" }}
                   >
-                    <option value={1}>Activo</option>
-                    <option value={0}>Inactivo</option>
+                    <option value="Activo">Activo</option>
+                    <option value="Inactivo">Inactivo</option>
                   </select>
                 </div>
               </div>
@@ -211,7 +211,7 @@ export default function Configuracion() {
                     className="btn-cancelar"
                     onClick={() => {
                       setEditandoCiudadId(null);
-                      setNuevaCiudad({ nombre_ciudad: "", costo_transporte: "", estado: 1 });
+                      setNuevaCiudad({ nombre_ciudad: "", costo_transporte: "", estado: "Activo" });
                     }}
                     style={{ padding: "8px 16px" }}
                   >
@@ -230,7 +230,7 @@ export default function Configuracion() {
                   return (
                     <li key={ciu.id_ciudad} className="admin-item" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div>
-                        <strong>{nombreCiu}</strong> — <span>${ciu.costo_transporte} MXN</span> ({estadoCiu === 1 ? "Activo" : "Inactivo"})
+                        <strong>{nombreCiu}</strong> — <span>${ciu.costo_transporte} MXN</span> ({estadoCiu === "Activo" ? "Activo" : "Inactivo"})
                       </div>
                       <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                         <button 
