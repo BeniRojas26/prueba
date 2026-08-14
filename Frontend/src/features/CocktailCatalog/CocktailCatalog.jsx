@@ -31,6 +31,14 @@ export default function CocktailCatalog() {
         );
 
         const listaPaquetes = normalizeList(resPaquetes.data);
+        console.log(
+          "COLORES:",
+          listaPaquetes.map((p) => ({
+            id: p.id_paquete,
+            nombre: p.nombre_paquete,
+            color: p.color,
+          }))
+        );
 
         const coctels = normalizeList(resCocteles.data)
           .filter((c) => !c.estado || c.estado === "Activo" || c.estado === 1 || c.estado === "1")
@@ -62,16 +70,6 @@ export default function CocktailCatalog() {
     fetchData();
   }, []);
 
-  // Función auxiliar para obtener la clase de color según el nombre del paquete
-  const getBadgeClass = (nombre) => {
-    const n = (nombre || "").toLowerCase();
-    if (n.includes("básico") || n.includes("basico")) return "badge-basic";
-    if (n.includes("medium") || n.includes("medio")) return "badge-medium";
-    if (n.includes("premium")) return "badge-premium";
-    if (n.includes("diamante") || n.includes("diamond")) return "badge-diamante";
-    return "badge-basic";
-  };
-
   // Filtrar cócteles según la categoría seleccionada
   const filteredCocktails = cocktails.filter(
     (drink) => !activeCategory || drink.categoria === activeCategory
@@ -96,7 +94,7 @@ export default function CocktailCatalog() {
   const getCardPosition = (index) => {
     const total = filteredCocktails.length;
     if (total === 0) return "card hidden";
-    
+
     let diff = (index - currentIndex) % total;
 
     if (diff < -Math.floor(total / 2)) {
@@ -161,9 +159,9 @@ export default function CocktailCatalog() {
               {filteredCocktails.map((drink, index) => (
                 <div key={drink.id} className={getCardPosition(index)}>
                   <div className="img-container">
-                    <img 
-                      src={drink.imagen || "https://placehold.co/300x400"} 
-                      alt={drink.nombre} 
+                    <img
+                      src={drink.imagen || "https://placehold.co/300x400"}
+                      alt={drink.nombre}
                     />
                   </div>
 
@@ -176,15 +174,32 @@ export default function CocktailCatalog() {
                     {Array.isArray(drink.paquetes_ids) && drink.paquetes_ids.length > 0 && (
                       <div className="coctel-paquetes-badges">
                         {drink.paquetes_ids.map((idPkg) => {
+
+                          console.log("ID DEL COCTEL:", idPkg);
+
                           const paqueteEncontrado = paquetes.find(
                             (p) => Number(p.id_paquete) === Number(idPkg)
                           );
-                          if (!paqueteEncontrado) return null;
 
-                          const badgeClass = getBadgeClass(paqueteEncontrado.nombre_paquete);
+                          if (!paqueteEncontrado) {
+                            console.log("NO ENCONTRÓ PAQUETE PARA:", idPkg);
+                            return null;
+                          }
+
+                          console.log(
+                            "COLOR QUE SE VA A APLICAR:",
+                            paqueteEncontrado.nombre_paquete,
+                            paqueteEncontrado.color
+                          );
 
                           return (
-                            <span key={idPkg} className={`pkg-badge ${badgeClass}`}>
+                            <span
+                              key={idPkg}
+                              className="pkg-badge"
+                              style={{
+                                backgroundColor: String(paqueteEncontrado.color).trim(),
+                              }}
+                            >
                               {paqueteEncontrado.nombre_paquete}
                             </span>
                           );
