@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./hero.css";
-import {Wine} from "lucide-react";
+import { Wine, GlassWater, Beer, Sparkles } from "lucide-react";
 
-// SVG Icons
+// Mapeo dinámico de strings a componentes de iconos Lucide
+const iconMap = {
+  Wine: <Wine size={24} color="#222222" />,
+  GlassWater: <GlassWater size={24} color="#222222" />,
+  Beer: <Beer size={24} color="#222222" />,
+  Sparkles: <Sparkles size={24} color="#222222" />,
+};
+
+// SVG Icons personalizados integrados
 const CocktailIcon = () => (
   <svg
     width="20"
@@ -116,7 +124,6 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     if (target === "/cotizador" && onCotizar) return onCotizar();
     if (target === "/cocteles" && onCocteles) return onCocteles();
 
-    // Manejo de la redirección al login
     if (target === "/login") {
       if (onLogin) return onLogin();
       if (onNavigate) return onNavigate("/login");
@@ -124,7 +131,6 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
 
     if (onNavigate) return onNavigate(target);
 
-    // Si no se proporcionó ninguna función por props, navega con react-router-dom
     navigate(target);
   };
 
@@ -225,8 +231,8 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
           <div className="hero-content">
             <div className="hero-tag">
               <span className="tag-icon">
-                <Wine  color="#B89357" size={18}/>
-                </span>
+                <Wine color="#B89357" size={18} />
+              </span>
               <span className="tag-text">
                 {heroData.tagline || heroData.subtitle}
               </span>
@@ -273,7 +279,9 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
         <div className="services-container">
           {heroData.highlights?.map((item, index) => (
             <div className="service-card" key={item.id || index}>
-              <div className="service-icon">{item.icon}</div>
+              <div className="service-icon">
+                {iconMap[item.icon] || <Wine size={24} color="#222222" />}
+              </div>
               <div className="service-info">
                 <h4>{item.title}</h4>
                 <p>{item.subtitle}</p>
@@ -327,4 +335,3 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
     </div>
   );
 }
-
