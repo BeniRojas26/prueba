@@ -330,7 +330,11 @@ export const calcularCotizacion = async (req, res) => {
 
         let mensajeTransporte;
 
-        if (costoTransporte === 0) {
+        const esOtraCiudad = ciudad[0].nombre_ciudad.trim().toLowerCase() === "otro";
+
+        if (esOtraCiudad) {
+            mensajeTransporte = "El transporte no está considerado. Contáctanos para confirmar cobertura y costo.";
+        } else if (costoTransporte === 0) {
             mensajeTransporte = "Transporte incluido";
         } else {
             mensajeTransporte = "El transporte se incluyó a la cuenta";
@@ -366,7 +370,9 @@ export const calcularCotizacion = async (req, res) => {
             },
             extras: {
                 transporte: {
-                    mensaje: mensajeTransporte
+                    mensaje: mensajeTransporte,
+                    costo: esOtraCiudad ? null : costoTransporte,
+                    por_confirmar: esOtraCiudad
                 },
                 mobiliario: {
                     nombre: datosMobiliario.titulo,

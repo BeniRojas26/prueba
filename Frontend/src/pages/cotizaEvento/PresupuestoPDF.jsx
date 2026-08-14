@@ -107,6 +107,10 @@ const PresupuestoPDF = forwardRef(
 
       paqueteSeleccionado = "PREMIUM",
 
+      idPaqueteSeleccionado = "",
+
+      paquetes = [],
+
       horasElegidas = 6,
 
       esBienvenida = false,
@@ -129,66 +133,23 @@ const PresupuestoPDF = forwardRef(
         minimumFractionDigits: 2,
       });
 
-    // ==========================================
-    // TARIFARIO
-    // ==========================================
-    const tarifario = {
-      BASICO: {
-        bienvenida: 54,
-        hrs4: 135,
-        hrs6: 171,
-      },
-
-      MEDIUM: {
-        bienvenida: 75,
-        hrs4: 197,
-        hrs6: 248,
-      },
-
-      PREMIUM: {
-        bienvenida: 111,
-        hrs4: 300,
-        hrs6: 383,
-      },
-
-      DIAMANTE: {
-        bienvenida: 160,
-        hrs4: 480,
-        hrs6: 660,
-      },
-    };
-
-    const listaPaquetes = [
-      {
-        key: "BASICO",
-        nombre: "BÁSICO",
-      },
-
-      {
-        key: "MEDIUM",
-        nombre: "MEDIUM",
-      },
-
-      {
-        key: "PREMIUM",
-        nombre: "PREMIUM",
-      },
-
-      {
-        key: "DIAMANTE",
-        nombre: "DIAMANTE",
-      },
-    ];
+    // La comparativa usa los paquetes cargados desde la API, por lo que
+    // conserva nombres y precios actualizados por el administrador.
+    const listaPaquetes = Array.isArray(paquetes)
+      ? paquetes.map((paquete) => ({
+          key: String(paquete.id_paquete),
+          nombre: paquete.nombre_paquete || "Sin nombre",
+          bienvenida: Number(paquete.precio_bienvenida || 0),
+          hrs4: Number(paquete.precio_4_horas || 0),
+          hrs6: Number(paquete.precio_6_horas || 0),
+          horaExtra: Number(paquete.precio_hora_extra || 0),
+        }))
+      : [];
 
     // ==========================================
     // PAQUETE SELECCIONADO
     // ==========================================
-    const paqueteActual =
-      String(paqueteSeleccionado || "")
-        .trim()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toUpperCase();
+    const paqueteActual = String(idPaqueteSeleccionado || "");
 
     // ==========================================
     // MODALIDAD
@@ -397,23 +358,18 @@ const PresupuestoPDF = forwardRef(
 
                 <div className="pdf-pills-row">
 
-                  {[
-                    "BÁSICA",
-                    "MEDIUM",
-                    "PREMIUM",
-                    "DIAMANTE",
-                  ].map((p) => (
+                  {listaPaquetes.map((pkg) => (
 
                     <span
-                      key={p}
+                      key={pkg.key}
                       className={`pdf-pill ${
                         paqueteActual ===
-                        p
+                        pkg.key
                           ? "active"
                           : ""
                       }`}
                     >
-                      {p}
+                      {pkg.nombre}
                     </span>
 
                   ))}
@@ -650,41 +606,27 @@ const PresupuestoPDF = forwardRef(
                                   "bienvenida"
                                 ) {
 
-                                  precioPP =
-                                    tarifario[
-                                      pkg.key
-                                    ].bienvenida;
+                                  precioPP = pkg.bienvenida;
 
                                 } else if (
                                   fila.id ===
                                   "4hrs"
                                 ) {
 
-                                  precioPP =
-                                    tarifario[
-                                      pkg.key
-                                    ].hrs4;
+                                  precioPP = pkg.hrs4;
 
                                 } else if (
                                   fila.id ===
                                   "6hrs"
                                 ) {
 
-                                  precioPP =
-                                    tarifario[
-                                      pkg.key
-                                    ].hrs6;
+                                  precioPP = pkg.hrs6;
 
                                 } else {
 
-                                  const tarifa6 =
-                                    tarifario[
-                                      pkg.key
-                                    ].hrs6;
+                                  const tarifa6 = pkg.hrs6;
 
-                                  const costoHoraExtra =
-                                    tarifa6 *
-                                    0.15;
+                                  const costoHoraExtra = pkg.horaExtra;
 
                                   const dif =
                                     fila.horas -
@@ -789,7 +731,7 @@ const PresupuestoPDF = forwardRef(
               <div className="pdf-marca-col">
 
                 <div className="pdf-marca-header dark-gray">
-                  BÁSICA Y MEDIUM
+                  BRONCE Y PLATA
                 </div>
 
                 <ul>
@@ -806,7 +748,7 @@ const PresupuestoPDF = forwardRef(
               <div className="pdf-marca-col highlight-col">
 
                 <div className="pdf-marca-header brown">
-                  PREMIUM
+                  ORO
                 </div>
 
                 <ul>

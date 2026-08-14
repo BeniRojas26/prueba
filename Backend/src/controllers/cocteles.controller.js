@@ -3,6 +3,16 @@ import conexion from "../config/database.js";
 // GET: Ver todos los cocteles
 export const getCocteles = async (req, res) => {
     try {
+        const idPaquete = Number(req.query.id_paquete);
+        const limiteSolicitado = Number(req.query.limite);
+        const filtros = [];
+        const parametros = [];
+
+        if (Number.isInteger(idPaquete) && idPaquete > 0) {
+            filtros.push("cp.id_paquete = ?");
+            parametros.push(idPaquete);
+        }
+
         const sql = `
         SELECT 
             c.id_coctel AS id,
@@ -17,10 +27,17 @@ export const getCocteles = async (req, res) => {
         FROM cocteles c
         LEFT JOIN cocteles_paquetes cp 
             ON c.id_coctel = cp.id_coctel
+        ${filtros.length ? `WHERE ${filtros.join(" AND ")}` : ""}
         GROUP BY c.id_coctel
+        ORDER BY c.id_coctel DESC
+        ${Number.isInteger(limiteSolicitado) && limiteSolicitado > 0 ? "LIMIT ?" : ""}
         `;
 
-        const [resultado] = await conexion.query(sql);
+        if (Number.isInteger(limiteSolicitado) && limiteSolicitado > 0) {
+            parametros.push(Math.min(limiteSolicitado, 9));
+        }
+
+        const [resultado] = await conexion.query(sql, parametros);
 
         const cocteles = resultado.map(c => ({
             ...c,

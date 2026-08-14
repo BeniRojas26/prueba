@@ -4,11 +4,13 @@ import conexion from "../config/database.js";
 export const getCiudades = async (req, res) => {
     try {
         const sql = `
-            SELECT 
-                id_ciudad,
-                nombre_ciudad
-            FROM ciudades
-        `;
+  SELECT
+    id_ciudad,
+    nombre_ciudad,
+    costo_transporte,
+    estado
+  FROM ciudades
+`;
 
         const [resultado] = await conexion.query(sql);
 

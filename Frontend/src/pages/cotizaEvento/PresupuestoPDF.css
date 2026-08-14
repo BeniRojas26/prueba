@@ -629,7 +629,7 @@
   font-size: 12px;
 }
 
-.pdf-totales-grid .pdf-total-final {
+.pdf-totales-grid > div:first-child {
   background: #f5ebdc;
 }
 

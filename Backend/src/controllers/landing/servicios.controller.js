@@ -25,6 +25,12 @@ export const getServicios = async (req, res) => {
 export const createServicio = async (req, res) => {
   const { title, image_url } = req.body;
   try {
+    if (typeof image_url === "string" && image_url.startsWith("blob:")) {
+      return res.status(400).json({
+        message: "La imagen temporal no se puede guardar. Selecciona la imagen de nuevo."
+      });
+    }
+
     await ensureServiciosTable();
     const [result] = await db.query(
       "INSERT INTO landing_servicios (title, image_url) VALUES (?, ?)",
@@ -42,6 +48,12 @@ export const updateServicio = async (req, res) => {
   const { id } = req.params;
   const { title, image_url } = req.body;
   try {
+    if (typeof image_url === "string" && image_url.startsWith("blob:")) {
+      return res.status(400).json({
+        message: "La imagen temporal no se puede guardar. Selecciona la imagen de nuevo."
+      });
+    }
+
     await ensureServiciosTable();
     await db.query(
       "UPDATE landing_servicios SET title = COALESCE(?, title), image_url = COALESCE(?, image_url) WHERE id = ?",
