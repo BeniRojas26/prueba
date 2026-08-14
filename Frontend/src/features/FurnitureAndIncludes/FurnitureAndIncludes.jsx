@@ -2,6 +2,18 @@ import { useState, useEffect } from "react";
 import "./FurnitureAndIncludes.css";
 import api from "../../api/axios"; // Ajusta la ruta a tu archivo axios si es necesario
 
+const BACKEND_URL = "http://localhost:4000";
+
+const getImageUrl = (imageUrl) => {
+  if (!imageUrl) return "";
+
+  if (/^(https?:\/\/|data:|blob:)/i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  return `${BACKEND_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+};
+
 // Datos de la sección "Qué incluye nuestro servicio"
 const INCLUDES_DATA = [
   {
@@ -140,7 +152,7 @@ export default function FurnitureAndIncludes({ onSeeMore }) {
             id: item.id,
             title: item.title || item.titulo,
             image:
-              item.image_url ||
+              getImageUrl(item.image_url) ||
               "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300",
           }))
         );

@@ -275,7 +275,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
 
               <button
                 className="btn-secondary"
-                onClick={(e) => handleNav("/cocteles", e)}
+                onClick={(e) => handleNav("#cocteles", e)}
               >
                 {heroData.button_text_2 || "VER CÓCTELES"}
               </button>

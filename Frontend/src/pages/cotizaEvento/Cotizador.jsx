@@ -911,13 +911,7 @@ export default function Cotizador() {
                           <span className="modalidad-subtitle">
                             Mínimo 50 piezas
                           </span>
-                        ) : (
-                          modalidad.descripcion && (
-                            <span className="modalidad-subtitle">
-                              {modalidad.descripcion}
-                            </span>
-                          )
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   );

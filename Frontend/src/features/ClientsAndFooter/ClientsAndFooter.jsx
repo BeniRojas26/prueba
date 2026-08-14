@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./ClientsAndFooter.css";
 import { Phone, Mail, MessageCircle, Globe } from "lucide-react";
 
@@ -27,6 +28,7 @@ const CameraIcon = () => (
 );
 
 export default function ClientsAndFooter() {
+  const navigate = useNavigate();
   const [clientIndex, setClientIndex] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [clientsData, setClientsData] = useState([]);
@@ -248,7 +250,9 @@ export default function ClientsAndFooter() {
             <p className="footer-desc">
               Creamos experiencias premium de coctelería para bodas, eventos corporativos y celebraciones privadas.
             </p>
-            <button className="btn-quote">COTIZA TU EVENTO</button>
+            <button className="btn-quote" onClick={() => navigate("/cotizador")}>
+              COTIZA TU EVENTO
+            </button>
           </div>
 
           <div className="footer-col">
