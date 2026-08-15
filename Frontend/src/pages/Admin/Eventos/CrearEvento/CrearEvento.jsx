@@ -2101,23 +2101,6 @@ export default function CrearEvento() {
                                       }
                                     </h4>
 
-                                    <p className="cocktail-ingredients-admin">
-                                      {
-                                        c.ingredientes ||
-                                        "Ingredientes no especificados"
-                                      }
-                                    </p>
-
-                                    {c.descripcion && (
-
-                                      <p className="cocktail-desc-admin">
-                                        {
-                                          c.descripcion
-                                        }
-                                      </p>
-
-                                    )}
-
                                     <div className="cocktail-select-control-admin">
 
                                       <div
@@ -2386,17 +2369,17 @@ export default function CrearEvento() {
 
                         {Array.from(
                           {
-                            length: 23,
+                            length: 24,
                           },
                           (_, index) =>
-                            index + 2
+                            index + 1
                         ).map((hours) => (
 
                           <option
                             key={hours}
                             value={hours}
                           >
-                            {hours} horas
+                            {hours} {hours === 1 ? "hora" : "horas"}
                           </option>
 
                         ))}

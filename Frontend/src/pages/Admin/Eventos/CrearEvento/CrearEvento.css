@@ -850,7 +850,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
-  height: 280px;
+  height: 220px;
   transition: all 250ms ease;
   cursor: pointer;
 }
