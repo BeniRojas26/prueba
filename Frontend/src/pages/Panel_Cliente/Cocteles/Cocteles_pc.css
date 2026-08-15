@@ -1078,3 +1078,35 @@
   }
 }
 
+/* CAROUSEL MINI NAV BUTTONS */
+.carousel-mini-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #C19A82;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 200ms ease;
+  flex-shrink: 0;
+}
+
+.carousel-mini-btn:hover:not(:disabled) {
+  background-color: #FAF6F0;
+  color: #8B6347;
+  transform: scale(1.1);
+}
+
+.carousel-mini-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.carousel-mini-btn:disabled {
+  color: #DDDDDD;
+  cursor: default;
+  opacity: 0.25;
+}
+
+

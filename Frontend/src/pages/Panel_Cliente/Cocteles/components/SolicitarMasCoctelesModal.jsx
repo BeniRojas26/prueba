@@ -3,54 +3,41 @@ import { X, Plus, Minus } from "lucide-react";
 
 // =====================================================================
 // MODAL: SOLICITAR MÁS CÓCTELES
-// Permite al cliente solicitar una cantidad mayor de cócteles mediante
-// el sistema de solicitudes de cambio existente.
+// El cliente indica CUÁNTOS cócteles adicionales desea aumentar.
+// No selecciona cócteles específicos — eso lo gestiona el admin.
+// Compatible con el handler handleSolicitarMasCocteles en Cocteles_pc.jsx.
 // =====================================================================
 
 export default function SolicitarMasCoctelesModal({
   isOpen,
   onClose,
   onConfirm,
-  coctelesDisponibles,  // Array completo del catálogo ya cargado en Cocteles_pc.jsx
-  cantidadActual,       // selectedList.length — cócteles actuales del evento
-  loading,              // loadingSolicitudMas — para deshabilitar botón al enviar
+  loading,         // loadingSolicitudMas — para deshabilitar botón al enviar
+  // cantidadActual y coctelesDisponibles ya no se usan en la lógica de este modal
 }) {
-  // cantidadSolicitada arranca en cantidadActual+1 (mínimo un cóctel más)
-  const [cantidadSolicitada, setCantidadSolicitada] = useState(
-    cantidadActual + 1
-  );
-  const [coctelesDeseados, setCoctelesDeseados] = useState([]);
-  const [comentario, setComentario] = useState("");
+  // El selector muestra CUÁNTOS cócteles adicionales quiere el cliente.
+  // Mínimo: 1. No hay máximo fijo (lo configura el admin al aprobar).
+  const [cantidadAdicional, setCantidadAdicional] = useState(1);
+  const cantidadBase = 4;
 
-  // Resetear estado interno cada vez que el modal se abre
+  // Resetear al abrir el modal
   useEffect(() => {
     if (isOpen) {
-      setCantidadSolicitada(cantidadActual + 1);
-      setCoctelesDeseados([]);
-      setComentario("");
+      setCantidadAdicional(1);
     }
-  }, [isOpen, cantidadActual]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  // cantidad_adicional = lo que el cliente quiere SUMAR a los actuales
-  const cantidadAdicional = cantidadSolicitada - cantidadActual;
-
-  const handleToggleCoctel = (id) => {
-    setCoctelesDeseados((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
-    );
-  };
+  // Cantidad total resultante: se pasa al handler para el payload
+  const cantidadSolicitada = cantidadBase + cantidadAdicional;
 
   const handleSubmit = () => {
-    const seleccionados = coctelesDisponibles.filter((c) =>
-      coctelesDeseados.includes(c.id)
-    );
     onConfirm({
       cantidadAdicional,
       cantidadSolicitada,
-      coctelesDeseados: seleccionados,
-      comentario: comentario.trim(),
+      coctelesDeseados: [],  // sin selección específica — lo gestiona el admin
+      comentario: "",
     });
   };
 
@@ -93,8 +80,7 @@ export default function SolicitarMasCoctelesModal({
           border: 1px solid #E2D7C7;
           border-radius: 18px;
           width: 100%;
-          max-width: 520px;
-          max-height: 88vh;
+          max-width: 460px;
           display: flex;
           flex-direction: column;
           box-shadow: 0 16px 50px rgba(0, 0, 0, 0.16);
@@ -129,6 +115,7 @@ export default function SolicitarMasCoctelesModal({
           color: #888888;
           margin: 0;
           letter-spacing: 0.3px;
+          line-height: 1.5;
         }
 
         .smc-close-btn {
@@ -152,17 +139,13 @@ export default function SolicitarMasCoctelesModal({
 
         /* BODY */
         .smc-body {
-          flex: 1;
-          overflow-y: auto;
-          padding: 20px 24px;
+          padding: 24px;
           display: flex;
           flex-direction: column;
-          gap: 22px;
-          scrollbar-width: thin;
-          scrollbar-color: #E2D7C7 transparent;
+          gap: 20px;
         }
 
-        /* ACTUAL INFO PILL */
+        /* PILL DE CANTIDAD BASE */
         .smc-actual-pill {
           background-color: #FAF8F5;
           border: 1px solid #E2D7C7;
@@ -180,7 +163,7 @@ export default function SolicitarMasCoctelesModal({
         }
 
         .smc-actual-pill strong {
-          font-size: 20px;
+          font-size: 22px;
           font-weight: 800;
           color: #C19A82;
           font-family: system-ui, -apple-system, sans-serif;
@@ -190,7 +173,7 @@ export default function SolicitarMasCoctelesModal({
         .smc-campo {
           display: flex;
           flex-direction: column;
-          gap: 10px;
+          gap: 12px;
         }
 
         .smc-campo-label {
@@ -202,19 +185,10 @@ export default function SolicitarMasCoctelesModal({
           letter-spacing: 0.7px;
         }
 
-        .smc-opcional {
-          font-weight: 400;
-          color: #AAAAAA;
-          text-transform: none;
-          letter-spacing: 0;
-          font-size: 11px;
-        }
-
-        /* CONTROL CANTIDAD */
+        /* CONTROL DE CANTIDAD */
         .smc-cantidad-control {
           display: flex;
           align-items: center;
-          gap: 0;
           background-color: #FAF8F5;
           border: 1px solid #E2D7C7;
           border-radius: 12px;
@@ -225,8 +199,8 @@ export default function SolicitarMasCoctelesModal({
         .smc-cantidad-btn {
           background: none;
           border: none;
-          width: 44px;
-          height: 44px;
+          width: 48px;
+          height: 48px;
           cursor: pointer;
           display: flex;
           align-items: center;
@@ -248,111 +222,40 @@ export default function SolicitarMasCoctelesModal({
 
         .smc-cantidad-valor {
           font-family: system-ui, -apple-system, sans-serif;
-          font-size: 22px;
+          font-size: 24px;
           font-weight: 800;
           color: #222222;
-          min-width: 52px;
+          min-width: 60px;
           text-align: center;
           border-left: 1px solid #E2D7C7;
           border-right: 1px solid #E2D7C7;
           padding: 0 8px;
-          line-height: 44px;
+          line-height: 48px;
         }
 
-        .smc-total-preview {
-          font-family: system-ui, -apple-system, sans-serif;
-          font-size: 12.5px;
-          color: #777777;
-          margin: 0;
-        }
-
-        .smc-total-preview strong {
-          color: #C19A82;
-          font-weight: 700;
-        }
-
-        /* CHIPS DE CÓCTELES */
-        .smc-cocteles-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          max-height: 180px;
-          overflow-y: auto;
-          padding: 2px 0;
-          scrollbar-width: thin;
-          scrollbar-color: #E2D7C7 transparent;
-        }
-
-        .smc-coctel-chip {
-          padding: 7px 13px;
-          border-radius: 20px;
-          border: 1px solid #E2D7C7;
-          background-color: #FAFAFA;
-          font-family: system-ui, -apple-system, sans-serif;
-          font-size: 12px;
-          color: #555555;
-          cursor: pointer;
-          transition: all 160ms;
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          white-space: nowrap;
-        }
-
-        .smc-coctel-chip:hover {
-          border-color: #C19A82;
+        /* RESUMEN */
+        .smc-resumen {
           background-color: #FAF6F0;
-          color: #222222;
-        }
-
-        .smc-coctel-chip.selected {
-          border-color: #C19A82;
-          background-color: #C19A82;
-          color: #FFFFFF;
-          font-weight: 600;
-        }
-
-        .smc-chip-check {
-          font-size: 10px;
-          font-weight: bold;
-        }
-
-        .smc-seleccionados-meta {
-          font-family: system-ui, -apple-system, sans-serif;
-          font-size: 11.5px;
-          color: #C19A82;
-          margin: 0;
-          font-weight: 600;
-        }
-
-        /* TEXTAREA */
-        .smc-textarea {
-          width: 100%;
-          border: 1px solid #E2D7C7;
+          border: 1px solid #EFE0D0;
           border-radius: 10px;
-          padding: 11px 14px;
+          padding: 12px 16px;
+        }
+
+        .smc-resumen p {
           font-family: system-ui, -apple-system, sans-serif;
           font-size: 13px;
-          color: #333333;
-          background-color: #FAFAFA;
-          resize: vertical;
-          box-sizing: border-box;
-          transition: border-color 150ms;
-          outline: none;
-          min-height: 80px;
+          color: #666666;
+          margin: 0 0 6px;
+          line-height: 1.5;
         }
 
-        .smc-textarea:focus {
-          border-color: #C19A82;
-          background-color: #FFFFFF;
+        .smc-resumen p:last-child {
+          margin: 0;
         }
 
-        .smc-textarea-counter {
-          font-family: system-ui, -apple-system, sans-serif;
-          font-size: 11px;
-          color: #AAAAAA;
-          align-self: flex-end;
-          margin-top: -4px;
+        .smc-resumen strong {
+          color: #C19A82;
+          font-weight: 700;
         }
 
         /* FOOTER */
@@ -412,7 +315,7 @@ export default function SolicitarMasCoctelesModal({
         }
       `}</style>
 
-      {/* Panel del modal — stopPropagation para no cerrar al hacer click dentro */}
+      {/* Panel — stopPropagation para no cerrar al hacer click dentro */}
       <div className="smc-modal" onClick={(e) => e.stopPropagation()}>
 
         {/* ===== HEADER ===== */}
@@ -431,95 +334,48 @@ export default function SolicitarMasCoctelesModal({
 
           {/* Cócteles actuales */}
           <div className="smc-actual-pill">
-            <span>Cócteles actuales en tu evento</span>
-            <strong>{cantidadActual}</strong>
+            <span>Cócteles incluidos en tu paquete</span>
+            <strong>{cantidadBase}</strong>
           </div>
 
-          {/* Campo: cantidad total deseada */}
+          {/* Selector: cantidad ADICIONAL */}
           <div className="smc-campo">
             <label className="smc-campo-label">
-              ¿Cuántos cócteles deseas tener?
+              ¿CUÁNTOS CÓCTELES ADICIONALES DESEAS?
             </label>
             <div className="smc-cantidad-control">
               <button
                 className="smc-cantidad-btn"
-                onClick={() =>
-                  setCantidadSolicitada((v) => Math.max(cantidadActual + 1, v - 1))
-                }
-                disabled={cantidadSolicitada <= cantidadActual + 1}
+                onClick={() => setCantidadAdicional((v) => Math.max(1, v - 1))}
+                disabled={cantidadAdicional <= 1}
                 type="button"
               >
                 <Minus size={16} />
               </button>
 
-              <span className="smc-cantidad-valor">{cantidadSolicitada}</span>
+              <span className="smc-cantidad-valor">{cantidadAdicional}</span>
 
               <button
                 className="smc-cantidad-btn"
-                onClick={() => setCantidadSolicitada((v) => v + 1)}
+                onClick={() => setCantidadAdicional((v) => v + 1)}
                 type="button"
               >
                 <Plus size={16} />
               </button>
             </div>
+          </div>
 
-            <p className="smc-total-preview">
+          {/* Resumen del cambio */}
+          <div className="smc-resumen">
+            <p>
               Estarías solicitando{" "}
-              <strong>{cantidadAdicional} cóctel{cantidadAdicional !== 1 ? "es" : ""} adicional{cantidadAdicional !== 1 ? "es" : ""}.</strong>
+              <strong>
+                {cantidadAdicional} cóctel{cantidadAdicional !== 1 ? "es" : ""} adicional{cantidadAdicional !== 1 ? "es" : ""}.
+              </strong>
             </p>
-          </div>
-
-          {/* Campo: cócteles adicionales deseados (opcional) */}
-          <div className="smc-campo">
-            <label className="smc-campo-label">
-              ¿Qué cócteles adicionales deseas agregar?{" "}
-              <span className="smc-opcional">(opcional)</span>
-            </label>
-
-            <div className="smc-cocteles-grid">
-              {coctelesDisponibles.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={`smc-coctel-chip${
-                    coctelesDeseados.includes(c.id) ? " selected" : ""
-                  }`}
-                  onClick={() => handleToggleCoctel(c.id)}
-                >
-                  {coctelesDeseados.includes(c.id) && (
-                    <span className="smc-chip-check">✓</span>
-                  )}
-                  {c.nombre}
-                </button>
-              ))}
-            </div>
-
-            {coctelesDeseados.length > 0 && (
-              <p className="smc-seleccionados-meta">
-                {coctelesDeseados.length} cóctel
-                {coctelesDeseados.length !== 1 ? "es" : ""} indicado
-                {coctelesDeseados.length !== 1 ? "s" : ""}
-              </p>
-            )}
-          </div>
-
-          {/* Campo: comentario (opcional) */}
-          <div className="smc-campo">
-            <label className="smc-campo-label">
-              Comentario o nota{" "}
-              <span className="smc-opcional">(opcional)</span>
-            </label>
-            <textarea
-              className="smc-textarea"
-              value={comentario}
-              onChange={(e) => setComentario(e.target.value)}
-              placeholder="Ej: Prefiero cócteles tropicales o sin alcohol…"
-              rows={3}
-              maxLength={500}
-            />
-            <span className="smc-textarea-counter">
-              {comentario.length}/500
-            </span>
+            <p>
+              Resultado esperado: <strong>{cantidadBase} + {cantidadAdicional} = {cantidadSolicitada} cócteles</strong>
+            </p>
           </div>
 
         </div>
@@ -542,7 +398,7 @@ export default function SolicitarMasCoctelesModal({
           >
             {loading
               ? "Enviando…"
-              : `Solicitar ${cantidadSolicitada} cócteles en total`}
+              : `Solicitar ${cantidadAdicional} cócteles adicionales`}
           </button>
         </div>
 

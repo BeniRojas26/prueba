@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Filter } from "lucide-react";
 
 import HeaderSection from "./components/HeaderSection";
@@ -121,6 +121,9 @@ export default function Cocteles({ evento }) {
 
   const [requestStatus, setRequestStatus] = useState("draft");
   const [solicitudCambio, setSolicitudCambio] = useState(null);
+
+  // Estado de carga para el botón "Confirmar elección"
+  const [isConfirmingEleccion, setIsConfirmingEleccion] = useState(false);
 
   // ===================================================
   // FILTROS
@@ -468,7 +471,7 @@ export default function Cocteles({ evento }) {
 
               const statusMap = {
                 Pendiente: "pending",
-                Aprobada: "approved",
+                Aprobada: "confirmed",
                 Rechazada: "change_required",
               };
 
@@ -734,10 +737,32 @@ export default function Cocteles({ evento }) {
     );
   };
 
+
+  // maxIncluidos: usa el estado dinámico maxCocteles cuando existe
+  // (se actualiza en tiempo real al aprobar solicitudes de cantidad).
+  // Si aún no hay solicitud aprobada, usa el límite del paquete (4 base).
   const maxIncluidos =
     maxCocteles !== null
       ? maxCocteles
       : getMaxIncluidos(paqueteActual);
+
+  // ===================================================
+  // DETECTAR CAMBIOS NO GUARDADOS
+  // Compara la selección actual con la última guardada
+  // en BD (initialList). Cuando son iguales, la selección
+  // está confirmada; cuando difieren hay cambios pendientes.
+  // Necesario para el botón "Confirmar elección".
+  // ===================================================
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (selectedList.length !== initialList.length) return true;
+    const initialIds = new Set(
+      initialList.map((c) => c.id || c.id_coctel)
+    );
+    return selectedList.some(
+      (c) => !initialIds.has(c.id || c.id_coctel)
+    );
+  }, [selectedList, initialList]);
 
   const getPackageNames = (ids) => {
     const packageIds =
@@ -976,6 +1001,9 @@ export default function Cocteles({ evento }) {
   // SELECCIÓN BLOQUEADA
   // =====================================================
 
+  // isSelectionLocked: bloquea la selección mientras hay una
+  // solicitud pendiente de revisión del administrador.
+  // Cuando se aprueba (confirmed) la selección vuelve a estar libre.
   const isSelectionLocked =
     requestStatus === "pending";
 
@@ -1172,6 +1200,66 @@ export default function Cocteles({ evento }) {
         (_, idx) => idx !== index
       )
     );
+  };
+
+  // =====================================================
+  // CONFIRMAR ELECCIÓN DIRECTAMENTE EN evento_coctel
+  // =====================================================
+
+  const handleConfirmarEleccion = async () => {
+    if (!eventoActual?.id_evento) {
+      showNotification(
+        "No se encontró el evento para guardar la selección.",
+        "error"
+      );
+      return;
+    }
+
+    if (selectedList.length === 0) {
+      showNotification(
+        "Debes seleccionar al menos un cóctel.",
+        "info"
+      );
+      return;
+    }
+
+    try {
+      setIsConfirmingEleccion(true);
+
+      // Extraer IDs de la selección actual
+      const coctelIds = selectedList.map(
+        (c) => c.id || c.id_coctel
+      );
+
+      await api.put(
+        `/api/eventos/${eventoActual.id_evento}/cocteles`,
+        { coctelIds }
+      );
+
+      // Actualizar la línea base: ahora lo guardado ES lo actual
+      setInitialList([...selectedList]);
+
+      addHistoryLog(
+        "Elección confirmada",
+        `${selectedList.length} cóctel${selectedList.length !== 1 ? "es" : ""} guardados directamente.`
+      );
+
+      showNotification(
+        "¡Elección confirmada y guardada correctamente!",
+        "success"
+      );
+    } catch (error) {
+      console.error("Error confirmando elección:", error);
+
+      // Mostrar el mensaje que devuelve el backend (límite, permisos, etc.)
+      const msg =
+        error?.response?.data?.mensaje ||
+        "No se pudo confirmar la elección. Inténtalo nuevamente.";
+
+      showNotification(msg, "error");
+    } finally {
+      setIsConfirmingEleccion(false);
+    }
   };
 
   // =====================================================
@@ -1552,6 +1640,9 @@ export default function Cocteles({ evento }) {
         maxIncluidos={maxIncluidos}
         onRemove={handleRemoveCocktail}
         requestStatus={requestStatus}
+        onConfirmarEleccion={handleConfirmarEleccion}
+        hasUnsavedChanges={hasUnsavedChanges}
+        isConfirmingEleccion={isConfirmingEleccion}
       />
 
       {/* ================================================
@@ -1883,8 +1974,6 @@ export default function Cocteles({ evento }) {
           setMoreCoctelesModalOpen(false)
         }
         onConfirm={handleSolicitarMasCocteles}
-        coctelesDisponibles={cocteles}
-        cantidadActual={selectedList.length}
         loading={loadingSolicitudMas}
       />
 

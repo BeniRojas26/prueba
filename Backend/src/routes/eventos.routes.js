@@ -9,7 +9,8 @@ import {
     getEventosAdmin,
     getEventosByCliente,
     habilitarEncuesta,
-    getCoctelesByEvento
+    getCoctelesByEvento,
+    guardarCoctelesByEvento
 } from "../controllers/eventos.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
@@ -28,6 +29,9 @@ router.get("/:id", verificarToken, verificarRol("admin"), getEventoById);
 
 // Obtener los cocteles de un evento (protegido por token, validado en el controlador)
 router.get("/:id/cocteles", verificarToken, getCoctelesByEvento);
+
+// Confirmar la selección de cócteles directamente (cliente propietario del evento)
+router.put("/:id/cocteles", verificarToken, guardarCoctelesByEvento);
 
 // Crear un evento
 router.post("/", verificarToken, verificarRol("admin"), createEvento);
