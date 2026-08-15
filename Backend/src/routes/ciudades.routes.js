@@ -10,7 +10,7 @@ import {
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
 // Corregido el nombre del archivo de middleware según tus otros módulos
-import { verificarRol } from "../middlewares/role.middlewre.js";
+import { verificarRol } from "../middlewares/rol.middleware.js";
 
 const router = express.Router();
 

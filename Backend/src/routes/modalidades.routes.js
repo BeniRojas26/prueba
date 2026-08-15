@@ -9,7 +9,7 @@ import {
 } from "../controllers/modalidades.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
-import { verificarRol } from "../middlewares/role.middlewre.js";
+import { verificarRol } from "../middlewares/rol.middleware.js";
 import upload from "../middlewares/upload.middleware.js";
 
 const router = express.Router();

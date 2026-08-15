@@ -2,7 +2,7 @@ import express from "express";
 import { login } from "../controllers/auth.controller.js";
 import { getClientes } from "../controllers/clientes.controller.js";
 import { verificarToken } from "../middlewares/auth.middleware.js";
-import { verificarRol } from "../middlewares/role.middlewre.js";
+import { verificarRol } from "../middlewares/rol.middleware.js";
 
 const router = express.Router();
 

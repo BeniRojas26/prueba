@@ -12,7 +12,7 @@ import {
 } from "../controllers/eventos_new.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
-import { verificarRol } from "../middlewares/role.middlewre.js";
+import { verificarRol } from "../middlewares/rol.middleware.js";
 
 const router = express.Router();
 

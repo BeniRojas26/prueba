@@ -8,7 +8,7 @@ import {
 } from "../controllers/categorias.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middlewAre.js";
-import { verificarRol } from "../middlewares/role.middlewre.js";
+import { verificarRol } from "../middlewares/rol.middleware.js";
 
 
 const router = Router();
