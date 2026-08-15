@@ -457,7 +457,9 @@ export const getDashboardCliente = async (req, res) => {
                 asesor_nombre: ev.asesor_nombre_db ? `${ev.asesor_nombre_db} ${ev.asesor_apellidos_db || ""}`.trim() : null,
                 asesor_correo: ev.asesor_correo || null,
                 asesor_telefono: ev.asesor_telefono || null,
-                copeo_cuba: ev.copeo_cuba
+                copeo_cuba: ev.copeo_cuba,
+                link_anticipo: ev.link_anticipo,
+                link_liquidacion: ev.link_liquidacion
             };
 
             ubicacion = {
