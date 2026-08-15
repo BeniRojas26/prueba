@@ -2,37 +2,47 @@ import express from "express";
 
 import {
     getEventos,
-    getEventoById,
-    createEvento,
-    updateEvento,
-    deleteEvento,
     getEventosAdmin,
     getEventosByCliente,
+    getEventoById,
+    getCoctelesByEvento,
+    createEvento,
     habilitarEncuesta,
-    getCoctelesByEvento
+    updateEvento,
+    guardarCoctelesByEvento,
 } from "../controllers/eventos.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
-// Corregido el nombre del archivo de middleware
-import { verificarRol } from "../middlewares/role.middlewre.js";
+import { verificarRol } from "../middlewares/rol.middleware.js";
 
 const router = express.Router();
 
-// 1. Rutas estáticas específicas primero
+// Rutas estáticas
 router.get("/", verificarToken, verificarRol("admin"), getEventos);
 router.get("/admin", verificarToken, verificarRol("admin"), getEventosAdmin);
-
-// 2. Rutas con prefijos específicos antes del parámetro dinámico simple (/:id)
 router.get("/cliente/:id", verificarToken, verificarRol("admin"), getEventosByCliente);
 
-// 3. Crear un evento (Ruta estática POST)
+// Crear un evento
 router.post("/", verificarToken, verificarRol("admin"), createEvento);
 
-// 4. Rutas con parámetros dinámicos y subrecursos (/:id / :id/...)
-router.get("/:id/cocteles", verificarToken, getCoctelesByEvento);
-router.put("/:id/encuesta/habilitar", verificarToken, verificarRol("admin"), habilitarEncuesta);
+// Obtener un evento por ID
 router.get("/:id", verificarToken, verificarRol("admin"), getEventoById);
+
+// Obtener los cocteles de un evento
+router.get("/:id/cocteles", verificarToken, getCoctelesByEvento);
+
+// Guardar/actualizar los cocteles seleccionados
+router.put("/:id/cocteles", verificarToken, guardarCoctelesByEvento);
+
+// Habilitar encuesta
+router.put(
+    "/:id/encuesta/habilitar",
+    verificarToken,
+    verificarRol("admin"),
+    habilitarEncuesta
+);
+
+// Actualizar un evento
 router.put("/:id", verificarToken, verificarRol("admin"), updateEvento);
-router.delete("/:id", verificarToken, verificarRol("admin"), deleteEvento);
 
 export default router;

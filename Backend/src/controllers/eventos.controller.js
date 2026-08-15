@@ -434,3 +434,139 @@ export const getCoctelesByEvento = async (req, res) => {
         });
     }
 };
+
+// PUT /api/eventos/:id/cocteles
+// Confirma la selección de cócteles directamente en evento_coctel
+// Protegido: sólo el cliente propietario puede modificar su evento
+export const guardarCoctelesByEvento = async (req, res) => {
+    const { id } = req.params;
+    const { coctelIds } = req.body;
+    const id_cliente_autenticado = req.usuario?.id;
+    const rol = req.usuario?.rol;
+
+    try {
+        // 1. Validar que coctelIds sea un array
+        if (!Array.isArray(coctelIds)) {
+            return res.status(400).json({
+                mensaje: "coctelIds debe ser un array de IDs."
+            });
+        }
+
+        // 2. Verificar que el evento existe
+        const [eventRows] = await conexion.query(
+            "SELECT id_evento, id_cliente FROM eventos WHERE id_evento = ?",
+            [id]
+        );
+
+        if (eventRows.length === 0) {
+            return res.status(404).json({ mensaje: "Evento no encontrado." });
+        }
+
+        const evento = eventRows[0];
+
+        // 3. Verificar propiedad (clientes sólo pueden editar su propio evento)
+        if (rol !== "admin") {
+            if (Number(evento.id_cliente) !== Number(id_cliente_autenticado)) {
+                return res.status(403).json({
+                    mensaje: "No tienes permiso para modificar este evento."
+                });
+            }
+        }
+
+        // 4. Determinar máximo permitido
+        //    Base: 4. Si existe una solicitud de aumento aprobada, usar cantidad_solicitada.
+        let maxPermitidos = 4;
+
+        const [solicitudesAprobadas] = await conexion.query(
+            `SELECT datos_nuevos
+             FROM solicitudes_cambios
+             WHERE id_evento = ?
+               AND tipo_cambio = 'cocteles'
+               AND estado = 'Aprobada'
+             ORDER BY fecha_respuesta DESC`,
+            [id]
+        );
+
+        for (const sol of solicitudesAprobadas) {
+            try {
+                const datos =
+                    typeof sol.datos_nuevos === "string"
+                        ? JSON.parse(sol.datos_nuevos)
+                        : sol.datos_nuevos;
+
+                // Es solicitud de cantidad si datos_nuevos es objeto con cantidad_solicitada
+                if (
+                    datos &&
+                    !Array.isArray(datos) &&
+                    typeof datos.cantidad_solicitada === "number"
+                ) {
+                    maxPermitidos = Math.max(maxPermitidos, datos.cantidad_solicitada);
+                    break; // Tomar la más reciente aprobada
+                }
+            } catch {
+                // Si el JSON no parsea, ignorar y seguir con el default
+            }
+        }
+
+        // 5. Validar cantidad enviada
+        if (coctelIds.length > maxPermitidos) {
+            return res.status(400).json({
+                mensaje: `Solo puedes guardar hasta ${maxPermitidos} cóctel(es). Enviaste ${coctelIds.length}.`,
+                maxPermitidos,
+                enviados: coctelIds.length
+            });
+        }
+
+        // 6. Eliminar duplicados y convertir a número
+        const uniqueIds = [...new Set(coctelIds.map(Number))].filter(
+            (n) => Number.isFinite(n) && n > 0
+        );
+
+        if (uniqueIds.length !== coctelIds.length) {
+            return res.status(400).json({
+                mensaje: "La lista contiene IDs duplicados o inválidos."
+            });
+        }
+
+        // 7. Transacción: reemplazar cócteles del evento
+        await conexion.query("START TRANSACTION");
+
+        try {
+            // Eliminar relaciones actuales
+            await conexion.query(
+                "DELETE FROM evento_coctel WHERE id_evento = ?",
+                [id]
+            );
+
+            // Insertar nuevas relaciones
+            if (uniqueIds.length > 0) {
+                const values = uniqueIds.map((idCoctel) => [Number(id), idCoctel]);
+                await conexion.query(
+                    "INSERT INTO evento_coctel (id_evento, id_coctel) VALUES ?",
+                    [values]
+                );
+            }
+
+            await conexion.query("COMMIT");
+
+            console.log(
+                `[guardarCoctelesByEvento] Evento ${id}: guardados ${uniqueIds.length} cócteles.`
+            );
+
+            return res.status(200).json({
+                mensaje: "Selección de cócteles confirmada correctamente.",
+                coctelesGuardados: uniqueIds.length,
+                maxPermitidos
+            });
+        } catch (txError) {
+            await conexion.query("ROLLBACK");
+            throw txError;
+        }
+    } catch (error) {
+        console.error("[guardarCoctelesByEvento] Error:", error);
+        return res.status(500).json({
+            mensaje: "Error interno al guardar la selección de cócteles.",
+            error: error.message
+        });
+    }
+};

@@ -158,7 +158,7 @@ export default function ConfirmSaveModal({
         <div className="confirm-modal-header">
           <h3>
             <CheckCircle2 size={18} className="confirm-icon-gold" />
-            Confirmar selección
+            Confirmar elección
           </h3>
           <button className="close-confirm-btn" onClick={onClose}>
             <X size={16} />
@@ -167,7 +167,7 @@ export default function ConfirmSaveModal({
 
         <div className="confirm-modal-body">
           <p className="confirm-modal-text">
-            Tu selección incluye cócteles con costo adicional. Por favor verifica el resumen antes de proceder:
+            Tu elección incluye cócteles con costo adicional. Por favor verifica el resumen antes de proceder:
           </p>
 
           <div className="confirm-stats-box">
@@ -191,7 +191,7 @@ export default function ConfirmSaveModal({
             Volver y revisar
           </button>
           <button className="btn-confirm-submit" onClick={onConfirm}>
-            Confirmar selección
+            Confirmar elección
           </button>
         </div>
       </div>
