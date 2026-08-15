@@ -101,6 +101,13 @@ export default function CrearEvento() {
   const [total, setTotal] = useState("");
 
   /* =========================================================
+     COPEO Y ENLACES DE PAGO
+  ========================================================= */
+  const [copeoCuba, setCopeoCuba] = useState("no agregado");
+  const [linkAnticipo, setLinkAnticipo] = useState("");
+  const [linkLiquidacion, setLinkLiquidacion] = useState("");
+
+  /* =========================================================
      CREDENCIALES
   ========================================================= */
 
@@ -785,6 +792,13 @@ export default function CrearEvento() {
         }
 
         /* -----------------------------------------
+           COPEO Y ENLACES DE PAGO
+        ----------------------------------------- */
+        setCopeoCuba(evento.copeo_cuba || "no agregado");
+        setLinkAnticipo(evento.link_anticipo || "");
+        setLinkLiquidacion(evento.link_liquidacion || "");
+
+        /* -----------------------------------------
            COTIZACIÓN
         ----------------------------------------- */
 
@@ -1017,6 +1031,25 @@ export default function CrearEvento() {
       return;
     }
 
+    const isValidUrl = (urlStr) => {
+      if (!urlStr || urlStr.trim() === "") return true;
+      try {
+        new URL(urlStr);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if (linkAnticipo.trim() !== "" && !isValidUrl(linkAnticipo.trim())) {
+      alert("Por favor, ingresa una URL válida para el anticipo.");
+      return;
+    }
+    if (linkLiquidacion.trim() !== "" && !isValidUrl(linkLiquidacion.trim())) {
+      alert("Por favor, ingresa una URL válida para la liquidación.");
+      return;
+    }
+
     try {
       /* -----------------------------------------
          NOMBRE Y APELLIDOS
@@ -1099,6 +1132,10 @@ export default function CrearEvento() {
           cocktailQuantity === ""
             ? 0
             : Number(cocktailQuantity),
+
+        copeo_cuba: copeoCuba,
+        link_anticipo: linkAnticipo.trim() === "" ? null : linkAnticipo.trim(),
+        link_liquidacion: linkLiquidacion.trim() === "" ? null : linkLiquidacion.trim(),
       };
 
       /* -----------------------------------------
@@ -2680,6 +2717,124 @@ export default function CrearEvento() {
                 </div>
               )}
 
+            </div>
+
+            {/* =================================================
+                COPEO DE CUBA
+            ================================================= */}
+            <div
+              className="form-card"
+              style={{
+                marginTop: "24px",
+              }}
+            >
+              <div className="form-card-header">
+                <Martini
+                  size={20}
+                  className="header-icon"
+                />
+                <h2>Copeo de cuba</h2>
+              </div>
+
+              <div className="modalities-grid-admin">
+                {/* AGREGAR */}
+                <div
+                  className={`modality-card-admin ${
+                    copeoCuba === "agregado" ? "selected" : ""
+                  }`}
+                  onClick={() => setCopeoCuba("agregado")}
+                >
+                  <div className="modality-content-admin">
+                    <div className="modality-radio-admin">
+                      <input
+                        type="radio"
+                        name="copeo_cuba_seleccionado"
+                        checked={copeoCuba === "agregado"}
+                        onChange={() => setCopeoCuba("agregado")}
+                      />
+                    </div>
+                    <div className="modality-info-admin">
+                      <h3>Agregar</h3>
+                      <p>Añadir copeo de cuba al servicio</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* NO AGREGAR */}
+                <div
+                  className={`modality-card-admin ${
+                    copeoCuba === "no agregado" ? "selected" : ""
+                  }`}
+                  onClick={() => setCopeoCuba("no agregado")}
+                >
+                  <div className="modality-content-admin">
+                    <div className="modality-radio-admin">
+                      <input
+                        type="radio"
+                        name="copeo_cuba_seleccionado"
+                        checked={copeoCuba === "no agregado"}
+                        onChange={() => setCopeoCuba("no agregado")}
+                      />
+                    </div>
+                    <div className="modality-info-admin">
+                      <h3>No agregar</h3>
+                      <p>No añadir copeo de cuba al servicio</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* =================================================
+                ENLACES DE PAGO
+            ================================================= */}
+            <div
+              className="form-card"
+              style={{
+                marginTop: "24px",
+              }}
+            >
+              <div className="form-card-header">
+                <Sparkles
+                  size={20}
+                  className="header-icon"
+                />
+                <h2>Enlaces de pago (Mercado Pago)</h2>
+              </div>
+
+              <div className="form-grid" style={{ gridTemplateColumns: "1fr 1fr", gap: "16px", marginTop: "16px" }}>
+                <div className="input-field">
+                  <label htmlFor="linkAnticipo">
+                    Hipervínculo de pago - Anticipo
+                  </label>
+                  <div className="input-wrapper">
+                    <input
+                      type="text"
+                      id="linkAnticipo"
+                      className="crear-evento-input"
+                      placeholder="https://link.mercadopago.com.mx/..."
+                      value={linkAnticipo}
+                      onChange={(e) => setLinkAnticipo(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="input-field">
+                  <label htmlFor="linkLiquidacion">
+                    Hipervínculo de pago - Liquidación completa
+                  </label>
+                  <div className="input-wrapper">
+                    <input
+                      type="text"
+                      id="linkLiquidacion"
+                      className="crear-evento-input"
+                      placeholder="https://link.mercadopago.com.mx/..."
+                      value={linkLiquidacion}
+                      onChange={(e) => setLinkLiquidacion(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
 
           </div>

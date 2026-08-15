@@ -23,6 +23,7 @@ export default function PagosClient() {
   const totalEvento = Number(pagos.totalEvento || 0);
   const totalPagado = Number(pagos.pagado || 0);
   const historial = pagos.historial || [];
+  const ev = data?.eventoSeleccionado;
 
   const anticipoMov = historial.find(h => h.concepto.toLowerCase().includes('anticipo'));
   const anticipoMonto = anticipoMov ? anticipoMov.monto : pagos.pagos.anticipo.monto;
@@ -43,19 +44,29 @@ export default function PagosClient() {
   const totalPendiente = totalEvento - totalPagado;
   const porcentajePagado = totalEvento > 0 ? Math.round((totalPagado / totalEvento) * 100) : 0;
 
+  const isValidUrl = (urlStr) => {
+    if (!urlStr || urlStr.trim() === "") return false;
+    try {
+      new URL(urlStr);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const linkAnticipoValido = isValidUrl(ev?.link_anticipo);
+  const linkLiquidacionValido = isValidUrl(ev?.link_liquidacion);
+
   const handlePayDeposit = () => {
-    // TODO MERCADO PAGO:
-    // Solicitar al backend la creación de la preferencia de pago
-    // y redirigir al checkout oficial utilizando la URL retornada.
-    alert("El pago en línea estará disponible al conectar Mercado Pago.");
+    if (linkAnticipoValido) {
+      window.open(ev.link_anticipo, "_blank", "noopener,noreferrer");
+    }
   };
 
   const handlePayRemainingBalance = () => {
-    // TODO MERCADO PAGO:
-    // Solicitar al backend una preferencia de pago
-    // por el saldo pendiente del evento y utilizar
-    // la URL oficial retornada por Mercado Pago.
-    alert("El pago en línea estará disponible al conectar Mercado Pago.");
+    if (linkLiquidacionValido) {
+      window.open(ev.link_liquidacion, "_blank", "noopener,noreferrer");
+    }
   };
 
   const formatMoney = (val) => {
@@ -240,7 +251,7 @@ export default function PagosClient() {
                   </div>
                 </div>
 
-                <button className="payment-action-btn" onClick={handlePayDeposit}>
+                <button className="payment-action-btn" onClick={handlePayDeposit} disabled={!linkAnticipoValido}>
                   <Lock size={14} style={{ marginRight: 6 }} /> PAGAR {formatMoney(anticipoMonto)}
                 </button>
 
@@ -330,7 +341,7 @@ export default function PagosClient() {
                       </div>
                     </div>
 
-                    <button className="payment-action-btn" onClick={handlePayRemainingBalance}>
+                    <button className="payment-action-btn" onClick={handlePayRemainingBalance} disabled={!linkLiquidacionValido}>
                       <Lock size={14} style={{ marginRight: 6 }} /> PAGAR {formatMoney(totalPendiente)}
                     </button>
 

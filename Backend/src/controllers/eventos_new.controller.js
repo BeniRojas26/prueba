@@ -242,6 +242,32 @@ export const crearEventoCompleto = async (req, res) => {
       });
     }
 
+    const valCopeo = String(evento.copeo_cuba !== undefined ? evento.copeo_cuba : (evento.copeoCuba !== undefined ? evento.copeoCuba : "no agregado")).trim().toLowerCase();
+    if (valCopeo !== "agregado" && valCopeo !== "no agregado") {
+      return res.status(400).json({ mensaje: "El valor de copeo_cuba debe ser 'agregado' o 'no agregado'." });
+    }
+
+    const linkAnticipo = evento.link_anticipo !== undefined ? evento.link_anticipo : (evento.linkAnticipo !== undefined ? evento.linkAnticipo : null);
+    const linkLiquidacion = evento.link_liquidacion !== undefined ? evento.link_liquidacion : (evento.linkLiquidacion !== undefined ? evento.linkLiquidacion : null);
+
+    const isValidUrl = (urlStr) => {
+      if (!urlStr || urlStr.trim() === "") return true;
+      try {
+        new URL(urlStr);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if (linkAnticipo && !isValidUrl(linkAnticipo)) {
+      return res.status(400).json({ mensaje: "El enlace de anticipo no es una URL válida." });
+    }
+    if (linkLiquidacion && !isValidUrl(linkLiquidacion)) {
+      return res.status(400).json({ mensaje: "El enlace de liquidación no es una URL válida." });
+    }
+
+
     if (
       cotizacion.total === undefined ||
       cotizacion.total === null ||
@@ -516,7 +542,10 @@ export const crearEventoCompleto = async (req, res) => {
           cantidad_cocteles,
           horas_servicio,
           estado_evento,
-          tipo_evento
+          tipo_evento,
+          copeo_cuba,
+          link_anticipo,
+          link_liquidacion
         )
         VALUES
         (
@@ -528,6 +557,9 @@ export const crearEventoCompleto = async (req, res) => {
           ?,
           ?,
           'Confirmado',
+          ?,
+          ?,
+          ?,
           ?
         )
         `,
@@ -539,7 +571,10 @@ export const crearEventoCompleto = async (req, res) => {
           evento.numero_personas,
           cantidadCocteles,
           evento.horas_servicio || 0,
-          evento.tipo_evento || ""
+          evento.tipo_evento || "",
+          valCopeo,
+          linkAnticipo || null,
+          linkLiquidacion || null
         ]
       );
 
@@ -725,6 +760,9 @@ export const getEventosNew = async (req, res) => {
           e.estado_evento,
           e.fecha_registro,
           e.anticipo_pagado,
+          e.copeo_cuba,
+          e.link_anticipo,
+          e.link_liquidacion,
 
           c.nombre,
           c.apellidos,
@@ -817,6 +855,7 @@ export const getEventosNew = async (req, res) => {
 
           anticipo_pagado:
             evento.anticipo_pagado
+
         },
 
         cotizacion: {
@@ -897,6 +936,9 @@ export const getEventoDetalleNew = async (
           e.cantidad_cocteles,
           e.fecha_registro,
           e.anticipo_pagado,
+          e.copeo_cuba,
+          e.link_anticipo,
+          e.link_liquidacion,
 
           c.nombre,
           c.apellidos,
@@ -1065,6 +1107,7 @@ export const getEventoDetalleNew = async (
 
         anticipo_pagado:
           eventData.anticipo_pagado
+
       },
 
       selectedMobiliarioIds,
@@ -1124,6 +1167,7 @@ export const actualizarEventoNew = async (
           "Datos incompletos para actualizar el evento"
       });
     }
+
 
     /* =====================================================
        TRANSACCIÓN
@@ -1188,6 +1232,7 @@ export const actualizarEventoNew = async (
         cantidad_cocteles = ?,
         horas_servicio = ?,
         tipo_evento = ?
+
       WHERE id_evento = ?
       `,
       [
@@ -1198,6 +1243,7 @@ export const actualizarEventoNew = async (
         cantidadCocteles,
         evento.horas_servicio || 0,
         evento.tipo_evento || "",
+
         id
       ]
     );

@@ -1,4 +1,4 @@
-import { Calendar, Users, GlassWater, Clock, Loader2 } from 'lucide-react';
+import { Calendar, Users, GlassWater, Clock, Loader2, Martini } from 'lucide-react';
 import DashboardHeader from './components/DashboardHeader';
 import EventSelector from './components/EventSelector';
 import DashboardInfoCard from './components/DashboardInfoCard';
@@ -133,6 +133,65 @@ export default function DashboardClient() {
           />
         ))}
       </div>
+
+      {/* Sección Copeo de Cuba */}
+      {(ev?.copeo_cuba === 'agregado' || ev?.copeo_cuba === 'no agregado') && (
+        <div className="dashboard-card dashboard-copeo-card" style={{ marginTop: '24px', width: '100%', boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', width: '100%' }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '48px',
+              height: '48px',
+              borderRadius: '50%',
+              backgroundColor: '#FAF6F0',
+              color: '#C19A82',
+              flexShrink: 0,
+              marginTop: '4px'
+            }}>
+              <Martini size={24} />
+            </div>
+            <div style={{ flexGrow: 1 }}>
+              <h2 style={{
+                fontFamily: 'Georgia, serif',
+                fontSize: '18px',
+                fontWeight: 'bold',
+                color: '#222222',
+                margin: '0 0 4px 0'
+              }}>
+                {ev?.copeo_cuba === 'agregado' ? 'Cuentas con copeo de cuba' : 'No cuentas con copeo de cuba'}
+              </h2>
+              <ul style={{
+                margin: '12px 0 0 0',
+                paddingLeft: '20px',
+                color: '#666666',
+                fontSize: '13.5px',
+                lineHeight: '1.6',
+                fontFamily: 'system-ui, -apple-system, sans-serif'
+              }}>
+                <li style={{ marginBottom: '8px' }}>
+                  incluye trago tradicional a base de RON, Tequila y Whisky con las mismas marcas incluidas en tu paquete
+                </li>
+                <li>
+                  incluye Soft (mezcladores para copeo) (refrescos familia coca cola para las cubas, coca cola, agua mineral, squiert, manzanita)
+                </li>
+              </ul>
+              {ev?.copeo_cuba === 'no agregado' && (
+                <p style={{
+                  margin: '16px 0 0 0',
+                  color: '#C19A82',
+                  fontWeight: '600',
+                  fontSize: '13.5px',
+                  fontFamily: 'system-ui, -apple-system, sans-serif'
+                }}>
+                  Para poder adquirirlo comunícate con tu asesor
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Sección Timeline del Evento */}
       <div className="dashboard-card dashboard-timeline-card">
