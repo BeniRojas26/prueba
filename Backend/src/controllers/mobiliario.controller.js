@@ -5,7 +5,6 @@ import conexion from "../config/database_mobiliario.js";
 // ==========================================================
 export const getMobiliario = async (req, res) => {
     try {
-        
         const sql = `
             SELECT
                 id_mobiliario,
@@ -83,16 +82,16 @@ export const getMobiliarioById = async (req, res) => {
 export const createMobiliario = async (req, res) => {
     try {
         const {
-    nombre,
-    descripcion,
-    disponibilidad,
-    capacidad_personas,
-    precio_extra
-} = req.body;
+            nombre,
+            descripcion,
+            disponibilidad,
+            capacidad_personas,
+            precio_extra
+        } = req.body;
 
-const imagen = req.file
-    ? `/uploads/${req.file.filename}`
-    : null;
+        const imagen = req.file
+            ? `/uploads/${req.file.filename}`
+            : null;
 
         const sql = `
             INSERT INTO landing_mobiliario
@@ -151,8 +150,8 @@ export const updateMobiliario = async (req, res) => {
         } = req.body;
 
         const imagen = req.file
-    ? `/uploads/${req.file.filename}`
-    : req.body.imagen;
+            ? `/uploads/${req.file.filename}`
+            : req.body.imagen;
 
         const sql = `
             UPDATE landing_mobiliario
@@ -196,6 +195,7 @@ export const updateMobiliario = async (req, res) => {
         });
     }
 };
+
 
 // ==========================================================
 // 5. DELETE - Eliminar mobiliario

@@ -55,95 +55,94 @@ export default function Cotizaciones() {
   const navigate = useNavigate();
 
   // CONSUMO DE API / BD
-const fetchCotizaciones = async () => {
-  try {
-    setLoading(true);
+  const fetchCotizaciones = async () => {
+    try {
+      setLoading(true);
 
-    const token = localStorage.getItem("token");
+      const token = localStorage.getItem("token");
 
-    const url =
-      vista === "solicitudes"
-        ? "http://localhost:4000/solicitudes"
-        : "http://localhost:4000/cotizaciones";
+      const url =
+        vista === "solicitudes"
+          ? "http://localhost:4000/solicitudes"
+          : "http://localhost:4000/cotizaciones";
 
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    // PRIMERO obtenemos los datos
-    const data = await res.json().catch(() => null);
+      // PRIMERO obtenemos los datos
+      const data = await res.json().catch(() => null);
 
-    // AHORA sí podemos imprimirlos
-    console.log("Datos recibidos de la API:", data);
+      // AHORA sí podemos imprimirlos
+      console.log("Datos recibidos de la API:", data);
 
-    // Verificar si el servidor respondió con error
-    if (!res.ok) {
-      throw new Error(
-        data?.mensaje || "Error al obtener información del servidor"
-      );
+      // Verificar si el servidor respondió con error
+      if (!res.ok) {
+        throw new Error(
+          data?.mensaje || "Error al obtener información del servidor"
+        );
+      }
+
+      // Asegurarnos de tener un array
+      const arrayDatos = Array.isArray(data)
+        ? data
+        : (data?.cotizaciones || data?.solicitudes || []);
+
+      const transformadas = arrayDatos.map((item) => ({
+        id:
+          vista === "solicitudes"
+            ? item.id_solicitud
+            : item.id_cotizacion,
+
+        id_cliente: item.id_cliente,
+
+        cliente: `${item.nombre || ""} ${item.apellidos || ""}`.trim(),
+
+        email: item.correo,
+
+        telefono: item.telefono,
+
+        evento: item.tipo_evento || "Evento",
+
+        fechaEvento: item.fecha_evento,
+
+        personas: item.cantidad_personas,
+
+        paquete: item.nombre_paquete,
+
+        monto:
+          vista === "solicitudes"
+            ? item.total_estimado
+            : item.total,
+
+        estado: item.estado?.trim() || "Pendiente",
+
+        fechaCreada:
+          vista === "solicitudes"
+            ? item.fecha_solicitud
+            : item.fecha_cotizacion,
+
+        tieneCuenta: !!item.id_cliente,
+
+        id_admin: item.id_admin || null,
+
+        asesorNombre: item.asesor_nombre
+          ? `${item.asesor_nombre} ${item.asesor_apellidos || ""
+            }`.trim()
+          : null,
+      }));
+
+      setCotizaciones(transformadas);
+
+    } catch (error) {
+      console.error("Error al obtener cotizaciones:", error);
+      setCotizaciones([]);
+    } finally {
+      setLoading(false);
     }
-
-    // Asegurarnos de tener un array
-    const arrayDatos = Array.isArray(data)
-      ? data
-      : (data?.cotizaciones || data?.solicitudes || []);
-
-    const transformadas = arrayDatos.map((item) => ({
-      id:
-        vista === "solicitudes"
-          ? item.id_solicitud
-          : item.id_cotizacion,
-
-      id_cliente: item.id_cliente,
-
-      cliente: `${item.nombre || ""} ${item.apellidos || ""}`.trim(),
-
-      email: item.correo,
-
-      telefono: item.telefono,
-
-      evento: item.tipo_evento || "Evento",
-
-      fechaEvento: item.fecha_evento,
-
-      personas: item.cantidad_personas,
-
-      paquete: item.nombre_paquete,
-
-      monto:
-        vista === "solicitudes"
-          ? item.total_estimado
-          : item.total,
-
-      estado: item.estado?.trim() || "Pendiente",
-
-      fechaCreada:
-        vista === "solicitudes"
-          ? item.fecha_solicitud
-          : item.fecha_cotizacion,
-
-      tieneCuenta: !!item.id_cliente,
-
-      id_admin: item.id_admin || null,
-
-      asesorNombre: item.asesor_nombre
-        ? `${item.asesor_nombre} ${
-            item.asesor_apellidos || ""
-          }`.trim()
-        : null,
-    }));
-
-    setCotizaciones(transformadas);
-
-  } catch (error) {
-    console.error("Error al obtener cotizaciones:", error);
-    setCotizaciones([]);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   useEffect(() => {
     fetchCotizaciones();
@@ -251,9 +250,9 @@ const fetchCotizaciones = async () => {
         prev.map((c) =>
           c.id === item.id
             ? {
-                ...c,
-                estado: "Aprobada",
-              }
+              ...c,
+              estado: "Aprobada",
+            }
             : c,
         ),
       );
@@ -305,10 +304,10 @@ const fetchCotizaciones = async () => {
         prev.map((c) =>
           c.id === selectedClientModal.id
             ? {
-                ...c,
-                estado: "Aprobada",
-                tieneCuenta: true,
-              }
+              ...c,
+              estado: "Aprobada",
+              tieneCuenta: true,
+            }
             : c,
         ),
       );
@@ -347,10 +346,10 @@ const fetchCotizaciones = async () => {
         prev.map((c) =>
           c.id === item.id
             ? {
-                ...c,
-                id_admin: data.asesor?.id_admin,
-                asesorNombre: data.asesor?.nombre,
-              }
+              ...c,
+              id_admin: data.asesor?.id_admin,
+              asesorNombre: data.asesor?.nombre,
+            }
             : c
         )
       );
@@ -394,9 +393,9 @@ const fetchCotizaciones = async () => {
         prev.map((c) =>
           c.id === item.id
             ? {
-                ...c,
-                estado: "Rechazada",
-              }
+              ...c,
+              estado: "Rechazada",
+            }
             : c,
         ),
       );
@@ -653,22 +652,16 @@ const fetchCotizaciones = async () => {
                             </button>
                           )}
 
-                          {item.tieneCuenta ? (
-                            <button
-                              className="btn-check-green"
-                              title="Aprobar solicitud"
-                              onClick={() => aprobarDirecto(item)}
-                            >
-                              <Check size={16} />
-                            </button>
-                          ) : (
-                            <button
-                              className="btn-crear-cuenta"
-                              onClick={() => handleOpenModal(item)}
-                            >
-                              Aprobada / Crear cuenta
-                            </button>
-                          )}
+                          <button
+                            className="btn-crear-cuenta"
+                            onClick={() =>
+                              navigate(
+                                `/admin/eventos/crear?id_solicitud=${item.id}`
+                              )
+                            }
+                          >
+                            Crear evento
+                          </button>
 
                           <button
                             className="btn-cancel-red"

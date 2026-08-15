@@ -14,9 +14,9 @@ const storage = multer.diskStorage({
 
 export const upload = multer({ storage });
 
-// =======================
-// GET
-// =======================
+// ==========================================================
+// 1. GET - Obtener todos los paquetes activos
+// ==========================================================
 export const getPaquetes = async (req, res) => {
     try {
         const [resultado] = await conexion.query(
@@ -30,39 +30,49 @@ export const getPaquetes = async (req, res) => {
 
     } catch (error) {
         console.error("Error en getPaquetes:", error);
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
     }
 };
-// =======================
-// GET POR ID
-// =======================
+
+
+// ==========================================================
+// 2. GET - Obtener paquete por ID
+// ==========================================================
 export const getPaqueteById = async (req, res) => {
     try {
         const { id } = req.params;
+
         const [resultado] = await conexion.query(
             "SELECT * FROM paquetes WHERE id_paquete = ?",
             [id]
         );
 
         if (resultado.length === 0) {
-            return res.status(404).json({ mensaje: "Paquete no encontrado" });
+            return res.status(404).json({
+                mensaje: "Paquete no encontrado"
+            });
         }
 
         return res.status(200).json(resultado[0]);
+
     } catch (error) {
         console.error("Error en getPaqueteById:", error);
-        return res.status(500).json({ mensaje: "Error interno en el servidor" });
+
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
     }
 };
 
-// =======================
-// POST
-// =======================
+
+// ==========================================================
+// 3. POST - Crear nuevo paquete y tarifas automáticas
+// ==========================================================
 export const createPaquete = async (req, res) => {
     try {
-
         const {
             nombre_paquete,
             descripcion,
@@ -77,12 +87,10 @@ export const createPaquete = async (req, res) => {
 
         const imagen = req.file ? `/uploads/${req.file.filename}` : null;
 
-
         const precioBienvenida = Number(precio_bienvenida) || 0;
         const precio4 = Number(precio_4_horas) || 0;
         const precio6 = Number(precio_6_horas) || 0;
         const precioExtra = Number(precio_hora_extra) || 0;
-
 
         // Crear paquete
         const [resultado] = await conexion.query(
@@ -116,15 +124,12 @@ export const createPaquete = async (req, res) => {
             ]
         );
 
-
         const id_paquete = resultado.insertId;
-
 
         // Crear tarifas automáticas 1 - 10 horas
         const tarifas = [];
 
         for (let hora = 1; hora <= 10; hora++) {
-
             let precio = 0;
 
             if (hora === 4) {
@@ -142,7 +147,6 @@ export const createPaquete = async (req, res) => {
             ]);
         }
 
-
         await conexion.query(
             `
             INSERT INTO tarifas_paquetes
@@ -156,30 +160,28 @@ export const createPaquete = async (req, res) => {
             [tarifas]
         );
 
-
         return res.status(201).json({
             mensaje: "Paquete creado correctamente",
             id: id_paquete
         });
 
-
     } catch (error) {
-
         console.error("Error al crear paquete:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
 };
 
-// =======================
-// PUT
-// =======================
+
+// ==========================================================
+// 4. PUT - Actualizar paquete
+// ==========================================================
 export const updatePaquete = async (req, res) => {
     try {
         const { id } = req.params;
+
         const {
             nombre_paquete,
             descripcion,
@@ -214,35 +216,44 @@ export const updatePaquete = async (req, res) => {
 
         const [resultado] = await conexion.query(
             `UPDATE paquetes
-            SET
-                nombre_paquete = ?,
-                descripcion = ?,
-                color = ?,
-                precio_bienvenida = ?,
-                precio_4_horas = ?,
-                precio_6_horas = ?,
-                precio_hora_extra = ?,
-                popular = ?,
-                estado = ?
-                ${imagenSql}
-            WHERE id_paquete = ?`,
+             SET
+                 nombre_paquete = ?,
+                 descripcion = ?,
+                 color = ?,
+                 precio_bienvenida = ?,
+                 precio_4_horas = ?,
+                 precio_6_horas = ?,
+                 precio_hora_extra = ?,
+                 popular = ?,
+                 estado = ?
+                 ${imagenSql}
+             WHERE id_paquete = ?`,
             queryParams
         );
 
         if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensaje: "Paquete no encontrado" });
+            return res.status(404).json({
+                mensaje: "Paquete no encontrado"
+            });
         }
 
-        return res.status(200).json({ mensaje: "Paquete actualizado correctamente" });
+        return res.status(200).json({
+            mensaje: "Paquete actualizado correctamente"
+        });
+
     } catch (error) {
         console.error("Error al actualizar paquete:", error);
-        return res.status(500).json({ mensaje: "Error interno en el servidor" });
+
+        return res.status(500).json({
+            mensaje: "Error interno en el servidor"
+        });
     }
 };
 
-// =======================
-// DELETE
-// =======================
+
+// ==========================================================
+// 5. DELETE - Desactivar paquete (Soft Delete)
+// ==========================================================
 export const deletePaquete = async (req, res) => {
     try {
         const { id } = req.params;
@@ -264,6 +275,7 @@ export const deletePaquete = async (req, res) => {
 
     } catch (error) {
         console.error("Error al desactivar paquete:", error);
+
         return res.status(500).json({
             mensaje: error.message
         });

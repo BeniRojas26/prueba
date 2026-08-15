@@ -1,6 +1,6 @@
 import conexion from "../config/database.js";
 
-// GET: Ver todos los cocteles
+// GET: Ver todos los cócteles
 export const getCocteles = async (req, res) => {
     try {
         const idPaquete = Number(req.query.id_paquete);
@@ -14,23 +14,23 @@ export const getCocteles = async (req, res) => {
         }
 
         const sql = `
-        SELECT 
-            c.id_coctel AS id,
-            c.nombre_coctel AS nombre,
-            c.descripcion,
-            c.ingredientes,
-            c.categoria,
-            c.imagen,
-            c.disponibilidad AS estado,
-            c.sabores,
-            GROUP_CONCAT(cp.id_paquete) AS paquetes_ids
-        FROM cocteles c
-        LEFT JOIN cocteles_paquetes cp 
-            ON c.id_coctel = cp.id_coctel
-        ${filtros.length ? `WHERE ${filtros.join(" AND ")}` : ""}
-        GROUP BY c.id_coctel
-        ORDER BY c.id_coctel DESC
-        ${Number.isInteger(limiteSolicitado) && limiteSolicitado > 0 ? "LIMIT ?" : ""}
+            SELECT 
+                c.id_coctel AS id,
+                c.nombre_coctel AS nombre,
+                c.descripcion,
+                c.ingredientes,
+                c.categoria,
+                c.imagen,
+                c.disponibilidad AS estado,
+                c.sabores,
+                GROUP_CONCAT(cp.id_paquete) AS paquetes_ids
+            FROM cocteles c
+            LEFT JOIN cocteles_paquetes cp 
+                ON c.id_coctel = cp.id_coctel
+            ${filtros.length ? `WHERE ${filtros.join(" AND ")}` : ""}
+            GROUP BY c.id_coctel
+            ORDER BY c.id_coctel DESC
+            ${Number.isInteger(limiteSolicitado) && limiteSolicitado > 0 ? "LIMIT ?" : ""}
         `;
 
         if (Number.isInteger(limiteSolicitado) && limiteSolicitado > 0) {
@@ -49,6 +49,7 @@ export const getCocteles = async (req, res) => {
         return res.status(200).json(cocteles);
     } catch (error) {
         console.error(error);
+
         return res.status(500).json({
             mensaje: "Error interno del sistema"
         });
@@ -61,21 +62,21 @@ export const getCoctelesById = async (req, res) => {
         const { id } = req.params;
 
         const sql = `
-        SELECT 
-            c.id_coctel AS id,
-            c.nombre_coctel AS nombre,
-            c.descripcion,
-            c.ingredientes,
-            c.categoria,
-            c.imagen,
-            c.disponibilidad AS estado,
-            c.sabores,
-            GROUP_CONCAT(cp.id_paquete) AS paquetes_ids
-        FROM cocteles c
-        LEFT JOIN cocteles_paquetes cp
-        ON c.id_coctel = cp.id_coctel
-        WHERE c.id_coctel = ?
-        GROUP BY c.id_coctel
+            SELECT 
+                c.id_coctel AS id,
+                c.nombre_coctel AS nombre,
+                c.descripcion,
+                c.ingredientes,
+                c.categoria,
+                c.imagen,
+                c.disponibilidad AS estado,
+                c.sabores,
+                GROUP_CONCAT(cp.id_paquete) AS paquetes_ids
+            FROM cocteles c
+            LEFT JOIN cocteles_paquetes cp
+            ON c.id_coctel = cp.id_coctel
+            WHERE c.id_coctel = ?
+            GROUP BY c.id_coctel
         `;
 
         const [resultado] = await conexion.query(sql, [id]);
@@ -96,13 +97,14 @@ export const getCoctelesById = async (req, res) => {
         return res.status(200).json(coctel);
     } catch (error) {
         console.error(error);
+
         return res.status(500).json({
             mensaje: "Error interno del sistema"
         });
     }
 };
 
-// POST: Crear coctel
+// POST: Crear cóctel
 export const createCocteles = async (req, res) => {
     try {
         const {
@@ -127,8 +129,7 @@ export const createCocteles = async (req, res) => {
             ? `/uploads/${req.file.filename}`
             : "";
 
-        // La base de datos usa TINYINT (1/0), mientras que el formulario usa
-        // las etiquetas "Activo" e "Inactivo".
+        // La base de datos usa TINYINT (1/0), mientras que el formulario usa "Activo" / "Inactivo"
         const disponibilidad = estado === "Activo" || estado === "1" || estado === 1 || estado === true ? 1 : 0;
 
         const sql = `
@@ -136,6 +137,7 @@ export const createCocteles = async (req, res) => {
             (nombre_coctel, descripcion, ingredientes, categoria, imagen, disponibilidad, sabores)
             VALUES (?, ?, ?, ?, ?, ?, ?)
         `;
+
         const [resultado] = await conexion.query(sql, [
             nombre,
             descripcion || "",
@@ -145,6 +147,7 @@ export const createCocteles = async (req, res) => {
             disponibilidad,
             sabores || ""
         ]);
+
         const idCoctel = resultado.insertId;
 
         if (Array.isArray(paquetes_ids) && paquetes_ids.length > 0) {
@@ -162,11 +165,14 @@ export const createCocteles = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({ mensaje: "Error interno del sistema" });
+
+        return res.status(500).json({
+            mensaje: "Error interno del sistema"
+        });
     }
 };
 
-// PUT ID: Actualizar coctel por ID
+// PUT ID: Actualizar cóctel por ID
 export const updateCocteles = async (req, res) => {
     try {
         const { id } = req.params;
@@ -193,7 +199,7 @@ export const updateCocteles = async (req, res) => {
             ? `/uploads/${req.file.filename}`
             : req.body.imagen || "";
 
-        // Evita enviar el texto "Activo" a la columna TINYINT de MySQL.
+        // Evita enviar el texto "Activo" a la columna TINYINT de MySQL
         const disponibilidad = estado === "Activo" || estado === "1" || estado === 1 || estado === true ? 1 : 0;
 
         const sql = `
@@ -248,13 +254,14 @@ export const updateCocteles = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+
         return res.status(500).json({
             mensaje: "Error interno del sistema"
         });
     }
 };
 
-// DELETE ID: Eliminar coctel por ID
+// DELETE ID: Eliminar cóctel por ID
 export const deleteCocteles = async (req, res) => {
     try {
         const { id } = req.params;
@@ -278,6 +285,7 @@ export const deleteCocteles = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+
         return res.status(500).json({
             mensaje: "Error interno del sistema"
         });

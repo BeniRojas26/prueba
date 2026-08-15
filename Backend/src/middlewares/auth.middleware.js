@@ -1,55 +1,53 @@
 import jwt from "jsonwebtoken";
 
-//Exportar la funcion de verificacion de token
+/**
+ * Middleware para verificar la validez de un JSON Web Token (JWT)
+ */
 export const verificarToken = (req, res, next) => {
-
-    //usar el try catch para manejar errores
-    try{
-        
-        // Obtener el token del encabezado de autorizacion
+    try {
         const authHeader = req.headers.authorization;
 
-        // Verificar que el token existe
-        if (!authHeader){
+        // Validar existencia del encabezado y formato 'Bearer <token>'
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(401).json({
-                mensaje: "Acceso denegado. No se proporciono un token"
+                mensaje: "Acceso denegado. Token no proporcionado o formato inválido"
             });
         }
 
-        //verific el formato
-        if (!authHeader.startsWith("Bearer ")){
-            return res.status(401).json({
-                mensaje: "Formato de token invalido"
-            })
-        }
-
-        // Obtiene el token
         const token = authHeader.split(" ")[1];
 
-        // Verificar si el token es valido
-        if (!token){
+        if (!token) {
             return res.status(401).json({
-                mensaje: "Token invalido"
+                mensaje: "Acceso denegado. Token no encontrado"
             });
         }
 
-        // Verificar pos clave secreta
+        // Verificar la firma y vigencia del token con el secreto del entorno
         const usuario = jwt.verify(token, process.env.JWT_SECRET);
 
-        // Agregar el usuario 
+        // Adjuntar el payload del usuario a la solicitud
         req.usuario = usuario;
 
-        // Llamar a la siguiente funcion de middleware
-        next();
-        
-    }catch (error){
+        return next();
+    } catch (error) {
+        // Distinguir entre error de expiración y firma inválida
+        if (error.name === "TokenExpiredError") {
+            return res.status(401).json({
+                mensaje: "El token ha expirado. Por favor, inicia sesión nuevamente.",
+                code: "TOKEN_EXPIRED"
+            });
+        }
 
-        // Imprimir el error en la consola
-        console.error(error);
+        if (error.name === "JsonWebTokenError") {
+            return res.status(401).json({
+                mensaje: "Token inválido o alterado.",
+                code: "TOKEN_INVALID"
+            });
+        }
 
-        // Enviar una respuesta de error al cliente     
-        return res.status(401).json({
-            mensaje: "Token invalido o expirado"
-        })
+        console.error("Error no controlado en verificarToken:", error);
+        return res.status(500).json({
+            mensaje: "Error interno al procesar la autenticación"
+        });
     }
-}
+};

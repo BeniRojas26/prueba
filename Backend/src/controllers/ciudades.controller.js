@@ -1,16 +1,16 @@
 import conexion from "../config/database.js";
 
-// GET
+// GET: Obtener todas las ciudades
 export const getCiudades = async (req, res) => {
     try {
         const sql = `
-  SELECT
-    id_ciudad,
-    nombre_ciudad,
-    costo_transporte,
-    estado
-  FROM ciudades
-`;
+            SELECT
+                id_ciudad,
+                nombre_ciudad,
+                costo_transporte,
+                estado
+            FROM ciudades
+        `;
 
         const [resultado] = await conexion.query(sql);
 
@@ -25,7 +25,7 @@ export const getCiudades = async (req, res) => {
     }
 }; 
 
-// GET POR ID
+// GET: Obtener una ciudad por ID
 export const getCiudadById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -45,13 +45,14 @@ export const getCiudadById = async (req, res) => {
         return res.status(200).json(resultado[0]);
     } catch (error) {
         console.error(error);
+        
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
     }
 };
 
-// POST
+// POST: Crear una nueva ciudad
 export const createCiudad = async (req, res) => {
     try {
         const {
@@ -84,13 +85,14 @@ export const createCiudad = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+        
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
     }
 };
 
-// PUT
+// PUT: Actualizar una ciudad existente
 export const updateCiudad = async (req, res) => {
     try {
         const { id } = req.params;
@@ -127,21 +129,24 @@ export const updateCiudad = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+        
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
     }
 };
 
-// DELETE
+// DELETE: Eliminar una ciudad
 export const deleteCiudad = async (req, res) => {
     try {
         const { id } = req.params;
         const sql = `
-            DELETE FROM ciudades
-            WHERE id_ciudad = ?
+            SELECT * FROM ciudades WHERE id_ciudad = ?
         `;
-        const [resultado] = await conexion.query(sql, [id]);
+        const [resultado] = await conexion.query(
+            "DELETE FROM ciudades WHERE id_ciudad = ?", 
+            [id]
+        );
 
         if (resultado.affectedRows === 0) {
             return res.status(404).json({
@@ -154,6 +159,7 @@ export const deleteCiudad = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+        
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });

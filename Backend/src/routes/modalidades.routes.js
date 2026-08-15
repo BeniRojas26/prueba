@@ -25,7 +25,7 @@ router.get(
     getModalidadById
 );
 
-// 3. POST /modalities (Protegido para admin con subida de imagen)
+// 3. POST (Protegido para admin con subida de imagen)
 router.post(
     "/",
     verificarToken,
@@ -34,7 +34,7 @@ router.post(
     createModalidad
 );
 
-// 4. PUT /modalities/:id (Protegido para admin con subida de imagen)
+// 4. PUT /:id (Protegido para admin con subida de imagen)
 router.put(
     "/:id",
     verificarToken,
@@ -43,7 +43,7 @@ router.put(
     updateModalidad
 );
 
-// 5. DELETE /modalities/:id (Protegido para admin)
+// 5. DELETE /:id (Protegido para admin)
 router.delete(
     "/:id",
     verificarToken,

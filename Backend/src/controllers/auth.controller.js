@@ -4,14 +4,14 @@ import jwt from "jsonwebtoken";
 
 export const login = async (req, res) => {
     try {
-        console.log(req.body)
+        console.log(req.body);
         const { usuario, contraseña } = req.body;
 
-        //valida los campos requeridos
+        // Valida los campos requeridos
         if (!usuario || !contraseña) {
             return res.status(400).json({
                 mensaje: "Usuario y contraseña son requeridos"
-            })
+            });
         }
 
         // Busca por usuario o correo
@@ -23,15 +23,13 @@ export const login = async (req, res) => {
 
         const [resultado] = await conexion.query(sql, [usuario, usuario]);
 
-
-
         if (resultado.length === 0) {
             return res.status(401).json({
                 mensaje: "Usuario no encontrado"
-            })
+            });
         }
 
-        //obtiene el usuario encontrado
+        // Obtiene el usuario encontrado
         const cliente = resultado[0];
 
         // Verificar si la cuenta está activa
@@ -40,11 +38,12 @@ export const login = async (req, res) => {
                 mensaje: "La cuenta está inactiva."
             });
         }
+
         console.log("Usuario encontrado:", cliente.usuario);
         console.log("Contraseña escrita:", contraseña);
         console.log("Contraseña BD:", cliente.contraseña);
 
-        //Compara la contraseña
+        // Compara la contraseña
         const coincide = await bcrypt.compare(
             contraseña,
             cliente.contraseña
@@ -54,9 +53,9 @@ export const login = async (req, res) => {
             return res.status(401).json({
                 mensaje: "contraseña incorrecta"
             });
-        };
+        }
 
-        //generar tokens
+        // Generar tokens
         const token = jwt.sign(
             {
                 id: cliente.id_cliente,
@@ -69,7 +68,7 @@ export const login = async (req, res) => {
             }
         );
 
-        //respuesta
+        // Respuesta
         return res.status(200).json({
             mensaje: "Inicio de sesion correctamente",
             token,
@@ -80,11 +79,12 @@ export const login = async (req, res) => {
                 rol: cliente.rol
             }
         });
+
     } catch (error) {
         console.error(error);
 
         res.status(500).json({
             mensaje: "Error interno en el servidor"
-        })
+        });
     }
-}
+};

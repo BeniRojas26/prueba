@@ -35,6 +35,7 @@ export default function CrearEvento() {
   const [nombreCliente, setNombreCliente] = useState("");
   const [telefono, setTelefono] = useState("");
   const [correo, setCorreo] = useState("");
+  const [solicitud, setSolicitud] = useState(null);
 
   /* =========================================================
      DATOS DEL EVENTO
@@ -118,7 +119,11 @@ export default function CrearEvento() {
   const idSolicitudCambio =
     searchParams.get("id_solicitud_cambio");
 
-  const esSolicitudCambio = Boolean(idSolicitudCambio);
+  const idSolicitud =
+    searchParams.get("id_solicitud");
+
+  const esSolicitudCambio =
+    Boolean(idSolicitudCambio);
 
   /* =========================================================
      FUNCIONES DE VALIDACIÓN NUMÉRICA
@@ -238,6 +243,134 @@ export default function CrearEvento() {
     fetchMobiliarios();
   }, []);
 
+  useEffect(() => {
+    if (isEditMode || !idSolicitud) {
+      return;
+    }
+
+    const fetchSolicitud = async () => {
+      try {
+        const response = await api.get(
+          `/solicitudes/${idSolicitud}`
+        );
+
+        const data = response.data || {};
+        const solicitud = data.solicitud || data;
+        setSolicitud(solicitud);
+
+        // CLIENTE
+        setNombreCliente(
+          `${solicitud.nombre || ""} ${solicitud.apellidos || ""}`.trim()
+        );
+
+        setTelefono(solicitud.telefono || "");
+        setCorreo(solicitud.correo || "");
+
+        // EVENTO
+        setFechaEvento(
+          solicitud.fecha_evento
+            ? String(solicitud.fecha_evento).slice(0, 10)
+            : ""
+        );
+
+        setTipoEvento(solicitud.tipo_evento || "");
+
+        setNumeroInvitados(
+          solicitud.cantidad_personas != null
+            ? String(solicitud.cantidad_personas)
+            : ""
+        );
+
+        setCiudadEvento(solicitud.ubicacion || "");
+
+        // PAQUETE
+        if (solicitud.id_paquete != null) {
+          setSelectedPackageId(
+            Number(solicitud.id_paquete)
+          );
+        }
+        // MODALIDAD
+        if (solicitud.id_modalidad != null) {
+          const idModalidad = Number(
+            solicitud.id_modalidad
+          );
+
+          if (idModalidad === 2) {
+            setSelectedModality("horas");
+
+            setSelectedHours(
+              Number(solicitud.horas || 6)
+            );
+          } else if (idModalidad === 3) {
+            setSelectedModality("horas");
+
+            setSelectedHours(
+              Number(solicitud.horas || 4)
+            );
+          } else if (idModalidad === 4) {
+            setSelectedModality("bienvenida");
+
+            setSelectedHours(null);
+          } else {
+            setSelectedModality("personalizar");
+
+            setSelectedHours(null);
+          }
+        }
+
+        // MOBILIARIO
+        if (solicitud.id_mobiliario != null) {
+          setSelectedMobiliarioIds([
+            Number(solicitud.id_mobiliario)
+          ]);
+        }
+
+        if (solicitud.horas != null) {
+          const horas = Number(solicitud.horas);
+
+          if (horas > 0) {
+            setSelectedModality("horas");
+            setSelectedHours(horas);
+          }
+        }
+
+        // CANTIDAD DE CÓCTELES
+        if (solicitud.cantidad_cocteles != null) {
+          setCocktailQuantity(
+            String(solicitud.cantidad_cocteles)
+          );
+        }
+
+
+        // COTIZACIÓN
+        if (solicitud.subtotal != null) {
+          setSubtotal(String(solicitud.subtotal));
+        }
+
+        if (solicitud.iva != null) {
+          setIva(String(solicitud.iva));
+        }
+
+        if (solicitud.total_estimado != null) {
+          setTotal(String(solicitud.total_estimado));
+        }
+
+      } catch (error) {
+        console.error(
+          "Error al cargar la solicitud:",
+          error
+        );
+
+        alert(
+          error.response?.data?.mensaje ||
+          "No se pudo cargar la información de la solicitud."
+        );
+      }
+    };
+
+    fetchSolicitud();
+  }, [idSolicitud, isEditMode]);
+
   /* =========================================================
      OBTENER MODALIDADES
   ========================================================= */
@@ -246,7 +379,7 @@ export default function CrearEvento() {
     const fetchModalidades = async () => {
       try {
         const response = await api.get(
-          "/api/barfest_nueva/modalidades"
+          "/api/landing/modalities"
         );
 
         const list = Array.isArray(response.data)
@@ -973,6 +1106,8 @@ export default function CrearEvento() {
       ----------------------------------------- */
 
       const payload = {
+        id_solicitud: solicitud?.id_solicitud,
+
         cliente: clientePayload,
 
         evento: eventoPayload,
@@ -1094,16 +1229,74 @@ export default function CrearEvento() {
       ===================================================== */
 
       else {
-        const response =
-          await api.post(
-            "/api/eventos-new/crear",
-            payload
-          );
+        console.log("🚀 ENVIANDO CREACIÓN DE EVENTO");
+        console.log("Payload:", payload);
+
+        const response = await api.post(
+          "/api/eventos-new/crear",
+          payload
+        );
+
+        console.log("✅ RESPUESTA CREAR EVENTO:", response.data);
+
+        /*
+         * =====================================================
+         * MARCAR LA SOLICITUD COMO APROBADA
+         * =====================================================
+         *
+         * Esto se hace SOLO después de que el evento
+         * fue creado correctamente.
+         *
+         * Así la solicitud deja de aparecer en
+         * "Solicitudes" y pasa a "Cotizaciones".
+         */
+        if (idSolicitud) {
+          try {
+            console.log(
+              "🔄 Actualizando solicitud:",
+              idSolicitud
+            );
+
+            const solicitudResponse = await api.put(
+              `/solicitudes/${idSolicitud}/estado`,
+              {
+                estado: "Aprobada",
+              }
+            );
+
+            console.log(
+              "✅ Solicitud actualizada:",
+              solicitudResponse.data
+            );
+          } catch (solicitudError) {
+            console.error(
+              "❌ El evento se creó, pero no se pudo actualizar la solicitud:",
+              solicitudError
+            );
+
+            console.error(
+              "Respuesta:",
+              solicitudError.response?.data
+            );
+
+            /*
+             * IMPORTANTE:
+             * No lanzamos error aquí porque el evento
+             * YA fue creado correctamente.
+             */
+          }
+        }
 
         alert(
           response.data?.mensaje ||
           "Evento creado exitosamente."
         );
+
+        console.log("➡️ NAVEGANDO A EVENTOS");
+
+        navigate("/admin/eventos");
+
+        return;
       }
 
       /* -----------------------------------------
@@ -1511,8 +1704,8 @@ export default function CrearEvento() {
                       <div
                         key={packageId}
                         className={`package-card-admin ${isSelected
-                            ? "selected"
-                            : ""
+                          ? "selected"
+                          : ""
                           }`}
                         onClick={() =>
                           setSelectedPackageId(
@@ -1838,8 +2031,8 @@ export default function CrearEvento() {
                                     cocktailId
                                   }
                                   className={`cocktail-card-admin ${isSelected
-                                      ? "selected"
-                                      : ""
+                                    ? "selected"
+                                    : ""
                                     }`}
                                   onClick={() =>
                                     toggleCocktailSelection(
@@ -1892,8 +2085,8 @@ export default function CrearEvento() {
 
                                       <div
                                         className={`cocktail-radio-circle-admin ${isSelected
-                                            ? "selected"
-                                            : ""
+                                          ? "selected"
+                                          : ""
                                           }`}
                                       />
 
@@ -1954,9 +2147,9 @@ export default function CrearEvento() {
                                 key={index}
                                 type="button"
                                 className={`indicator-dot-admin ${carruselIndex ===
-                                    index
-                                    ? "active"
-                                    : ""
+                                  index
+                                  ? "active"
+                                  : ""
                                   }`}
                                 onClick={() =>
                                   setCarruselIndex(
@@ -2028,9 +2221,9 @@ export default function CrearEvento() {
 
                 <div
                   className={`modality-card-admin ${selectedModality ===
-                      "bienvenida"
-                      ? "selected"
-                      : ""
+                    "bienvenida"
+                    ? "selected"
+                    : ""
                     }`}
                   onClick={() =>
                     handleModalityChange(
@@ -2079,9 +2272,9 @@ export default function CrearEvento() {
 
                 <div
                   className={`modality-card-admin ${selectedModality ===
-                      "horas"
-                      ? "selected"
-                      : ""
+                    "horas"
+                    ? "selected"
+                    : ""
                     }`}
                   onClick={() =>
                     handleModalityChange(
@@ -2308,8 +2501,8 @@ export default function CrearEvento() {
                                   mobiliarioId
                                 }
                                 className={`mobiliario-card-admin ${isSelected
-                                    ? "selected"
-                                    : ""
+                                  ? "selected"
+                                  : ""
                                   }`}
                                 onClick={() =>
                                   handleMobiliarioToggle(
@@ -2384,8 +2577,8 @@ export default function CrearEvento() {
 
                                     <div
                                       className={`mobiliario-checkbox-circle-admin ${isSelected
-                                          ? "selected"
-                                          : ""
+                                        ? "selected"
+                                        : ""
                                         }`}
                                     />
 
@@ -2447,9 +2640,9 @@ export default function CrearEvento() {
                               key={index}
                               type="button"
                               className={`indicator-dot-admin ${mobiliarioCarruselIndex ===
-                                  index
-                                  ? "active"
-                                  : ""
+                                index
+                                ? "active"
+                                : ""
                                 }`}
                               onClick={() =>
                                 setMobiliarioCarruselIndex(
@@ -2753,13 +2946,11 @@ export default function CrearEvento() {
                 <button
                   className="btn-create-event-admin"
                   disabled={!isFormValid}
-                  onClick={
-                    handleCreateEvent
-                  }
+                  onClick={handleCreateEvent}
                 >
                   {isEditMode
                     ? "Guardar Cambios"
-                    : "Crear evento"}
+                    : "Crear evento y aprobar"}
                 </button>
 
                 {/* CANCELAR */}

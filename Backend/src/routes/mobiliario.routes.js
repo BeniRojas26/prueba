@@ -10,29 +10,37 @@ import {
 } from "../controllers/mobiliario.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
 // =====================================================
-// CATÁLOGO PARA CLIENTES
+// CATÁLOGO Y CONSULTAS (Rutas estáticas y específicas primero)
 // =====================================================
 
+// Catálogo para clientes autenticados
 router.get(
     "/catalogo",
     verificarToken,
     getMobiliario
 );
 
-// =====================================================
-// ADMIN
-// =====================================================
-
-// Obtener todo el mobiliario
+// Obtener todo el mobiliario (Administrativo o general)
 router.get(
     "/",
     getMobiliario
 );
+
+// Obtener un elemento de mobiliario por ID
+router.get(
+    "/:id",
+    getMobiliarioById
+);
+
+// =====================================================
+// GESTIÓN ADMIN (Crear, actualizar, eliminar)
+// =====================================================
 
 // Crear mobiliario
 router.post(

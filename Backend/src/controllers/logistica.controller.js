@@ -51,12 +51,10 @@ const inicializarTablaLogistica = async () => {
         );
 
     } catch (error) {
-
         console.error(
             "Error al verificar/crear tabla 'logistica':",
             error
         );
-
     }
 };
 
@@ -68,53 +66,25 @@ inicializarTablaLogistica();
 // =========================================================
 
 export const getLogisticaByEvento = async (req, res) => {
-
     try {
-
         const { id_evento } = req.params;
 
-        /*
-        =====================================================
-        DETERMINAR QUIÉN ESTÁ CONSULTANDO
-        =====================================================
-
-        Cliente:
-            /api/logistica/37
-
-        Admin viendo cliente:
-            /api/logistica/37?id_cliente=15
-        */
-
-        const esAdmin =
-            req.usuario?.rol === "admin";
-
-        const id_cliente_query =
-            req.query.id_cliente;
+        const esAdmin = req.usuario?.rol === "admin";
+        const id_cliente_query = req.query.id_cliente;
 
         let id_cliente;
 
         if (esAdmin && id_cliente_query) {
-
             id_cliente = id_cliente_query;
-
         } else {
-
             id_cliente = req.usuario?.id;
-
         }
 
         if (!id_cliente) {
-
             return res.status(400).json({
                 mensaje: "No se pudo determinar el cliente."
             });
-
         }
-
-
-        // =====================================================
-        // BUSCAR EVENTO
-        // =====================================================
 
         const [eventoRows] = await conexion.query(
             `
@@ -130,144 +100,69 @@ export const getLogisticaByEvento = async (req, res) => {
                 e.id_evento = ?
                 AND e.id_cliente = ?
             `,
-            [
-                id_evento,
-                id_cliente
-            ]
+            [id_evento, id_cliente]
         );
 
-
         if (eventoRows.length === 0) {
-
             return res.status(404).json({
-                mensaje:
-                    "El evento no existe o no pertenece a este cliente."
+                mensaje: "El evento no existe o no pertenece a este cliente."
             });
-
         }
-
 
         const ev = eventoRows[0];
 
+        const fechaEvento = new Date(ev.fecha_evento);
+        const hoy = new Date();
+        const diferenciaMs = fechaEvento.getTime() - hoy.getTime();
+        const diferenciaDias = diferenciaMs / (1000 * 60 * 60 * 24);
 
-        // =====================================================
-        // CALCULAR SI SE PUEDE EDITAR
-        // =====================================================
+        const isEditable = diferenciaDias > 3;
 
-        const fechaEvento =
-            new Date(ev.fecha_evento);
-
-        const hoy =
-            new Date();
-
-        const diferenciaMs =
-            fechaEvento.getTime() -
-            hoy.getTime();
-
-        const diferenciaDias =
-            diferenciaMs /
-            (1000 * 60 * 60 * 24);
-
-        const isEditable =
-            diferenciaDias > 3;
-
-
-        // =====================================================
-        // BUSCAR INFORMACIÓN LOGÍSTICA
-        // =====================================================
-
-        const [logisticaRows] =
-            await conexion.query(
-                `
-                SELECT *
-                FROM logistica
-                WHERE id_evento = ?
-                `,
-                [id_evento]
-            );
-
-
-        // =====================================================
-        // SI YA EXISTE
-        // =====================================================
+        const [logisticaRows] = await conexion.query(
+            `
+            SELECT *
+            FROM logistica
+            WHERE id_evento = ?
+            `,
+            [id_evento]
+        );
 
         if (logisticaRows.length > 0) {
-
             return res.status(200).json({
-
                 existe: true,
-
-                logistica:
-                    logisticaRows[0],
-
+                logistica: logisticaRows[0],
                 isEditable
-
             });
-
         }
 
-
-        // =====================================================
-        // SI TODAVÍA NO EXISTE
-        // =====================================================
-
         const defaultLogistica = {
-
-            id_evento:
-                parseInt(id_evento, 10),
-
+            id_evento: parseInt(id_evento, 10),
             direccion_exacta: "",
-
             referencias: "",
-
             link_maps: "",
-
             hora_inicio: "",
-
             hora_montaje: "",
-
             contacto_nombre: "",
-
             contacto_telefono: "",
-
             piso: "",
-
-            tiene_elevador:
-                "no_aplica",
-
-            tiene_estacionamiento:
-                "si",
-
+            tiene_elevador: "no_aplica",
+            tiene_estacionamiento: "si",
             comentarios: ""
-
         };
 
-
         return res.status(200).json({
-
             existe: false,
-
-            logistica:
-                defaultLogistica,
-
+            logistica: defaultLogistica,
             isEditable
-
         });
 
     } catch (error) {
-
-        console.error(
-            "[getLogisticaByEvento]",
-            error
-        );
+        console.error("[getLogisticaByEvento]", error);
 
         return res.status(500).json({
-            mensaje:
-                "Error al cargar la información logística"
+            mensaje: "Error al cargar la información logística"
         });
-
     }
-
 };
 
 
@@ -276,51 +171,25 @@ export const getLogisticaByEvento = async (req, res) => {
 // =========================================================
 
 export const saveLogistica = async (req, res) => {
-
     try {
+        const { id_evento } = req.params;
 
-        const { id_evento } =
-            req.params;
-
-
-        // =====================================================
-        // DETERMINAR CLIENTE
-        // =====================================================
-
-        const esAdmin =
-            req.usuario?.rol === "admin";
-
-        const id_cliente_query =
-            req.query.id_cliente;
+        const esAdmin = req.usuario?.rol === "admin";
+        const id_cliente_query = req.query.id_cliente;
 
         let id_cliente;
 
         if (esAdmin && id_cliente_query) {
-
-            id_cliente =
-                id_cliente_query;
-
+            id_cliente = id_cliente_query;
         } else {
-
-            id_cliente =
-                req.usuario?.id;
-
+            id_cliente = req.usuario?.id;
         }
-
 
         if (!id_cliente) {
-
             return res.status(400).json({
-                mensaje:
-                    "No se pudo determinar el cliente."
+                mensaje: "No se pudo determinar el cliente."
             });
-
         }
-
-
-        // =====================================================
-        // DATOS
-        // =====================================================
 
         const {
             direccion_exacta,
@@ -336,139 +205,66 @@ export const saveLogistica = async (req, res) => {
             comentarios
         } = req.body;
 
-
-        // =====================================================
-        // VERIFICAR EVENTO
-        // =====================================================
-
-        const [eventoRows] =
-            await conexion.query(
-                `
-                SELECT *
-                FROM eventos
-                WHERE
-                    id_evento = ?
-                    AND id_cliente = ?
-                `,
-                [
-                    id_evento,
-                    id_cliente
-                ]
-            );
-
+        const [eventoRows] = await conexion.query(
+            `
+            SELECT *
+            FROM eventos
+            WHERE
+                id_evento = ?
+                AND id_cliente = ?
+            `,
+            [id_evento, id_cliente]
+        );
 
         if (eventoRows.length === 0) {
-
             return res.status(404).json({
-                mensaje:
-                    "El evento no existe o no pertenece a este cliente."
+                mensaje: "El evento no existe o no pertenece a este cliente."
             });
-
         }
 
+        const ev = eventoRows[0];
 
-        const ev =
-            eventoRows[0];
-
-
-        // =====================================================
-        // VALIDAR FECHA
-        // =====================================================
-
-        const fechaEvento =
-            new Date(ev.fecha_evento);
-
-        const hoy =
-            new Date();
-
-        const diferenciaMs =
-            fechaEvento.getTime() -
-            hoy.getTime();
-
-        const diferenciaDias =
-            diferenciaMs /
-            (1000 * 60 * 60 * 24);
-
+        const fechaEvento = new Date(ev.fecha_evento);
+        const hoy = new Date();
+        const diferenciaMs = fechaEvento.getTime() - hoy.getTime();
+        const diferenciaDias = diferenciaMs / (1000 * 60 * 60 * 24);
 
         if (diferenciaDias <= 3) {
-
             return res.status(400).json({
-                mensaje:
-                    "Las modificaciones de logística han sido bloqueadas ya que faltan 3 días o menos para el evento."
+                mensaje: "Las modificaciones de logística han sido bloqueadas ya que faltan 3 días o menos para el evento."
             });
-
         }
 
-
-        // =====================================================
-        // VALIDACIONES
-        // =====================================================
-
-        if (
-            !direccion_exacta ||
-            !direccion_exacta.trim()
-        ) {
-
+        if (!direccion_exacta || !direccion_exacta.trim()) {
             return res.status(400).json({
-                mensaje:
-                    "La dirección exacta es requerida."
+                mensaje: "La dirección exacta es requerida."
             });
-
         }
 
-
-        if (
-            !contacto_nombre ||
-            !contacto_nombre.trim()
-        ) {
-
+        if (!contacto_nombre || !contacto_nombre.trim()) {
             return res.status(400).json({
-                mensaje:
-                    "El nombre del contacto principal es requerido."
+                mensaje: "El nombre del contacto principal es requerido."
             });
-
         }
 
-
-        if (
-            !contacto_telefono ||
-            contacto_telefono
-                .replace(/\s+/g, "")
-                .length !== 10
-        ) {
-
+        if (!contacto_telefono || contacto_telefono.replace(/\s+/g, "").length !== 10) {
             return res.status(400).json({
-                mensaje:
-                    "El teléfono debe contener exactamente 10 dígitos numéricos."
+                mensaje: "El teléfono debe contener exactamente 10 dígitos numéricos."
             });
-
         }
 
-
-        // =====================================================
-        // BUSCAR LOGÍSTICA EXISTENTE
-        // =====================================================
-
-        const [logisticaRows] =
-            await conexion.query(
-                `
-                SELECT id_logistica
-                FROM logistica
-                WHERE id_evento = ?
-                `,
-                [id_evento]
-            );
-
-
-        // =====================================================
-        // ACTUALIZAR
-        // =====================================================
+        const [logisticaRows] = await conexion.query(
+            `
+            SELECT id_logistica
+            FROM logistica
+            WHERE id_evento = ?
+            `,
+            [id_evento]
+        );
 
         if (logisticaRows.length > 0) {
-
             const sqlUpdate = `
                 UPDATE logistica SET
-
                     direccion_exacta = ?,
                     referencias = ?,
                     link_maps = ?,
@@ -480,63 +276,26 @@ export const saveLogistica = async (req, res) => {
                     tiene_elevador = ?,
                     tiene_estacionamiento = ?,
                     comentarios = ?
-
                 WHERE id_evento = ?
             `;
 
-
-            await conexion.query(
-                sqlUpdate,
-                [
-
-                    direccion_exacta.trim(),
-
-                    referencias
-                        ? referencias.trim()
-                        : "",
-
-                    link_maps
-                        ? link_maps.trim()
-                        : "",
-
-                    hora_inicio,
-
-                    hora_montaje,
-
-                    contacto_nombre.trim(),
-
-                    contacto_telefono
-                        .replace(/\s+/g, ""),
-
-                    piso ||
-                    "Planta baja",
-
-                    tiene_elevador ||
-                    "no_aplica",
-
-                    tiene_estacionamiento ||
-                    "si",
-
-                    comentarios
-                        ? comentarios.trim()
-                        : "",
-
-                    id_evento
-
-                ]
-            );
-
-
+            await conexion.query(sqlUpdate, [
+                direccion_exacta.trim(),
+                referencias ? referencias.trim() : "",
+                link_maps ? link_maps.trim() : "",
+                hora_inicio,
+                hora_montaje,
+                contacto_nombre.trim(),
+                contacto_telefono.replace(/\s+/g, ""),
+                piso || "Planta baja",
+                tiene_elevador || "no_aplica",
+                tiene_estacionamiento || "si",
+                comentarios ? comentarios.trim() : "",
+                id_evento
+            ]);
         } else {
-
-
-            // =================================================
-            // CREAR
-            // =================================================
-
             const sqlInsert = `
                 INSERT INTO logistica (
-
                     id_evento,
                     direccion_exacta,
                     referencias,
@@ -549,75 +308,35 @@ export const saveLogistica = async (req, res) => {
                     tiene_elevador,
                     tiene_estacionamiento,
                     comentarios
-
                 )
-
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             `;
 
-
-            await conexion.query(
-                sqlInsert,
-                [
-
-                    id_evento,
-
-                    direccion_exacta.trim(),
-
-                    referencias
-                        ? referencias.trim()
-                        : "",
-
-                    link_maps
-                        ? link_maps.trim()
-                        : "",
-
-                    hora_inicio,
-
-                    hora_montaje,
-
-                    contacto_nombre.trim(),
-
-                    contacto_telefono
-                        .replace(/\s+/g, ""),
-
-                    piso ||
-                    "Planta baja",
-
-                    tiene_elevador ||
-                    "no_aplica",
-
-                    tiene_estacionamiento ||
-                    "si",
-
-                    comentarios
-                        ? comentarios.trim()
-                        : ""
-
-                ]
-            );
-
+            await conexion.query(sqlInsert, [
+                id_evento,
+                direccion_exacta.trim(),
+                referencias ? referencias.trim() : "",
+                link_maps ? link_maps.trim() : "",
+                hora_inicio,
+                hora_montaje,
+                contacto_nombre.trim(),
+                contacto_telefono.replace(/\s+/g, ""),
+                piso || "Planta baja",
+                tiene_elevador || "no_aplica",
+                tiene_estacionamiento || "si",
+                comentarios ? comentarios.trim() : ""
+            ]);
         }
 
-
         return res.status(200).json({
-            mensaje:
-                "Información logística guardada correctamente."
+            mensaje: "Información logística guardada correctamente."
         });
-
 
     } catch (error) {
-
-        console.error(
-            "[saveLogistica]",
-            error
-        );
+        console.error("[saveLogistica]", error);
 
         return res.status(500).json({
-            mensaje:
-                "Error interno al guardar la información logística"
+            mensaje: "Error interno al guardar la información logística"
         });
-
     }
-
 };

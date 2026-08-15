@@ -5,10 +5,9 @@ import { getDashboard, getDashboardCliente } from "../controllers/dashboard.cont
 import { verificarToken } from "../middlewares/auth.middleware.js";
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
-
 const router = express.Router();
 
-
+// Dashboard administrativo (Requiere rol de admin)
 router.get(
     "/",
     verificarToken,
@@ -16,11 +15,11 @@ router.get(
     getDashboard
 );
 
+// Dashboard para clientes autenticados
 router.get(
     "/cliente",
     verificarToken,
     getDashboardCliente
 );
-
 
 export default router;

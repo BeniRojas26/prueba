@@ -42,7 +42,9 @@ export const obtenerCiudades = async (req, res) => {
             nombre_ciudad,
             costo_transporte
         FROM ciudades
-        WHERE estado = 'Activo' `;
+        WHERE estado = 'Activo'
+    `;
+    
     try {
         const [resultado] = await db.query(sql);
         res.json(resultado);
@@ -66,7 +68,9 @@ export const obtenerModalidades = async (req, res) => {
             description,
             image_url
         FROM landing_modalities
-        ORDER BY sort_order ASC`;
+        ORDER BY sort_order ASC
+    `;
+    
     try {
         const [resultado] = await db.query(sql);
         // Mantenemos los nombres que espera el frontend
@@ -76,6 +80,7 @@ export const obtenerModalidades = async (req, res) => {
             descripcion: modalidad.description,
             imagen: modalidad.image_url
         }));
+        
         res.json(modalidades);
     } catch (error) {
         res.status(500).json({
@@ -128,25 +133,12 @@ export const calcularCotizacion = async (req, res) => {
         id_mobiliario
     } = req.body;
 
-    console.log("========== DATOS RECIBIDOS ==========");
-    console.log({
-        id_ciudad,
-        id_paquete,
-        id_modalidad,
-        horas,
-        cantidad_invitados,
-        id_mobiliario
-    });
-    console.log("=====================================");
-
     try {
         // ------------------------------------------------------------
         // Validaciones básicas
         // ------------------------------------------------------------
 
         if (!id_ciudad || !id_paquete || !id_modalidad || !cantidad_invitados || !id_mobiliario) {
-            console.log("❌ FALLÓ VALIDACIÓN INICIAL");
-
             return res.status(400).json({
                 mensaje: "Faltan datos para calcular la cotización.",
                 datos_recibidos: {
@@ -192,9 +184,6 @@ export const calcularCotizacion = async (req, res) => {
             nombreModalidad.includes("ilimitadas")
         ) {
             if (!horas || Number(horas) < 3 || Number(horas) > 10) {
-                console.log("❌ FALLÓ VALIDACIÓN DE HORAS");
-                console.log("Horas recibidas:", horas);
-
                 return res.status(400).json({
                     mensaje: "Para esta modalidad debes seleccionar entre 3 y 10 horas."
                 });
@@ -206,8 +195,6 @@ export const calcularCotizacion = async (req, res) => {
                 mensaje: "La modalidad seleccionada no puede cotizarse automáticamente."
             });
         }
-
-        console.log("✅ HORAS PARA BUSCAR TARIFA:", horasBusqueda);
 
         // ------------------------------------------------------------
         // Buscar tarifa del paquete
@@ -227,11 +214,8 @@ export const calcularCotizacion = async (req, res) => {
             id_modalidad,
             horasBusqueda
         ]);
-        console.log("🔎 RESULTADO TARIFA:", tarifa);
 
         if (tarifa.length === 0) {
-            console.log("❌ NO SE ENCONTRÓ TARIFA");
-
             return res.status(404).json({
                 mensaje: "No se encontró una tarifa para el paquete, modalidad y horas seleccionadas."
             });
@@ -329,7 +313,6 @@ export const calcularCotizacion = async (req, res) => {
         // ------------------------------------------------------------
 
         let mensajeTransporte;
-
         const esOtraCiudad = ciudad[0].nombre_ciudad.trim().toLowerCase() === "otro";
 
         if (esOtraCiudad) {

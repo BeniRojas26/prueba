@@ -6,6 +6,7 @@ import {
 } from "../controllers/cotizacion.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();

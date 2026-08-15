@@ -96,9 +96,55 @@ export default function Configuracion() {
     e.preventDefault();
     try {
       const payload = {
-        nombre_ciudad: nuevaCiudad.nombre_ciudad,
-        costo_transporte: Number(nuevaCiudad.costo_transporte),
-        estado: nuevaCiudad.estado,
+        id_solicitud:
+          solicitud?.id_solicitud ||
+          (idSolicitud ? Number(idSolicitud) : null),
+
+        cliente: clientePayload,
+
+        evento: eventoPayload,
+
+        selectedMobiliarioIds:
+          selectedMobiliarioIds
+            .map(Number)
+            .filter(Number.isFinite),
+
+        selectedCocktailIds:
+          selectedCocktailIds
+            .map(Number)
+            .filter(Number.isFinite),
+
+        cotizacion: {
+          subtotal:
+            subtotal === ""
+              ? null
+              : Number(subtotal),
+
+          iva:
+            iva === ""
+              ? null
+              : Number(iva),
+
+          costo_extra_coctel:
+            extraCocktailCost === ""
+              ? null
+              : Number(extraCocktailCost),
+
+          costo_extra_mobiliario:
+            extraFurnitureCost === ""
+              ? null
+              : Number(extraFurnitureCost),
+
+          total: Number(total),
+
+          id_modalidad:
+            Number(id_modalidad),
+        },
+
+        cantidad_cocteles:
+          cocktailQuantity === ""
+            ? 0
+            : Number(cocktailQuantity),
       };
 
       if (editandoCiudadId) {
@@ -233,15 +279,15 @@ export default function Configuracion() {
                         <strong>{nombreCiu}</strong> — <span>${ciu.costo_transporte} MXN</span> ({estadoCiu === "Activo" ? "Activo" : "Inactivo"})
                       </div>
                       <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                        <button 
-                          onClick={() => handleEditCiudad(ciu)} 
+                        <button
+                          onClick={() => handleEditCiudad(ciu)}
                           title="Editar"
                           style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: "4px" }}
                         >
                           <Pencil size={16} color="#475569" />
                         </button>
-                        <button 
-                          onClick={() => handleDeleteCiudad(ciu.id_ciudad)} 
+                        <button
+                          onClick={() => handleDeleteCiudad(ciu.id_ciudad)}
                           title="Eliminar"
                           style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: "4px" }}
                         >
@@ -327,10 +373,14 @@ export default function Configuracion() {
                     onChange={(e) =>
                       setNuevoAdmin({ ...nuevoAdmin, rol: e.target.value })
                     }
-                    style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #ccc" }}
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      borderRadius: "6px",
+                      border: "1px solid #ccc"
+                    }}
                   >
                     <option value="admin">Administrador</option>
-                    <option value="superadmin">Super Administrador</option>
                   </select>
                 </div>
               </div>
@@ -365,15 +415,15 @@ export default function Configuracion() {
                     </div>
                     <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                       <span className="badge-rol">{adm.rol}</span>
-                      <button 
-                        onClick={() => handleEditAdmin(adm)} 
+                      <button
+                        onClick={() => handleEditAdmin(adm)}
                         title="Editar"
                         style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: "4px" }}
                       >
                         <Pencil size={16} color="#475569" />
                       </button>
-                      <button 
-                        onClick={() => handleDeleteAdmin(adm.id_admin)} 
+                      <button
+                        onClick={() => handleDeleteAdmin(adm.id_admin)}
                         title="Eliminar"
                         style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: "4px" }}
                       >

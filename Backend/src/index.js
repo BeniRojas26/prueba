@@ -88,9 +88,8 @@ import ciudadesRoutes from "./routes/ciudades.routes.js";
 import mobiliarioRoutes from "./routes/mobiliario.routes.js";
 import logisticaRoutes from "./routes/logistica.routes.js";
 
-// Corrige o añade estas líneas para que incluyan el prefijo /api:
-app.use("/cotizador", cotizadorRoutes); // Mantenlo por compatibilidad si lo usas en otro lado
-app.use("/api/cotizador", cotizadorRoutes); // <-- ¡ESTA ES LA CLAVE QUE FALTABA!
+app.use("/cotizador", cotizadorRoutes);
+app.use("/api/cotizador", cotizadorRoutes);
 
 app.use("/api/ciudades", ciudadesRoutes);
 app.use("/api/mobiliario", mobiliarioRoutes);

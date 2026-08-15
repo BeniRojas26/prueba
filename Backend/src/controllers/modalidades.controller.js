@@ -2,15 +2,15 @@ import db from "../config/database.js";
 
 const ensureLandingModalitiesTable = async () => {
     await db.query(`
-    CREATE TABLE IF NOT EXISTS landing_modalities (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      title VARCHAR(255) NOT NULL,
-      description TEXT,
-      image_url VARCHAR(255),
-      sort_order INT DEFAULT 0,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-  `);
+        CREATE TABLE IF NOT EXISTS landing_modalities (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(255) NOT NULL,
+            description TEXT,
+            image_url VARCHAR(255),
+            sort_order INT DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    `);
 };
 
 export const getModalidades = async (req, res) => {
@@ -18,16 +18,17 @@ export const getModalidades = async (req, res) => {
         await ensureLandingModalitiesTable();
 
         const [rows] = await db.query(`
-      SELECT *
-      FROM landing_modalities
-      ORDER BY sort_order ASC, id ASC
-    `);
+            SELECT *
+            FROM landing_modalities
+            ORDER BY sort_order ASC, id ASC
+        `);
 
-        res.status(200).json(rows);
+        return res.status(200).json(rows);
+
     } catch (error) {
         console.error("Error obteniendo las modalidades:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Error del servidor",
             error: error.message
         });
@@ -51,12 +52,12 @@ export const getModalidadById = async (req, res) => {
             });
         }
 
-        res.status(200).json(rows[0]);
+        return res.status(200).json(rows[0]);
 
     } catch (error) {
         console.error("Error obteniendo modalidad:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Error del servidor",
             error: error.message
         });
@@ -79,10 +80,10 @@ export const createModalidad = async (req, res) => {
 
         const [result] = await db.query(
             `
-      INSERT INTO landing_modalities
-      (title, description, image_url, sort_order)
-      VALUES (?, ?, ?, ?)
-      `,
+            INSERT INTO landing_modalities
+            (title, description, image_url, sort_order)
+            VALUES (?, ?, ?, ?)
+            `,
             [
                 title,
                 description || "",
@@ -96,7 +97,7 @@ export const createModalidad = async (req, res) => {
             [result.insertId]
         );
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "Modalidad creada exitosamente",
             data: newRecord[0]
         });
@@ -104,7 +105,7 @@ export const createModalidad = async (req, res) => {
     } catch (error) {
         console.error("Error creando la modalidad:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Error del servidor",
             error: error.message
         });
@@ -140,14 +141,14 @@ export const updateModalidad = async (req, res) => {
 
         await db.query(
             `
-      UPDATE landing_modalities
-      SET
-        title = COALESCE(?, title),
-        description = COALESCE(?, description),
-        image_url = COALESCE(?, image_url),
-        sort_order = COALESCE(?, sort_order)
-      WHERE id = ?
-      `,
+            UPDATE landing_modalities
+            SET
+                title = COALESCE(?, title),
+                description = COALESCE(?, description),
+                image_url = COALESCE(?, image_url),
+                sort_order = COALESCE(?, sort_order)
+            WHERE id = ?
+            `,
             [
                 title,
                 description,
@@ -162,7 +163,7 @@ export const updateModalidad = async (req, res) => {
             [id]
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Modalidad actualizada correctamente",
             data: updatedRecord[0]
         });
@@ -170,7 +171,7 @@ export const updateModalidad = async (req, res) => {
     } catch (error) {
         console.error("Error actualizando modalidad:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Error del servidor",
             error: error.message
         });
@@ -194,14 +195,14 @@ export const deleteModalidad = async (req, res) => {
             });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             message: "Modalidad eliminada correctamente"
         });
 
     } catch (error) {
         console.error("Error eliminando modalidad:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Error del servidor",
             error: error.message
         });

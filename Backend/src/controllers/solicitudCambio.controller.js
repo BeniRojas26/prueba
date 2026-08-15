@@ -1,7 +1,9 @@
 import conexion from "../config/database.js";
 import { enviarNotificacionCambio } from "../utils/enviarCorreo.js";
 
-// Crear solicitud de cambio (cliente)
+// ==========================================================
+// 1. POST - Crear solicitud de cambio (Cliente)
+// ==========================================================
 export const crearSolicitudCambio = async (req, res) => {
     try {
         const {
@@ -65,7 +67,7 @@ export const crearSolicitudCambio = async (req, res) => {
             fecha: new Date().toLocaleString("es-MX")
         });
 
-        res.json({
+        return res.status(201).json({
             mensaje: "Solicitud de cambio creada correctamente",
             id: resultado.insertId
         });
@@ -73,13 +75,16 @@ export const crearSolicitudCambio = async (req, res) => {
     } catch (error) {
         console.error("Error creando solicitud de cambio:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             mensaje: "Error al crear solicitud de cambio"
         });
     }
 };
 
-// Obtener solicitudes de cambio para un evento (cliente/admin)
+
+// ==========================================================
+// 2. GET - Obtener solicitudes de cambio por evento
+// ==========================================================
 export const obtenerSolicitudesCambiosPorEvento = async (req, res) => {
     try {
         const { id_evento } = req.params;
@@ -106,15 +111,24 @@ export const obtenerSolicitudesCambiosPorEvento = async (req, res) => {
         }
 
         const sql = `
-            SELECT sc.*, e.fecha_evento, CONCAT(c.nombre, ' ', c.apellidos) AS cliente FROM solicitudes_cambios sc INNER JOIN eventos e ON sc.id_evento = e.id_evento
-            INNER JOIN clientes c ON sc.id_cliente = c.id_cliente WHERE sc.id_evento = ? ORDER BY sc.fecha_solicitud DESC
+            SELECT 
+                sc.*, 
+                e.fecha_evento, 
+                CONCAT(c.nombre, ' ', c.apellidos) AS cliente 
+            FROM solicitudes_cambios sc 
+            INNER JOIN eventos e ON sc.id_evento = e.id_evento
+            INNER JOIN clientes c ON sc.id_cliente = c.id_cliente 
+            WHERE sc.id_evento = ? 
+            ORDER BY sc.fecha_solicitud DESC
         `;
 
         const [resultado] = await conexion.query(sql, [id_evento]);
 
         return res.status(200).json(resultado);
+
     } catch (error) {
         console.error("Error obteniendo solicitudes de cambio por evento:", error);
+
         return res.status(500).json({
             mensaje: "Error al obtener solicitudes de cambio"
         });
@@ -122,7 +136,9 @@ export const obtenerSolicitudesCambiosPorEvento = async (req, res) => {
 };
 
 
-// Obtener solicitudes de cambio (admin)
+// ==========================================================
+// 3. GET - Obtener todas las solicitudes de cambio (Admin)
+// ==========================================================
 export const obtenerSolicitudesCambios = async (req, res) => {
     try {
         const sql = `
@@ -140,31 +156,27 @@ export const obtenerSolicitudesCambios = async (req, res) => {
 
         const [resultado] = await conexion.query(sql);
 
-        res.json(resultado);
+        return res.status(200).json(resultado);
 
     } catch (error) {
         console.error("Error obteniendo solicitudes de cambio:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             mensaje: "Error al obtener solicitudes"
         });
     }
 };
 
 
-// Cambiar estado (aprobar/rechazar)
+// ==========================================================
+// 4. PUT - Cambiar estado (Aprobar / Rechazar)
+// ==========================================================
 export const cambiarEstadoSolicitud = async (req, res) => {
     try {
         const { id } = req.params;
         const { estado } = req.body;
 
-        // =====================================================
-        // NORMALIZAR ESTADO
-        // =====================================================
-
-        const estadoNormalizado = String(estado || "")
-            .trim()
-            .toLowerCase();
+        const estadoNormalizado = String(estado || "").trim().toLowerCase();
 
         const estadosPermitidos = {
             pendiente: "Pendiente",
@@ -180,16 +192,7 @@ export const cambiarEstadoSolicitud = async (req, res) => {
 
         const estadoBD = estadosPermitidos[estadoNormalizado];
 
-        console.log("=================================");
-        console.log("CAMBIANDO SOLICITUD");
-        console.log("ID:", id);
-        console.log("Estado:", estadoBD);
-        console.log("=================================");
-
-        // =====================================================
-        // OBTENER SOLICITUD
-        // =====================================================
-
+        // Obtener la solicitud
         const [solicitudes] = await conexion.query(
             `
             SELECT
@@ -214,110 +217,53 @@ export const cambiarEstadoSolicitud = async (req, res) => {
 
         const solicitud = solicitudes[0];
 
-        console.log("SOLICITUD ENCONTRADA:", solicitud);
-
-        // =====================================================
-        // SI SE APRUEBA UNA SOLICITUD DE CÓCTELES
-        // =====================================================
-
-        if (
-            estadoBD === "Aprobada" &&
-            solicitud.tipo_cambio === "cocteles"
-        ) {
+        // Si se aprueba una solicitud de cócteles, aplicar cambios en eventos
+        if (estadoBD === "Aprobada" && solicitud.tipo_cambio === "cocteles") {
             let datosNuevos = solicitud.datos_nuevos;
 
-            // Convertir JSON
             if (typeof datosNuevos === "string") {
                 try {
                     datosNuevos = JSON.parse(datosNuevos);
                 } catch (error) {
                     return res.status(400).json({
-                        mensaje:
-                            "Los datos de la solicitud de cócteles no tienen un formato válido."
+                        mensaje: "Los datos de la solicitud de cócteles no tienen un formato válido."
                     });
                 }
             }
 
-            // =================================================
-            // CASO 1: SELECCIÓN NORMAL DE CÓCTELES
-            // =================================================
-
+            // Caso 1: Selección de lista de cócteles
             if (Array.isArray(datosNuevos)) {
-
                 const idsCocteles = datosNuevos
-                    .map(coctel =>
-                        Number(
-                            coctel.id ||
-                            coctel.id_coctel
-                        )
-                    )
-                    .filter(idCoctel =>
-                        Number.isInteger(idCoctel) &&
-                        idCoctel > 0
-                    );
+                    .map(coctel => Number(coctel.id || coctel.id_coctel))
+                    .filter(idCoctel => Number.isInteger(idCoctel) && idCoctel > 0);
 
-                console.log(
-                    "CÓCTELES SELECCIONADOS:",
-                    idsCocteles
-                );
-
-                // Actualizar cantidad
                 await conexion.query(
                     `
                     UPDATE eventos
                     SET cantidad_cocteles = ?
                     WHERE id_evento = ?
                     `,
-                    [
-                        idsCocteles.length,
-                        solicitud.id_evento
-                    ]
+                    [idsCocteles.length, solicitud.id_evento]
                 );
-            }
+            } 
+            // Caso 2: Solicitud de cantidad adicional de cócteles
+            else if (datosNuevos && typeof datosNuevos === "object") {
+                const cantidadSolicitada = Number(datosNuevos.cantidad_solicitada);
 
-            // =================================================
-            // CASO 2: SOLICITUD DE MÁS CÓCTELES
-            // =================================================
-
-            else if (
-                datosNuevos &&
-                typeof datosNuevos === "object"
-            ) {
-
-                const cantidadSolicitada =
-                    Number(
-                        datosNuevos.cantidad_solicitada
-                    );
-
-                console.log(
-                    "CANTIDAD SOLICITADA:",
-                    cantidadSolicitada
-                );
-
-                if (
-                    Number.isFinite(
-                        cantidadSolicitada
-                    )
-                ) {
+                if (Number.isFinite(cantidadSolicitada)) {
                     await conexion.query(
                         `
                         UPDATE eventos
                         SET cantidad_cocteles = ?
                         WHERE id_evento = ?
                         `,
-                        [
-                            cantidadSolicitada,
-                            solicitud.id_evento
-                        ]
+                        [cantidadSolicitada, solicitud.id_evento]
                     );
                 }
             }
         }
 
-        // =====================================================
-        // ACTUALIZAR ESTADO DE SOLICITUD
-        // =====================================================
-
+        // Actualizar estado de la solicitud
         await conexion.query(
             `
             UPDATE solicitudes_cambios
@@ -326,34 +272,21 @@ export const cambiarEstadoSolicitud = async (req, res) => {
                 fecha_respuesta = NOW()
             WHERE id_solicitud_cambio = ?
             `,
-            [
-                estadoBD,
-                id
-            ]
+            [estadoBD, id]
         );
 
-        // =====================================================
-        // RESPUESTA
-        // =====================================================
-
-        return res.json({
-            mensaje:
-                estadoBD === "Aprobada"
-                    ? "Solicitud aprobada y cambios aplicados correctamente."
-                    : "Estado actualizado correctamente.",
+        return res.status(200).json({
+            mensaje: estadoBD === "Aprobada"
+                ? "Solicitud aprobada y cambios aplicados correctamente."
+                : "Estado actualizado correctamente.",
             estado: estadoBD
         });
 
     } catch (error) {
-
-        console.error(
-            "Error cambiando estado de solicitud:",
-            error
-        );
+        console.error("Error cambiando estado de solicitud:", error);
 
         return res.status(500).json({
-            mensaje:
-                "Error al cambiar estado de la solicitud.",
+            mensaje: "Error al cambiar estado de la solicitud.",
             error: error.message
         });
     }

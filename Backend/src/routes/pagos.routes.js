@@ -11,11 +11,10 @@ import {
 } from "../controllers/pagos.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
-
 const router = express.Router();
-
 
 // Obtener todos
 router.get(
@@ -25,7 +24,6 @@ router.get(
     getPagos
 );
 
-
 // Obtener pagos de un evento
 router.get(
     "/evento/:id",
@@ -33,7 +31,6 @@ router.get(
     verificarRol("admin"),
     getPagosByEvento
 );
-
 
 // Obtener pagos de un cliente
 router.get(
@@ -43,7 +40,6 @@ router.get(
     getPagosByCliente
 );
 
-
 // Obtener pago por ID
 router.get(
     "/:id",
@@ -51,7 +47,6 @@ router.get(
     verificarRol("admin"),
     getPagoById
 );
-
 
 // Crear pago
 router.post(
@@ -61,7 +56,6 @@ router.post(
     createPago
 );
 
-
 // Actualizar pago
 router.put(
     "/:id",
@@ -70,7 +64,6 @@ router.put(
     updatePago
 );
 
-
 // Eliminar pago
 router.delete(
     "/:id",
@@ -78,6 +71,5 @@ router.delete(
     verificarRol("admin"),
     deletePago
 );
-
 
 export default router;

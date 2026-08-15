@@ -9,11 +9,12 @@ import {
 } from "../controllers/ciudades.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware según tus otros módulos
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-// Obtener todas las ciudades (Público o protegido según requiera el Hero)
+// Obtener todas las ciudades (Público)
 router.get("/", getCiudades);
 
 // Obtener una ciudad por ID

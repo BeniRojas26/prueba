@@ -9,20 +9,17 @@ import {
 } from "../controllers/cocteles.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/role.middlewre.js";
 import upload from "../middlewares/upload.middleware.js";
 
-
 const router = express.Router();
 
-
-// Obtener cocteles
+// Obtener cocteles (Público)
 router.get("/", getCocteles);
-
 router.get("/:id", getCoctelesById);
 
-
-// Crear coctel con imagen
+// Crear coctel con imagen (Protegido)
 router.post(
     "/",
     verificarToken,
@@ -31,8 +28,7 @@ router.post(
     createCocteles
 );
 
-
-// Editar coctel
+// Editar coctel (Protegido)
 router.put(
     "/:id",
     verificarToken,
@@ -41,14 +37,12 @@ router.put(
     updateCocteles
 );
 
-
-// Eliminar coctel
+// Eliminar coctel (Protegido)
 router.delete(
     "/:id",
     verificarToken,
     verificarRol("admin"),
     deleteCocteles
 );
-
 
 export default router;

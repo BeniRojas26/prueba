@@ -15,7 +15,7 @@ const router = express.Router();
 
 router.get("/", verificarToken, verificarRol("admin"), getClientes);
 
-// 2. IMPORTANTE: Pon esta ruta ANTES de "/:id" para evitar conflictos de coincidencia
+// IMPORTANTE: Ruta colocada antes de "/:id" para evitar conflictos de coincidencia
 router.get("/correo/:correo", verificarToken, verificarRol("admin"), getClienteByCorreo);
 
 router.get("/:id", verificarToken, verificarRol("admin"), getClienteById);

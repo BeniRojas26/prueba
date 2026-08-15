@@ -27,7 +27,6 @@ router.get(
   getEventosNew
 );
 
-
 router.get(
   "/cliente/:id_cliente",
   getEventoPorClienteNew
@@ -44,7 +43,6 @@ router.get(
   getPaquetesNew
 );
 
-
 /* =========================================================
    OBTENER CÓCTELES
 ========================================================= */
@@ -55,7 +53,6 @@ router.get(
   verificarRol("admin"),
   getCoctelesNew
 );
-
 
 /* =========================================================
    BUSCAR CLIENTE
@@ -68,7 +65,6 @@ router.get(
   buscarClienteNew
 );
 
-
 /* =========================================================
    CREAR EVENTO COMPLETO
 ========================================================= */
@@ -79,7 +75,6 @@ router.post(
   verificarRol("admin"),
   crearEventoCompleto
 );
-
 
 /* =========================================================
    OBTENER DETALLE DE EVENTO
@@ -92,7 +87,6 @@ router.get(
   getEventoDetalleNew
 );
 
-
 /* =========================================================
    ACTUALIZAR EVENTO
 ========================================================= */
@@ -104,5 +98,4 @@ router.put(
   actualizarEventoNew
 );
 
-
-export default router;  
+export default router;

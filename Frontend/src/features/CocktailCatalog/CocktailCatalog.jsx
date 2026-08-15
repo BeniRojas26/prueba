@@ -197,7 +197,7 @@ export default function CocktailCatalog() {
                               key={idPkg}
                               className="pkg-badge"
                               style={{
-                                backgroundColor: String(paqueteEncontrado.color).trim(),
+                                "--package-color": paqueteEncontrado.color || "#ccebc5",
                               }}
                             >
                               {paqueteEncontrado.nombre_paquete}

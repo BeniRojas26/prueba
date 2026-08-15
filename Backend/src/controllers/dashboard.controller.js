@@ -188,8 +188,6 @@ ORDER BY meses.numero_mes
 
     } catch (error) {
 
-        console.error(error);
-
         return res.status(500).json({
             mensaje: "Error al cargar dashboard"
         });
@@ -275,7 +273,7 @@ export const getDashboardCliente = async (req, res) => {
         // Estados del Timeline desacoplados. Estructura y estados permitidos: pending, current, completed
         let timeline = {
             cotizacion: "completed", // Cotización completada ya que el evento existe
-            anticipo: "pending",     // A integrar con Pagos
+            anticipo: "pending",    // A integrar con Pagos
             planeacion: "pending",   // A integrar con Logística/Planeación
             logistica: "pending",    // A integrar con Logística
             montaje: "pending",
@@ -364,10 +362,10 @@ export const getDashboardCliente = async (req, res) => {
                     // Último respaldo: buscar cualquier solicitud aprobada del cliente
                     const [fallbackSolicitud] = await conexion.query(
                         `SELECT total_estimado
-                 FROM solicitudes
-                 WHERE id_cliente = ?
-                 AND estado = 'Aprobada'
-                 ORDER BY id_solicitud DESC LIMIT 1`,
+                   FROM solicitudes
+                   WHERE id_cliente = ?
+                   AND estado = 'Aprobada'
+                   ORDER BY id_solicitud DESC LIMIT 1`,
                         [id_cliente]
                     );
 
@@ -479,7 +477,6 @@ export const getDashboardCliente = async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });

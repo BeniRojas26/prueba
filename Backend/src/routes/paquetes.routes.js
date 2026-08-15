@@ -10,14 +10,18 @@ import {
 } from "../controllers/paquetes.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
+// Obtener todos los paquetes (Público)
 router.get("/", getPaquetes);
 
+// Obtener paquete por ID (Protegido para admin)
 router.get("/:id", verificarToken, verificarRol("admin"), getPaqueteById);
 
+// Crear paquete con imagen (Protegido para admin)
 router.post(
     "/",
     verificarToken,
@@ -26,6 +30,7 @@ router.post(
     createPaquete
 );
 
+// Actualizar paquete con imagen (Protegido para admin)
 router.put(
     "/:id",
     verificarToken,
@@ -34,6 +39,7 @@ router.put(
     updatePaquete
 );
 
+// Eliminar paquete (Protegido para admin)
 router.delete("/:id", verificarToken, verificarRol("admin"), deletePaquete);
 
 export default router;

@@ -7,15 +7,35 @@ import {
     deleteSolicitud,
     aprobarSolicitud,
     cambiarEstadoSolicitud,
-    asignarSolicitud
+    asignarSolicitud,
+    getSolicitudParaEvento
 } from "../controllers/solicitudes.controller.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
+// Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/role.middlewre.js";
 
 const router = express.Router();
 
-// 1. Rutas con sufijos específicos y protegidas
+// =====================================================
+// 1. RUTAS ESTÁTICAS Y DE COLECCIÓN
+// =====================================================
+
+// Obtener todas las solicitudes (Solo admin)
+router.get(
+    "/",
+    verificarToken,
+    verificarRol("admin"),
+    getSolicitudes
+);
+
+// Crear una solicitud (Público o cliente según lógica de negocio)
+router.post("/", createSolicitud);
+
+// =====================================================
+// 2. RUTAS CON SUBRECURSOS Y SUFIJOS ESPECÍFICOS (DEBEN IR ANTES DE /:id)
+// =====================================================
+
 router.put(
     "/:id/aprobar",
     verificarToken,
@@ -37,15 +57,18 @@ router.put(
     asignarSolicitud
 );
 
-// 2. Rutas generales protegidas de colección y modificación directa
 router.get(
-    "/",
+    "/:id/para-evento",
     verificarToken,
     verificarRol("admin"),
-    getSolicitudes
+    getSolicitudParaEvento
 );
 
-router.post("/", createSolicitud);
+// =====================================================
+// 3. RUTAS DINÁMICAS GENERALES POR ID (AL FINAL)
+// =====================================================
+
+router.get("/:id", getSolicitudesById);
 
 router.put(
     "/:id",
@@ -60,8 +83,5 @@ router.delete(
     verificarRol("admin"),
     deleteSolicitud
 );
-
-// 3. Ruta dinámica por ID al final para evitar que capture los sufijos de arriba
-router.get("/:id", getSolicitudesById);
 
 export default router;

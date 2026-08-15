@@ -1,10 +1,10 @@
 import conexion from "../config/database.js";
 
-// GET TODOS LOS PAGOS
+// ==========================================================
+// 1. GET - Obtener todos los pagos
+// ==========================================================
 export const getPagos = async (req, res) => {
-
     try {
-
         const sql = "SELECT * FROM pagos";
 
         const [resultado] = await conexion.query(sql);
@@ -12,23 +12,20 @@ export const getPagos = async (req, res) => {
         return res.status(200).json(resultado);
 
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en getPagos:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
 
 
-// GET POR ID
+// ==========================================================
+// 2. GET - Obtener pago por ID
+// ==========================================================
 export const getPagoById = async (req, res) => {
-
     try {
-
         const { id } = req.params;
 
         const sql = `
@@ -39,36 +36,29 @@ export const getPagoById = async (req, res) => {
 
         const [resultado] = await conexion.query(sql, [id]);
 
-
         if (resultado.length === 0) {
-
             return res.status(404).json({
                 mensaje: "Pago no encontrado"
             });
-
         }
-
 
         return res.status(200).json(resultado[0]);
 
-
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en getPagoById:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
 
-// GET PAGOS POR EVENTO
+
+// ==========================================================
+// 3. GET - Obtener pagos por evento
+// ==========================================================
 export const getPagosByEvento = async (req, res) => {
-
     try {
-
         const { id } = req.params;
 
         const sql = `
@@ -83,23 +73,21 @@ export const getPagosByEvento = async (req, res) => {
         return res.status(200).json(resultado);
 
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en getPagosByEvento:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
-// GET PAGOS POR CLIENTE
+
+
+// ==========================================================
+// 4. GET - Obtener pagos por cliente
+// ==========================================================
 export const getPagosByCliente = async (req, res) => {
-
     try {
-
         const { id } = req.params;
-
 
         const sql = `
             SELECT 
@@ -111,42 +99,32 @@ export const getPagosByCliente = async (req, res) => {
                 p.referencia_pago,
                 p.fecha_pago,
                 p.estado_pago
-
             FROM pagos p
-
             INNER JOIN eventos e
             ON p.id_evento = e.id_evento
-
             WHERE e.id_cliente = ?
-
             ORDER BY p.fecha_pago DESC
         `;
 
-
         const [resultado] = await conexion.query(sql, [id]);
-
 
         return res.status(200).json(resultado);
 
-
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en getPagosByCliente:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
 
 
-// POST CREAR PAGO
+// ==========================================================
+// 5. POST - Crear nuevo pago
+// ==========================================================
 export const createPago = async (req, res) => {
-
     try {
-
         const {
             id_evento,
             monto,
@@ -171,11 +149,9 @@ export const createPago = async (req, res) => {
         );
 
         if (eventoRows.length === 0) {
-
             return res.status(404).json({
                 mensaje: "El evento no existe"
             });
-
         }
 
         const evento = eventoRows[0];
@@ -227,7 +203,6 @@ export const createPago = async (req, res) => {
             estado_pago
         ]);
 
-
         // Actualizar el acumulado del evento solo cuando el pago está confirmado/aprobado
         if (esConfirmado) {
             await conexion.query(
@@ -243,13 +218,9 @@ export const createPago = async (req, res) => {
             );
         }
 
-
         return res.status(201).json({
-
             mensaje: "Pago registrado correctamente",
-
             id_pago: resultado.insertId,
-
             pago: {
                 id_evento,
                 monto: montoPago,
@@ -257,29 +228,24 @@ export const createPago = async (req, res) => {
                 concepto,
                 estado_pago
             }
-
         });
 
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en createPago:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
 
 
-// PUT ACTUALIZAR PAGO
+// ==========================================================
+// 6. PUT - Actualizar pago
+// ==========================================================
 export const updatePago = async (req, res) => {
-
     try {
-
         const { id } = req.params;
-
 
         const {
             monto,
@@ -289,18 +255,16 @@ export const updatePago = async (req, res) => {
             estado_pago
         } = req.body;
 
-
         const sql = `
             UPDATE pagos
             SET
-                monto=?,
-                metodo_pago=?,
-                concepto=?,
-                referencia_pago=?,
-                estado_pago=?
-            WHERE id_pago=?
+                monto = ?,
+                metodo_pago = ?,
+                concepto = ?,
+                referencia_pago = ?,
+                estado_pago = ?
+            WHERE id_pago = ?
         `;
-
 
         const [resultado] = await conexion.query(sql, [
             monto,
@@ -311,73 +275,55 @@ export const updatePago = async (req, res) => {
             id
         ]);
 
-
         if (resultado.affectedRows === 0) {
-
             return res.status(404).json({
                 mensaje: "Pago no encontrado"
             });
-
         }
-
 
         return res.status(200).json({
             mensaje: "Pago actualizado correctamente"
         });
 
-
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en updatePago:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
 
 
-// DELETE ELIMINAR PAGO
+// ==========================================================
+// 7. DELETE - Eliminar pago
+// ==========================================================
 export const deletePago = async (req, res) => {
-
     try {
-
         const { id } = req.params;
-
 
         const sql = `
             DELETE FROM pagos
-            WHERE id_pago=?
+            WHERE id_pago = ?
         `;
-
 
         const [resultado] = await conexion.query(sql, [id]);
 
-
         if (resultado.affectedRows === 0) {
-
             return res.status(404).json({
                 mensaje: "Pago no encontrado"
             });
-
         }
-
 
         return res.status(200).json({
             mensaje: "Pago eliminado correctamente"
         });
 
-
     } catch (error) {
-
-        console.error(error);
+        console.error("Error en deletePago:", error);
 
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
-
     }
-
 };
