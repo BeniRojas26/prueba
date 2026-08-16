@@ -7,7 +7,7 @@ import {
     deleteCategoria
 } from "../controllers/categorias.controller.js";
 
-import { verificarToken } from "../middlewares/auth.middlewAre.js";
+import { verificarToken } from "../middlewares/auth.middleware.js";
 import { verificarRol } from "../middlewares/rol.middleware.js";
 
 
