@@ -29,7 +29,7 @@ export const updateHighlight = async (req, res) => {
         let image_url = req.body.image_url;
 
         if (req.file) {
-            image_url = `https://barfest-gcwt.vercel.app//uploads/${req.file.filename}`;
+            image_url = `https://barfest-gcwt.vercel.app/uploads/${req.file.filename}`;
         }
 
         const [result] = await db.query(

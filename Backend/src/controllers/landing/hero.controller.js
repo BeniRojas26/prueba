@@ -73,7 +73,7 @@ export const updateHeroBanner = async (req, res) => {
         let bg_image_url = heroActual.bg_image_url;
 
         if (req.file) {
-            bg_image_url = `https://barfest-gcwt.vercel.app//uploads/${req.file.filename}`;
+            bg_image_url = `https://barfest-gcwt.vercel.app/uploads/${req.file.filename}`;
         } else if (req.body.bg_image_url) {
             bg_image_url = req.body.bg_image_url;
         }
