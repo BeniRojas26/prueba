@@ -269,7 +269,7 @@ function EncuestaClientContent({
       /*
        * IMPORTANTE:
        * Tu axios ya tiene baseURL:
-       * https://barfest-backend-production.up.railway.app
+       * https://barfest-gcwt.vercel.app/
        *
        * Por eso aquí usamos:
        * /encuestas

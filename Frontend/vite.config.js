@@ -7,62 +7,62 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/ciudades': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/auth': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/clientes': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/solicitudes': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/eventos': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/paquetes': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/tarifas': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/cocteles': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/categorias': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/encuestas': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
 
       '/uploads': {
-        target: 'https://barfest-backend-production.up.railway.app',
+        target: 'https://barfest-gcwt.vercel.app/',
         changeOrigin: true,
       },
     },

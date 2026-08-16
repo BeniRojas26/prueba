@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import "./FurnitureAndIncludes.css";
 import api from "../../api/axios"; // Ajusta la ruta a tu archivo axios si es necesario
 
-const BACKEND_URL = "https://barfest-backend-production.up.railway.app";
+const BACKEND_URL = "https://barfest-gcwt.vercel.app/";
 
 const getImageUrl = (imageUrl) => {
   if (!imageUrl) return "";

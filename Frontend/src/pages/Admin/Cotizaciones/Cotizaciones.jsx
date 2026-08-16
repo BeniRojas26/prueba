@@ -63,8 +63,8 @@ export default function Cotizaciones() {
 
       const url =
         vista === "solicitudes"
-          ? "https://barfest-backend-production.up.railway.app/solicitudes"
-          : "https://barfest-backend-production.up.railway.app/cotizaciones";
+          ? "https://barfest-gcwt.vercel.app//solicitudes"
+          : "https://barfest-gcwt.vercel.app//cotizaciones";
 
       const res = await fetch(url, {
         headers: {
@@ -224,7 +224,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-backend-production.up.railway.app/solicitudes/${item.id}/aprobar`,
+        `https://barfest-gcwt.vercel.app//solicitudes/${item.id}/aprobar`,
         {
           method: "PUT",
           headers: {
@@ -267,7 +267,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-backend-production.up.railway.app/solicitudes/${selectedClientModal.id}/aprobar`,
+        `https://barfest-gcwt.vercel.app//solicitudes/${selectedClientModal.id}/aprobar`,
         {
           method: "PUT",
           headers: {
@@ -324,7 +324,7 @@ export default function Cotizaciones() {
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        `https://barfest-backend-production.up.railway.app/solicitudes/${item.id}/asignar`,
+        `https://barfest-gcwt.vercel.app//solicitudes/${item.id}/asignar`,
         {
           method: "PUT",
           headers: {
@@ -370,7 +370,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-backend-production.up.railway.app/solicitudes/${item.id}/estado`,
+        `https://barfest-gcwt.vercel.app//solicitudes/${item.id}/estado`,
         {
           method: "PUT",
           headers: {

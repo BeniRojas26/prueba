@@ -17,7 +17,7 @@ import {
   Martini,
 } from "lucide-react";
 
-const API_URL = "https://barfest-backend-production.up.railway.app";
+const API_URL = "https://barfest-gcwt.vercel.app/";
 
 const normalizarNombre = (valor = "") =>
   valor

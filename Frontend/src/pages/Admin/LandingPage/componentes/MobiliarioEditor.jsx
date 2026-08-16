@@ -199,7 +199,7 @@ export default function MobiliarioEditor({ onBack }) {
                     ? URL.createObjectURL(item.imagen)
                     : item.imagen.startsWith("http")
                       ? item.imagen
-                      : `https://barfest-backend-production.up.railway.app${item.imagen}`
+                      : `https://barfest-gcwt.vercel.app/${item.imagen}`
                   })`
                   : "none",
                 backgroundColor: "#f1f5f9"
