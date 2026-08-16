@@ -1152,7 +1152,10 @@ export default function CrearEvento() {
             ? 0
             : Number(cocktailQuantity),
 
-        copeo_cuba: copeoCuba,
+        copeo_cuba:
+          copeoCuba === "agregado"
+            ? 1
+            : 0,
         link_anticipo: linkAnticipo.trim() === "" ? null : linkAnticipo.trim(),
         link_liquidacion: linkLiquidacion.trim() === "" ? null : linkLiquidacion.trim(),
       };
@@ -2741,9 +2744,8 @@ export default function CrearEvento() {
               <div className="modalities-grid-admin">
                 {/* AGREGAR */}
                 <div
-                  className={`modality-card-admin ${
-                    copeoCuba === "agregado" ? "selected" : ""
-                  }`}
+                  className={`modality-card-admin ${copeoCuba === "agregado" ? "selected" : ""
+                    }`}
                   onClick={() => setCopeoCuba("agregado")}
                 >
                   <div className="modality-content-admin">
@@ -2764,9 +2766,8 @@ export default function CrearEvento() {
 
                 {/* NO AGREGAR */}
                 <div
-                  className={`modality-card-admin ${
-                    copeoCuba === "no agregado" ? "selected" : ""
-                  }`}
+                  className={`modality-card-admin ${copeoCuba === "no agregado" ? "selected" : ""
+                    }`}
                   onClick={() => setCopeoCuba("no agregado")}
                 >
                   <div className="modality-content-admin">
