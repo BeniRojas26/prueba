@@ -97,30 +97,56 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   });
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/landing/hero`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data) {
-          setHeroData(data);
-        }
-      })
-      .catch((error) => {
-        console.log("Error cargando hero:", error);
-      });
-  }, []);
+  const API_URL =
+    import.meta.env.VITE_API_URL ||
+    "https://barfest-gcwt.vercel.app";
+
+  fetch(`${API_URL}/api/landing/hero`)
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error(`Error HTTP ${res.status}`);
+      }
+      return res.json();
+    })
+    .then((data) => {
+      if (data) {
+        setHeroData(data);
+      }
+    })
+    .catch((error) => {
+      console.log("Error cargando hero:", error);
+    });
+}, []);
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL}/api/ciudades`)
-      .then((res) => {
-        if (!res.ok) throw new Error("No se pudieron cargar las ciudades.");
-        return res.json();
-      })
-      .then((data) => setCoverageCities(Array.isArray(data) ? data : []))
-      .catch((error) => {
-        console.log("Error cargando ciudades de cobertura:", error);
-        setCoverageCities([]);
-      });
-  }, []);
+  const API_URL =
+    import.meta.env.VITE_API_URL ||
+    "https://barfest-gcwt.vercel.app";
+
+  fetch(`${API_URL}/api/ciudades`)
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error(
+          `No se pudieron cargar las ciudades. HTTP ${res.status}`
+        );
+      }
+
+      return res.json();
+    })
+    .then((data) => {
+      setCoverageCities(
+        Array.isArray(data) ? data : []
+      );
+    })
+    .catch((error) => {
+      console.log(
+        "Error cargando ciudades de cobertura:",
+        error
+      );
+
+      setCoverageCities([]);
+    });
+}, []);
 
   const isOtherCity = (city) =>
     city.nombre_ciudad?.trim().toLocaleLowerCase("es-MX") === "otro";

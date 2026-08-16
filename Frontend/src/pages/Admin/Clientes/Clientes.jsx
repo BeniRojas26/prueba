@@ -70,34 +70,35 @@ export default function Clientes() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("https://barfest-gcwt.vercel.app/clientes", {
+        const API_URL =
+          import.meta.env.VITE_API_URL ||
+          "https://barfest-gcwt.vercel.app";
+
+        const response = await fetch(`${API_URL}/api/clientes`, {
           method: "GET",
           headers: {
-            // Middleware verificarToken necesita este formato
             Authorization: `Bearer ${token}`,
-
             "Content-Type": "application/json",
           },
         });
 
-        // Si el token expiró o no tiene permisos
         if (response.status === 401 || response.status === 403) {
           throw new Error("No tienes permisos para ver clientes");
         }
 
         if (!response.ok) {
-          throw new Error("Error al obtener clientes");
+          throw new Error(
+            `Error al obtener clientes. HTTP ${response.status}`
+          );
         }
 
         const data = await response.json();
 
-        // Guardamos clientes recibidos del backend
         setClientes(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error("Error cargando clientes:", error);
 
         setError(error.message);
-
         setClientes([]);
       } finally {
         setLoading(false);
@@ -106,7 +107,6 @@ export default function Clientes() {
 
     fetchClientes();
   }, []);
-
   const clientesFiltrados = clientes.filter(
     (cliente) =>
       cliente.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -241,9 +241,9 @@ export default function Clientes() {
         prev.map((cliente) =>
           cliente.id_cliente === clienteEstado.id_cliente
             ? {
-                ...cliente,
-                estado_cliente: clienteEstado.estado_cliente,
-              }
+              ...cliente,
+              estado_cliente: clienteEstado.estado_cliente,
+            }
             : cliente,
         ),
       );
@@ -417,7 +417,7 @@ export default function Clientes() {
                 <div className="detail-table-card gold-bg">
                   <h4>Historial</h4>
                   {selectedCliente.historialEventos &&
-                  selectedCliente.historialEventos.length > 0 ? (
+                    selectedCliente.historialEventos.length > 0 ? (
                     <table className="mini-table">
                       <thead>
                         <tr>
@@ -450,7 +450,7 @@ export default function Clientes() {
                 <div className="detail-table-card gold-bg">
                   <h4>Historial de Pagos</h4>
                   {selectedCliente.historialPagos &&
-                  selectedCliente.historialPagos.length > 0 ? (
+                    selectedCliente.historialPagos.length > 0 ? (
                     <table className="mini-table">
                       <thead>
                         <tr>
@@ -556,8 +556,8 @@ export default function Clientes() {
                                 <Calendar size={12} color="#777" />
                                 {cliente.fecha_registro
                                   ? new Date(
-                                      cliente.fecha_registro,
-                                    ).toLocaleDateString()
+                                    cliente.fecha_registro,
+                                  ).toLocaleDateString()
                                   : "N/A"}
                               </span>
                             </div>

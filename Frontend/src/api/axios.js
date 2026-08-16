@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
+    baseURL: import.meta.env.VITE_API_URL || "https://barfest-gcwt.vercel.app",
 });
 
 api.interceptors.request.use((config) => {
@@ -24,7 +24,8 @@ api.interceptors.response.use(
             const currentPath = window.location.pathname;
 
             if (currentPath !== "/" && currentPath !== "/login") {
-                window.location.href = `/login?from=${encodeURIComponent(currentPath)}`;
+                window.location.href =
+                    `/login?from=${encodeURIComponent(currentPath)}`;
             }
         }
 

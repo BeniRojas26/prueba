@@ -38,18 +38,28 @@ export default function ClientsAndFooter() {
   useEffect(() => {
     const fetchLandingData = async () => {
       try {
-        const [clientesRes, momentosRes, contactoRes] = await Promise.all([
-          fetch(`${import.meta.env.VITE_API_URL}/api/landing/clientes`),
-          fetch(`${import.meta.env.VITE_API_URL}/api/landing/momentos`),
-          fetch(`${import.meta.env.VITE_API_URL}/api/landing/contact`),
-        ]);
+        const API_URL =
+          import.meta.env.VITE_API_URL ||
+          "https://barfest-gcwt.vercel.app";
+
+        const [clientesRes, momentosRes, contactoRes] =
+          await Promise.all([
+            fetch(`${API_URL}/api/landing/clientes`),
+            fetch(`${API_URL}/api/landing/momentos`),
+            fetch(`${API_URL}/api/landing/contact`),
+          ]);
 
         const clientesJson = await clientesRes.json();
         const momentosJson = await momentosRes.json();
         const contactoJson = await contactoRes.json();
 
-        const clientes = Array.isArray(clientesJson) ? clientesJson : [];
-        const momentos = Array.isArray(momentosJson) ? momentosJson : [];
+        const clientes = Array.isArray(clientesJson)
+          ? clientesJson
+          : [];
+
+        const momentos = Array.isArray(momentosJson)
+          ? momentosJson
+          : [];
 
         setClientsData(
           clientes.map((item) => ({
@@ -68,7 +78,10 @@ export default function ClientsAndFooter() {
 
         setContactInfo(contactoJson || {});
       } catch (error) {
-        console.error("Error cargando contenido del footer:", error);
+        console.error(
+          "Error cargando contenido del footer:",
+          error
+        );
       }
     };
 

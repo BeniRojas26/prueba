@@ -9,16 +9,16 @@ import MomentosEditor from "./componentes/MomentosEditor.jsx";
 import ClientesEditor from "./componentes/ClientesEditor.jsx";
 import ContactoEditor from "./componentes/ContactoEditor.jsx";
 
-import { 
-  Wine, 
-  GlassWater, 
-  Home, 
-  Building2, 
-  Mail, 
-  Phone, 
-  MessageCircle, 
-  Share2, 
-  Globe, 
+import {
+  Wine,
+  GlassWater,
+  Home,
+  Building2,
+  Mail,
+  Phone,
+  MessageCircle,
+  Share2,
+  Globe,
   Contact
 } from "lucide-react";
 
@@ -51,7 +51,12 @@ export default function LandingPage() {
 
   async function fetchLandingData() {
     setLoading(true);
+
     try {
+      const API_BASE_URL =
+        import.meta.env.VITE_API_URL ||
+        "https://barfest-gcwt.vercel.app";
+
       const [
         resModalidades,
         resServicios,
@@ -60,22 +65,39 @@ export default function LandingPage() {
         resClientes,
         resContacto,
       ] = await Promise.all([
-        fetch(`${API_BASE_URL}/landing/modalities`),
-        fetch(`${API_BASE_URL}/landing/servicios`),
-        fetch(`${API_BASE_URL}/landing/mobiliario`),
-        fetch(`${API_BASE_URL}/landing/momentos`),
-        fetch(`${API_BASE_URL}/landing/clientes`),
-        fetch(`${API_BASE_URL}/landing/contact`),
+        fetch(`${API_BASE_URL}/api/landing/modalities`),
+        fetch(`${API_BASE_URL}/api/landing/servicios`),
+        fetch(`${API_BASE_URL}/api/landing/mobiliario`),
+        fetch(`${API_BASE_URL}/api/landing/momentos`),
+        fetch(`${API_BASE_URL}/api/landing/clientes`),
+        fetch(`${API_BASE_URL}/api/landing/contact`),
       ]);
 
-      if (resModalidades.ok) setModalidades(await resModalidades.json());
-      if (resServicios.ok) setServicios(await resServicios.json());
-      if (resMobiliario.ok) setMobiliarios(await resMobiliario.json());
-      if (resMomentos.ok) setMomentos(await resMomentos.json());
-      if (resClientes.ok) setClientes(await resClientes.json());
-      if (resContacto.ok) setContacto(await resContacto.json());
+      if (resModalidades.ok) {
+        setModalidades(await resModalidades.json());
+      }
+
+      if (resServicios.ok) {
+        setServicios(await resServicios.json());
+      }
+
+      if (resMobiliario.ok) {
+        setMobiliarios(await resMobiliario.json());
+      }
+
+      if (resMomentos.ok) {
+        setMomentos(await resMomentos.json());
+      }
+
+      if (resClientes.ok) {
+        setClientes(await resClientes.json());
+      }
+
+      if (resContacto.ok) {
+        setContacto(await resContacto.json());
+      }
     } catch (error) {
-      console.error(error);
+      console.error("Error cargando información:", error);
       setMessage("Error cargando información");
     } finally {
       setLoading(false);
@@ -256,60 +278,60 @@ export default function LandingPage() {
 
         {/* VISTA BANNER PRINCIPAL */}
         {!loading && vistaActual === "banner" && (
-          <BannerEditor 
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={API_BASE_URL} 
+          <BannerEditor
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={API_BASE_URL}
           />
         )}
 
         {/* VISTA MODALIDADES */}
         {!loading && vistaActual === "modalidades" && (
-          <ModalidadesEditor 
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={`${API_BASE_URL}/landing/modalities`} 
+          <ModalidadesEditor
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={`${API_BASE_URL}/landing/modalities`}
           />
         )}
 
         {/* VISTA SERVICIOS */}
         {!loading && vistaActual === "servicios" && (
-          <ServiciosEditor 
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={`${API_BASE_URL}/landing/servicios`} 
+          <ServiciosEditor
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={`${API_BASE_URL}/landing/servicios`}
           />
         )}
 
         {/* VISTA MOBILIARIO */}
         {!loading && vistaActual === "mobiliario" && (
-          <MobiliarioEditor 
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={`${API_BASE_URL}/landing/mobiliario`} 
+          <MobiliarioEditor
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={`${API_BASE_URL}/landing/mobiliario`}
           />
         )}
 
         {/* VISTA MOMENTOS */}
         {!loading && vistaActual === "momentos" && (
           <MomentosEditor
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={`${API_BASE_URL}/landing/momentos`} 
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={`${API_BASE_URL}/landing/momentos`}
           />
         )}
 
         {/* VISTA CLIENTES */}
         {!loading && vistaActual === "clientes" && (
           <ClientesEditor
-            onBack={() => setVistaActual("menu")} 
-            apiBaseUrl={`${API_BASE_URL}/landing/clientes`} 
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={`${API_BASE_URL}/landing/clientes`}
           />
         )}
 
         {/* VISTA CONTACTO */}
         {!loading && vistaActual === "contacto" && (
           <ContactoEditor
-          onBack={() => setVistaActual("menu")}
-          apiBaseUrl={API_BASE_URL}
+            onBack={() => setVistaActual("menu")}
+            apiBaseUrl={API_BASE_URL}
           />
         )}
-      
+
       </main>
     </div>
   );

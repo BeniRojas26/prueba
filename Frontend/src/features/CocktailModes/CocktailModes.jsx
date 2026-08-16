@@ -16,19 +16,35 @@ export default function CocktailModes() {
   useEffect(() => {
     const fetchModes = async () => {
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/landing/modalities`);
+        const API_URL =
+          import.meta.env.VITE_API_URL ||
+          "https://barfest-gcwt.vercel.app";
+
+        const response = await fetch(
+          `${API_URL}/api/landing/modalities`
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Error HTTP ${response.status}: ${response.statusText}`
+          );
+        }
+
         const data = await response.json();
+
         const normalized = Array.isArray(data)
           ? data.map((item, index) => ({
-              id: item.id ?? index + 1,
-              title: item.title || "Modalidad",
-              description:
-                item.description || "Experiencia personalizada para tu evento.",
-              image:
-                item.image_url ||
-                "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
-            }))
+            id: item.id ?? index + 1,
+            title: item.title || "Modalidad",
+            description:
+              item.description ||
+              "Experiencia personalizada para tu evento.",
+            image:
+              item.image_url ||
+              "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80",
+          }))
           : [];
+
         setModesData(normalized);
       } catch (error) {
         console.error("Error cargando modalidades:", error);
@@ -104,7 +120,7 @@ export default function CocktailModes() {
         <div className="mode-modal-backdrop" onClick={handleCloseModal}>
           <div className="mode-modal-card" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close-btn" onClick={handleCloseModal}>✕</button>
-            
+
             <div className="modal-img-wrapper">
               <img src={selectedMode.image} alt={selectedMode.title} />
             </div>
