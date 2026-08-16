@@ -1,3 +1,5 @@
+import { API_URL } from "../../../../api/config";
+
 export const fetchLogistica = async (id_evento) => {
   const token = localStorage.getItem("token");
   if (!token) {
@@ -42,4 +44,3 @@ export const submitLogistica = async (id_evento, data) => {
 
   return await response.json();
 };
-import { API_URL } from "../../../../api/config";

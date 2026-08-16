@@ -23,7 +23,7 @@ import {
   Contact
 } from "lucide-react";
 
-const API_BASE_URL = `${API_URL}/api`;
+const API_BASE_URL = API_URL;
 
 export default function LandingPage() {
   const [activarMenu, setActivarMenu] = useState("landing");
