@@ -7,62 +7,62 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'https://barfest-gcwt.vercel.app',
-        changeOrigin: true,
-      },
-
-      '/ciudades': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/auth': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/clientes': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/solicitudes': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/eventos': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/paquetes': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/tarifas': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/cocteles': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/categorias': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/encuestas': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/uploads': {
-        target: 'https://barfest-gcwt.vercel.app',
+        target: 'https://barfest-production.up.railway.app',
+        changeOrigin: true,
+      },
+
+      '/cotizador': {
+        target: 'https://barfest-production.up.railway.app',
         changeOrigin: true,
       },
     },

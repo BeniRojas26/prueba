@@ -22,7 +22,7 @@ import {
   Contact
 } from "lucide-react";
 
-const API_BASE_URL = "https://barfest-gcwt.vercel.app//api";
+const API_BASE_URL = "https://barfest-gcwt.vercel.app/api";
 
 export default function LandingPage() {
   const [activarMenu, setActivarMenu] = useState("landing");

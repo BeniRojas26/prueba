@@ -100,7 +100,7 @@ export default function Packages() {
                   <img
                     src={
                       item.imagen
-                        ? `https://barfest-gcwt.vercel.app/${item.imagen}`
+                        ? `https://barfest-gcwt.vercel.app${item.imagen}`
                         : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
                     }
                     alt={item.nombre_paquete}
