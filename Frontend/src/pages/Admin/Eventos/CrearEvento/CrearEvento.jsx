@@ -289,7 +289,11 @@ export default function CrearEvento() {
             : ""
         );
 
-        setCiudadEvento(solicitud.ubicacion || "");
+        setCiudadEvento(
+          solicitud.nombre_ciudad || solicitud.ubicacion || ""
+        );
+
+        setUsuario(solicitud.usuario || solicitud.correo || "");
 
         // PAQUETE
         if (solicitud.id_paquete != null) {
@@ -351,15 +355,29 @@ export default function CrearEvento() {
 
 
         // COTIZACIÓN
-        if (solicitud.subtotal != null) {
-          setSubtotal(String(solicitud.subtotal));
+        if (solicitud.cotizacion_subtotal != null) {
+          setSubtotal(String(solicitud.cotizacion_subtotal));
         }
 
-        if (solicitud.iva != null) {
-          setIva(String(solicitud.iva));
+        if (solicitud.cotizacion_iva != null) {
+          setIva(String(solicitud.cotizacion_iva));
         }
 
-        if (solicitud.total_estimado != null) {
+        if (solicitud.cotizacion_costo_extra_coctel != null) {
+          setExtraCocktailCost(
+            String(solicitud.cotizacion_costo_extra_coctel)
+          );
+        }
+
+        if (solicitud.cotizacion_costo_extra_mobiliario != null) {
+          setExtraFurnitureCost(
+            String(solicitud.cotizacion_costo_extra_mobiliario)
+          );
+        }
+
+        if (solicitud.cotizacion_total != null) {
+          setTotal(String(solicitud.cotizacion_total));
+        } else if (solicitud.total_estimado != null) {
           setTotal(String(solicitud.total_estimado));
         }
 

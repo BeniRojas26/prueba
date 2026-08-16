@@ -14,6 +14,7 @@ import {
   Check,
   Package,
   Inbox,
+  Pencil,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../../api/config";
@@ -98,6 +99,10 @@ export default function Cotizaciones() {
             : item.id_cotizacion,
 
         id_cliente: item.id_cliente,
+
+        id_solicitud: item.id_solicitud,
+
+        id_evento: item.id_evento,
 
         cliente: `${item.nombre || ""} ${item.apellidos || ""}`.trim(),
 
@@ -218,6 +223,20 @@ export default function Cotizaciones() {
     setEnviarCorreo(true);
     setEnviarWhatsapp(false);
     setShowModal(true);
+  };
+
+  const editarCotizacion = (item) => {
+    if (item.id_evento) {
+      navigate(`/admin/eventos/editar/${item.id_evento}`);
+      return;
+    }
+
+    if (item.id_solicitud) {
+      navigate(`/admin/eventos/crear?id_solicitud=${item.id_solicitud}`);
+      return;
+    }
+
+    alert("No se encontró la solicitud vinculada a esta cotización.");
   };
 
   const aprobarDirecto = async (item) => {
@@ -630,6 +649,15 @@ export default function Cotizaciones() {
                     </div>
 
                     <div className="buttons-row">
+                      <button
+                        className="btn-editar-cotizacion"
+                        title="Editar cotización"
+                        onClick={() => editarCotizacion(item)}
+                      >
+                        <Pencil size={15} />
+                        Editar cotización
+                      </button>
+
                       <button
                         className="action-circle-btn"
                         title="Ver panel del cliente"

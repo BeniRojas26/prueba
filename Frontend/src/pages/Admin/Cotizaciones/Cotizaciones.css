@@ -331,6 +331,26 @@
   transform: translateY(-1px);
 }
 
+.btn-editar-cotizacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #f59e0b;
+  color: #ffffff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-editar-cotizacion:hover {
+  background-color: #d97706;
+  transform: translateY(-1px);
+}
+
 .btn-cancel-red {
   width: 34px;
   height: 34px;

@@ -30,10 +30,27 @@ export const getSolicitudesById = async (req, res) => {
     try {
         const { id } = req.params;
         const sql = `
-            SELECT s.*, p.nombre_paquete,
-                a.nombre AS asesor_nombre, a.apellidos AS asesor_apellidos
+            SELECT
+                s.*,
+                p.nombre_paquete,
+                ci.nombre_ciudad,
+                co.subtotal AS cotizacion_subtotal,
+                co.iva AS cotizacion_iva,
+                co.costo_extra_coctel AS cotizacion_costo_extra_coctel,
+                co.costo_extra_mobiliario AS cotizacion_costo_extra_mobiliario,
+                co.total AS cotizacion_total,
+                a.nombre AS asesor_nombre,
+                a.apellidos AS asesor_apellidos
             FROM solicitudes s
             LEFT JOIN paquetes p ON s.id_paquete = p.id_paquete
+            LEFT JOIN ciudades ci ON s.id_ciudad = ci.id_ciudad
+            LEFT JOIN cotizaciones co ON co.id_cotizacion = (
+                SELECT c2.id_cotizacion
+                FROM cotizaciones c2
+                WHERE c2.id_solicitud = s.id_solicitud
+                ORDER BY c2.id_cotizacion DESC
+                LIMIT 1
+            )
             LEFT JOIN clientes a ON s.id_admin = a.id_cliente
             WHERE s.id_solicitud = ?
         `;

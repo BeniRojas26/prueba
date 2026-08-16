@@ -7,6 +7,7 @@ export const obtenerCotizaciones = async (req, res) => {
             SELECT
                 c.id_cotizacion,
                 c.id_solicitud,
+                c.id_evento,
                 c.id_cliente,
                 c.id_paquete,
                 c.subtotal,
