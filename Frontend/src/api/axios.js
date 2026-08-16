@@ -1,37 +1,37 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://localhost:4000",
+    baseURL: "https://barfest-gcwt.vercel.app",
 });
 
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem("token");
 
     if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+        config.headers.Authorization = `Bearer ${token}`;
     }
-return config;
+
+    return config;
 });
 
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-    if (error.response && error.response.status === 401) {
-      // Limpiamos credenciales
-        localStorage.removeItem("token");
-        localStorage.removeItem("usuario");
+        if (error.response && error.response.status === 401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("usuario");
 
-      // Solo redirigir al login si estás intentando entrar
-      // a una sección protegida
-        const currentPath = window.location.pathname;
+            const currentPath = window.location.pathname;
 
-    if (currentPath !== "/" && currentPath !== "/login") {
-        window.location.href = `/login?from=${encodeURIComponent(
-        currentPath
-        )}`;
-    }
-    }
-    return Promise.reject(error);
+            if (currentPath !== "/" && currentPath !== "/login") {
+                window.location.href = `/login?from=${encodeURIComponent(
+                    currentPath
+                )}`;
+            }
+        }
+
+        return Promise.reject(error);
     }
 );
-export default api;
+
+export default api; 
