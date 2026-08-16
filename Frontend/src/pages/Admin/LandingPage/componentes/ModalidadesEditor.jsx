@@ -213,7 +213,7 @@ export default function ModalidadesEditor({
                       mod.image_url
                         ? (mod.image_url.startsWith("http") || mod.image_url.startsWith("blob")
                           ? mod.image_url
-                          : `http://localhost:4000${mod.image_url}`)
+                          : `https://barfest-backend-production.up.railway.app${mod.image_url}`)
                         : "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&q=80&w=400"
                     }
                     alt={mod.title || mod.titulo}

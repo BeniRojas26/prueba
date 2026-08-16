@@ -7,62 +7,62 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/ciudades': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/auth': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/clientes': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/solicitudes': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/eventos': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/paquetes': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/tarifas': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/cocteles': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/categorias': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/encuestas': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
 
       '/uploads': {
-        target: 'http://localhost:4000',
+        target: 'https://barfest-backend-production.up.railway.app',
         changeOrigin: true,
       },
     },

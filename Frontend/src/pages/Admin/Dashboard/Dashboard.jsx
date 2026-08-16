@@ -52,7 +52,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("token");
 
         const res = await fetch(
-          `http://localhost:4000/dashboard?actual=${anioSeleccionado}&comparar=${anioComparar}`,
+          `https://barfest-backend-production.up.railway.app/dashboard?actual=${anioSeleccionado}&comparar=${anioComparar}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -73,7 +73,7 @@ export default function Dashboard() {
         setLoading(false);
 
         const resCambios = await fetch(
-          "http://localhost:4000/solicitudes-cambio",
+          "https://barfest-backend-production.up.railway.app/solicitudes-cambio",
           {
             headers: {
               Authorization: `Bearer ${token}`,

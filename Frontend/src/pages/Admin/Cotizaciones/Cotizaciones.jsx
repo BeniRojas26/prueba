@@ -63,8 +63,8 @@ export default function Cotizaciones() {
 
       const url =
         vista === "solicitudes"
-          ? "http://localhost:4000/solicitudes"
-          : "http://localhost:4000/cotizaciones";
+          ? "https://barfest-backend-production.up.railway.app/solicitudes"
+          : "https://barfest-backend-production.up.railway.app/cotizaciones";
 
       const res = await fetch(url, {
         headers: {
@@ -224,7 +224,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:4000/solicitudes/${item.id}/aprobar`,
+        `https://barfest-backend-production.up.railway.app/solicitudes/${item.id}/aprobar`,
         {
           method: "PUT",
           headers: {
@@ -267,7 +267,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:4000/solicitudes/${selectedClientModal.id}/aprobar`,
+        `https://barfest-backend-production.up.railway.app/solicitudes/${selectedClientModal.id}/aprobar`,
         {
           method: "PUT",
           headers: {
@@ -324,7 +324,7 @@ export default function Cotizaciones() {
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        `http://localhost:4000/solicitudes/${item.id}/asignar`,
+        `https://barfest-backend-production.up.railway.app/solicitudes/${item.id}/asignar`,
         {
           method: "PUT",
           headers: {
@@ -370,7 +370,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:4000/solicitudes/${item.id}/estado`,
+        `https://barfest-backend-production.up.railway.app/solicitudes/${item.id}/estado`,
         {
           method: "PUT",
           headers: {

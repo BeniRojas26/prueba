@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "https://barfest-gcwt.vercel.app",
+    baseURL: import.meta.env.VITE_API_URL,
 });
 
 api.interceptors.request.use((config) => {
@@ -17,16 +17,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
+        if (error.response?.status === 401) {
             localStorage.removeItem("token");
             localStorage.removeItem("usuario");
 
             const currentPath = window.location.pathname;
 
             if (currentPath !== "/" && currentPath !== "/login") {
-                window.location.href = `/login?from=${encodeURIComponent(
-                    currentPath
-                )}`;
+                window.location.href = `/login?from=${encodeURIComponent(currentPath)}`;
             }
         }
 
@@ -34,4 +32,4 @@ api.interceptors.response.use(
     }
 );
 
-export default api; 
+export default api;

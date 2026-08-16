@@ -70,7 +70,7 @@ export default function Clientes() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch("http://localhost:4000/clientes", {
+        const response = await fetch("https://barfest-backend-production.up.railway.app/clientes", {
           method: "GET",
           headers: {
             // Middleware verificarToken necesita este formato
@@ -138,7 +138,7 @@ export default function Clientes() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `http://localhost:4000/pagos/cliente/${cliente.id_cliente}`,
+          `https://barfest-backend-production.up.railway.app/pagos/cliente/${cliente.id_cliente}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -180,7 +180,7 @@ export default function Clientes() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:4000/eventos/cliente/${cliente.id_cliente}`,
+        `https://barfest-backend-production.up.railway.app/eventos/cliente/${cliente.id_cliente}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -219,7 +219,7 @@ export default function Clientes() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:4000/clientes/${clienteEstado.id_cliente}/estado`,
+        `https://barfest-backend-production.up.railway.app/clientes/${clienteEstado.id_cliente}/estado`,
         {
           method: "PATCH",
           headers: {
@@ -265,7 +265,7 @@ export default function Clientes() {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:4000/pagos", {
+      const response = await fetch("https://barfest-backend-production.up.railway.app/pagos", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -281,7 +281,7 @@ export default function Clientes() {
       if (selectedCliente?.id_cliente === clientePago?.id_cliente) {
         try {
           const pagosResponse = await fetch(
-            `http://localhost:4000/pagos/cliente/${clientePago.id_cliente}`,
+            `https://barfest-backend-production.up.railway.app/pagos/cliente/${clientePago.id_cliente}`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,

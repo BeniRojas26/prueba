@@ -1756,7 +1756,7 @@ export default function CrearEvento() {
                           <img
                             src={
                               p.imagen
-                                ? `http://localhost:4000${p.imagen}`
+                                ? `https://barfest-backend-production.up.railway.app${p.imagen}`
                                 : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
                             }
                             alt={
@@ -2083,7 +2083,7 @@ export default function CrearEvento() {
                                     <img
                                       src={
                                         c.imagen
-                                          ? `http://localhost:4000${c.imagen}`
+                                          ? `https://barfest-backend-production.up.railway.app${c.imagen}`
                                           : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=300"
                                       }
                                       alt={
@@ -2536,7 +2536,7 @@ export default function CrearEvento() {
                                   <img
                                     src={
                                       mobiliario.imagen
-                                        ? `http://localhost:4000${mobiliario.imagen}`
+                                        ? `https://barfest-backend-production.up.railway.app${mobiliario.imagen}`
                                         : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
                                     }
                                     alt={

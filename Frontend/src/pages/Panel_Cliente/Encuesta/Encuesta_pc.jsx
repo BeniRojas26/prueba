@@ -269,7 +269,7 @@ function EncuestaClientContent({
       /*
        * IMPORTANTE:
        * Tu axios ya tiene baseURL:
-       * http://localhost:4000
+       * https://barfest-backend-production.up.railway.app
        *
        * Por eso aquí usamos:
        * /encuestas

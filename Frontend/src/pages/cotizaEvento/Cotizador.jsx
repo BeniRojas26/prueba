@@ -17,7 +17,7 @@ import {
   Martini,
 } from "lucide-react";
 
-const API_URL = "http://localhost:4000";
+const API_URL = "https://barfest-backend-production.up.railway.app";
 
 const normalizarNombre = (valor = "") =>
   valor

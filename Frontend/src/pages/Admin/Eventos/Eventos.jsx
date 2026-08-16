@@ -134,7 +134,7 @@ export default function Eventos() {
         const token = localStorage.getItem("token");
 
         // Sustituye esta URL por tu endpoint real cuando esté listo (ej. '/api/eventos')
-        const response = await fetch("http://localhost:4000/eventos", {
+        const response = await fetch("https://barfest-backend-production.up.railway.app/eventos", {
           headers: {
             Authorization: `Bearer ${token}`,
           },

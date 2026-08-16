@@ -82,7 +82,7 @@ export default function SolicitudesCambios() {
       setLoading(true);
       const token = localStorage.getItem("token");
       const res = await fetch(
-        "http://localhost:4000/api/solicitudes-cambio",
+        "https://barfest-backend-production.up.railway.app/api/solicitudes-cambio",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -122,7 +122,7 @@ export default function SolicitudesCambios() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `http://localhost:4000/api/eventos-new/detalle/${solicitud.id_evento}`,
+        `https://barfest-backend-production.up.railway.app/api/eventos-new/detalle/${solicitud.id_evento}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -151,7 +151,7 @@ export default function SolicitudesCambios() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `http://localhost:4000/api/solicitudes-cambio/${id}/estado`,
+        `https://barfest-backend-production.up.railway.app/api/solicitudes-cambio/${id}/estado`,
         {
           method: "PUT",
           headers: {

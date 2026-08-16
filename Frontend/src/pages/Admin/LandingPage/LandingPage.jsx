@@ -22,7 +22,7 @@ import {
   Contact
 } from "lucide-react";
 
-const API_BASE_URL = "http://localhost:4000/api";
+const API_BASE_URL = "https://barfest-backend-production.up.railway.app/api";
 
 export default function LandingPage() {
   const [activarMenu, setActivarMenu] = useState("landing");

@@ -444,7 +444,7 @@ export default function Paquetes() {
                     <div className="paquete-img-container">
                       {paquete.imagen ? (
                         <img
-                          src={`http://localhost:4000${paquete.imagen}`}
+                          src={`https://barfest-backend-production.up.railway.app${paquete.imagen}`}
                           alt={paquete.nombre_paquete}
                           style={{
                             width: "100%",
