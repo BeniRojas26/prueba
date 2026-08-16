@@ -39,9 +39,9 @@ export default function ClientsAndFooter() {
     const fetchLandingData = async () => {
       try {
         const [clientesRes, momentosRes, contactoRes] = await Promise.all([
-          fetch("/api/landing/clientes"),
-          fetch("/api/landing/momentos"),
-          fetch("/api/landing/contact"),
+          fetch(`${import.meta.env.VITE_API_URL}/api/landing/clientes`),
+          fetch(`${import.meta.env.VITE_API_URL}/api/landing/momentos`),
+          fetch(`${import.meta.env.VITE_API_URL}/api/landing/contact`),
         ]);
 
         const clientesJson = await clientesRes.json();

@@ -16,7 +16,7 @@ export default function CocktailModes() {
   useEffect(() => {
     const fetchModes = async () => {
       try {
-        const response = await fetch("/api/landing/modalities");
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/landing/modalities`);
         const data = await response.json();
         const normalized = Array.isArray(data)
           ? data.map((item, index) => ({

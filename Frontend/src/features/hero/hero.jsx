@@ -97,7 +97,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   });
 
   useEffect(() => {
-    fetch("/api/landing/hero")
+    fetch(`${import.meta.env.VITE_API_URL}/api/landing/hero`)
       .then((res) => res.json())
       .then((data) => {
         if (data) {
@@ -110,7 +110,7 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   }, []);
 
   useEffect(() => {
-    fetch("/api/ciudades")
+    fetch(`${import.meta.env.VITE_API_URL}/api/ciudades`)
       .then((res) => {
         if (!res.ok) throw new Error("No se pudieron cargar las ciudades.");
         return res.json();
