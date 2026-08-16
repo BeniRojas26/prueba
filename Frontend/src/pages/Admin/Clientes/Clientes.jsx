@@ -71,7 +71,7 @@ export default function Clientes() {
 
         const token = localStorage.getItem("token");
 
-        const response = await fetch(`${API_URL}/api/clientes`, {
+        const response = await fetch(`${API_URL}/clientes`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
