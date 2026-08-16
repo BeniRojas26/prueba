@@ -139,12 +139,4 @@ app.use("/api/encuestas", encuestasRoutes);
 app.get("/", (req, res) => {
     res.send("Backend de Barfest funcionando");
 });
-
-// ==============================
-// SERVIDOR
-// ==============================
-const PORT = process.env.PORT || 4000;
-
-app.listen(PORT, () => {
-    console.log(`Servidor corriendo en http://localhost:${PORT}`);
-});
+export default app;

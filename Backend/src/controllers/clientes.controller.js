@@ -57,7 +57,7 @@ export const getClienteById = async (req, res) => {
         return res.status(200).json(resultado[0]);
     } catch (error) {
         console.error(error);
-        
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
@@ -73,8 +73,7 @@ export const createCliente = async (req, res) => {
             correo,
             telefono,
             usuario,
-            contraseña,
-            rol
+            contraseña
         } = req.body;
 
         const [existe] = await conexion.query(
@@ -113,7 +112,7 @@ export const createCliente = async (req, res) => {
                 telefono,
                 usuario,
                 passwordHash,
-                rol || "cliente"
+                "cliente"
             ]
         );
 
@@ -136,7 +135,7 @@ export const updateCliente = async (req, res) => {
     try {
         const { id } = req.params;
         const { nombre, apellidos, correo, telefono, usuario, rol } = req.body;
-        
+
         const sql = `
             UPDATE clientes
             SET
@@ -148,7 +147,7 @@ export const updateCliente = async (req, res) => {
                 rol = ?
             WHERE id_cliente = ?
         `;
-        
+
         const [resultado] = await conexion.query(sql,
             [nombre, apellidos, correo, telefono, usuario, rol, id]
         );
@@ -164,7 +163,7 @@ export const updateCliente = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
@@ -193,7 +192,7 @@ export const deleteCliente = async (req, res) => {
 
     } catch (error) {
         console.error(error);
-        
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
@@ -221,7 +220,7 @@ export const getClienteByCorreo = async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        
+
         return res.status(500).json({
             mensaje: "Error interno en el servidor"
         });
