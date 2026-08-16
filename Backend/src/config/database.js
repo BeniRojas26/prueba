@@ -1,15 +1,9 @@
 import mysql from "mysql2/promise";
+import dotenv from "dotenv";
 
-const conexion = mysql.createPool({
-    host: "127.0.0.1",
-    user: "root",
-    password: "",
-    database: "barfest_pruebas",
-    port: 3306,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-});
+dotenv.config();
+
+const conexion = mysql.createPool(process.env.DATABASE_URL);
 
 console.log("✅ MYSQL CONECTADO CORRECTAMENTE");
 
