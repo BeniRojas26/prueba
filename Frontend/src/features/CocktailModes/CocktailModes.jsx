@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "./CocktailModes.css";
+import { API_URL } from "../../api/config";
 
 export default function CocktailModes() {
   const [modesData, setModesData] = useState([]);
@@ -16,10 +17,6 @@ export default function CocktailModes() {
   useEffect(() => {
     const fetchModes = async () => {
       try {
-        const API_URL =
-          import.meta.env.VITE_API_URL ||
-          "https://barfest-gcwt.vercel.app";
-
         const response = await fetch(
           `${API_URL}/api/landing/modalities`
         );

@@ -1,68 +1,70 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const API_TARGET = 'https://barfest-gcwt.vercel.app'
+
 export default defineConfig({
   plugins: [react()],
 
   server: {
     proxy: {
       '/api': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/auth': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/clientes': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/solicitudes': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/eventos': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/paquetes': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/tarifas': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/cocteles': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/categorias': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/encuestas': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/uploads': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
 
       '/cotizador': {
-        target: 'https://barfest-production.up.railway.app',
+        target: API_TARGET,
         changeOrigin: true,
       },
     },

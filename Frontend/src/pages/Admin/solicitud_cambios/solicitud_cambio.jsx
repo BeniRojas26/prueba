@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../../api/config";
 import { 
   Eye, 
   Pencil, 
@@ -82,7 +83,7 @@ export default function SolicitudesCambios() {
       setLoading(true);
       const token = localStorage.getItem("token");
       const res = await fetch(
-        "https://barfest-gcwt.vercel.app/api/solicitudes-cambio",
+        `${API_URL}/api/solicitudes-cambio`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -122,7 +123,7 @@ export default function SolicitudesCambios() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://barfest-gcwt.vercel.app/api/eventos-new/detalle/${solicitud.id_evento}`,
+        `${API_URL}/api/eventos-new/detalle/${solicitud.id_evento}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -151,7 +152,7 @@ export default function SolicitudesCambios() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `https://barfest-gcwt.vercel.app/api/solicitudes-cambio/${id}/estado`,
+        `${API_URL}/api/solicitudes-cambio/${id}/estado`,
         {
           method: "PUT",
           headers: {

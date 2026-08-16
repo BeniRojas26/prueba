@@ -16,6 +16,7 @@ import {
   Inbox,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../../api/config";
 
 const MESES = [
   "Enero",
@@ -63,8 +64,8 @@ export default function Cotizaciones() {
 
       const url =
         vista === "solicitudes"
-          ? "https://barfest-gcwt.vercel.app/solicitudes"
-          : "https://barfest-gcwt.vercel.app/cotizaciones";
+          ? `${API_URL}/solicitudes`
+          : `${API_URL}/cotizaciones`;
 
       const res = await fetch(url, {
         headers: {
@@ -224,7 +225,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-gcwt.vercel.app/solicitudes/${item.id}/aprobar`,
+        `${API_URL}/solicitudes/${item.id}/aprobar`,
         {
           method: "PUT",
           headers: {
@@ -267,7 +268,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-gcwt.vercel.app/solicitudes/${selectedClientModal.id}/aprobar`,
+        `${API_URL}/solicitudes/${selectedClientModal.id}/aprobar`,
         {
           method: "PUT",
           headers: {
@@ -324,7 +325,7 @@ export default function Cotizaciones() {
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(
-        `https://barfest-gcwt.vercel.app/solicitudes/${item.id}/asignar`,
+        `${API_URL}/solicitudes/${item.id}/asignar`,
         {
           method: "PUT",
           headers: {
@@ -370,7 +371,7 @@ export default function Cotizaciones() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-gcwt.vercel.app/solicitudes/${item.id}/estado`,
+        `${API_URL}/solicitudes/${item.id}/estado`,
         {
           method: "PUT",
           headers: {

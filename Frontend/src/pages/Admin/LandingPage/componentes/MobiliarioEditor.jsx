@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import "./MobiliarioEditor.css";
 import api from "../../../../api/axios";
+import { API_URL } from "../../../../api/config";
 import { Trash2, Upload, ArrowLeft } from "lucide-react";
 
 const FALLBACK_IMAGE = "";
@@ -199,7 +200,7 @@ export default function MobiliarioEditor({ onBack }) {
                     ? URL.createObjectURL(item.imagen)
                     : item.imagen.startsWith("http")
                       ? item.imagen
-                      : `https://barfest-gcwt.vercel.app/${item.imagen}`
+                      : `${API_URL}/${item.imagen}`
                   })`
                   : "none",
                 backgroundColor: "#f1f5f9"

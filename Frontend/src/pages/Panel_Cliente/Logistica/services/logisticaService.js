@@ -4,7 +4,7 @@ export const fetchLogistica = async (id_evento) => {
     throw new Error("No se encontró ningún token. El usuario no está autenticado.");
   }
 
-  const response = await fetch(`/api/logistica/${id_evento}`, {
+  const response = await fetch(`${API_URL}/api/logistica/${id_evento}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -26,7 +26,7 @@ export const submitLogistica = async (id_evento, data) => {
     throw new Error("No se encontró ningún token. El usuario no está autenticado.");
   }
 
-  const response = await fetch(`/api/logistica/${id_evento}`, {
+  const response = await fetch(`${API_URL}/api/logistica/${id_evento}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -42,3 +42,4 @@ export const submitLogistica = async (id_evento, data) => {
 
   return await response.json();
 };
+import { API_URL } from "../../../../api/config";

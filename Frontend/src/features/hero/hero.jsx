@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./hero.css";
 import { Wine, GlassWater, Beer, Sparkles } from "lucide-react";
+import { API_URL } from "../../api/config";
 
 // Mapeo dinámico de strings a componentes de iconos Lucide
 const iconMap = {
@@ -97,10 +98,6 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
   });
 
   useEffect(() => {
-  const API_URL =
-    import.meta.env.VITE_API_URL ||
-    "https://barfest-gcwt.vercel.app";
-
   fetch(`${API_URL}/api/landing/hero`)
     .then((res) => {
       if (!res.ok) {
@@ -119,10 +116,6 @@ export default function Hero({ onNavigate, onCotizar, onCocteles, onLogin }) {
 }, []);
 
   useEffect(() => {
-  const API_URL =
-    import.meta.env.VITE_API_URL ||
-    "https://barfest-gcwt.vercel.app";
-
   fetch(`${API_URL}/api/ciudades`)
     .then((res) => {
       if (!res.ok) {

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import "./Paquetes.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
+import { API_URL } from "../../../api/config";
 
 const ORDEN_JERARQUIA = {
   Básico: 1,
@@ -444,7 +445,7 @@ export default function Paquetes() {
                     <div className="paquete-img-container">
                       {paquete.imagen ? (
                         <img
-                          src={`https://barfest-gcwt.vercel.app/${paquete.imagen}`}
+                          src={`${API_URL}/${paquete.imagen}`}
                           alt={paquete.nombre_paquete}
                           style={{
                             width: "100%",

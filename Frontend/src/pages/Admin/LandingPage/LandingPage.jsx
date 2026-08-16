@@ -8,6 +8,7 @@ import MobiliarioEditor from "./componentes/MobiliarioEditor.jsx";
 import MomentosEditor from "./componentes/MomentosEditor.jsx";
 import ClientesEditor from "./componentes/ClientesEditor.jsx";
 import ContactoEditor from "./componentes/ContactoEditor.jsx";
+import { API_URL } from "../../../api/config";
 
 import {
   Wine,
@@ -22,7 +23,7 @@ import {
   Contact
 } from "lucide-react";
 
-const API_BASE_URL = "https://barfest-gcwt.vercel.app/api";
+const API_BASE_URL = `${API_URL}/api`;
 
 export default function LandingPage() {
   const [activarMenu, setActivarMenu] = useState("landing");
@@ -53,10 +54,6 @@ export default function LandingPage() {
     setLoading(true);
 
     try {
-      const API_BASE_URL =
-        import.meta.env.VITE_API_URL ||
-        "https://barfest-gcwt.vercel.app";
-
       const [
         resModalidades,
         resServicios,

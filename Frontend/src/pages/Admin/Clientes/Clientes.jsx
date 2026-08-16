@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./Clientes.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
+import { API_URL } from "../../../api/config";
 
 import {
   Search,
@@ -70,10 +71,6 @@ export default function Clientes() {
 
         const token = localStorage.getItem("token");
 
-        const API_URL =
-          import.meta.env.VITE_API_URL ||
-          "https://barfest-gcwt.vercel.app";
-
         const response = await fetch(`${API_URL}/api/clientes`, {
           method: "GET",
           headers: {
@@ -138,7 +135,7 @@ export default function Clientes() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `https://barfest-gcwt.vercel.app/pagos/cliente/${cliente.id_cliente}`,
+          `${API_URL}/pagos/cliente/${cliente.id_cliente}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -180,7 +177,7 @@ export default function Clientes() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-gcwt.vercel.app/eventos/cliente/${cliente.id_cliente}`,
+        `${API_URL}/eventos/cliente/${cliente.id_cliente}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -219,7 +216,7 @@ export default function Clientes() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `https://barfest-gcwt.vercel.app/clientes/${clienteEstado.id_cliente}/estado`,
+        `${API_URL}/clientes/${clienteEstado.id_cliente}/estado`,
         {
           method: "PATCH",
           headers: {
@@ -265,7 +262,7 @@ export default function Clientes() {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch("https://barfest-gcwt.vercel.app/pagos", {
+      const response = await fetch(`${API_URL}/pagos`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -281,7 +278,7 @@ export default function Clientes() {
       if (selectedCliente?.id_cliente === clientePago?.id_cliente) {
         try {
           const pagosResponse = await fetch(
-            `https://barfest-gcwt.vercel.app/pagos/cliente/${clientePago.id_cliente}`,
+            `${API_URL}/pagos/cliente/${clientePago.id_cliente}`,
             {
               headers: {
                 Authorization: `Bearer ${token}`,

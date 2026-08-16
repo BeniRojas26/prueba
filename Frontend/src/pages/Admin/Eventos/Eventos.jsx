@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Eventos.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
+import { API_URL } from "../../../api/config";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -134,7 +135,7 @@ export default function Eventos() {
         const token = localStorage.getItem("token");
 
         // Sustituye esta URL por tu endpoint real cuando esté listo (ej. '/api/eventos')
-        const response = await fetch("https://barfest-gcwt.vercel.app/eventos", {
+        const response = await fetch(`${API_URL}/eventos`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

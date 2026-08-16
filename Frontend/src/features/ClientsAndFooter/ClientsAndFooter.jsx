@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ClientsAndFooter.css";
 import { Phone, Mail, MessageCircle, Globe } from "lucide-react";
+import { API_URL } from "../../api/config";
 
 // Datos de prueba (fallback)
 const CLIENTS_DATA = [
@@ -38,10 +39,6 @@ export default function ClientsAndFooter() {
   useEffect(() => {
     const fetchLandingData = async () => {
       try {
-        const API_URL =
-          import.meta.env.VITE_API_URL ||
-          "https://barfest-gcwt.vercel.app";
-
         const [clientesRes, momentosRes, contactoRes] =
           await Promise.all([
             fetch(`${API_URL}/api/landing/clientes`),

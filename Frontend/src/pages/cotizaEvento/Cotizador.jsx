@@ -5,6 +5,7 @@ import React, {
 } from "react";
 import "./Cotizador.css";
 import PresupuestoPDF from "./PresupuestoPDF";
+import { API_URL } from "../../api/config";
 
 import {
   User,
@@ -16,8 +17,6 @@ import {
   ShieldCheck,
   Martini,
 } from "lucide-react";
-
-const API_URL = "https://barfest-gcwt.vercel.app/";
 
 const normalizarNombre = (valor = "") =>
   valor

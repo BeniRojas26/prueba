@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../../../../features/Sidebar/Sidebar";
 import api from "../../../../api/axios";
+import { API_URL } from "../../../../api/config";
 
 import {
   ChevronLeft,
@@ -1756,7 +1757,7 @@ export default function CrearEvento() {
                           <img
                             src={
                               p.imagen
-                                ? `https://barfest-gcwt.vercel.app/${p.imagen}`
+                                ? `${API_URL}/${p.imagen}`
                                 : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
                             }
                             alt={
@@ -2083,7 +2084,7 @@ export default function CrearEvento() {
                                     <img
                                       src={
                                         c.imagen
-                                          ? `https://barfest-gcwt.vercel.app/${c.imagen}`
+                                          ? `${API_URL}/${c.imagen}`
                                           : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=300"
                                       }
                                       alt={
@@ -2536,7 +2537,7 @@ export default function CrearEvento() {
                                   <img
                                     src={
                                       mobiliario.imagen
-                                        ? `https://barfest-gcwt.vercel.app/${mobiliario.imagen}`
+                                        ? `${API_URL}/${mobiliario.imagen}`
                                         : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
                                     }
                                     alt={

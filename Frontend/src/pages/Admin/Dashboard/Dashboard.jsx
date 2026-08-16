@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { API_URL } from "../../../api/config";
 import {
   BarChart,
   Bar,
@@ -52,7 +53,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("token");
 
         const res = await fetch(
-          `https://barfest-gcwt.vercel.app/dashboard?actual=${anioSeleccionado}&comparar=${anioComparar}`,
+          `${API_URL}/dashboard?actual=${anioSeleccionado}&comparar=${anioComparar}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -73,7 +74,7 @@ export default function Dashboard() {
         setLoading(false);
 
         const resCambios = await fetch(
-          "https://barfest-gcwt.vercel.app/solicitudes-cambio",
+          `${API_URL}/solicitudes-cambio`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

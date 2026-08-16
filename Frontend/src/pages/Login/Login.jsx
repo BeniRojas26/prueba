@@ -3,6 +3,7 @@ import logo from "../../../assets/images/logo.png";
 import loginImage from "../../../assets/images/login-image.jpg";
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { API_URL } from "../../api/config";
 
 function Login() {
   const [usuario, setUsuario] = useState("");
@@ -32,7 +33,7 @@ function Login() {
   const iniciarSesion = async (e) => {
     e.preventDefault();
     try {
-      const respuesta = await fetch("/auth/login", {
+      const respuesta = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
