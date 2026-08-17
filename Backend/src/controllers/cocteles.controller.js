@@ -260,10 +260,10 @@ export const updateCocteles = async (req, res) => {
             mensaje: "Coctel actualizado correctamente"
         });
     } catch (error) {
-        console.error(error);
+        console.error("Error al actualizar coctel:", error);
 
         return res.status(500).json({
-            mensaje: "Error interno del sistema"
+            mensaje: "No se pudo actualizar el coctel. Verifica los paquetes seleccionados e intenta nuevamente."
         });
     }
 };

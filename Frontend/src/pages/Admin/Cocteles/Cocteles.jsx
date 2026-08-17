@@ -230,25 +230,27 @@ export default function Cocteles() {
   const handleSaveEdit = async (e) => {
     e.preventDefault();
     try {
-      const form = new FormData();
-      form.append("nombre", formData.nombre.toUpperCase());
-      form.append("descripcion", formData.descripcion);
-      form.append("ingredientes", formData.ingredientes);
-      form.append("categoria", formData.categoria);
-      form.append("estado", formData.estado);
-      form.append("sabores", formData.sabores);
+      const data = {
+        nombre: formData.nombre.toUpperCase(),
+        descripcion: formData.descripcion,
+        ingredientes: formData.ingredientes,
+        categoria: formData.categoria,
+        estado: formData.estado,
+        sabores: formData.sabores,
+        paquetes_ids: formData.paquetes_ids,
+      };
 
       if (formData.imagen instanceof File) {
+        const form = new FormData();
+        Object.entries(data).forEach(([key, value]) => {
+          form.append(key, key === "paquetes_ids" ? JSON.stringify(value) : value);
+        });
         form.append("imagen", formData.imagen);
+
+        await api.put(`/cocteles/${editingCoctel.id}`, form);
+      } else {
+        await api.put(`/cocteles/${editingCoctel.id}`, data);
       }
-
-      form.append("paquetes_ids", JSON.stringify(formData.paquetes_ids));
-
-      await api.put(`/cocteles/${editingCoctel.id}`, form, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
 
       setShowEditModal(false);
       setFormData(initialFormState);
