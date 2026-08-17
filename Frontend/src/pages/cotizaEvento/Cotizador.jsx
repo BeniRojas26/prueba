@@ -5,7 +5,7 @@ import React, {
 } from "react";
 import "./Cotizador.css";
 import PresupuestoPDF from "./PresupuestoPDF";
-import { imageUrl } from "../../api/config";
+import { API_URL, imageUrl } from "../../api/config";
 
 import {
   User,

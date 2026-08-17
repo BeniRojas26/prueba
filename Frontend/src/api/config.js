@@ -1,11 +1,11 @@
-const configuredApiUrl = import.meta.env.VITE_API_URL;
+// Único punto de configuración del frontend. Si frontend y API comparten
+// dominio, déjalo vacío y todas las peticiones se harán de forma relativa.
+// Si están en hosts distintos, define una sola vez VITE_API_URL.
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 
-if (!configuredApiUrl) {
-  console.warn("VITE_API_URL no está definida; se usará Vercel como respaldo.");
-}
-
-export const API_URL = (configuredApiUrl || "https://barfest-gcwt.vercel.app")
-  .replace(/\/+$/, "");
+export const API_URL = configuredApiUrl
+  ? configuredApiUrl.replace(/\/+$/, "")
+  : "";
 
 export const apiUrl = (route = "") =>
   `${API_URL}/${String(route).replace(/^\/+/, "")}`;
