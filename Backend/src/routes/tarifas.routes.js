@@ -13,7 +13,7 @@ const router = express.Router();
 
 // Crear tarifas (Solo admin)
 router.post(
-    "/",
+    "/:id_paquete",
     verificarToken,
     verificarRol("admin"),
     crearTarifas

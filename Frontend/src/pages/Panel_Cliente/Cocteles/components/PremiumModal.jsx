@@ -1,4 +1,5 @@
 import { X, Sparkles, AlertTriangle, Wine } from 'lucide-react';
+import { imageUrl } from '../../../../api/config';
 
 export default function PremiumModal({ 
   isOpen, 
@@ -293,7 +294,7 @@ export default function PremiumModal({
             <div className="premium-card-photo-container">
               {cocktail.imagen ? (
                 <img
-                  src={cocktail.imagen}
+                  src={imageUrl(cocktail.imagen)}
                   alt={cocktail.nombre}
                   className="premium-card-image"
                 />

@@ -27,14 +27,15 @@ const storage = multer.diskStorage({
 
 // Filtro opcional para aceptar solo imágenes (ajustable según tus necesidades)
 const fileFilter = (req, file, cb) => {
-    const allowedTypes = /jpeg|jpg|png|webp/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
+    const allowedExtensions = new Set([".jpeg", ".jpg", ".png", ".webp"]);
+    const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    const extname = allowedExtensions.has(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedMimeTypes.has(file.mimetype);
 
     if (extname && mimetype) {
         return cb(null, true);
     } else {
-        cb(new Error("Solo se permiten archivos de imagen (JPEG, JPG, PNG, WEBP)"));
+        cb(new Error("Solo se permiten imágenes PNG, JPG, JPEG o WEBP."));
     }
 };
 

@@ -113,43 +113,10 @@ export const createPaquete = async (req, res) => {
 
         const id_paquete = resultado.insertId;
 
-        // Crear tarifas automáticas 1 - 10 horas
-        const tarifas = [];
-
-        for (let hora = 1; hora <= 10; hora++) {
-            let precio = 0;
-
-            if (hora === 4) {
-                precio = precio4;
-            }
-
-            if (hora === 6) {
-                precio = precio6;
-            }
-
-            tarifas.push([
-                id_paquete,
-                hora,
-                precio
-            ]);
-        }
-
-        await conexion.query(
-            `
-            INSERT INTO tarifas_paquetes
-            (
-                id_paquete,
-                horas,
-                precio
-            )
-            VALUES ?
-            `,
-            [tarifas]
-        );
-
         return res.status(201).json({
             mensaje: "Paquete creado correctamente",
-            id: id_paquete
+            id: id_paquete,
+            id_paquete
         });
 
     } catch (error) {

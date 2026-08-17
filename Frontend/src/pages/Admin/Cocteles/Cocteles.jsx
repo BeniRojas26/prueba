@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import "./Cocteles.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
+import { imageUrl } from "../../../api/config";
 import {
   Wine,
   Check,
@@ -153,6 +154,12 @@ export default function Cocteles() {
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Selecciona una imagen PNG, JPG/JPEG o WEBP.");
+      e.target.value = "";
+      return;
+    }
 
     if (file.size > 4 * 1024 * 1024) {
       alert("La imagen no puede superar 4 MB.");
@@ -469,7 +476,7 @@ export default function Cocteles() {
 
                 <div className="coctel-img-wrapper">
                   {coctel.imagen ? (
-                    <img src={coctel.imagen} alt={coctel.nombre} />
+                    <img src={imageUrl(coctel.imagen)} alt={coctel.nombre} />
                   ) : (
                     <Wine size={48} color="#d4d4d8" />
                   )}
@@ -604,7 +611,7 @@ export default function Cocteles() {
                     <p>Subir imagen (PNG, JPG, WEBP; máximo 4 MB)</p>
                     <input
                       type="file"
-                      accept="image/*"
+                    accept="image/png,image/jpeg,image/webp"
                       onChange={handleImageUpload}
                       style={{ display: "none" }}
                     />
@@ -614,7 +621,7 @@ export default function Cocteles() {
                   <label>Vista previa</label>
                   <div className="preview-box">
                     {formData.previewImagen ? (
-                      <img src={formData.previewImagen} alt="Preview" />
+                      <img src={imageUrl(formData.previewImagen)} alt="Preview" />
                     ) : (
                       <span style={{ fontSize: "11px", color: "#a1a1aa" }}>
                         Sin imagen
@@ -803,7 +810,7 @@ export default function Cocteles() {
                     <p>Cambiar imagen</p>
                     <input
                       type="file"
-                      accept="image/*"
+                    accept="image/png,image/jpeg,image/webp"
                       onChange={handleImageUpload}
                       style={{ display: "none" }}
                     />
@@ -813,7 +820,7 @@ export default function Cocteles() {
                   <label>Vista previa</label>
                   <div className="preview-box">
                     {formData.previewImagen ? (
-                      <img src={formData.previewImagen} alt="Preview" />
+                      <img src={imageUrl(formData.previewImagen)} alt="Preview" />
                     ) : (
                       <span style={{ fontSize: "11px", color: "#a1a1aa" }}>
                         Sin imagen

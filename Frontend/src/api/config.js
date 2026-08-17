@@ -15,6 +15,6 @@ export const apiUrl = (route = "") =>
 // https://api.com/https://... cuando una imagen ya vive en Blob.
 export const imageUrl = (value = "") => {
   if (!value) return "";
-  if (/^(https?:)?\/\//i.test(value) || /^data:/i.test(value)) return value;
+  if (/^(https?:)?\/\//i.test(value) || /^(data|blob):/i.test(value)) return value;
   return apiUrl(value);
 };

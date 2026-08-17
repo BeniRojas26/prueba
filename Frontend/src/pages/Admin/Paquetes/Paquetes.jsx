@@ -184,7 +184,11 @@ export default function Paquetes() {
         { id_paquete, id_modalidad: idBarraLibre, horas: 10, precio: 0 },
       ];
 
-      await api.post("/tarifas", tarifasIniciales);
+      if (!idBienvenida || !idBarraLibre) {
+        throw new Error("No se encontraron las modalidades necesarias para crear las tarifas.");
+      }
+
+      await api.post(`/tarifas/${id_paquete}`, tarifasIniciales);
     } catch (error) {
       console.error("Error creando tarifas:", error);
     }
@@ -277,6 +281,16 @@ export default function Paquetes() {
 
   const guardarPaquete = async (e) => {
     e.preventDefault();
+
+    if (nuevoPaquete.imagen && !["image/jpeg", "image/png", "image/webp"].includes(nuevoPaquete.imagen.type)) {
+      alert("Selecciona una imagen PNG, JPG/JPEG o WEBP.");
+      return;
+    }
+
+    if (nuevoPaquete.imagen && nuevoPaquete.imagen.size > 4 * 1024 * 1024) {
+      alert("La imagen no puede superar 4 MB.");
+      return;
+    }
 
     const formData = new FormData();
     formData.append("nombre_paquete", nuevoPaquete.nombre_paquete);
@@ -606,7 +620,7 @@ export default function Paquetes() {
                       const tarifa = tarifas[pkg.id_paquete]?.find(
                         (t) =>
                           Number(t.horas) === 0 &&
-                          (idBienvenida ? t.id_modalidad === idBienvenida : true)
+                          (idBienvenida ? Number(t.id_modalidad) === Number(idBienvenida) : true)
                       );
                       const valorCalculado = Number(tarifa?.precio ?? pkg.precio_bienvenida ?? 0);
 
@@ -663,7 +677,7 @@ export default function Paquetes() {
                           const tarifa = tarifas[pkg.id_paquete]?.find(
                             (t) =>
                               Number(t.horas) === Number(hora) &&
-                              (idBarraLibre ? t.id_modalidad === idBarraLibre : true)
+                              (idBarraLibre ? Number(t.id_modalidad) === Number(idBarraLibre) : true)
                           );
 
                           const valorCalculado = Number(tarifa?.precio || 0);
@@ -915,7 +929,7 @@ export default function Paquetes() {
                 <label>Imagen del Paquete</label>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp"
                   onChange={(e) =>
                     setNuevoPaquete({
                       ...nuevoPaquete,

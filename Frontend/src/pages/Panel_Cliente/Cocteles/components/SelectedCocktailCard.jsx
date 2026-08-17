@@ -1,4 +1,5 @@
 import { X, Check, Wine } from 'lucide-react';
+import { imageUrl } from '../../../../api/config';
 
 export default function SelectedCocktailCard({ item, onRemove, idx, isConfirmed = false }) {
   const isLocked = isConfirmed || item.approvalStatus === 'pending' || item.approvalStatus === 'approved';
@@ -20,7 +21,7 @@ export default function SelectedCocktailCard({ item, onRemove, idx, isConfirmed 
       <div className="selected-mini-photo-container">
         {item.imagen ? (
           <img
-            src={item.imagen}
+            src={imageUrl(item.imagen)}
             alt={item.nombre}
             className="selected-mini-image"
           />

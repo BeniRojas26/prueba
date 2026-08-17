@@ -165,10 +165,10 @@ export const createCocteles = async (req, res) => {
             id: idCoctel
         });
     } catch (error) {
-        console.error(error);
+        console.error("Error al crear coctel:", error);
 
         return res.status(500).json({
-            mensaje: "Error interno del sistema"
+            mensaje: error.message || "No se pudo crear el cóctel."
         });
     }
 };

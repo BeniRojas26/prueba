@@ -89,7 +89,9 @@
     justify-content: center;
     align-items: center;
     padding:0;
-    height:100;
+    min-height: 100vh;
+    height: 100%;
+    overflow-y: auto;
 }
 
 .login-card { /* estilo para la tarjeta de login que se muestra en la parte derecha de la página de login */
@@ -130,15 +132,16 @@
   font-family: Arial, sans-serif;
 }
 
-.login-form {
+.login-card .login-form {
   text-align: left;
 }
 
-.input-group {
+.login-card .input-group {
+  display: block;
   margin-bottom: 14px;
 }
 
-.input-group label {
+.login-card .input-group label {
   display: block;
   font-size: 10px;
   color: #8b8178;
@@ -147,7 +150,9 @@
   font-family: Arial, sans-serif;
 }
 
-.input-group input {
+.login-card .input-group input {
+  display: block;
+  min-height: 40px;
   width: 100%;
   border: none;
   border-bottom: 1px solid #ddd4cd;

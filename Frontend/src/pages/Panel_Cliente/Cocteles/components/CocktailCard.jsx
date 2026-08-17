@@ -1,4 +1,5 @@
 import { Wine } from 'lucide-react';
+import { imageUrl } from '../../../../api/config';
 
 export default function CocktailCard({ item, cardClass, isSelected, onClick }) {
   const fullCardClass = `${cardClass} ${isSelected ? 'selected-card' : ''}`;
@@ -9,7 +10,7 @@ export default function CocktailCard({ item, cardClass, isSelected, onClick }) {
       <div className="cocktail-photo-container">
         {item.imagen ? (
           <img
-            src={item.imagen}
+            src={imageUrl(item.imagen)}
             alt={item.nombre}
             className="cocktail-image-element"
           />

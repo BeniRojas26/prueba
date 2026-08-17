@@ -228,8 +228,11 @@ app.get("/", (req, res) => {
 
 app.use((error, req, res, next) => {
   if (!error) return next();
-  return res.status(error.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({
-    mensaje: error.message || "No se pudo procesar la imagen.",
+  const isTooLarge = error.code === "LIMIT_FILE_SIZE";
+  return res.status(isTooLarge ? 413 : 400).json({
+    mensaje: isTooLarge
+      ? "La imagen no puede superar 4 MB."
+      : error.message || "No se pudo procesar la imagen.",
   });
 });
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "./CocktailCatalog.css";
 import api from "../../api/axios.js"
+import { imageUrl } from "../../api/config";
 
 export default function CocktailCatalog() {
   const [categories, setCategories] = useState([]);
@@ -160,7 +161,7 @@ export default function CocktailCatalog() {
                 <div key={drink.id} className={getCardPosition(index)}>
                   <div className="img-container">
                     <img
-                      src={drink.imagen || "https://placehold.co/300x400"}
+                      src={imageUrl(drink.imagen) || "https://placehold.co/300x400"}
                       alt={drink.nombre}
                     />
                   </div>
