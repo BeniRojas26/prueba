@@ -580,10 +580,10 @@ export default function Paquetes() {
                       HORAS DE SERVICIO
                     </div>
                   </th>
-                  {["Básico", "Medium", "Premium", "Diamante"].map(
-                    (catName) => {
+                  {paquetes.map((pkg) => {
+                      const catName = pkg.nombre_paquete;
                       return (
-                        <th key={catName}>
+                        <th key={pkg.id_paquete}>
                           <div className="th-content">
                             <svg
                               width="16"
@@ -599,22 +599,14 @@ export default function Paquetes() {
                           </div>
                         </th>
                       );
-                    }
-                  )}
+                  })}
                 </tr>
               </thead>
               <tbody>
                 {/* Fila Bienvenida */}
                 <tr>
                   <td className="col-hora">Bienvenida (PIEZAS)</td>
-                  {["Básico", "Medium", "Premium", "Diamante"].map(
-                    (catName) => {
-                      const pkg = paquetes.find(
-                        (p) =>
-                          p.nombre_paquete.toLowerCase() ===
-                          catName.toLowerCase()
-                      );
-                      if (!pkg) return <td key={catName}>$0.00</td>;
+                  {paquetes.map((pkg) => {
 
                       const idBienvenida = obtenerIdModalidad(["coctel", "bienvenida"]);
                       const tarifa = tarifas[pkg.id_paquete]?.find(
@@ -625,7 +617,7 @@ export default function Paquetes() {
                       const valorCalculado = Number(tarifa?.precio ?? pkg.precio_bienvenida ?? 0);
 
                       return (
-                        <td key={catName}>
+                        <td key={pkg.id_paquete}>
                           {editandoTarifas ? (
                             <input
                               type="number"
@@ -647,8 +639,7 @@ export default function Paquetes() {
                           )}
                         </td>
                       );
-                    }
-                  )}
+                    })}
                 </tr>
 
                 {/* Filas de 3 a 10 Horas */}
@@ -664,14 +655,7 @@ export default function Paquetes() {
                       <td className="col-hora">
                         {hora} {hora === 1 ? "Hora" : "Horas"}
                       </td>
-                      {["Básico", "Medium", "Premium", "Diamante"].map(
-                        (catName) => {
-                          const pkg = paquetes.find(
-                            (p) =>
-                              p.nombre_paquete.toLowerCase() ===
-                              catName.toLowerCase()
-                          );
-                          if (!pkg) return <td key={catName}>$0.00</td>;
+                      {paquetes.map((pkg) => {
 
                           // Lectura general desde tarifas_paquetes sin excluir 4 ni 6 horas
                           const tarifa = tarifas[pkg.id_paquete]?.find(
@@ -683,7 +667,7 @@ export default function Paquetes() {
                           const valorCalculado = Number(tarifa?.precio || 0);
 
                           return (
-                            <td key={catName}>
+                            <td key={pkg.id_paquete}>
                               {editandoTarifas ? (
                                 <input
                                   type="number"
@@ -705,8 +689,7 @@ export default function Paquetes() {
                               )}
                             </td>
                           );
-                        }
-                      )}
+                      })}
                     </tr>
                   );
                 })}
@@ -733,13 +716,7 @@ export default function Paquetes() {
                       HORA EXTRA
                     </div>
                   </td>
-                  {["Básico", "Medium", "Premium", "Diamante"].map(
-                    (catName) => {
-                      const pkg = paquetes.find(
-                        (p) =>
-                          p.nombre_paquete.toLowerCase() ===
-                          catName.toLowerCase()
-                      );
+                  {paquetes.map((pkg) => {
                       const valorCalculado = Number(
                         preciosHoraExtraEditados[pkg?.id_paquete] ??
                           pkg?.precio_hora_extra ??
@@ -747,7 +724,7 @@ export default function Paquetes() {
                       );
 
                       return (
-                        <td key={catName}>
+                        <td key={pkg.id_paquete}>
                           {editandoTarifas && pkg ? (
                             <input
                               type="number"
@@ -764,8 +741,7 @@ export default function Paquetes() {
                           )}
                         </td>
                       );
-                    }
-                  )}
+                    })}
                 </tr>
               </tfoot>
             </table>
