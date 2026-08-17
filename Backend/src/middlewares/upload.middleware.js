@@ -44,4 +44,11 @@ const upload = multer({
     fileFilter
 });
 
+// Vercel Functions no conservan archivos escritos en disco entre ejecuciones.
+export const uploadPersistentImage = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 4 * 1024 * 1024 },
+    fileFilter,
+});
+
 export default upload;

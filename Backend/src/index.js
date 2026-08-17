@@ -225,4 +225,12 @@ app.use("/api/encuestas", encuestasRoutes);
 app.get("/", (req, res) => {
     res.send("Backend de Barfest funcionando");
 });
+
+app.use((error, req, res, next) => {
+  if (!error) return next();
+  return res.status(error.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({
+    mensaje: error.message || "No se pudo procesar la imagen.",
+  });
+});
+
 export default app;

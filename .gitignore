@@ -9,6 +9,7 @@ lerna-debug.log*
 
 # Dependencias
 node_modules
+.npm-cache
 
 # Build
 dist

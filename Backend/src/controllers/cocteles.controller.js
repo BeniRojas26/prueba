@@ -1,4 +1,5 @@
 import conexion from "../config/database.js";
+import { saveImage } from "../utils/imageStorage.js";
 
 // GET: Ver todos los cócteles
 export const getCocteles = async (req, res) => {
@@ -126,7 +127,7 @@ export const createCocteles = async (req, res) => {
         }
 
         const imagen = req.file
-            ? `/uploads/${req.file.filename}`
+            ? await saveImage(req.file, "cocteles")
             : "";
 
         // La base de datos usa TINYINT (1/0), mientras que el formulario usa "Activo" / "Inactivo"
@@ -209,7 +210,7 @@ export const updateCocteles = async (req, res) => {
         }
 
         const imagen = req.file
-            ? `/uploads/${req.file.filename}`
+            ? await saveImage(req.file, "cocteles")
             : existingRows[0].imagen || "";
 
         // Evita enviar el texto "Activo" a la columna TINYINT de MySQL

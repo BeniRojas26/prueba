@@ -1,18 +1,5 @@
 import conexion from "../config/database.js";
-import multer from "multer";
-import path from "path";
-
-// Configuración de Multer para guardar imágenes en la carpeta /uploads
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, "uploads/");
-    },
-    filename: (req, file, cb) => {
-        cb(null, Date.now() + path.extname(file.originalname));
-    }
-});
-
-export const upload = multer({ storage });
+import { saveImage } from "../utils/imageStorage.js";
 
 // ==========================================================
 // 1. GET - Obtener todos los paquetes activos
@@ -85,7 +72,7 @@ export const createPaquete = async (req, res) => {
             estado
         } = req.body;
 
-        const imagen = req.file ? `/uploads/${req.file.filename}` : null;
+        const imagen = req.file ? await saveImage(req.file, "paquetes") : null;
 
         const precioBienvenida = Number(precio_bienvenida) || 0;
         const precio4 = Number(precio_4_horas) || 0;
@@ -209,7 +196,7 @@ export const updatePaquete = async (req, res) => {
         let imagenSql = "";
         if (req.file) {
             imagenSql = ", imagen = ?";
-            queryParams.push(`/uploads/${req.file.filename}`);
+            queryParams.push(await saveImage(req.file, "paquetes"));
         }
 
         queryParams.push(id);

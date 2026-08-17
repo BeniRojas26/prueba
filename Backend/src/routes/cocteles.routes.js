@@ -11,7 +11,7 @@ import {
 import { verificarToken } from "../middlewares/auth.middleware.js";
 // Corregido el nombre del archivo de middleware
 import { verificarRol } from "../middlewares/rol.middleware.js";
-import upload from "../middlewares/upload.middleware.js";
+import { uploadPersistentImage } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
@@ -24,7 +24,7 @@ router.post(
     "/",
     verificarToken,
     verificarRol("admin"),
-    upload.single("imagen"),
+    uploadPersistentImage.single("imagen"),
     createCocteles
 );
 
@@ -33,7 +33,7 @@ router.put(
     "/:id",
     verificarToken,
     verificarRol("admin"),
-    upload.single("imagen"),
+    uploadPersistentImage.single("imagen"),
     updateCocteles
 );
 

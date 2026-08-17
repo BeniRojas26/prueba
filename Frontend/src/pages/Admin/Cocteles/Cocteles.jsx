@@ -154,6 +154,12 @@ export default function Cocteles() {
     const file = e.target.files[0];
     if (!file) return;
 
+    if (file.size > 4 * 1024 * 1024) {
+      alert("La imagen no puede superar 4 MB.");
+      e.target.value = "";
+      return;
+    }
+
     const preview = URL.createObjectURL(file);
 
     setFormData((prev) => ({
@@ -225,7 +231,7 @@ export default function Cocteles() {
       cargarDatos();
     } catch (error) {
       console.error("Error al crear cóctel:", error);
-      alert("Error al guardar el cóctel en el servidor");
+      alert(error.response?.data?.mensaje || "Error al guardar el cóctel en el servidor");
     }
   };
 
@@ -261,7 +267,7 @@ export default function Cocteles() {
       cargarDatos();
     } catch (error) {
       console.error("Error al actualizar cóctel:", error);
-      alert("Error al actualizar el cóctel");
+      alert(error.response?.data?.mensaje || "Error al actualizar el cóctel");
     }
   };
 
@@ -595,7 +601,7 @@ export default function Cocteles() {
                   <label>Imagen del coctel</label>
                   <label className="upload-box" style={{ cursor: "pointer" }}>
                     <UploadCloud size={24} color="#64748b" />
-                    <p>Subir imagen (PNG, JPG max 5MB)</p>
+                    <p>Subir imagen (PNG, JPG, WEBP; máximo 4 MB)</p>
                     <input
                       type="file"
                       accept="image/*"

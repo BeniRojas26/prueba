@@ -5,9 +5,9 @@ import {
     getPaqueteById,
     createPaquete,
     updatePaquete,
-    deletePaquete,
-    upload
+    deletePaquete
 } from "../controllers/paquetes.controller.js";
+import { uploadPersistentImage } from "../middlewares/upload.middleware.js";
 
 import { verificarToken } from "../middlewares/auth.middleware.js";
 // Corregido el nombre del archivo de middleware
@@ -26,7 +26,7 @@ router.post(
     "/",
     verificarToken,
     verificarRol("admin"),
-    upload.single("imagen"),
+    uploadPersistentImage.single("imagen"),
     createPaquete
 );
 
@@ -35,7 +35,7 @@ router.put(
     "/:id",
     verificarToken,
     verificarRol("admin"),
-    upload.single("imagen"),
+    uploadPersistentImage.single("imagen"),
     updatePaquete
 );
 
