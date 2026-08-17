@@ -37,12 +37,22 @@ export const actualizarTarifas = async (req, res) => {
         await conexion.query("START TRANSACTION");
 
         for (const tarifa of tarifas) {
-            const sql = `
-                INSERT INTO tarifas_paquetes (id_paquete, id_modalidad, horas, precio)
-                VALUES (?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE precio = VALUES(precio)
-            `;
-            await conexion.query(sql, [id_paquete, tarifa.id_modalidad, tarifa.horas, tarifa.precio]);
+            const [actualizacion] = await conexion.query(
+                `UPDATE tarifas_paquetes
+                 SET precio = ?
+                 WHERE id_paquete = ? AND id_modalidad <=> ? AND horas = ?`,
+                [tarifa.precio, id_paquete, tarifa.id_modalidad, tarifa.horas]
+            );
+
+            // Algunas bases existentes no tienen una llave única compuesta;
+            // UPDATE + INSERT evita depender de ON DUPLICATE KEY UPDATE.
+            if (actualizacion.affectedRows === 0) {
+                await conexion.query(
+                    `INSERT INTO tarifas_paquetes (id_paquete, id_modalidad, horas, precio)
+                     VALUES (?, ?, ?, ?)`,
+                    [id_paquete, tarifa.id_modalidad, tarifa.horas, tarifa.precio]
+                );
+            }
         }
 
         await conexion.query("COMMIT");
