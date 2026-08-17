@@ -16,6 +16,42 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Algunas imágenes antiguas quedaron guardadas en la base de datos apuntando a
+// localhost. En producción esa dirección pertenece al navegador del visitante,
+// no al servidor, y el navegador además bloquea la petición por mixed content.
+// Normalizamos esas URLs al host que atendió la petición antes de devolver JSON.
+const legacyUploadUrl = /https?:\/\/localhost(?::4000)?\/uploads\//gi;
+
+const getPublicBaseUrl = (req) => {
+  const host = req.get("x-forwarded-host") || req.get("host");
+  const protocol = req.get("x-forwarded-proto") || req.protocol || "https";
+
+  return host ? `${protocol}://${host}` : "";
+};
+
+const normalizeLegacyUploadUrls = (value, publicBaseUrl) => {
+  if (typeof value === "string") {
+    return publicBaseUrl
+      ? value.replace(legacyUploadUrl, `${publicBaseUrl}/uploads/`)
+      : value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeLegacyUploadUrls(item, publicBaseUrl));
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        normalizeLegacyUploadUrls(item, publicBaseUrl),
+      ])
+    );
+  }
+
+  return value;
+};
+
 // ==============================
 // MIDDLEWARES
 // ==============================
@@ -23,6 +59,15 @@ app.use(cors());
 app.use(express.json({ limit: "20mb" }));
 app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 app.use(morgan("dev"));
+
+app.use((req, res, next) => {
+  const sendJson = res.json.bind(res);
+
+  res.json = (body) =>
+    sendJson(normalizeLegacyUploadUrls(body, getPublicBaseUrl(req)));
+
+  next();
+});
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
