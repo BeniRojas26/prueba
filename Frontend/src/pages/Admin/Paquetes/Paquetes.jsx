@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import "./Paquetes.css";
 import Sidebar from "../../../features/Sidebar/Sidebar";
 import api from "../../../api/axios.js";
-import { API_URL } from "../../../api/config";
+import { imageUrl } from "../../../api/config";
 
 const ORDEN_JERARQUIA = {
   Básico: 1,
@@ -102,6 +102,7 @@ export default function Paquetes() {
   const [tarifas, setTarifas] = useState({});
   const [modalidades, setModalidades] = useState([]);
   const [tarifasEditadas, setTarifasEditadas] = useState({});
+  const [preciosHoraExtraEditados, setPreciosHoraExtraEditados] = useState({});
   const [mostrarModal, setMostrarModal] = useState(false);
   const [editandoTarifas, setEditandoTarifas] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
@@ -244,8 +245,33 @@ export default function Paquetes() {
     }
   };
 
+  const cambiarPrecioHoraExtra = (idPaquete, precio) => {
+    setPreciosHoraExtraEditados((prev) => ({
+      ...prev,
+      [idPaquete]: precio,
+    }));
+  };
+
+  const guardarPrecioHoraExtra = async (paquete) => {
+    const nuevoPrecio = preciosHoraExtraEditados[paquete.id_paquete];
+    if (nuevoPrecio === undefined) return;
+
+    await api.put(`/paquetes/${paquete.id_paquete}`, {
+      nombre_paquete: paquete.nombre_paquete,
+      descripcion: paquete.descripcion || "",
+      color: paquete.color || "#ffffff",
+      precio_bienvenida: paquete.precio_bienvenida || 0,
+      precio_4_horas: paquete.precio_4_horas || 0,
+      precio_6_horas: paquete.precio_6_horas || 0,
+      precio_hora_extra: Number(nuevoPrecio) || 0,
+      popular: paquete.popular || 0,
+      estado: paquete.estado || "Activo",
+    });
+  };
+
   const cancelarEdicionTarifas = () => {
     setTarifasEditadas({});
+    setPreciosHoraExtraEditados({});
     setEditandoTarifas(false);
   };
 
@@ -288,7 +314,7 @@ export default function Paquetes() {
         await api.put(`/paquetes/${editandoId}`, formData, config);
       } else {
         const response = await api.post("/paquetes", formData, config);
-        const nuevoIdPaquete = response.data.id_paquete;
+        const nuevoIdPaquete = response.data.id_paquete || response.data.id;
 
         const modsList = modalidades.length > 0 ? modalidades : await cargarModalidades();
         await crearTarifasIniciales(nuevoIdPaquete, nuevoPaquete, modsList);
@@ -445,7 +471,7 @@ export default function Paquetes() {
                     <div className="paquete-img-container">
                       {paquete.imagen ? (
                         <img
-                          src={`${API_URL}/${paquete.imagen}`}
+                          src={imageUrl(paquete.imagen)}
                           alt={paquete.nombre_paquete}
                           style={{
                             width: "100%",
@@ -700,9 +726,28 @@ export default function Paquetes() {
                           p.nombre_paquete.toLowerCase() ===
                           catName.toLowerCase()
                       );
+                      const valorCalculado = Number(
+                        preciosHoraExtraEditados[pkg?.id_paquete] ??
+                          pkg?.precio_hora_extra ??
+                          0
+                      );
+
                       return (
                         <td key={catName}>
-                          ${Number(pkg?.precio_hora_extra || 0).toFixed(2)}
+                          {editandoTarifas && pkg ? (
+                            <input
+                              type="number"
+                              value={valorCalculado}
+                              onChange={(e) =>
+                                cambiarPrecioHoraExtra(
+                                  pkg.id_paquete,
+                                  e.target.value
+                                )
+                              }
+                            />
+                          ) : (
+                            `$${valorCalculado.toFixed(2)}`
+                          )}
                         </td>
                       );
                     }
@@ -733,12 +778,14 @@ export default function Paquetes() {
                     try {
                       for (const pkg of paquetes) {
                         await guardarTarifas(pkg.id_paquete);
+                        await guardarPrecioHoraExtra(pkg);
                       }
 
                       alert("Tarifas actualizadas correctamente");
 
                       setEditandoTarifas(false);
                       setTarifasEditadas({});
+                      setPreciosHoraExtraEditados({});
 
                       await cargarPaquetes();
                     } catch (error) {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./Packages.css";
 import api from "../../../src/api/axios.js";
-import { API_URL } from "../../api/config";
+import { imageUrl } from "../../api/config";
 
 // Orden de jerarquía deseado
 const ORDEN_JERARQUIA = {
@@ -101,7 +101,7 @@ export default function Packages() {
                   <img
                     src={
                       item.imagen
-                        ? `${API_URL}${item.imagen}`
+                        ? imageUrl(item.imagen)
                         : "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=800"
                     }
                     alt={item.nombre_paquete}

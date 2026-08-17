@@ -49,10 +49,10 @@ export const getCocteles = async (req, res) => {
 
         return res.status(200).json(cocteles);
     } catch (error) {
-        console.error(error);
+        console.error("Error al crear coctel:", error);
 
         return res.status(500).json({
-            mensaje: "Error interno del sistema"
+            mensaje: error.message || "Error interno del sistema"
         });
     }
 };
@@ -264,7 +264,7 @@ export const updateCocteles = async (req, res) => {
         console.error("Error al actualizar coctel:", error);
 
         return res.status(500).json({
-            mensaje: "No se pudo actualizar el coctel. Verifica los paquetes seleccionados e intenta nuevamente."
+            mensaje: error.message || "No se pudo actualizar el coctel. Verifica los paquetes seleccionados e intenta nuevamente."
         });
     }
 };

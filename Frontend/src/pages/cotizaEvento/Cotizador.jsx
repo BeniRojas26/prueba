@@ -5,7 +5,7 @@ import React, {
 } from "react";
 import "./Cotizador.css";
 import PresupuestoPDF from "./PresupuestoPDF";
-import { API_URL } from "../../api/config";
+import { imageUrl } from "../../api/config";
 
 import {
   User,
@@ -815,7 +815,7 @@ export default function Cotizador() {
                   <div className="pkg-img-wrapper">
                     {pkg.imagen ? (
                       <img
-                        src={pkg.imagen.startsWith("http") ? pkg.imagen : `${API_URL}${pkg.imagen}`}
+                        src={imageUrl(pkg.imagen)}
                         alt={pkg.nombre_paquete}
                         className="pkg-thumb"
                       />
@@ -854,11 +854,7 @@ export default function Cotizador() {
                     <div key={coctel.id || index} className="coctel-thumb-card">
                       {coctel.imagen ? (
                         <img
-                          src={
-                            coctel.imagen.startsWith("http")
-                              ? coctel.imagen
-                              : `${API_URL}${coctel.imagen}`
-                          }
+                          src={imageUrl(coctel.imagen)}
                           alt={coctel.nombre}
                         />
                       ) : (
