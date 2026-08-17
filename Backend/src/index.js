@@ -23,8 +23,14 @@ const __dirname = path.dirname(__filename);
 const legacyUploadUrl = /https?:\/\/localhost(?::4000)?\/uploads\//gi;
 
 const getPublicBaseUrl = (req) => {
-  const host = req.get("x-forwarded-host") || req.get("host");
-  const protocol = req.get("x-forwarded-proto") || req.protocol || "https";
+  // Vercel puede enviar encabezados proxy separados por comas. Tomamos solo
+  // el primer valor para no generar hosts inválidos (ERR_NAME_NOT_RESOLVED).
+  const host = (req.get("host") || req.get("x-forwarded-host") || "")
+    .split(",")[0]
+    .trim();
+  const protocol = (req.get("x-forwarded-proto") || req.protocol || "https")
+    .split(",")[0]
+    .trim();
 
   return host ? `${protocol}://${host}` : "";
 };
