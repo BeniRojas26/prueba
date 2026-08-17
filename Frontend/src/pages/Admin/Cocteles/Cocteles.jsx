@@ -240,8 +240,6 @@ export default function Cocteles() {
 
       if (formData.imagen instanceof File) {
         form.append("imagen", formData.imagen);
-      } else {
-        form.append("imagen", formData.imagen);
       }
 
       form.append("paquetes_ids", JSON.stringify(formData.paquetes_ids));

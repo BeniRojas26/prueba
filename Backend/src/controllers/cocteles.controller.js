@@ -195,9 +195,22 @@ export const updateCocteles = async (req, res) => {
             }
         }
 
+        // Si no se sube un archivo nuevo, conservar la imagen que ya existe.
+        // Nunca aceptar URLs blob/data del navegador como imágenes persistentes.
+        const [existingRows] = await conexion.query(
+            "SELECT imagen FROM cocteles WHERE id_coctel = ?",
+            [id]
+        );
+
+        if (existingRows.length === 0) {
+            return res.status(404).json({
+                mensaje: "Coctel no encontrado"
+            });
+        }
+
         const imagen = req.file
             ? `/uploads/${req.file.filename}`
-            : req.body.imagen || "";
+            : existingRows[0].imagen || "";
 
         // Evita enviar el texto "Activo" a la columna TINYINT de MySQL
         const disponibilidad = estado === "Activo" || estado === "1" || estado === 1 || estado === true ? 1 : 0;
@@ -225,12 +238,6 @@ export const updateCocteles = async (req, res) => {
             sabores || "",
             id
         ]);
-
-        if (resultado.affectedRows === 0) {
-            return res.status(404).json({
-                mensaje: "Coctel no encontrado"
-            });
-        }
 
         await conexion.query(
             "DELETE FROM cocteles_paquetes WHERE id_coctel = ?",

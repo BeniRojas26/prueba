@@ -31,6 +31,21 @@ const getPublicBaseUrl = (req) => {
 
 const normalizeLegacyUploadUrls = (value, publicBaseUrl) => {
   if (typeof value === "string") {
+    // Las URLs blob solo existen durante la sesión local en la que se crearon.
+    // Si se guardaron en la BD, ningún visitante puede cargarlas.
+    if (/^blob:/i.test(value)) {
+      return "";
+    }
+
+    // Una imagen base64 truncada (por ejemplo, por el límite de una columna)
+    // tampoco es una URL válida y provoca ERR_INVALID_URL en el navegador.
+    if (
+      /^data:image\//i.test(value) &&
+      !/^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/i.test(value)
+    ) {
+      return "";
+    }
+
     return publicBaseUrl
       ? value.replace(legacyUploadUrl, `${publicBaseUrl}/uploads/`)
       : value;
