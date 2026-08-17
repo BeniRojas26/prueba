@@ -23,6 +23,16 @@ const __dirname = path.dirname(__filename);
 const legacyUploadUrl = /https?:\/\/localhost(?::4000)?\/uploads\//gi;
 
 const getPublicBaseUrl = (req) => {
+  // El frontend y el backend viven en proyectos Vercel distintos. Las rutas
+  // de /uploads siempre deben apuntar al backend, no al sitio React.
+  if (process.env.PUBLIC_API_URL) {
+    return process.env.PUBLIC_API_URL.replace(/\/+$/, "");
+  }
+
+  if (process.env.VERCEL) {
+    return "https://barfest-gcwt.vercel.app";
+  }
+
   // Vercel puede enviar encabezados proxy separados por comas. Tomamos solo
   // el primer valor para no generar hosts inválidos (ERR_NAME_NOT_RESOLVED).
   const host = (req.get("host") || req.get("x-forwarded-host") || "")
