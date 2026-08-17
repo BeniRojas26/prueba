@@ -269,7 +269,7 @@ function EncuestaClientContent({
       /*
        * IMPORTANTE:
        * Tu axios ya tiene baseURL:
-       * http://https://barfest-gcwt.vercel.app/
+       * http://localhost:4000/
        *
        * Por eso aquí usamos:
        * /encuestas

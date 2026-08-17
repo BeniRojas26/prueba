@@ -30,7 +30,7 @@ const getPublicBaseUrl = (req) => {
   }
 
   if (process.env.VERCEL) {
-    return "http//https://barfest-gcwt.vercel.app";
+    return "http//http://localhost:4000";
   }
 
   // Vercel puede enviar encabezados proxy separados por comas. Tomamos solo
