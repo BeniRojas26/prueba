@@ -285,7 +285,7 @@ export default function LandingPage() {
         {!loading && vistaActual === "modalidades" && (
           <ModalidadesEditor
             onBack={() => setVistaActual("menu")}
-            apiBaseUrl={`${API_BASE_URL}/landing/modalities`}
+            apiBaseUrl={`${API_BASE_URL}/api/landing/modalities`}
           />
         )}
 
@@ -325,7 +325,7 @@ export default function LandingPage() {
         {!loading && vistaActual === "contacto" && (
           <ContactoEditor
             onBack={() => setVistaActual("menu")}
-            apiBaseUrl={API_BASE_URL}
+            apiBaseUrl={`${API_BASE_URL}/api`}
           />
         )}
 

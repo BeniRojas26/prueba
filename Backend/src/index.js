@@ -40,7 +40,13 @@ const normalizeLegacyUploadUrls = (value, publicBaseUrl) => {
     return value.map((item) => normalizeLegacyUploadUrls(item, publicBaseUrl));
   }
 
-  if (value && typeof value === "object") {
+  // Mantener intactos Date, Buffer y otros valores no planos para que
+  // Express conserve su serialización JSON normal (por ejemplo, fechas).
+  if (
+    value &&
+    typeof value === "object" &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
