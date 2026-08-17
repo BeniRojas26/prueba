@@ -31,6 +31,7 @@ export default function Cocteles() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showCatModal, setShowCatModal] = useState(false);
   const [editingCoctel, setEditingCoctel] = useState(null);
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
 
   // Formulario Coctel State
   const initialFormState = {
@@ -118,6 +119,7 @@ export default function Cocteles() {
 
   const handleOpenCatModal = () => {
     setCatData({ nombre: "", estado: "Activo" });
+    setEditingCategoryId(null);
     setShowCatModal(true);
   };
 
@@ -197,25 +199,26 @@ export default function Cocteles() {
     }
 
     try {
-      const form = new FormData();
-      form.append("nombre", formData.nombre.toUpperCase());
-      form.append("descripcion", formData.descripcion);
-      form.append("ingredientes", formData.ingredientes);
-      form.append("categoria", formData.categoria);
-      form.append("estado", formData.estado);
-      form.append("sabores", formData.sabores);
+      const data = {
+        nombre: formData.nombre.toUpperCase(),
+        descripcion: formData.descripcion,
+        ingredientes: formData.ingredientes,
+        categoria: formData.categoria,
+        estado: formData.estado,
+        sabores: formData.sabores,
+        paquetes_ids: formData.paquetes_ids,
+      };
 
       if (formData.imagen instanceof File) {
+        const form = new FormData();
+        Object.entries(data).forEach(([key, value]) => {
+          form.append(key, key === "paquetes_ids" ? JSON.stringify(value) : value);
+        });
         form.append("imagen", formData.imagen);
+        await api.post("/cocteles", form);
+      } else {
+        await api.post("/cocteles", data);
       }
-
-      form.append("paquetes_ids", JSON.stringify(formData.paquetes_ids));
-
-      await api.post("/cocteles", form, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
 
       setShowAddModal(false);
       setFormData(initialFormState);
@@ -275,8 +278,7 @@ export default function Cocteles() {
     }
   };
 
-  // AGREGAR CATEGORÍA
-  const handleAddCategory = async (e) => {
+  const handleSaveCategory = async (e) => {
     e.preventDefault();
     if (!catData.nombre.trim()) {
       alert("Ingresa el nombre de la categoría");
@@ -284,16 +286,48 @@ export default function Cocteles() {
     }
 
     try {
-      await api.post("/categorias", {
+      const data = {
         nombre: catData.nombre.trim(),
         estado: catData.estado,
-      });
-      setShowCatModal(false);
+      };
+
+      if (editingCategoryId) {
+        await api.put(`/categorias/${editingCategoryId}`, data);
+      } else {
+        await api.post("/categorias", data);
+      }
+
       setCatData({ nombre: "", estado: "Activo" });
+      setEditingCategoryId(null);
       cargarDatos();
     } catch (error) {
-      console.error("Error al crear categoría:", error);
-      alert("Error al crear la categoría");
+      console.error("Error al guardar categoría:", error);
+      alert(error.response?.data?.mensaje || "Error al guardar la categoría");
+    }
+  };
+
+  const handleEditCategory = (categoria) => {
+    setEditingCategoryId(categoria.id_categoria || categoria.id);
+    setCatData({
+      nombre: categoria.nombre || "",
+      estado: categoria.estado || "Activo",
+    });
+  };
+
+  const handleDeleteCategory = async (categoria) => {
+    const id = categoria.id_categoria || categoria.id;
+    if (!window.confirm(`¿Eliminar la categoría "${categoria.nombre}"?`)) return;
+
+    try {
+      await api.delete(`/categorias/${id}`);
+      if (editingCategoryId === id) {
+        setEditingCategoryId(null);
+        setCatData({ nombre: "", estado: "Activo" });
+      }
+      cargarDatos();
+    } catch (error) {
+      console.error("Error al eliminar categoría:", error);
+      alert(error.response?.data?.mensaje || "No se pudo eliminar la categoría");
     }
   };
 
@@ -894,7 +928,7 @@ export default function Cocteles() {
             >
               <div className="modal-header-flex">
                 <div>
-                  <h2>Agregar Categoria</h2>
+                  <h2>{editingCategoryId ? "Editar Categoría" : "Administrar Categorías"}</h2>
                   <p className="modal-sub">
                     Completa la información para agregar una nueva categoria
                   </p>
@@ -944,10 +978,39 @@ export default function Cocteles() {
                 <button
                   type="button"
                   className="btn-save"
-                  onClick={handleAddCategory}
+                  onClick={handleSaveCategory}
                 >
-                  Agregar categoria
+                  {editingCategoryId ? "Guardar cambios" : "Agregar categoría"}
                 </button>
+              </div>
+
+              <div className="categories-manager">
+                <h3>Categorías existentes</h3>
+                {categorias.length === 0 ? (
+                  <p className="categories-empty">Aún no hay categorías.</p>
+                ) : (
+                  <div className="categories-list">
+                    {categorias.map((categoria) => {
+                      const id = categoria.id_categoria || categoria.id;
+                      return (
+                        <div className="category-row" key={id}>
+                          <div>
+                            <strong>{categoria.nombre}</strong>
+                            <span>{categoria.estado || "Activo"}</span>
+                          </div>
+                          <div className="category-row-actions">
+                            <button type="button" className="icon-btn edit-btn" onClick={() => handleEditCategory(categoria)} title="Editar categoría">
+                              <Pencil size={15} />
+                            </button>
+                            <button type="button" className="icon-btn delete-btn" onClick={() => handleDeleteCategory(categoria)} title="Eliminar categoría">
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </div>

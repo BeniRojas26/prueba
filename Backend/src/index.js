@@ -46,9 +46,13 @@ const normalizeLegacyUploadUrls = (value, publicBaseUrl) => {
       return "";
     }
 
-    return publicBaseUrl
-      ? value.replace(legacyUploadUrl, `${publicBaseUrl}/uploads/`)
-      : value;
+    if (!publicBaseUrl) return value;
+
+    if (/^\/uploads\//i.test(value)) {
+      return `${publicBaseUrl}${value}`;
+    }
+
+    return value.replace(legacyUploadUrl, `${publicBaseUrl}/uploads/`);
   }
 
   if (Array.isArray(value)) {
